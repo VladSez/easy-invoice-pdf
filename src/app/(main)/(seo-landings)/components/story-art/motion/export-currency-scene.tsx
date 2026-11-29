@@ -114,7 +114,8 @@ export function ExportCurrencyScene({
         className="min-w-0 flex-[1_1_200px] rounded bg-white p-[18px] text-[9px] leading-[1.45] text-neutral-900 shadow-[0_24px_48px_-24px_rgba(0,0,0,.3),0_1px_3px_rgba(0,0,0,.1)]"
       >
         <div className="inline-block bg-orange-50 text-xs font-bold underline">
-          To pay: {amount} <RollingCode codes={codes} index={index} />
+          To pay: {amount}{" "}
+          <RollingCode codes={codes} index={index} isUnderlined />
         </div>
         <div className="mt-1">
           Left to pay:{" "}
@@ -137,10 +138,15 @@ export function ExportCurrencyScene({
 interface RollingCodeProps {
   codes: readonly string[];
   index: number;
+  /**
+   * Underlines the code, for the underlined "To pay" line: the code's box is inline-flex,
+   * which a parent's underline does not reach into.
+   */
+  isUnderlined?: boolean;
 }
 
 /** A currency code that rolls up to the next one, like a departures board. */
-function RollingCode({ codes, index }: RollingCodeProps) {
+function RollingCode({ codes, index, isUnderlined }: RollingCodeProps) {
   return (
     <span className="inline-flex h-[1.25em] overflow-hidden align-bottom">
       <span
@@ -149,7 +155,13 @@ function RollingCode({ codes, index }: RollingCodeProps) {
       >
         {codes.map((code) => {
           return (
-            <span key={code} className="h-[1.25em] leading-[1.25em]">
+            <span
+              key={code}
+              className={cn(
+                "h-[1.25em] leading-[1.25em]",
+                isUnderlined ? "underline" : null,
+              )}
+            >
               {code}
             </span>
           );
