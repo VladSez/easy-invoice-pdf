@@ -375,6 +375,31 @@ const NO_LOGIN_RELATED_CARDS = [
   },
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
+/**
+ * The related landings on `/open-source-invoice-generator`, as cards. Its
+ * `relatedSlugs` are read off this list, so the two cannot disagree.
+ */
+const OPEN_SOURCE_RELATED_CARDS = [
+  {
+    slug: "invoice-generator-no-login",
+    eyebrow: "No account",
+    title: "Invoice generator, no login",
+    description: "Open the page and start typing.",
+  },
+  {
+    slug: "multi-language-invoice-generator",
+    eyebrow: "Languages",
+    title: "Invoices in 13 languages",
+    description: "Pick the language and currency separately.",
+  },
+  {
+    slug: "stripe-invoice-alternative",
+    eyebrow: "Template",
+    title: "Stripe-style invoice",
+    description: "A layout your clients already know.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
 export const SEO_LANDING_DEFINITIONS = {
   "invoice-generator-no-login": {
     slug: "invoice-generator-no-login",
@@ -564,24 +589,18 @@ export const SEO_LANDING_DEFINITIONS = {
         "open source invoice generator, free invoice software github, self-hosted invoice PDF, AGPL invoice tool, invoice generator, invoice builder, customizable invoice template, open source billing software, ad-free invoice generator",
     },
     hero: {
-      h1: "Open-Source Invoice Generator - Free and Self-Hostable",
+      h1: "Free, open-source invoice generator you can self-host",
       // emerald-500
       h1Mark: {
-        phrase: "Open-Source",
+        phrase: "open-source",
         type: "underline",
         color: "rgb(16 185 129)",
       },
       subheading:
-        "The whole generator is on GitHub under AGPL-3.0. Use the hosted copy, fork it, or run it on your own server. Either way the PDF is rendered in the browser and no account is involved.",
-      bullets: [
-        "AGPL-3.0, source public on GitHub",
-        "Fork it or host it yourself",
-        "PDF rendered in your browser",
-        "13 languages and 122 currencies",
-        "No account, no ads",
-      ],
-      ctaLabel: "Create and Download a PDF",
+        "The whole generator is on GitHub under AGPL-3.0. Use the hosted copy or run your own. Either way the PDF is made in your browser, with no account.",
+      ctaLabel: "Create an invoice",
       ctaHref: APP_HREF,
+      scene: "open-source-repo",
       heroVideo: {
         embedUrl: VIDEO_LIVE_PREVIEW_YOUTUBE_URL,
         title: "EasyInvoicePDF: Live PDF Preview #invoice #oss #freelancelife",
@@ -591,145 +610,139 @@ export const SEO_LANDING_DEFINITIONS = {
         thumbnailUrl: "https://i.ytimg.com/vi/pWkb_JcKouU/maxresdefault.jpg",
       },
     },
-    factsTable: {
-      heading: "The project at a glance",
-      rows: [
-        { label: "License", value: "AGPL-3.0" },
-        {
-          label: "Source",
-          value: "Public on GitHub, with issues and pull requests open",
-        },
-        { label: "Built with", value: "Next.js, TypeScript, React and Zod" },
-        {
-          label: "How the PDF is made",
-          value: "react-pdf, running in the browser rather than on a server",
-        },
-        {
-          label: "Self-hosting",
-          value: "Clone it, install with pnpm, deploy anywhere Next.js runs",
-        },
-        { label: "Account required", value: "No" },
-        { label: "Languages on the PDF", value: "13" },
-        { label: "Currencies", value: "122" },
-        { label: "Price", value: "Free, hosted and self-hosted alike" },
+    story: {
+      secondaryCtaLabel: "See what's open",
+      proofPoints: [
+        "AGPL-3.0",
+        "Next.js + TypeScript",
+        "13 languages",
+        "122 currencies",
       ],
+      steps: {
+        heading: "Open code, from the schema to the PDF",
+        // emerald-200
+        headingMark: {
+          phrase: "Open code,",
+          type: "highlight",
+          color: "rgb(167 243 208)",
+        },
+        lead: "You can read the code that builds your invoice, change it, and run it yourself.",
+        items: [
+          {
+            label: "Read the code",
+            title: "See exactly what ends up in your PDF",
+            body: "The invoice is one Zod schema, and the form, the templates and share links all derive from it. The rendering code is in the repository, not behind a server.",
+            art: "open-source-code",
+          },
+          {
+            label: "Change the template",
+            title: "Templates are React components",
+            body: "Renaming a column is a one-line change, and changing a font weight or reordering the totals is an edit to JSX. Fork it when the default layout is wrong for your market.",
+            art: "open-source-template",
+          },
+          {
+            label: "Host it yourself",
+            title: "Run your own copy with a few commands",
+            body: "Clone it, install with pnpm, and deploy anywhere Next.js runs. The invoice editor needs no external services, and your copy still builds if this project stops.",
+            art: "open-source-self-host",
+          },
+          {
+            label: "Private by design",
+            title: "A privacy claim you can check",
+            body: "The PDF is made with react-pdf in your browser, not on a server. You don't have to take a promise on trust: the code that proves it is public.",
+            art: "open-source-privacy",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Try the hosted copy first",
+        // emerald-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "first",
+          type: "underline",
+          color: "rgb(16 185 129)",
+        },
+        lead: "Same code as your own would run. No account, nothing uploaded.",
+      },
+      feature: {
+        heading: "Open source vs closed invoicing tools",
+        lead: "Most invoicing tools are closed products with an export button. This is what changes when the code is public.",
+        art: "open-source-comparison",
+      },
+      video: {
+        heading: "Live PDF preview",
+        // emerald-200
+        headingMark: {
+          phrase: "Live PDF preview",
+          type: "highlight",
+          color: "rgb(167 243 208)",
+        },
+        lead: "The preview redrawing as the form is filled in, all in the browser.",
+      },
+      related: {
+        heading: "More you can do with it",
+        // emerald-500
+        headingMark: {
+          phrase: "More",
+          type: "underline",
+          color: "rgb(16 185 129)",
+        },
+        cards: OPEN_SOURCE_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about the open-source version",
+        // emerald-200
+        headingMark: {
+          phrase: "open-source",
+          type: "highlight",
+          color: "rgb(167 243 208)",
+        },
+        lead: "The license, self-hosting, and what it's built with.",
+      },
+      closing: {
+        heading: "Use it here, or run it yourself",
+        // emerald-200
+        headingMark: {
+          phrase: "yourself",
+          type: "highlight",
+          color: "rgb(167 243 208)",
+        },
+        lead: "Free and open source. No account.",
+      },
     },
-    sections: [
-      {
-        title: "What open source changes for an invoice tool",
-        showComparisonTable: true,
-        lead: "You can read the code that builds your PDF. That is a different kind of privacy claim from a page that tells you your data is safe.",
-        bullets: [
-          "The rendering code is in the repository, so you can check what ends up in the file",
-          "Fork it when the default layout is wrong for your market",
-          "Run your own copy when a hosted tool is not allowed where you work",
-          "If this project stops being maintained, your copy still builds",
-        ],
-      },
-      {
-        title: "Written to be read",
-        paragraphs: [
-          "The invoice schema is one Zod file, and every form field, PDF template and share link derives its types from it. Adding a field is a change in one place that the compiler then chases through everything downstream.",
-          "The templates are React components. Changing a column heading, a font weight or the order of the totals is an edit to JSX, not to a template language you have to learn first.",
-          "Both PDF templates render from the same invoice data, so a change you make to one has an obvious counterpart in the other.",
-        ],
-      },
-      {
-        title: "Host it yourself",
-        lead: "The copy at easyinvoicepdf.com and a copy on your own server run the same code.",
-        bullets: [
-          "Clone the repository and install the dependencies with pnpm",
-          "Deploy anywhere Next.js runs",
-          "Change the default template, the fonts or the wording for your own business",
-          "Keep it inside your own network when that is what your policy requires",
-        ],
-      },
-      {
-        title: "Create an invoice and download the PDF",
-        lead: "Four steps on the hosted copy, and the same four on yours.",
-        bullets: [
-          "Open the generator. An empty invoice is already loaded.",
-          "Fill in the seller and buyer blocks, then add your line items.",
-          "Watch the preview beside the form redraw with each change.",
-          "Press Download PDF, or send your client a share link instead.",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Open-source invoice software compared",
-      intro:
-        "Most invoicing tools are closed products with an export button. This compares what changes when the code is public.",
-      columnLabels: ["", "EasyInvoicePDF.com", "Closed invoicing tools"],
-      rows: [
-        {
-          feature: "Source code public",
-          thisTool: "✅ AGPL-3.0",
-          other: "❌ No",
-        },
-        { feature: "Host it yourself", thisTool: "✅ Yes", other: "❌ No" },
-        {
-          feature: "PDF built on your device",
-          thisTool: "✅ Yes",
-          other: "⚠️ Usually server-side",
-        },
-        {
-          feature: "Works without an account",
-          thisTool: "✅ Yes",
-          other: "❌ No",
-        },
-        {
-          feature: "Still works if the company folds",
-          thisTool: "✅ Your copy builds",
-          other: "❌ No",
-        },
-        { feature: "Price", thisTool: "✅ Free", other: "⚠️ Paid plans" },
-      ],
-    },
-    relatedSlugs: [
-      "invoice-generator-no-login",
-      "multi-language-invoice-generator",
-      "stripe-invoice-alternative",
-    ],
+    relatedSlugs: OPEN_SOURCE_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "Is it really open source?",
         answer:
-          "Yes. The source is public on GitHub under AGPL-3.0, and you can read it, fork it and adapt it within the terms of that license.",
+          "Yes. The source is public on GitHub under AGPL-3.0. You can read it, fork it and adapt it within that license.",
       },
       {
         question: "Can I use it commercially?",
         answer:
-          "Yes, as long as you comply with AGPL-3.0. That includes offering the corresponding source to anyone you make a modified version available to over a network.",
+          "Yes, within AGPL-3.0. If you offer a modified version over a network, you offer its source too.",
       },
       {
-        question: "Can I self-host it?",
+        question: "How do I self-host it?",
         answer:
-          "Yes. Clone the repository, install with pnpm, and deploy it anywhere Next.js runs. The hosted copy carries no feature that a self-hosted one lacks.",
+          "Clone the repository, install with pnpm, and deploy anywhere Next.js runs. The hosted copy has no feature a self-hosted one lacks.",
       },
       {
         question: "What is it built with?",
         answer:
-          "Next.js and TypeScript, with React Hook Form and Zod behind the invoice form, and react-pdf generating the document in the browser rather than on a server.",
-      },
-      {
-        question: "How do I create a free invoice?",
-        answer:
-          "Open the app, fill in the invoice fields, watch the PDF preview update as you type, then press Download PDF. There is no signup step on the hosted copy or on your own.",
-      },
-      {
-        question: "Can I create invoices without installing anything?",
-        answer:
-          "Yes. It is a web app, so a modern browser is all you need. Installing is only for people who want to run their own copy.",
+          "Next.js and TypeScript, React Hook Form and Zod for the form, and react-pdf making the document in your browser.",
       },
       {
         question: "Can I change the template?",
         answer:
-          "In the app you can adjust fields, tax labels, currency, language, dates and notes before generating the PDF. In a fork you can change the layout itself, since the templates are React components.",
+          "In the app you can change fields, tax labels, currency, language and notes. In a fork you can change the layout itself.",
       },
       {
         question: "Does it have ads?",
         answer:
-          "No. There are no ads, tracking pixels or third-party ad networks, on the hosted copy or in the source.",
+          "No. There are no ads or ad networks, on the hosted copy or in the source.",
       },
     ],
   },
