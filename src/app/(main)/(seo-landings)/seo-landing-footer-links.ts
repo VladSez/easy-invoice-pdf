@@ -75,7 +75,7 @@ export const SEO_FOOTER_SOLUTION_LINKS = [
   },
   {
     slug: "proforma-invoice-generator",
-    label: "Free Proforma Invoice Generator",
+    label: "Free Proforma Invoice Template",
   },
   {
     slug: "export-invoice-format",

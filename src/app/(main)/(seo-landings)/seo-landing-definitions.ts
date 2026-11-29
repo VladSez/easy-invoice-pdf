@@ -2174,7 +2174,7 @@ export const SEO_LANDING_DEFINITIONS = {
       description:
         "A free independent contractor invoice template. Bill hours or a flat fee in US dollars, date it MM/DD/YYYY, and download the PDF. No signup, no Word file.",
       keywords:
-        "contractor invoice template, independent contractor invoice template, invoice template for contractors, contractor invoice, independent contractor invoice, 1099 invoice template, 1099 contractor invoice template, hourly invoice template, contractor invoice pdf, free contractor invoice",
+        "contractor invoice template, independent contractor invoice template, invoice template for contractors, contractor invoice, independent contractor invoice, 1099 invoice template, 1099 contractor invoice template, hourly invoice template, contractor invoice pdf, blank contractor invoice pdf, printable contractor invoice, free contractor invoice",
     },
     hero: {
       h1: "Free Contractor Invoice Template",
@@ -2195,6 +2195,13 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       ctaLabel: "Create a Contractor Invoice",
       ctaHref: APP_HREF,
+      downloads: {
+        label: "Prefer a blank PDF to fill in or print?",
+        files: [
+          { label: "Download US Letter", href: BLANK_INVOICE_PDF_HREFS.letter },
+          { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
+        ],
+      },
       heroImage: DEFAULT_TEMPLATE_HERO_IMAGE,
     },
     factsTable: {
@@ -2316,6 +2323,11 @@ export const SEO_LANDING_DEFINITIONS = {
           "There is no special 1099 invoice. A 1099 contractor sends an ordinary invoice, and the client files a 1099-NEC from its own records at year end. This template covers the invoice; your tax ID goes to the client on a W-9.",
       },
       {
+        question: "Is there a blank contractor invoice template PDF?",
+        answer:
+          "Yes. Download a blank, fillable invoice PDF in US Letter or A4 from the links at the top of the page. Type into it in any PDF reader or print it and fill it in by hand. It doesn't add up hours for you; the online template does.",
+      },
+      {
         question: "Can I bill by the hour?",
         answer:
           "Yes. Enter the hours as the quantity, hrs as the unit and your rate as the price. Totals are calculated as you type.",
@@ -2349,7 +2361,7 @@ export const SEO_LANDING_DEFINITIONS = {
       description:
         "A free freelance invoice template for designers, writers, developers and consultants. Bill in any of 122 currencies and download the PDF. No signup.",
       keywords:
-        "freelance invoice template, freelancer invoice template, freelance invoice, freelance invoice generator, consulting invoice template, self employed invoice template, freelance writer invoice template, freelance designer invoice, freelance invoice pdf",
+        "freelance invoice template, freelancer invoice template, freelance invoice, freelance invoice generator, consulting invoice template, self employed invoice template, freelance writer invoice template, freelance designer invoice, freelance invoice pdf, blank freelance invoice pdf, printable freelance invoice template",
     },
     hero: {
       h1: "Free Freelance Invoice Template",
@@ -2369,6 +2381,13 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       ctaLabel: "Create a Freelance Invoice",
       ctaHref: APP_HREF,
+      downloads: {
+        label: "Prefer a blank PDF to fill in or print?",
+        files: [
+          { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
+          { label: "Download US Letter", href: BLANK_INVOICE_PDF_HREFS.letter },
+        ],
+      },
       heroImage: FREELANCE_HERO_IMAGE,
     },
     factsTable: {
@@ -2473,7 +2492,12 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Is the freelance invoice template really free?",
         answer:
-          "Yes. There is no paid plan, no watermark and no limit on invoices. The source code is on GitHub under AGPL-3.0.",
+          'Yes. There is no paid plan and no limit on invoices. There is no watermark across the invoice, only a small "Created with easyinvoicepdf.com" line in the footer. The source code is on GitHub under AGPL-3.0.',
+      },
+      {
+        question: "Is there a blank freelance invoice template PDF?",
+        answer:
+          "Yes. Download a blank, fillable invoice PDF in A4 or US Letter from the links at the top of the page, then type into it or print it. The totals are yours to work out; the online template calculates them for you.",
       },
       {
         question: "Can I bill a client in another currency?",
@@ -2500,14 +2524,14 @@ export const SEO_LANDING_DEFINITIONS = {
   "proforma-invoice-generator": {
     slug: "proforma-invoice-generator",
     metadata: {
-      title: "Free Proforma Invoice Generator - Download PDF",
+      title: "Free Proforma Invoice Template - Fill In, Download PDF",
       description:
-        "Create a proforma invoice online and download it as a PDF. Title it Proforma Invoice, list the goods or services, quote the total. Free, no signup.",
+        "A free proforma invoice template you fill in online. Title it Proforma Invoice, list the goods or services, quote the total and download the PDF. No signup.",
       keywords:
-        "proforma invoice, proforma invoice generator, proforma invoice format, proforma invoice template, proforma invoice pdf, pro forma invoice, proforma invoice format in word, create proforma invoice online, proforma invoice maker",
+        "proforma invoice template, proforma invoice, proforma invoice generator, proforma invoice format, proforma invoice pdf, pro forma invoice, proforma invoice format in word, create proforma invoice online, proforma invoice maker",
     },
     hero: {
-      h1: "Free Proforma Invoice Generator",
+      h1: "Free Proforma Invoice Template",
       // pink-500
       h1Mark: {
         phrase: "Proforma",
@@ -2637,6 +2661,11 @@ export const SEO_LANDING_DEFINITIONS = {
         question: "Is a proforma invoice a legal invoice?",
         answer:
           "No. It is a preliminary document. It does not record a completed sale, and in most countries, India included, the buyer cannot claim input tax on it.",
+      },
+      {
+        question: "Is there a proforma invoice template in Word or Excel?",
+        answer:
+          "Not here. This proforma invoice template is a form that produces a PDF, so the totals add up as you type and the layout never breaks. If your buyer needs an editable file, a Word template is the better fit.",
       },
       {
         question: "Should a proforma invoice include tax?",
