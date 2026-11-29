@@ -34,7 +34,10 @@ function ExportUsdInvoiceHeroScene() {
       <div className="hidden flex-col gap-3 rounded-lg border border-gray-200 p-4 md:flex">
         <MockSectionTitle title="General Information" isOpen />
         <MockField label="Currency" value={USD_LABEL} isSelect />
-        <MockTextarea label="Header Notes" lines={[LUT_DECLARATION]} />
+        <MockTextarea
+          label="Header Notes"
+          lines={[LUT_DECLARATION, LUT_REFERENCE]}
+        />
 
         <div className="my-0.5 h-px bg-gray-200" />
 
