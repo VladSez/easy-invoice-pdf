@@ -1,21 +1,21 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { typedText, typingSchedule } from "../scene-timing";
 
 describe("typedText", () => {
-  test("shows nothing before typing starts", () => {
+  it("shows nothing before typing starts", () => {
     expect(
       typedText({ text: "hello", startMs: 100, msPerChar: 10, elapsedMs: 50 }),
     ).toBe("");
   });
 
-  test("shows one more character every msPerChar", () => {
+  it("shows one more character every msPerChar", () => {
     expect(
       typedText({ text: "hello", startMs: 100, msPerChar: 10, elapsedMs: 125 }),
     ).toBe("he");
   });
 
-  test("stops at the whole text", () => {
+  it("stops at the whole text", () => {
     expect(
       typedText({ text: "hello", startMs: 0, msPerChar: 10, elapsedMs: 9999 }),
     ).toBe("hello");
@@ -23,7 +23,7 @@ describe("typedText", () => {
 });
 
 describe("typingSchedule", () => {
-  test("starts each text a gap after the one before ends", () => {
+  it("starts each text a gap after the one before ends", () => {
     expect(
       typingSchedule({
         texts: ["abc", "de"],

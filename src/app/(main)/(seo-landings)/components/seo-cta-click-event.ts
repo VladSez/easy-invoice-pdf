@@ -5,9 +5,10 @@ interface SeoCtaClickEventParams {
   slug: SeoLandingSlug;
   /**
    * Which of the landing's in-page CTAs was pressed. `scene` is the "Open app" link in
-   * the card a story landing's hero drawing shows after its drawn buttons are pressed.
+   * the card a story landing's hero drawing shows after its drawn buttons are pressed;
+   * `table` is the button at the foot of a comparison table's dark column.
    */
-  position: "hero" | "inline" | "bottom" | "scene";
+  position: "hero" | "inline" | "bottom" | "scene" | "table";
 }
 
 /**

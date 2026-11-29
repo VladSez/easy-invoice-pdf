@@ -175,8 +175,20 @@ function FreelanceShareLinkArt() {
 function FreelanceComparisonArt() {
   return (
     <StoryComparisonTable
-      columns={["EasyInvoicePDF", "Invoicing app"]}
+      variant="versus"
+      columns={[
+        {
+          title: "EasyInvoicePDF",
+          subtitle: "Free generator, in your browser",
+        },
+        { title: "Invoicing app", subtitle: "Account and subscription" },
+      ]}
       rows={COMPARISON_ROWS}
+      cta={{
+        href: "/",
+        label: "Create an invoice",
+        slug: "freelance-invoice-template",
+      }}
     />
   );
 }
@@ -202,13 +214,30 @@ const CLIENTS = [
 ] as const;
 
 const COMPARISON_ROWS = [
-  { feature: "Account", first: "None", second: "Required" },
-  { feature: "Monthly fee", first: "None", second: "Often, past a free tier" },
+  { feature: "Account", first: "None", second: "Required", better: "first" },
+  {
+    feature: "Monthly fee",
+    first: "None",
+    second: "Often, past a free tier",
+    better: "first",
+  },
   {
     feature: "Invoice data",
     first: "Your browser only",
     second: "Vendor's servers",
+    better: "first",
   },
-  { feature: "Payment tracking", first: "No", second: "Usually" },
-  { feature: "Open source", first: "AGPL-3.0", second: "Rarely" },
+  // the one row an app wins, marked as such
+  {
+    feature: "Payment tracking",
+    first: "No",
+    second: "Usually",
+    better: "second",
+  },
+  {
+    feature: "Open source",
+    first: "AGPL-3.0",
+    second: "Rarely",
+    better: "first",
+  },
 ] as const;

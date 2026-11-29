@@ -1,9 +1,9 @@
-import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { GITHUB_URL } from "@/config";
 import { cn } from "@/lib/utils";
 
+import { StoryComparisonTable } from "./comparison-table";
 import { DiffScene, DiffSceneLine, DiffSceneResult } from "./motion/diff-scene";
 import { type TerminalLine, TypedTerminal } from "./motion/typed-terminal";
 import { NO_LOGIN_STORY_ART } from "./no-login";
@@ -225,61 +225,20 @@ function PrivacyFactsArt() {
  */
 function ComparisonArt() {
   return (
-    <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200/80">
-      <table className="w-full border-collapse text-left text-[13px] md:text-sm">
-        <thead className="bg-neutral-50">
-          <tr>
-            <th
-              scope="col"
-              className="w-[38%] border-b border-neutral-200/80 p-3 md:px-[18px] md:py-3.5"
-            >
-              <span className="sr-only">Feature</span>
-            </th>
-            <th
-              scope="col"
-              className="border-b border-neutral-200/80 p-3 font-semibold md:px-[18px] md:py-3.5"
-            >
-              EasyInvoicePDF
-            </th>
-            <th
-              scope="col"
-              className="border-b border-neutral-200/80 p-3 font-semibold text-neutral-600 md:px-[18px] md:py-3.5"
-            >
-              Closed invoicing tools
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {COMPARISON_ROWS.map((row) => {
-            return (
-              <tr
-                key={row.feature}
-                className="border-b border-neutral-200/80 last:border-b-0"
-              >
-                <th
-                  scope="row"
-                  className="p-3 font-normal text-neutral-600 md:px-[18px] md:py-3.5"
-                >
-                  {row.feature}
-                </th>
-                <td className="p-3 font-semibold md:px-[18px] md:py-3.5">
-                  <span className="flex items-start gap-2">
-                    <Check
-                      className="mt-0.5 size-[15px] flex-none text-emerald-600"
-                      strokeWidth={2.5}
-                      aria-hidden="true"
-                    />
-                    {row.thisTool}
-                  </span>
-                </td>
-                <td className="p-3 text-neutral-600 md:px-[18px] md:py-3.5">
-                  {row.other}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <div className="mt-6">
+      <StoryComparisonTable
+        variant="versus"
+        columns={[
+          { title: "EasyInvoicePDF", subtitle: "Open source, in your browser" },
+          { title: "Closed invoicing tools", subtitle: "Hosted by the vendor" },
+        ]}
+        rows={COMPARISON_ROWS}
+        cta={{
+          href: "/",
+          label: "Create an invoice",
+          slug: "open-source-invoice-generator",
+        }}
+      />
     </div>
   );
 }
@@ -400,20 +359,32 @@ const PRIVACY_FACTS = [
 ] as const;
 
 const COMPARISON_ROWS = [
-  { feature: "Source code public", thisTool: "Yes, AGPL-3.0", other: "No" },
-  { feature: "Host it yourself", thisTool: "Yes", other: "No" },
+  {
+    feature: "Source code public",
+    first: "Yes, AGPL-3.0",
+    better: "first",
+    second: "No",
+  },
+  { feature: "Host it yourself", first: "Yes", better: "first", second: "No" },
   {
     feature: "PDF built on your device",
-    thisTool: "Yes",
-    other: "Usually server-side",
+    first: "Yes",
+    better: "first",
+    second: "Usually server-side",
   },
-  { feature: "Works without an account", thisTool: "Yes", other: "No" },
+  {
+    feature: "Works without an account",
+    first: "Yes",
+    better: "first",
+    second: "No",
+  },
   {
     feature: "Still works if the company folds",
-    thisTool: "Your copy builds",
-    other: "No",
+    first: "Your copy builds",
+    better: "first",
+    second: "No",
   },
-  { feature: "Price", thisTool: "Free", other: "Paid plans" },
+  { feature: "Price", first: "Free", better: "first", second: "Paid plans" },
 ] as const;
 
 /** A terminal session's lines with their tints resolved, for `TypedTerminal`. */

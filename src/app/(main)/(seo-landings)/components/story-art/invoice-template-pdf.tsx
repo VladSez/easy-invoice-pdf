@@ -212,8 +212,17 @@ function TemplatePdfBlankArt() {
 function TemplatePdfComparisonArt() {
   return (
     <StoryComparisonTable
-      columns={["This template", "Word or Google Docs"]}
+      variant="versus"
+      columns={[
+        { title: "This template", subtitle: "Filled in and laid out for you" },
+        { title: "Word or Google Docs", subtitle: "A file you edit by hand" },
+      ]}
       rows={COMPARISON_ROWS}
+      cta={{
+        href: "/",
+        label: "Create an invoice",
+        slug: "invoice-template-pdf",
+      }}
     />
   );
 }
@@ -272,26 +281,31 @@ const COMPARISON_ROWS = [
   {
     feature: "Totals",
     first: "Calculate themselves",
+    better: "first",
     second: "Typed by hand",
   },
   {
     feature: "An extra line item",
     first: "Adds a row",
+    better: "first",
     second: "Often breaks the layout",
   },
   {
     feature: "On another computer",
     first: "Looks the same",
+    better: "first",
     second: "Fonts substitute",
   },
   {
     feature: "Tax label and currency",
     first: "Set once",
+    better: "first",
     second: "Retyped everywhere",
   },
   {
     feature: "Output",
     first: "A PDF, always",
+    better: "first",
     second: "An export step",
   },
 ] as const;
