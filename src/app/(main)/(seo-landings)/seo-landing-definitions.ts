@@ -401,6 +401,56 @@ const EXPORT_INVOICE_RELATED_CARDS = [
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
 /**
+ * The related landings on `/open-source-invoice-generator`, as cards. Its
+ * `relatedSlugs` are read off this list, so the two cannot disagree.
+ */
+const OPEN_SOURCE_RELATED_CARDS = [
+  {
+    slug: "invoice-generator-no-login",
+    eyebrow: "No account",
+    title: "Invoice generator, no login",
+    description: "Open the page and start typing.",
+  },
+  {
+    slug: "multi-language-invoice-generator",
+    eyebrow: "Languages",
+    title: "Invoices in 13 languages",
+    description: "Pick the language and currency separately.",
+  },
+  {
+    slug: "stripe-invoice-alternative",
+    eyebrow: "Template",
+    title: "Stripe-style invoice",
+    description: "A layout your clients already know.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/german-invoice-generator`, as cards. Its `relatedSlugs` are
+ * read off this list, so the two cannot disagree.
+ */
+const GERMAN_RELATED_CARDS = [
+  {
+    slug: "spanish-invoice-generator",
+    eyebrow: "Spanish",
+    title: "Invoice in Spanish (Factura)",
+    description: "IVA wording and Spanish labels.",
+  },
+  {
+    slug: "multi-language-invoice-generator",
+    eyebrow: "Languages",
+    title: "Invoices in 13 languages",
+    description: "Pick the language and currency separately.",
+  },
+  {
+    slug: "freelance-invoice-template",
+    eyebrow: "Freelancers",
+    title: "Freelance invoice template",
+    description: "Hours, rates and a clear total.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
  * The related landings on `/multi-language-invoice-generator`, as cards. Its
  * `relatedSlugs` are read off this list, so the two cannot disagree.
  */
@@ -614,24 +664,18 @@ export const SEO_LANDING_DEFINITIONS = {
         "open source invoice generator, free invoice software github, self-hosted invoice PDF, AGPL invoice tool, invoice generator, invoice builder, customizable invoice template, open source billing software, ad-free invoice generator",
     },
     hero: {
-      h1: "Open-Source Invoice Generator - Free and Self-Hostable",
+      h1: "Free, open-source invoice generator you can self-host",
       // emerald-500
       h1Mark: {
-        phrase: "Open-Source",
+        phrase: "open-source",
         type: "underline",
         color: "rgb(16 185 129)",
       },
       subheading:
-        "The whole generator is on GitHub under AGPL-3.0. Use the hosted copy, fork it, or run it on your own server. Either way the PDF is rendered in the browser and no account is involved.",
-      bullets: [
-        "AGPL-3.0, source public on GitHub",
-        "Fork it or host it yourself",
-        "PDF rendered in your browser",
-        "13 languages and 122 currencies",
-        "No account, no ads",
-      ],
-      ctaLabel: "Create and Download a PDF",
+        "The whole generator is on GitHub under AGPL-3.0. Use the hosted copy or run your own. Either way the PDF is made in your browser, with no account.",
+      ctaLabel: "Create an invoice",
       ctaHref: APP_HREF,
+      scene: "open-source-repo",
       heroVideo: {
         embedUrl: VIDEO_LIVE_PREVIEW_YOUTUBE_URL,
         title: "EasyInvoicePDF: Live PDF Preview #invoice #oss #freelancelife",
@@ -641,145 +685,139 @@ export const SEO_LANDING_DEFINITIONS = {
         thumbnailUrl: "https://i.ytimg.com/vi/pWkb_JcKouU/maxresdefault.jpg",
       },
     },
-    factsTable: {
-      heading: "The project at a glance",
-      rows: [
-        { label: "License", value: "AGPL-3.0" },
-        {
-          label: "Source",
-          value: "Public on GitHub, with issues and pull requests open",
-        },
-        { label: "Built with", value: "Next.js, TypeScript, React and Zod" },
-        {
-          label: "How the PDF is made",
-          value: "react-pdf, running in the browser rather than on a server",
-        },
-        {
-          label: "Self-hosting",
-          value: "Clone it, install with pnpm, deploy anywhere Next.js runs",
-        },
-        { label: "Account required", value: "No" },
-        { label: "Languages on the PDF", value: "13" },
-        { label: "Currencies", value: "122" },
-        { label: "Price", value: "Free, hosted and self-hosted alike" },
+    story: {
+      secondaryCtaLabel: "See what's open",
+      proofPoints: [
+        "AGPL-3.0",
+        "Next.js + TypeScript",
+        "13 languages",
+        "122 currencies",
       ],
+      steps: {
+        heading: "Open code, from the schema to the PDF",
+        // emerald-200
+        headingMark: {
+          phrase: "Open code,",
+          type: "highlight",
+          color: "rgb(167 243 208)",
+        },
+        lead: "You can read the code that builds your invoice, change it, and run it yourself.",
+        items: [
+          {
+            label: "Read the code",
+            title: "See exactly what ends up in your PDF",
+            body: "The invoice is one Zod schema, and the form, the templates and share links all derive from it. The rendering code is in the repository, not behind a server.",
+            art: "open-source-code",
+          },
+          {
+            label: "Change the template",
+            title: "Templates are React components",
+            body: "Renaming a column is a one-line change, and changing a font weight or reordering the totals is an edit to JSX. Fork it when the default layout is wrong for your market.",
+            art: "open-source-template",
+          },
+          {
+            label: "Host it yourself",
+            title: "Run your own copy with a few commands",
+            body: "Clone it, install with pnpm, and deploy anywhere Next.js runs. The invoice editor needs no external services, and your copy still builds if this project stops.",
+            art: "open-source-self-host",
+          },
+          {
+            label: "Private by design",
+            title: "A privacy claim you can check",
+            body: "The PDF is made with react-pdf in your browser, not on a server. You don't have to take a promise on trust: the code that proves it is public.",
+            art: "open-source-privacy",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Try the hosted copy first",
+        // emerald-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "first",
+          type: "underline",
+          color: "rgb(16 185 129)",
+        },
+        lead: "Same code as your own would run. No account, nothing uploaded.",
+      },
+      feature: {
+        heading: "Open source vs closed invoicing tools",
+        lead: "Most invoicing tools are closed products with an export button. This is what changes when the code is public.",
+        art: "open-source-comparison",
+      },
+      video: {
+        heading: "Live PDF preview",
+        // emerald-200
+        headingMark: {
+          phrase: "Live PDF preview",
+          type: "highlight",
+          color: "rgb(167 243 208)",
+        },
+        lead: "The preview redrawing as the form is filled in, all in the browser.",
+      },
+      related: {
+        heading: "More you can do with it",
+        // emerald-500
+        headingMark: {
+          phrase: "More",
+          type: "underline",
+          color: "rgb(16 185 129)",
+        },
+        cards: OPEN_SOURCE_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about the open-source version",
+        // emerald-200
+        headingMark: {
+          phrase: "open-source",
+          type: "highlight",
+          color: "rgb(167 243 208)",
+        },
+        lead: "The license, self-hosting, and what it's built with.",
+      },
+      closing: {
+        heading: "Use it here, or run it yourself",
+        // emerald-200
+        headingMark: {
+          phrase: "yourself",
+          type: "highlight",
+          color: "rgb(167 243 208)",
+        },
+        lead: "Free and open source. No account.",
+      },
     },
-    sections: [
-      {
-        title: "What open source changes for an invoice tool",
-        showComparisonTable: true,
-        lead: "You can read the code that builds your PDF. That is a different kind of privacy claim from a page that tells you your data is safe.",
-        bullets: [
-          "The rendering code is in the repository, so you can check what ends up in the file",
-          "Fork it when the default layout is wrong for your market",
-          "Run your own copy when a hosted tool is not allowed where you work",
-          "If this project stops being maintained, your copy still builds",
-        ],
-      },
-      {
-        title: "Written to be read",
-        paragraphs: [
-          "The invoice schema is one Zod file, and every form field, PDF template and share link derives its types from it. Adding a field is a change in one place that the compiler then chases through everything downstream.",
-          "The templates are React components. Changing a column heading, a font weight or the order of the totals is an edit to JSX, not to a template language you have to learn first.",
-          "Both PDF templates render from the same invoice data, so a change you make to one has an obvious counterpart in the other.",
-        ],
-      },
-      {
-        title: "Host it yourself",
-        lead: "The copy at easyinvoicepdf.com and a copy on your own server run the same code.",
-        bullets: [
-          "Clone the repository and install the dependencies with pnpm",
-          "Deploy anywhere Next.js runs",
-          "Change the default template, the fonts or the wording for your own business",
-          "Keep it inside your own network when that is what your policy requires",
-        ],
-      },
-      {
-        title: "Create an invoice and download the PDF",
-        lead: "Four steps on the hosted copy, and the same four on yours.",
-        bullets: [
-          "Open the generator. An empty invoice is already loaded.",
-          "Fill in the seller and buyer blocks, then add your line items.",
-          "Watch the preview beside the form redraw with each change.",
-          "Press Download PDF, or send your client a share link instead.",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Open-source invoice software compared",
-      intro:
-        "Most invoicing tools are closed products with an export button. This compares what changes when the code is public.",
-      columnLabels: ["", "EasyInvoicePDF.com", "Closed invoicing tools"],
-      rows: [
-        {
-          feature: "Source code public",
-          thisTool: "✅ AGPL-3.0",
-          other: "❌ No",
-        },
-        { feature: "Host it yourself", thisTool: "✅ Yes", other: "❌ No" },
-        {
-          feature: "PDF built on your device",
-          thisTool: "✅ Yes",
-          other: "⚠️ Usually server-side",
-        },
-        {
-          feature: "Works without an account",
-          thisTool: "✅ Yes",
-          other: "❌ No",
-        },
-        {
-          feature: "Still works if the company folds",
-          thisTool: "✅ Your copy builds",
-          other: "❌ No",
-        },
-        { feature: "Price", thisTool: "✅ Free", other: "⚠️ Paid plans" },
-      ],
-    },
-    relatedSlugs: [
-      "invoice-generator-no-login",
-      "multi-language-invoice-generator",
-      "stripe-invoice-alternative",
-    ],
+    relatedSlugs: OPEN_SOURCE_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "Is it really open source?",
         answer:
-          "Yes. The source is public on GitHub under AGPL-3.0, and you can read it, fork it and adapt it within the terms of that license.",
+          "Yes. The source is public on GitHub under AGPL-3.0. You can read it, fork it and adapt it within that license.",
       },
       {
         question: "Can I use it commercially?",
         answer:
-          "Yes, as long as you comply with AGPL-3.0. That includes offering the corresponding source to anyone you make a modified version available to over a network.",
+          "Yes, within AGPL-3.0. If you offer a modified version over a network, you offer its source too.",
       },
       {
-        question: "Can I self-host it?",
+        question: "How do I self-host it?",
         answer:
-          "Yes. Clone the repository, install with pnpm, and deploy it anywhere Next.js runs. The hosted copy carries no feature that a self-hosted one lacks.",
+          "Clone the repository, install with pnpm, and deploy anywhere Next.js runs. The hosted copy has no feature a self-hosted one lacks.",
       },
       {
         question: "What is it built with?",
         answer:
-          "Next.js and TypeScript, with React Hook Form and Zod behind the invoice form, and react-pdf generating the document in the browser rather than on a server.",
-      },
-      {
-        question: "How do I create a free invoice?",
-        answer:
-          "Open the app, fill in the invoice fields, watch the PDF preview update as you type, then press Download PDF. There is no signup step on the hosted copy or on your own.",
-      },
-      {
-        question: "Can I create invoices without installing anything?",
-        answer:
-          "Yes. It is a web app, so a modern browser is all you need. Installing is only for people who want to run their own copy.",
+          "Next.js and TypeScript, React Hook Form and Zod for the form, and react-pdf making the document in your browser.",
       },
       {
         question: "Can I change the template?",
         answer:
-          "In the app you can adjust fields, tax labels, currency, language, dates and notes before generating the PDF. In a fork you can change the layout itself, since the templates are React components.",
+          "In the app you can change fields, tax labels, currency, language and notes. In a fork you can change the layout itself.",
       },
       {
         question: "Does it have ads?",
         answer:
-          "No. There are no ads, tracking pixels or third-party ad networks, on the hosted copy or in the source.",
+          "No. There are no ads or ad networks, on the hosted copy or in the source.",
       },
     ],
   },
@@ -1982,7 +2020,7 @@ export const SEO_LANDING_DEFINITIONS = {
         "invoice in german, german invoice, german invoice template, invoice deutsch, rechnung englisch, rechnung auf englisch, englische rechnung vorlage, rechnungsvorlage englisch, MwSt invoice, kleinunternehmer rechnung englisch",
     },
     hero: {
-      h1: "Create an Invoice in German (Rechnung)",
+      h1: "Create an invoice in German (Rechnung)",
       // amber-500, the gold of the German flag
       h1Mark: {
         phrase: "(Rechnung)",
@@ -1990,15 +2028,10 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(245 158 11)",
       },
       subheading:
-        "Invoice in German is Rechnung. Set the invoice language to German and every printed label changes with it: Verkäufer and Käufer, MwSt., the dates, and the total written out in German. Or keep it in English for a client abroad. Nothing to install, and no account to make.",
-      bullets: [
-        "German labels on every field of the PDF",
-        "MwSt. wording and the USt-IdNr label",
-        "Total in words: eintausendzweihundertvierunddreißig",
-        "Free and open source",
-      ],
-      ctaLabel: "Create a German Invoice",
+        "Invoice in German is Rechnung. Set the PDF language to German and every label follows, down to the total in words. Or keep it in English for a client abroad. No account to make.",
+      ctaLabel: "Create a German invoice",
       ctaHref: APP_HREF,
+      scene: "german-pdf",
       heroVideo: {
         embedUrl: VIDEO_MULTI_LANGUAGE_YOUTUBE_URL,
         title:
@@ -2009,159 +2042,127 @@ export const SEO_LANDING_DEFINITIONS = {
         thumbnailUrl: "https://i.ytimg.com/vi/ITMeKohyz3I/maxresdefault.jpg",
       },
     },
-    factsTable: {
-      heading: "German invoices at a glance",
-      rows: [
-        { label: "Invoice in German", value: "Rechnung" },
-        { label: "Rechnung in English", value: "Invoice" },
-        { label: "Invoice language", value: "German (Deutsch)" },
-        { label: "Tax wording", value: "MwSt., with MwSt.-Satz for the rate" },
-        { label: "Tax number label", value: "USt-IdNr, which you can rename" },
-        {
-          label: "Date on the invoice",
-          value:
-            "2025-12-17, 17.12.2025 with DD.MM.YYYY, or 17. Dezember 2025 on the Stripe-style template",
-        },
-        {
-          label: "Total in words",
-          value: "eintausendzweihundertvierunddreißig for 1234",
-        },
-        { label: "Account required", value: "No" },
+    story: {
+      secondaryCtaLabel: "See how it works",
+      proofPoints: [
+        "German labels on every field",
+        "MwSt. and USt-IdNr",
+        "Total in German words",
+        "No account",
       ],
+      steps: {
+        heading: "A Rechnung in four steps",
+        // amber-500
+        headingMark: {
+          phrase: "four steps",
+          type: "underline",
+          color: "rgb(245 158 11)",
+        },
+        lead: "Pick German once. The labels, the tax wording, the dates and the total follow.",
+        items: [
+          {
+            label: "German labels",
+            title: "Deutsch on every label",
+            body: "Set PDF language to German and the whole document is relabelled, not just the title. This is what it prints, with the English beside it.",
+            art: "german-glossary",
+          },
+          {
+            label: "MwSt. and dates",
+            title: "MwSt. and the date, the German way",
+            body: "The tax reads MwSt., with MwSt.-Satz for the rate, and amounts take a decimal comma. Pick DD.MM.YYYY for 17.12.2025, or use the Stripe-style template for 17. Dezember 2025.",
+            art: "german-tax-and-dates",
+          },
+          {
+            label: "Kleinunternehmer",
+            title: "No MwSt. under § 19 UStG",
+            body: "Set the rate to 0, switch the tax columns' In PDF toggles off and say why in the notes. Check the exact wording with your Steuerberater.",
+            art: "german-kleinunternehmer",
+          },
+          {
+            label: "Rechnung auf Englisch",
+            title: "The same invoice, in English",
+            body: "Billing a client outside Germany? Switch the language and download again. Line items, amounts and dates stay as you entered them; the labels, the number punctuation and the total in words change language.",
+            art: "german-english-toggle",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Your Rechnung is one dropdown away",
+        // amber-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "Rechnung",
+          type: "underline",
+          color: "rgb(245 158 11)",
+        },
+        lead: "Set the language to German, fill in the form, download. No account.",
+      },
+      feature: {
+        heading: "What a German invoice has to show",
+        lead: "German VAT law lists what an invoice must contain. The form has a field for each, labelled the way a German accountant expects.",
+        art: "german-invoice-checklist",
+      },
+      video: {
+        heading: "Switch the language",
+        lead: "Pick an invoice language and currency, and watch the PDF change with them.",
+      },
+      related: {
+        heading: "Invoicing beyond Germany",
+        cards: GERMAN_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about German invoices",
+        // amber-200
+        headingMark: {
+          phrase: "German invoices",
+          type: "highlight",
+          color: "rgb(253 230 138)",
+        },
+        lead: "The words, the tax and what the PDF is not.",
+      },
+      closing: {
+        heading: "Make your Rechnung now",
+        // amber-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(253 230 138)",
+        },
+        lead: "German or English. Free, open source, no account.",
+      },
     },
-    sections: [
-      {
-        title: "German invoice terms in English",
-        lead: "Invoice in German is Rechnung, and Rechnung in English is invoice. These are the labels the PDF prints, with their English equivalents:",
-        bullets: [
-          "Rechnung: Invoice, and Rechnungsnummer: Invoice number",
-          "Verkäufer and Käufer: Seller and Buyer",
-          "Ausstellungsdatum: Date of issue",
-          "Leistungsdatum and Leistungszeitraum: Date and period of service",
-          "Fälligkeitsdatum: Due date",
-          "MwSt.: VAT, and USt-IdNr: VAT ID",
-          "Nettobetrag and Bruttobetrag: Net amount and Gross amount",
-          "Zu zahlen and Restbetrag: To pay and Balance due",
-          "Betrag in Worten: Amount in words",
-        ],
-      },
-      {
-        title: "Rechnung auf Englisch: the same invoice in English",
-        lead: "Billing a client outside Germany? Keep the invoice language on English and nothing else changes.",
-        paragraphs: [
-          "Every label prints in English, the currency stays whatever you set, and the total is written out in English words. Switch the language back to German and download again for a German-speaking client. The line items, amounts and dates stay exactly as you entered them.",
-        ],
-      },
-      {
-        title: "What a German invoice has to show",
-        lead: "German VAT law lists what an invoice must contain. The form has a field for each, and the German labels name them the way a German accountant expects:",
-        bullets: [
-          "Your full name and address, and your client's",
-          "Your Steuernummer or USt-IdNr",
-          "The date of issue and a unique, sequential invoice number",
-          "What you supplied, and how much of it",
-          "The date or period of the service",
-          "The net amount, the tax rate and the tax amount, or a note on why no tax is charged",
-        ],
-        paragraphs: [
-          "Check the result with your Steuerberater. German B2B invoicing is also moving to structured e-invoices, such as XRechnung and ZUGFeRD, in stages; a PDF from this tool is not one.",
-        ],
-      },
-      {
-        title: "Kleinunternehmer: an invoice without MwSt.",
-        lead: "Under the small business rule in § 19 UStG, no VAT is charged, and the invoice says so.",
-        paragraphs: [
-          "Hide the tax columns, or set the rate to 0, and add a note in the notes field that refers to § 19 UStG, for example: Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Check the exact wording with your Steuerberater.",
-        ],
-      },
-      {
-        title: "Dates and amounts the German way",
-        showComparisonTable: true,
-        lead: "German writes the day with a full stop after it, and the decimal with a comma.",
-        paragraphs: [
-          "On the Stripe-style template the date reads 17. Dezember 2025. On the default template, pick DD.MM.YYYY from the date format dropdown for 17.12.2025. Amounts follow German punctuation, so 1.234,56.",
-        ],
-      },
-      {
-        title: "Create a German invoice",
-        lead: "Four steps, and nothing to download:",
-        bullets: [
-          "Open the generator and set PDF language to German",
-          "Set the currency, EUR for most German clients",
-          "Fill in your details and line items, watching the preview update",
-          "Download the PDF, or send your client a link to it",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "German support compared",
-      intro:
-        "Many invoice tools translate their own interface and leave the document in English. This compares what reaches your client.",
-      columnLabels: [
-        "On the PDF",
-        "EasyInvoicePDF.com",
-        "Typical invoice tool",
-      ],
-      rows: [
-        {
-          feature: "German labels",
-          thisTool: "✅ Every field",
-          other: "⚠️ Often partial",
-        },
-        {
-          feature: "MwSt. wording",
-          thisTool: "✅ Automatic",
-          other: "⚠️ Manual",
-        },
-        {
-          feature: "Total in German words",
-          thisTool: "✅ Yes",
-          other: "❌ Rarely",
-        },
-        {
-          feature: "Date with ordinal point",
-          thisTool: "✅ 17. Dezember",
-          other: "⚠️ Often dropped",
-        },
-        { feature: "Account required", thisTool: "❌ No", other: "✅ Usually" },
-        { feature: "Price", thisTool: "✅ Free", other: "⚠️ Paid plans" },
-      ],
-    },
-    relatedSlugs: [
-      "spanish-invoice-generator",
-      "multi-language-invoice-generator",
-      "freelance-invoice-template",
-    ],
+    relatedSlugs: GERMAN_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "What is invoice in German?",
         answer:
-          "Rechnung. With German selected, the PDF is titled Rechnung and the number is labelled Rechnungsnummer.",
+          "Rechnung. With German selected, the PDF is titled Rechnung and the number reads Rechnungsnummer.",
       },
       {
         question: "What is Rechnung in English?",
         answer:
-          "Invoice. To write a Rechnung auf Englisch, keep the invoice language on English; every label prints in English and the total is written out in English words.",
+          "Invoice. For a Rechnung auf Englisch, keep the language on English and every label and the total in words print in English.",
       },
       {
-        question: "Does the invoice say MwSt. or USt.?",
+        question: "Does it say MwSt. or USt.?",
         answer:
-          "MwSt. on the line items, and MwSt.-Satz for the rate in the summary. You can replace the label with USt. or any other wording, and it is used everywhere the tax appears.",
+          "MwSt., with MwSt.-Satz for the rate. Rename it to USt. or anything else and it changes everywhere.",
       },
       {
         question: "Can I write a Kleinunternehmer invoice?",
         answer:
-          "Yes. Hide the tax columns or set the rate to 0, and add the § 19 UStG note in the notes field. Check the exact wording with your Steuerberater.",
+          "Yes. Set the rate to 0, hide the tax columns with their In PDF switches and add the § 19 UStG note. Check the wording with your Steuerberater.",
       },
       {
         question: "Is this an XRechnung or ZUGFeRD e-invoice?",
         answer:
-          "No. It produces a PDF. If your client or the law requires a structured e-invoice, you need a tool that issues one.",
+          "No, it makes a PDF. If a structured e-invoice is required, you need a tool that issues one.",
       },
       {
         question: "Do I need an account?",
         answer:
-          "No. There is no signup and no email step. The PDF is built in your browser, so the invoice data never reaches a server.",
+          "No. The PDF is built in your browser, so the invoice never reaches a server.",
       },
     ],
   },
