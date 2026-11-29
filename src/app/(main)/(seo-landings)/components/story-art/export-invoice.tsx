@@ -207,7 +207,8 @@ function ExportGstinSacArt() {
           <MockField label="Number" value={GSTIN_PLACEHOLDER} />
         </div>
         <div className="my-0.5 h-px bg-gray-200" />
-        <MockField label="Name" value={SERVICE_NAME} />
+        {/* the app's item name is a textarea, so a long name wraps rather than clips */}
+        <MockTextarea label="Name" lines={[SERVICE_NAME]} />
         <MockSubheading title="Tax settings" />
         <div className="grid grid-cols-2 gap-2">
           <MockField label="Label" value="IGST" />
