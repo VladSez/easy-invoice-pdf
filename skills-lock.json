@@ -1,6 +1,18 @@
 {
   "version": 1,
   "skills": {
+    "ai-prompt-research": {
+      "source": "every-app/open-seo",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/ai-prompt-research/SKILL.md",
+      "computedHash": "04486830a22e0d1736d1883af5d9d9ab8b04ac306f904f826ca0ade6253f7e62"
+    },
+    "ai-visibility-audit": {
+      "source": "every-app/open-seo",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/ai-visibility-audit/SKILL.md",
+      "computedHash": "1e765da9eefe0a42ccb57576bd6cc9e219c71f7a662827c25e0486c9ce804b7f"
+    },
     "better-ui": {
       "source": "jakubkrehel/skills",
       "sourceType": "github",
@@ -22,13 +34,13 @@
       "source": "every-app/open-seo",
       "sourceType": "github",
       "skillPath": ".agents/skills/competitive-landscape/SKILL.md",
-      "computedHash": "8c98a19868c913450d222ea3261cd17ffb15f85a9f0e68aee2b885b7e8540511"
+      "computedHash": "1a712f94ad6b5c891b493f29167d0f5a40acf4ceba406ba4ef648ff766ae9cb3"
     },
     "competitor-analysis": {
       "source": "every-app/open-seo",
       "sourceType": "github",
       "skillPath": ".agents/skills/competitor-analysis/SKILL.md",
-      "computedHash": "9645a4829de2bedaa2b91418ddd877eab8ea1d2e9da9683c660d47d033428244"
+      "computedHash": "323f1bbf2daca295c74aa5386b138780475a93e37dc22d98fd4167f5f00fd070"
     },
     "emil-design-eng": {
       "source": "emilkowalski/skills",
@@ -45,19 +57,25 @@
       "source": "every-app/open-seo",
       "sourceType": "github",
       "skillPath": ".agents/skills/keyword-clustering/SKILL.md",
-      "computedHash": "968f0a36800e42d2a931f6877955209d1335687bdd55a14c4be2a825b1399951"
+      "computedHash": "6ef5d95ea7df2ecda46392a56e848f55012d79c6df375d82c2fd7454af7b9ba9"
     },
     "keyword-research": {
       "source": "every-app/open-seo",
       "sourceType": "github",
       "skillPath": ".agents/skills/keyword-research/SKILL.md",
-      "computedHash": "bbb7aeabe35c3a6f5925ee838c2d27e3d00c763bfb2f70ade3b5be32bb5d98c9"
+      "computedHash": "671a0b7926d23342f7287a3dbd793f8db4335a77a78f03d408052723641b8fb9"
     },
     "link-prospecting": {
       "source": "every-app/open-seo",
       "sourceType": "github",
       "skillPath": ".agents/skills/link-prospecting/SKILL.md",
-      "computedHash": "73adb5a6df599aae5611e48c12468114e2ca63a2d466f27936aa2ccaed2abf2a"
+      "computedHash": "f6bf96b92b968fba2bf4ddbcc03832a6a9d8062005680bebbf27422162b0c7a0"
+    },
+    "local-seo": {
+      "source": "every-app/open-seo",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/local-seo/SKILL.md",
+      "computedHash": "e21cefac73c0e1f263aa6ee5c0486ed1587801668b27f486a1ad1a7b8650323b"
     },
     "maintain-greptile-rules": {
       "source": "every-app/open-seo",
@@ -98,13 +116,19 @@
       "source": "every-app/open-seo",
       "sourceType": "github",
       "skillPath": ".agents/skills/seo-coach/SKILL.md",
-      "computedHash": "aa5e8fa77971f6f08905b923f217555fd60a583c3f6fb274c389106b12f2fae7"
+      "computedHash": "c08db5fd4966c02c29c61a0571ccd4871a5499c414af754997b44dd4add5ff56"
     },
     "seo-project-setup": {
       "source": "every-app/open-seo",
       "sourceType": "github",
       "skillPath": ".agents/skills/seo-project-setup/SKILL.md",
-      "computedHash": "5872bc785e0ab88674a5787f70da513ecf487b6778acbbf99c35f6a8ff59fc99"
+      "computedHash": "1d89897c5e7359cd639ad1c291def935cfa4bcf3177fc885e7cee1ac9254edcd"
+    },
+    "seo-report": {
+      "source": "every-app/open-seo",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/seo-report/SKILL.md",
+      "computedHash": "d3bf29ae82805c787a323730be2153951715ba6b640d5c7dc4ea698632f788f7"
     },
     "typescript-advanced-types": {
       "source": "wshobson/agents",

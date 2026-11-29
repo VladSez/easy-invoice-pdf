@@ -104,11 +104,12 @@ test.describe("SEO landing sticky CTA", () => {
   test("sticky CTA stays up once the hero CTA is behind you", async ({
     page,
   }) => {
-    await page.goto("/invoice-template-pdf");
+    // an article landing: the story layout has no inline CTA for the last check below
+    await page.goto("/stripe-invoice-alternative");
 
     const stickyRoot = page.getByTestId("seo-sticky-cta-root");
     const heroCta = page.getByRole("link", {
-      name: "Fill In and Download a PDF",
+      name: "Create a Stripe-Style Invoice",
       exact: true,
     });
 

@@ -24,6 +24,7 @@ import {
   type SeoSection,
 } from "../seo-landing-definitions";
 import { SEO_FOOTER_SOLUTION_LINKS } from "../seo-landing-footer-links";
+import { SeoHeroDownloads } from "./seo-hero-downloads";
 import { SeoLandingJsonLd } from "./seo-landing-json-ld";
 
 interface SeoLandingShellProps {
@@ -109,36 +110,11 @@ export function SeoLandingShell({ definition }: SeoLandingShellProps) {
                 </Button>
               </div>
               {definition.hero.downloads ? (
-                <p
-                  className="mt-4 text-pretty text-base text-slate-600"
-                  data-testid="seo-landing-hero-downloads"
-                >
-                  {definition.hero.downloads.label}{" "}
-                  {definition.hero.downloads.files.map((file, index) => {
-                    return (
-                      <span key={file.href}>
-                        {index > 0 ? " · " : null}
-                        {/* a plain anchor: a route handler, not a page, and `download`
-                            saves the file instead of opening it */}
-                        <TrackClick
-                          event="seo_landing_file_downloaded"
-                          data={{
-                            slug: definition.slug,
-                            file: file.href.split("/").at(-1) ?? file.href,
-                          }}
-                        >
-                          <a
-                            href={file.href}
-                            download
-                            className="font-medium text-slate-900 underline underline-offset-4 hover:text-slate-600"
-                          >
-                            {file.label}
-                          </a>
-                        </TrackClick>
-                      </span>
-                    );
-                  })}
-                </p>
+                <SeoHeroDownloads
+                  downloads={definition.hero.downloads}
+                  slug={definition.slug}
+                  className="mt-4 text-base text-slate-600"
+                />
               ) : null}
               {definition.hero.heroVideo ? (
                 <div className="mt-8 aspect-video overflow-hidden rounded-lg bg-slate-100/80 shadow-sm">

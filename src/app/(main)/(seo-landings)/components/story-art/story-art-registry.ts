@@ -1,8 +1,12 @@
+import { CONTRACTOR_STORY_ART } from "./contractor";
 import { EXPORT_INVOICE_STORY_ART } from "./export-invoice";
+import { FREELANCE_STORY_ART } from "./freelance";
 import { GERMAN_STORY_ART } from "./german";
+import { INVOICE_TEMPLATE_PDF_STORY_ART } from "./invoice-template-pdf";
 import { MULTI_LANGUAGE_STORY_ART } from "./multi-language";
 import { NO_LOGIN_STORY_ART } from "./no-login";
 import { OPEN_SOURCE_STORY_ART } from "./open-source";
+import { PROFORMA_STORY_ART } from "./proforma";
 
 /**
  * Every story landing's art module. A new story landing adds its module here once;
@@ -14,6 +18,10 @@ export const STORY_ART_MODULES = [
   EXPORT_INVOICE_STORY_ART,
   MULTI_LANGUAGE_STORY_ART,
   GERMAN_STORY_ART,
+  INVOICE_TEMPLATE_PDF_STORY_ART,
+  CONTRACTOR_STORY_ART,
+  FREELANCE_STORY_ART,
+  PROFORMA_STORY_ART,
 ] as const;
 
 export const STORY_STEP_ART = {
@@ -22,6 +30,10 @@ export const STORY_STEP_ART = {
   ...EXPORT_INVOICE_STORY_ART.steps,
   ...MULTI_LANGUAGE_STORY_ART.steps,
   ...GERMAN_STORY_ART.steps,
+  ...INVOICE_TEMPLATE_PDF_STORY_ART.steps,
+  ...CONTRACTOR_STORY_ART.steps,
+  ...FREELANCE_STORY_ART.steps,
+  ...PROFORMA_STORY_ART.steps,
 } as const;
 
 export const STORY_HERO_SCENES = {
@@ -30,6 +42,10 @@ export const STORY_HERO_SCENES = {
   ...EXPORT_INVOICE_STORY_ART.heroScenes,
   ...MULTI_LANGUAGE_STORY_ART.heroScenes,
   ...GERMAN_STORY_ART.heroScenes,
+  ...INVOICE_TEMPLATE_PDF_STORY_ART.heroScenes,
+  ...CONTRACTOR_STORY_ART.heroScenes,
+  ...FREELANCE_STORY_ART.heroScenes,
+  ...PROFORMA_STORY_ART.heroScenes,
 } as const;
 
 export const STORY_FEATURE_ART = {
@@ -38,6 +54,10 @@ export const STORY_FEATURE_ART = {
   ...EXPORT_INVOICE_STORY_ART.features,
   ...MULTI_LANGUAGE_STORY_ART.features,
   ...GERMAN_STORY_ART.features,
+  ...INVOICE_TEMPLATE_PDF_STORY_ART.features,
+  ...CONTRACTOR_STORY_ART.features,
+  ...FREELANCE_STORY_ART.features,
+  ...PROFORMA_STORY_ART.features,
 } as const;
 
 /** The drawing beside a step, named in a story landing's definition. */
