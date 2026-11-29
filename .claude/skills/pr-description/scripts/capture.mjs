@@ -218,9 +218,16 @@ async function hover(selector) {
   await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
 }
 
-async function screenshot({ screenshot: name, selector, pad = 16 }) {
+async function screenshot({
+  screenshot: name,
+  selector,
+  pad = 16,
+  fullPage = false,
+}) {
   let clip;
-  if (selector) {
+  if (fullPage) {
+    clip = await fullPageClip();
+  } else if (selector) {
     const rect = await evaluate(
       `(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height } })()`,
     );
@@ -237,10 +244,30 @@ async function screenshot({ screenshot: name, selector, pad = 16 }) {
   const { data } = await page.send("Page.captureScreenshot", {
     format: "png",
     clip,
+    captureBeyondViewport: fullPage,
   });
   const file = path.join(out, name);
   await writeFile(file, Buffer.from(data, "base64"));
   written.push(file);
+}
+
+// The whole scrollable page. It is scrolled to the bottom a viewport at a time first, so lazy
+// images, scroll-in animations and in-view effects have all run, then back to the top, which is
+// where fixed and sticky elements are drawn in the shot.
+async function fullPageClip() {
+  const viewportHeight = await evaluate("window.innerHeight");
+  let y = 0;
+  while (y < (await evaluate("document.documentElement.scrollHeight"))) {
+    y += viewportHeight;
+    await evaluate(`window.scrollTo(0, ${y})`);
+    await sleep(250);
+  }
+  await evaluate("window.scrollTo(0, 0)");
+  await sleep(500);
+  const size = await evaluate(
+    "({ width: document.documentElement.clientWidth, height: document.documentElement.scrollHeight })",
+  );
+  return { x: 0, y: 0, width: size.width, height: size.height, scale };
 }
 
 // Screencast frames arrive only when the page repaints, so each frame is held until the next one's

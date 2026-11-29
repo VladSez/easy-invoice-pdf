@@ -1,6 +1,6 @@
 ---
 name: pr-description
-description: Open or update a pull request for EasyInvoicePDF with a title and description in the house style. That means a summary up top, a clickable table of contents, benefit-grouped sections a reader can scan, before/after screenshots and an MP4 + GIF of the change captured from headless Chrome, a mermaid diagram, a risk read and a technical overview. Media is uploaded with gh --attach and then deleted locally. Use this whenever the user says "open a PR", "create a PR", "make a pull request", "write the PR description", "draft the PR", "describe this PR", "PR title", "pr body", "update the PR description", "ship this as a PR", or asks what a PR for this branch should look like, even if they don't mention screenshots.
+description: Open or update a pull request for EasyInvoicePDF with a title and description in the house style. That means a summary up top, a clickable table of contents, benefit-grouped sections a reader can scan, before/after screenshots captured from headless Chrome (plus an MP4 + GIF when the change is in the editor or core logic), a mermaid diagram, a risk read and a technical overview. Media is uploaded with gh --attach and then deleted locally. Use this whenever the user says "open a PR", "create a PR", "make a pull request", "write the PR description", "draft the PR", "describe this PR", "PR title", "pr body", "update the PR description", "ship this as a PR", or asks what a PR for this branch should look like, even if they don't mention screenshots.
 user-invocable: true
 ---
 
@@ -31,7 +31,7 @@ EasyInvoicePDF is a Next.js app that renders the invoice PDF in the browser. Mos
    - A change to what `/`, `/stripe-template` or `/[locale]/about` shows has had the `update-screen-atlas` skill run.
    - Uncommitted work is either committed or deliberately left out; ask if unclear. Follow `CLAUDE.md`'s working agreements: stage only the files the change touched (never `git add -A`), write a Conventional Commit message, and let the pre-commit hook run (never `--no-verify`). Leave staging you didn't cause alone.
    - Agent tooling under `.claude/` (skills, `launch.json`) is not part of an app change. Point it out if it's in the diff, and suggest its own PR or its own 🛠️ section.
-3. **Capture media.** Follow [Capturing media](#capturing-media): before/after PNGs, plus one MP4 + GIF for anything that moves.
+3. **Capture media.** Follow [Capturing media](#capturing-media): before/after PNGs always, and one MP4 + GIF only when [a video earns its place](#when-a-video-earns-its-place).
 4. **Write the title and body.** Follow [Title](#title) and [What every body carries](#what-every-body-carries). Write the body to `<media dir>/body.md`, next to the media. gh resolves relative image paths from the body file's folder.
 5. **Show the user before pushing.** Give them the title, the body path and the media list. Pushing and opening a PR are visible to others, so get a yes first, unless the user has already said to open it.
    - Also tell them anything the captures revealed that the PR didn't intend, such as a wrapped label, an overlap, a console error or a PDF line that moved. Say it in your message, not only under Risks, so they can fix it first.
@@ -126,6 +126,7 @@ If you're over, cut in this order: a fact that appears twice, then sub-bullets, 
 - Include at least one PNG of the screen after the change.
 - Add a before/after pair when the change replaces something, laid out as a two-column table so they sit side by side.
 - Crop to the part that changed. A change to the buyer section shows that section, not the whole editor; a PDF change shows the PDF preview, not the form.
+- A new page or a page redesign changed the whole page, so its before/after pair is two full-page shots (`"fullPage": true`), top to bottom, footer included. A shot of the hero alone hides every section below it.
 - Keep crops under about 4:1. For a full-width bar, crop an inner element or take that shot at a narrower viewport. A 5000×200 strip renders as a sliver on GitHub.
 - Keep alt text to about ten words that say what the picture shows.
 - The MP4, if there is one, goes here too. Video is covered under [Capturing media](#capturing-media).
@@ -251,7 +252,7 @@ The selectors above are placeholders: read the components for the real ones, or 
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wait       | `wait` (ms), or `waitFor` (a JS expression) with an optional `timeout` (default 5000)                                                                         |
 | Interact   | `click` (a CSS selector), `hover` (a CSS selector, for hover styles), `key` (`Space`, `Enter`, `Escape`, `Tab`, arrows…) with `hold` (ms), or `eval` (any JS) |
-| Screenshot | `screenshot` (a file name); add `selector` and `pad` to crop                                                                                                  |
+| Screenshot | `screenshot` (a file name); add `selector` and `pad` to crop, or `fullPage: true` for the whole scrollable page                                               |
 | Record     | `record` (a base name) with nested `steps`; writes `<name>.mp4` and `<name>.gif`                                                                              |
 
 **Scenario notes:**
@@ -262,11 +263,22 @@ The selectors above are placeholders: read the components for the real ones, or 
 - **Edits are debounced.** A form change reaches the PDF after `DEBOUNCE_TIMEOUT` (500ms) plus a re-render, so wait about 1500ms after typing before shooting the preview.
 - **The Stripe template** lives at `/stripe-template` (or `template: "stripe"` in the seeded data). A change to one PDF template usually needs a shot of the other.
 - The viewport is set once per scenario, so a phone shot needs its own scenario file with `"viewport": [375, 812]`, which also switches on mobile emulation. Add one whenever layout changed. On a phone the PDF is in its own tab of the mobile dock.
+- **Full-page shots** scroll the page to the bottom first, so lazy and scroll-in content has loaded, then shoot the whole height. Give that scenario `"scale": 1`: a 6000px-tall page at 2x makes a PNG near GitHub's 10 MB limit. Shoot the phone width full-page too, in its own scenario.
 - For a PDF change, a close crop of the preview usually beats a full-page shot. If the preview is too small to read, render the downloaded PDF the way `e2e/utils/render-pdf-on-canvas.ts` does and crop that instead.
 - Keep clips to 3–6 seconds of the one action that matters. The script prints each file's size and warns over GitHub's 10 MB limit. If you get the warning, shorten the clip, or lower `gifWidth` and `gifFps` on the record step (defaults 720 and 12).
 - `--recorder native` records a steady 60 fps, but only at 1x. Keep the default recorder here, where sharp text matters more than smooth motion; reach for native only for an animation-heavy change. If Chrome lacks the recording call, the script warns and uses the default recorder.
 
 **Look at every image before using it.** Open the PNGs, and pull a few frames from each MP4 into `$MEDIA/checks/`, for example `ffmpeg -ss 1 -i "$MEDIA/clip.mp4" -frames:v 1 "$MEDIA/checks/clip-1s.png"`. A screenshot of the wrong state is worse than none. Anything odd you spot is a finding for the user (step 5).
+
+### When a video earns its place
+
+Record a clip only for a change in the **editor or the core invoice logic**, where the point is an interaction or a result that follows from one:
+
+- the invoice form or a dialog in it: a new field, a flow, validation, saved sellers or buyers;
+- the live PDF preview reacting to an edit, totals and tax, or a template switch;
+- downloading, the share link, or hydrating an invoice from `?data=`.
+
+Everything else gets before/after screenshots and no clip: landing and marketing pages, copy, the about and changelog pages, layout and styling, a static change to the PDF's look, docs, tooling and refactors. A scroll through a static page shows nothing the screenshots don't. When unsure, ask whether a still frame would leave the reviewer guessing what happens; if not, skip the video.
 
 **Where video goes:**
 
