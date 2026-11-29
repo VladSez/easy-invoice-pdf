@@ -337,7 +337,8 @@ function PdfSellerBlock({ withBankDetails }: PdfSellerBlockProps) {
         Priya Sharma Software
       </div>
       <div className="font-semibold">Pune, Maharashtra, India</div>
-      <div className="truncate">
+      {/* wraps rather than cuts off, so the placeholder reads whole on a 375px phone */}
+      <div className="break-words">
         GSTIN: <b>{GSTIN_PLACEHOLDER}</b>
       </div>
       {withBankDetails ? (
