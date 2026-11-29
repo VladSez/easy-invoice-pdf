@@ -434,7 +434,7 @@ const AMOUNT_IN_WORDS = `${AMOUNT_WORDS} USD ${AMOUNT_FRACTION}`;
 const LUT_HIGHLIGHT = "#ffedd5";
 
 /** After the drawing has risen into place. */
-const LUT_HIGHLIGHT_DELAY_MS = 500;
+const LUT_HIGHLIGHT_DELAY_MS = 250;
 
 const LUT_DECLARATION =
   "Supply meant for export under Letter of Undertaking without payment of integrated tax";

@@ -161,8 +161,8 @@ const NBSP = String.fromCodePoint(0x00_a0);
 /** One run: the three fields typed in about four and a half seconds, then held to read. */
 const LOOP_MS = 9000;
 
-/** After the scene comes into view, so the first character is seen landing. */
-const FIRST_START_MS = 600;
+/** A beat after the scene comes into view, so the first character is seen landing. */
+const FIRST_START_MS = 200;
 
 const MS_PER_CHAR = 55;
 

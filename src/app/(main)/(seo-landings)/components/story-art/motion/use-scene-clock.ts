@@ -20,7 +20,7 @@ interface UseSceneClockOptions {
 /**
  * The time into a drawn scene's animation, for scenes that act out a step of the app.
  *
- * The clock runs only while at least a third of the scene is on screen, the tab is in
+ * The clock runs only while at least a fifth of the scene is on screen, the tab is in
  * front and nothing holds it, so a loop nobody can see costs nothing. With Reduced Motion
  * on it never runs and reports `durationMs` (a one-off scene's finished frame), and
  * `isReducedMotion` lets a looping scene pick its own still frame.
@@ -32,7 +32,8 @@ export function useSceneClock({
 }: UseSceneClockOptions) {
   const isReducedMotion = usePrefersReducedMotion();
 
-  const { ref, inView } = useInView({ threshold: 0.33 });
+  // a fifth is enough to count as seen; waiting for more makes the start feel late
+  const { ref, inView } = useInView({ threshold: 0.2 });
 
   const isTabVisible = useIsTabVisible();
 

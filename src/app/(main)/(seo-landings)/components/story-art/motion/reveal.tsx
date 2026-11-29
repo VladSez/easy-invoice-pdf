@@ -1,8 +1,7 @@
 "use client";
 
-import { useInView } from "react-intersection-observer";
+import { useLayoutEffect, useRef } from "react";
 
-import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 interface RevealProps {
@@ -15,12 +14,18 @@ interface RevealProps {
 }
 
 /**
- * Fades and lifts its children in the first time they scroll into view.
+ * Fades and lifts its children in the moment they scroll into view.
  *
- * It names itself `group/reveal` and says `data-reveal="pending"` until then, so a
- * drawing inside can hold a detail back until the block arrives (the focus ring of the
- * field a step is about, in `MockField`). Reduced Motion shows it in place at once, and
- * so does a page without JavaScript, through the `<noscript>` rule in the story landing.
+ * The server renders the block visible, so nothing waits on JavaScript: a page that is
+ * slow to hydrate, or has no JavaScript, simply shows it. Just before the first paint
+ * after hydration, a block still below the screen is set to `data-reveal="pending"`
+ * (hidden), and it flips back as soon as any of it enters the viewport. A block already
+ * on screen, or scrolled past, is left alone, so it never blinks out and back in.
+ *
+ * The attribute is set on the element directly rather than through state, so revealing
+ * re-renders nothing. It names itself `group/reveal`, so a drawing inside can hold a
+ * detail back until the block arrives (the focus ring of the field a step is about, in
+ * `MockField`). Reduced Motion leaves every block as the server drew it.
  */
 export function Reveal({
   children,
@@ -28,22 +33,53 @@ export function Reveal({
   variant,
   className,
 }: RevealProps) {
-  const { ref, inView } = useInView({ threshold: 0.3, triggerOnce: true });
+  const ref = useRef<HTMLDivElement>(null);
 
-  // decided here rather than with `motion-reduce:` classes, which lose to the
-  // `data-[reveal=pending]:` ones on specificity and would leave the block hidden
-  const isReducedMotion = usePrefersReducedMotion();
+  useLayoutEffect(() => {
+    const element = ref.current;
+
+    if (
+      !element ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      element.getBoundingClientRect().top < window.innerHeight
+    ) {
+      return;
+    }
+
+    element.dataset.reveal = "pending";
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const isOnScreen = entries.some((entry) => {
+          return entry.isIntersecting;
+        });
+
+        if (isOnScreen) {
+          element.dataset.reveal = "shown";
+
+          observer.disconnect();
+        }
+      },
+      // the first pixel is enough: waiting for more of a tall drawing reads as lag
+      { threshold: 0 },
+    );
+
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   return (
     <div
       ref={ref}
-      data-reveal={inView || isReducedMotion ? "shown" : "pending"}
       style={{ transitionDelay: `${delayMs}ms` }}
       className={cn(
         "group/reveal transition-[opacity,transform] ease-out-strong data-[reveal=pending]:opacity-0 motion-reduce:transition-none",
         variant === "text"
-          ? "duration-300 data-[reveal=pending]:translate-y-4"
-          : "duration-500 data-[reveal=pending]:translate-y-6 data-[reveal=pending]:scale-[0.98]",
+          ? "duration-[250ms] data-[reveal=pending]:translate-y-3"
+          : "duration-[350ms] data-[reveal=pending]:translate-y-4 data-[reveal=pending]:scale-[0.98]",
         className,
       )}
     >

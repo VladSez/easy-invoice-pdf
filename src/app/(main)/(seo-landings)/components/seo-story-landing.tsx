@@ -65,12 +65,6 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
         slug={definition.slug}
       />
       <SeoLandingJsonLd definition={definition} />
-      {/* without JavaScript nothing would ever reveal the steps, so show them as they are */}
-      <noscript>
-        <style>
-          {"[data-reveal]{opacity:1!important;transform:none!important}"}
-        </style>
-      </noscript>
 
       <div className="flex min-h-screen flex-col bg-white text-neutral-900">
         <Header />
@@ -522,7 +516,7 @@ const CTA_MARK_DELAY_MS =
   H1_MARK_DELAY_MS + MARK_STYLES.circle.animationDuration;
 
 /** How long a step's drawing waits after its text starts to rise. */
-const ART_REVEAL_DELAY_MS = 120;
+const ART_REVEAL_DELAY_MS = 80;
 
 /** The steps' anchor, which the hero's second button scrolls to. */
 const STEPS_ID = "how-it-works";

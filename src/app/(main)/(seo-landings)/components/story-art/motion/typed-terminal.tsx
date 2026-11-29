@@ -128,7 +128,7 @@ export interface TerminalLine {
   segments: readonly { text: string; className?: string }[];
 }
 
-const FIRST_START_MS = 400;
+const FIRST_START_MS = 150;
 
 const MS_PER_CHAR = 28;
 

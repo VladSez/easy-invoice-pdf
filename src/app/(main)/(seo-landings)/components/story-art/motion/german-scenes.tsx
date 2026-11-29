@@ -292,6 +292,6 @@ function PdfSlot({ children, isPicked }: PdfSlotProps) {
 const SECTION_19_NOTE = "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.";
 
 /** After the drawing has landed, so the column is seen leaving. */
-const RATE_HIDDEN_AT_MS = 900;
+const RATE_HIDDEN_AT_MS = 500;
 
-const NOTE_SHOWN_AT_MS = 1700;
+const NOTE_SHOWN_AT_MS = 1200;

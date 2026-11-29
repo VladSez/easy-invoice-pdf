@@ -112,6 +112,6 @@ type DiffPhase = "before" | "struck" | "applied";
 const DiffPhaseContext = createContext<DiffPhase | null>(null);
 
 /** After the drawing has landed, so the strike is seen happening. */
-const STRUCK_AT_MS = 900;
+const STRUCK_AT_MS = 500;
 
-const APPLIED_AT_MS = 1400;
+const APPLIED_AT_MS = 900;
