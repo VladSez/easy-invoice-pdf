@@ -25,6 +25,7 @@ import { GITHUB_URL } from "@/config";
 import { githubStarCountFormatter } from "@/utils/number-formatter";
 
 import type { SeoStoryLandingDefinition } from "../seo-landing-definitions";
+import { SeoHeroDownloads } from "./seo-hero-downloads";
 import { SeoLandingJsonLd } from "./seo-landing-json-ld";
 
 interface SeoStoryLandingProps {
@@ -107,6 +108,13 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
                 <a href={`#${STEPS_ID}`}>{story.secondaryCtaLabel}</a>
               </Button>
             </div>
+            {hero.downloads ? (
+              <SeoHeroDownloads
+                downloads={hero.downloads}
+                slug={definition.slug}
+                className="mt-5 text-sm text-neutral-600"
+              />
+            ) : null}
           </section>
 
           <section className={`${WRAP} pt-10 md:pt-14`}>

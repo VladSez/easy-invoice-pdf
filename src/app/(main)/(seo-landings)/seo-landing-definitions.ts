@@ -13,6 +13,7 @@ import type {
   SeoStoryHeroScene,
   SeoStoryStepArt,
 } from "./components/story-art/story-art-registry";
+import { BLANK_INVOICE_PDF_HREFS } from "./invoice-template-pdf/blank-invoice-pdf-hrefs";
 
 export const SEO_LANDING_SLUGS = [
   "invoice-generator-no-login",
@@ -135,16 +136,19 @@ type SeoArticleLandingHero = {
   bullets: string[];
   ctaLabel: string;
   ctaHref: string;
-  /**
-   * Files to download straight from the hero, under the CTA. For queries where the
-   * searcher wants a file rather than a tool ("invoice template pdf").
-   */
-  downloads?: {
-    /** Lead-in before the links, e.g. "Prefer a blank PDF?" */
-    label: string;
-    files: { label: string; href: string }[];
-  };
+  /** Files to download straight from the hero, under the CTA. */
+  downloads?: SeoLandingHeroDownloads;
 } & SeoLandingHeroMedia;
+
+/**
+ * Files to download straight from a hero, under the CTA. For queries where the searcher
+ * wants a file rather than a tool ("invoice template pdf").
+ */
+export interface SeoLandingHeroDownloads {
+  /** Lead-in before the links, e.g. "Prefer a blank PDF?" */
+  label: string;
+  files: { label: string; href: string }[];
+}
 
 /**
  * The story layout's hero. Its art is a drawn scene of the app rather than an image,
@@ -163,6 +167,8 @@ interface SeoStoryLandingHero {
    * `components/story-art/`.
    */
   scene?: SeoStoryHeroScene;
+  /** Files to download under the CTAs, as on the article layout. */
+  downloads?: SeoLandingHeroDownloads;
   /** A hand-drawn frame around the hero's CTA button, drawn after `h1Mark`. */
   ctaMark?: {
     type: Extract<RoughAnnotationType, "box" | "circle">;
@@ -314,23 +320,8 @@ const STRIPE_TEMPLATE_HERO_IMAGE = {
   height: 1536,
 } as const satisfies SeoLandingHeroImage;
 
-const FREELANCE_HERO_IMAGE = {
-  src: `${STATIC_ASSETS_URL}/seo-content/def-tmp-v2-new.png`,
-  width: 2400,
-  height: 1350,
-} as const satisfies SeoLandingHeroImage;
-
 /** The invoice app, opened on the visitor's last used template (default for new visitors). */
 const APP_HREF = "/";
-
-/**
- * The blank, fillable invoice PDFs, rendered at build time by the route handlers under
- * `invoice-template-pdf/`.
- */
-const BLANK_INVOICE_PDF_HREFS = {
-  a4: "/invoice-template-pdf/blank-invoice-template-a4.pdf",
-  letter: "/invoice-template-pdf/blank-invoice-template-letter.pdf",
-} as const;
 
 /**
  * The related landings on `/invoice-generator-no-login`, as cards. Its `relatedSlugs`
@@ -447,6 +438,94 @@ const MULTI_LANGUAGE_RELATED_CARDS = [
     eyebrow: "Swedish",
     title: "Faktura in Swedish",
     description: "Moms and SEK, with the total as one word.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on each template landing, as cards. Each landing's
+ * `relatedSlugs` is read off its list, so the two cannot disagree.
+ */
+const INVOICE_TEMPLATE_PDF_RELATED_CARDS = [
+  {
+    slug: "freelance-invoice-template",
+    eyebrow: "Freelancers",
+    title: "Freelance invoice template",
+    description: "Projects, retainers and hours.",
+  },
+  {
+    slug: "contractor-invoice-template",
+    eyebrow: "Contractors",
+    title: "Contractor invoice template",
+    description: "Hours × rate, in US dollars.",
+  },
+  {
+    slug: "proforma-invoice-generator",
+    eyebrow: "Before the sale",
+    title: "Proforma invoice template",
+    description: "Quote the job before you bill it.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+const CONTRACTOR_RELATED_CARDS = [
+  {
+    slug: "freelance-invoice-template",
+    eyebrow: "Freelancers",
+    title: "Freelance invoice template",
+    description: "Clients abroad, any currency.",
+  },
+  {
+    slug: "invoice-template-pdf",
+    eyebrow: "Download",
+    title: "Blank invoice template PDF",
+    description: "A4 or Letter, to print and fill in.",
+  },
+  {
+    slug: "invoice-generator-no-login",
+    eyebrow: "No sign up",
+    title: "Invoice generator, no login",
+    description: "Open the page and start typing.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+const FREELANCE_RELATED_CARDS = [
+  {
+    slug: "contractor-invoice-template",
+    eyebrow: "Contractors",
+    title: "Contractor invoice template",
+    description: "Hours × rate, in US dollars.",
+  },
+  {
+    slug: "multi-language-invoice-generator",
+    eyebrow: "Languages",
+    title: "Invoices in 13 languages",
+    description: "Pick the language and currency separately.",
+  },
+  {
+    slug: "export-invoice-format",
+    eyebrow: "India",
+    title: "Export invoice format",
+    description: "Bill a client abroad with an LUT.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+const PROFORMA_RELATED_CARDS = [
+  {
+    slug: "export-invoice-format",
+    eyebrow: "Exports",
+    title: "Export invoice format",
+    description: "Bill a client abroad with an LUT.",
+  },
+  {
+    slug: "invoice-template-pdf",
+    eyebrow: "Download",
+    title: "Blank invoice template PDF",
+    description: "A4 or Letter, to print and fill in.",
+  },
+  {
+    slug: "stripe-invoice-alternative",
+    eyebrow: "Template",
+    title: "Stripe-style invoice",
+    description: "A layout your clients already know.",
   },
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
@@ -994,24 +1073,18 @@ export const SEO_LANDING_DEFINITIONS = {
         "invoice pdf, invoice pdf format, blank invoice pdf, free pdf invoice generator, free invoice template PDF, blank invoice template pdf, fillable invoice template pdf, printable invoice template pdf, invoice template word, invoice format word, word document invoice template, invoice template google docs, bill template google docs, billing template google docs, invoice template canva, small business invoice template, bill template, billing template free, free sample invoice, free invoice example, printable invoice template, invoice PDF download",
     },
     hero: {
-      h1: "Free Invoice Template PDF You Fill In Online",
+      h1: "Free invoice template PDF you fill in online",
       // rose-500
       h1Mark: {
-        phrase: "Fill In Online",
+        phrase: "fill in online",
         type: "underline",
         color: "rgb(244 63 94)",
       },
       subheading:
-        "A Word or Google Docs invoice template is a document you keep repairing. This one is a form: type into the fields, watch the PDF redraw beside them, and download it when it reads right.",
-      bullets: [
-        "No formulas and no broken tables",
-        "Totals and tax calculate as you type",
-        "Two layouts, your logo on either",
-        "13 languages and 122 currencies",
-        "Free, with no signup",
-      ],
-      ctaLabel: "Fill In and Download a PDF",
+        "A Word template is a document you keep repairing. This one is a form: type into the fields, watch the PDF redraw beside them, and download it when it reads right.",
+      ctaLabel: "Fill in and download a PDF",
       ctaHref: APP_HREF,
+      scene: "template-pdf-app",
       downloads: {
         label: "Prefer a blank PDF to fill in or print?",
         files: [
@@ -1031,150 +1104,102 @@ export const SEO_LANDING_DEFINITIONS = {
         thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
       },
     },
-    factsTable: {
-      heading: "The template at a glance",
-      rows: [
-        { label: "What you get", value: "A PDF, generated in your browser" },
-        {
-          label: "Blank PDF",
-          value: "Fillable and printable, in A4 or US Letter",
-        },
-        {
-          label: "What you fill in",
-          value: "A web form, not a document you have to edit",
-        },
-        { label: "Totals and tax", value: "Calculated as you type" },
-        {
-          label: "Layouts",
-          value: "A plain default one and a Stripe-style one",
-        },
-        { label: "Your logo", value: "JPEG, PNG or WebP, up to 3MB" },
-        { label: "Languages on the PDF", value: "13" },
-        { label: "Currencies", value: "122" },
-        {
-          label: "Date formats",
-          value: "14 in English, including ISO 2025-12-17",
-        },
-        { label: "Account required", value: "No" },
-        { label: "Price", value: "Free, and the source is on GitHub" },
+    story: {
+      secondaryCtaLabel: "See how it works",
+      proofPoints: [
+        "Blank PDF in A4 and US Letter",
+        "Totals as you type",
+        "13 languages",
+        "No account",
       ],
+      steps: {
+        heading: "From template to PDF in four steps",
+        // rose-500
+        headingMark: {
+          phrase: "four steps",
+          type: "underline",
+          color: "rgb(244 63 94)",
+        },
+        lead: "The layout is fixed and only the content is yours, so there is nothing to break.",
+        items: [
+          {
+            label: "A form, not a file",
+            title: "Type into fields, not a Word file",
+            body: "Adding a line item adds a row. The footer never jumps to a second page and the fonts never swap on someone else's computer.",
+            art: "template-pdf-form",
+          },
+          {
+            label: "Totals as you type",
+            title: "The math is done for you",
+            body: "Subtotal, tax and total recalculate on every keystroke, and the total is written out in words. Call the tax VAT, GST or Sales Tax.",
+            art: "template-pdf-totals",
+          },
+          {
+            label: "The invoice PDF format",
+            title: "Every part a standard invoice has",
+            body: "Seller and buyer, a number and dates, line items, tax, the total and how to pay. Hide any field you don't use and the PDF has no empty rows.",
+            art: "template-pdf-format",
+          },
+          {
+            label: "Blank PDF",
+            title: "Or print a blank one",
+            body: "Every field is fillable in a PDF reader, and each sits on a ruled line for a pen. Room for ten line items. On paper the math is yours.",
+            art: "template-pdf-blank",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Your invoice PDF is a minute away",
+        // rose-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "invoice PDF",
+          type: "underline",
+          color: "rgb(244 63 94)",
+        },
+        lead: "Fill in the form, check the preview, download. No account.",
+      },
+      feature: {
+        heading: "A form against a Word or Google Docs template",
+        lead: "Both end in a PDF. The difference shows up between the first invoice and the tenth.",
+        art: "template-pdf-comparison",
+      },
+      video: {
+        heading: "Full demo",
+        lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
+      },
+      related: {
+        heading: "More templates",
+        cards: INVOICE_TEMPLATE_PDF_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about the PDF template",
+        // rose-200
+        headingMark: {
+          phrase: "PDF template",
+          type: "highlight",
+          color: "rgb(254 205 211)",
+        },
+        lead: "The blank PDF, the format, and what it doesn't do.",
+      },
+      closing: {
+        heading: "Fill in your invoice now",
+        // rose-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(254 205 211)",
+        },
+        lead: "Online or on paper. Free, open source, no account.",
+      },
     },
-    sections: [
-      {
-        title: "Why a Word or Google Docs invoice template goes wrong",
-        showComparisonTable: true,
-        lead: "Downloading an invoice template as a .docx, or copying one into Google Docs, works the first time. The trouble starts on the second invoice.",
-        bullets: [
-          "The totals are typed by hand, so an edited line item leaves a wrong number behind it",
-          "Adding a row to the line-item table pushes the footer onto a second page",
-          "Fonts substitute on a machine that does not have yours, and the columns shift",
-          "Your client gets a .docx they can edit, or a PDF export with margins you did not choose",
-          "Changing the currency or the tax label means finding every place you typed it",
-        ],
-      },
-      {
-        title: "What a form gives you instead",
-        paragraphs: [
-          "Here the layout is fixed and only the content is yours. Line items add and remove as rows, the subtotal, tax and total recalculate on every keystroke, and the preview beside the form is the file you are about to download.",
-          "There is no document to break, because you never edit one.",
-        ],
-      },
-      {
-        title: "The invoice PDF format: what goes on it",
-        lead: "A standard invoice PDF has the same parts wherever you send it. The online template and the blank PDF both include them.",
-        bullets: [
-          "Seller and buyer blocks, with tax numbers and bank account details",
-          "Line items carrying description, quantity, unit, net price, tax rate and totals",
-          "A tax summary, then To pay, Paid and Left to pay",
-          "Invoice number, issue date, date of service and payment due date",
-          "Payment method, notes, and the total written out in words",
-        ],
-      },
-      {
-        title: "Change what the template says",
-        bullets: [
-          "Rename the tax label to VAT, GST, Sales Tax, Moms or MVA",
-          "Pick any of 122 currencies, each with its own symbol and separators",
-          "Pick any of 13 languages, and every printed label changes with it",
-          "Choose the date format, including ISO 2025-12-17 for cross-border work",
-          "Upload a logo up to 3MB as JPEG, PNG or WebP",
-          "Hide the fields you do not use, so the PDF has no empty rows",
-        ],
-      },
-      {
-        title: "A blank invoice PDF in A4 or US Letter",
-        lead: "Some invoices are written by hand, or typed into a PDF reader. For those there is a blank template, in A4 and in US Letter.",
-        paragraphs: [
-          "Every field in it is a form field, so Acrobat, Preview or your browser lets you type straight into it. Each one also sits on a ruled line, so a printed copy works with a pen. It has room for ten line items, a subtotal, tax and total, payment details and notes.",
-          "What a blank PDF cannot do is the math. The subtotal, tax and total are yours to work out, which is where the online template above earns its keep.",
-        ],
-      },
-      {
-        title: "Built for the invoice you send a few times a month",
-        paragraphs: [
-          "A small business sending a handful of invoices a month does not need a ledger to produce them. Fill the form, download the PDF, email it, and file the copy wherever the rest of your paperwork lives.",
-          "The invoice you last edited stays in your browser, so next month you open the page, change the number, the dates and the line items, and download again. That is the part a .docx template never got right.",
-        ],
-      },
-      {
-        title: "Fill it in and download the PDF",
-        lead: "Four steps, and nothing to install.",
-        bullets: [
-          "Open the template. An empty invoice is already loaded.",
-          "Fill in the seller and buyer blocks, then add your line items.",
-          "Watch the totals and the preview update as you type.",
-          "Press Download PDF. The file is ready to email.",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "A form against a document template",
-      intro:
-        "Both end in a PDF. The difference shows up between the first invoice and the tenth.",
-      columnLabels: ["", "This template", "Word or Google Docs template"],
-      rows: [
-        {
-          feature: "Totals calculate themselves",
-          thisTool: "✅ Yes",
-          other: "❌ Typed by hand",
-        },
-        {
-          feature: "Layout survives an extra line item",
-          thisTool: "✅ Yes",
-          other: "⚠️ Often not",
-        },
-        {
-          feature: "Same result on every machine",
-          thisTool: "✅ Yes",
-          other: "⚠️ Fonts substitute",
-        },
-        {
-          feature: "Tax label and currency set in one place",
-          thisTool: "✅ Yes",
-          other: "❌ Retyped everywhere",
-        },
-        {
-          feature: "Languages on the document",
-          thisTool: "✅ 13",
-          other: "❌ Translate it yourself",
-        },
-        {
-          feature: "Output",
-          thisTool: "✅ PDF, always",
-          other: "⚠️ Export step",
-        },
-      ],
-    },
-    relatedSlugs: [
-      "freelance-invoice-template",
-      "contractor-invoice-template",
-      "proforma-invoice-generator",
-    ],
+    relatedSlugs: INVOICE_TEMPLATE_PDF_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "Can I download a blank invoice template PDF?",
         answer:
-          "Yes, in A4 or US Letter, from the links at the top of the page. It is fillable, so you can type into it in any PDF reader, and printable, with ruled lines for writing by hand. It does not total anything for you; the online template does.",
+          "Yes, in A4 or US Letter, from the links at the top of the page. It's fillable in any PDF reader and printable, with ruled lines for writing by hand. It doesn't total anything for you; the online template does.",
       },
       {
         question: "What is the standard invoice PDF format?",
@@ -1184,12 +1209,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Is this better than a Word invoice template?",
         answer:
-          "For anything past the first invoice, yes. A .docx template makes you retype the totals, repair the table when you add a line item, and export to PDF at the end. Here the totals follow the line items and the PDF is what you are already looking at.",
-      },
-      {
-        question: "Can I use it instead of a Google Docs invoice template?",
-        answer:
-          "Yes, and for the same reasons. Google Docs invoice templates share the .docx problems, and a document shared by link can be edited by whoever opens it. This produces a finished PDF you send as a file.",
+          "For anything past the first invoice, yes. A Word template makes you retype the totals and repair the table when you add a line item. Here the totals follow the line items and the PDF is what you're already looking at.",
       },
       {
         question: "Can I get the invoice as a Word or Excel file?",
@@ -1197,34 +1217,14 @@ export const SEO_LANDING_DEFINITIONS = {
           "No. The output is a PDF, which is what clients and accounts teams expect and what renders the same everywhere. If your workflow needs an editable file, this is the wrong tool.",
       },
       {
-        question: "Can I customise the template?",
+        question: "Can I reuse it next month?",
         answer:
-          "Yes. Edit every field, the tax label, the currency, the language, the date format and the notes before you generate the PDF, and hide the fields you do not use.",
-      },
-      {
-        question: "Can I add my company logo?",
-        answer:
-          "Yes. Upload a JPEG, PNG or WebP up to 3MB and it prints on both the default and the Stripe-style layout. The image stays in your browser.",
+          "Yes. The invoice you last edited stays in your browser, so reopening the page brings it back. Change the number, the dates and the line items, then download again.",
       },
       {
         question: "Is it free?",
         answer:
-          "Yes. Filling in the template and downloading the PDF costs nothing, with no paywall and no signup. The source is on GitHub under AGPL-3.0.",
-      },
-      {
-        question: "How do I create a free invoice?",
-        answer:
-          "Open the template, fill in the billing details and line items, check the preview, then press Download PDF. Most invoices take about a minute.",
-      },
-      {
-        question: "Can I reuse it next month?",
-        answer:
-          "Yes. The invoice you last edited stays in your browser's local storage, so reopening the page brings it back. Change the invoice number, the dates and the line items, then download again.",
-      },
-      {
-        question: "Does it have ads?",
-        answer:
-          "No. There are no ads, tracking pixels or third-party scripts on the page.",
+          'Yes, with no paywall and no signup. There is no watermark across the invoice, only a small "Created with easyinvoicepdf.com" line in the footer. The source is on GitHub under AGPL-3.0.',
       },
     ],
   },
@@ -2167,24 +2167,18 @@ export const SEO_LANDING_DEFINITIONS = {
         "contractor invoice template, independent contractor invoice template, invoice template for contractors, contractor invoice, independent contractor invoice, 1099 invoice template, 1099 contractor invoice template, hourly invoice template, contractor invoice pdf, blank contractor invoice pdf, printable contractor invoice, free contractor invoice",
     },
     hero: {
-      h1: "Free Contractor Invoice Template",
+      h1: "Free contractor invoice template",
       // teal-500
       h1Mark: {
-        phrase: "Contractor",
+        phrase: "contractor",
         type: "underline",
         color: "rgb(20 184 166)",
       },
       subheading:
-        "Bill a client for hours or a flat fee, in US dollars, on a PDF that looks the same in every inbox. Type into the form and the invoice redraws beside it. No account, no Word file to fight with, and nothing you type leaves your browser.",
-      bullets: [
-        "Hours × rate, totaled for you",
-        "USD amounts, formatted $1,234.56",
-        "US dates: 03/20/2026 or March 20, 2026",
-        "Sales tax columns you can hide",
-        "Free, no signup",
-      ],
-      ctaLabel: "Create a Contractor Invoice",
+        "Bill a client for hours or a flat fee, in US dollars, on a PDF that looks the same in every inbox. No account, and nothing you type leaves your browser.",
+      ctaLabel: "Create a contractor invoice",
       ctaHref: APP_HREF,
+      scene: "contractor-hours-pdf",
       downloads: {
         label: "Prefer a blank PDF to fill in or print?",
         files: [
@@ -2192,125 +2186,111 @@ export const SEO_LANDING_DEFINITIONS = {
           { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
         ],
       },
-      heroImage: DEFAULT_TEMPLATE_HERO_IMAGE,
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
     },
-    factsTable: {
-      heading: "A US contractor invoice at a glance",
-      rows: [
-        { label: "Currency", value: "USD, printed as $1,234.56" },
-        {
-          label: "Date format",
-          value: "MM/DD/YYYY, M/D/YYYY or March 20, 2026",
-        },
-        {
-          label: "Hourly billing",
-          value: "Quantity is the hours, unit is hrs, price is the rate",
-        },
-        {
-          label: "Sales tax",
-          value: "Label it Sales Tax, set a rate, or hide the tax columns",
-        },
-        {
-          label: "Service period",
-          value: "Optional from and to dates for the work billed",
-        },
-        { label: "Account required", value: "No" },
-        { label: "Price", value: "Free, and the source is on GitHub" },
+    story: {
+      secondaryCtaLabel: "See how it works",
+      proofPoints: [
+        "Hours × rate, totaled",
+        "USD and US dates",
+        "Blank PDF in US Letter",
+        "No account",
       ],
+      steps: {
+        heading: "A contractor invoice in four steps",
+        // teal-500
+        headingMark: {
+          phrase: "four steps",
+          type: "underline",
+          color: "rgb(20 184 166)",
+        },
+        lead: "Hours in, a clean PDF out, set up the way a US client reads it.",
+        items: [
+          {
+            label: "Hours × rate",
+            title: "Bill by the hour, or a flat fee",
+            body: "Hours go in quantity, hrs in unit, your rate in price. A fixed-price job is one line with a quantity of 1. Mix both on one invoice.",
+            art: "contractor-hours",
+          },
+          {
+            label: "USD and US dates",
+            title: "Dollars and dates a US client reads",
+            body: "Amounts print as $1,234.56. Pick MM/DD/YYYY, or use the Stripe-style template, which writes March 20, 2026.",
+            art: "contractor-usd-dates",
+          },
+          {
+            label: "Sales tax",
+            title: "Sales tax, only if you charge it",
+            body: "The label defaults to VAT. Rename it to Sales Tax and set a rate, or switch the tax columns off and the invoice shows plain amounts. Rules vary by state.",
+            art: "contractor-sales-tax",
+          },
+          {
+            label: "Keep your SSN off",
+            title: "Your tax ID goes on the W-9, not the invoice",
+            body: "The tax number field is optional and can be hidden. Have an EIN you want shown? Rename the label to EIN and fill it in.",
+            art: "contractor-tax-id",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Send this month's hours today",
+        // teal-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "hours",
+          type: "underline",
+          color: "rgb(20 184 166)",
+        },
+        lead: "Your details stay in this browser, so next month starts filled in.",
+      },
+      feature: {
+        heading: "What a contractor invoice needs",
+        lead: "Accounts payable pays faster when nothing has to be asked twice. Each of these is a field in the form.",
+        art: "contractor-checklist",
+      },
+      video: {
+        heading: "Full demo",
+        lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
+      },
+      related: {
+        heading: "More for independent work",
+        cards: CONTRACTOR_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about contractor invoices",
+        // teal-200
+        headingMark: {
+          phrase: "contractor invoices",
+          type: "highlight",
+          color: "rgb(153 246 228)",
+        },
+        lead: "Hours, tax and the 1099 question.",
+      },
+      closing: {
+        heading: "Bill your hours now",
+        // teal-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(153 246 228)",
+        },
+        lead: "USD, US dates, no Word file. Free and open source.",
+      },
     },
-    sections: [
-      {
-        title: "What a contractor invoice needs",
-        lead: "A client's accounts payable team pays faster when nothing has to be asked twice. These are the fields the template gives you, each one a form input:",
-        bullets: [
-          "Your name or business name, address and email",
-          "The client's name and billing address",
-          "A unique invoice number, and the date you issued it",
-          "The dates the work covers, as a service period",
-          "Each line of work, with hours or quantity, rate and amount",
-          "The total due, the due date, and how to pay you",
-        ],
-      },
-      {
-        title: "Billing by the hour",
-        lead: "Hourly work maps straight onto the line items.",
-        paragraphs: [
-          "Put the hours in the quantity field, write hrs as the unit, and enter your hourly rate as the price. The line total and the invoice total update as you type, so 32.5 hours at $85 shows as $2,762.50 before you download anything.",
-          "A flat-fee project is a single line with a quantity of 1. Mix both on one invoice when a job had a fixed scope plus extra hours.",
-        ],
-      },
-      {
-        title: "Sales tax, only if you charge it",
-        lead: "Many services are not taxed, but the rules change from state to state.",
-        paragraphs: [
-          "The tax label defaults to VAT, which reads oddly on a US invoice. Rename it to Sales Tax and set the rate, or hide the tax columns entirely and the invoice shows plain amounts. Check your own state's rules before deciding.",
-        ],
-      },
-      {
-        title: "Keep your SSN off the invoice",
-        lead: "A client who files a 1099-NEC for you needs your taxpayer identification number, but the invoice is the wrong place for it.",
-        paragraphs: [
-          "Send that number once, on a W-9, and leave it off the invoice that gets forwarded around the client's office. The template's tax number field is optional and can be hidden. If you have an EIN and want it on the invoice, rename the label to EIN and fill it in.",
-        ],
-      },
-      {
-        title: "Dates the way US clients read them",
-        lead: "The default template dates invoices 2026-03-20. A US client will find a month-first date easier to read.",
-        paragraphs: [
-          "Pick MM/DD/YYYY, M/D/YYYY or MM-DD-YYYY from the date format dropdown, or switch to the Stripe-style template, which writes March 20, 2026 out of the box.",
-        ],
-      },
-      {
-        title: "Create a contractor invoice",
-        lead: "Four steps, and nothing to install:",
-        bullets: [
-          "Open the generator and set the currency to USD",
-          "Choose a US date format and rename the tax label, or hide it",
-          "Add your hours or fixed-fee lines, watching the preview update",
-          "Download the PDF, or send your client a link to it",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Template file or generator",
-      intro:
-        "Most contractor invoice templates are a Word or spreadsheet file you download and edit. This compares that with filling in a form that writes the PDF for you.",
-      columnLabels: ["", "EasyInvoicePDF.com", "Word or Excel template"],
-      rows: [
-        {
-          feature: "Hours × rate math",
-          thisTool: "✅ Automatic",
-          other: "⚠️ Formulas you maintain",
-        },
-        {
-          feature: "Layout breaks when you edit",
-          thisTool: "✅ Never",
-          other: "⚠️ Often",
-        },
-        {
-          feature: "Saves your details for next time",
-          thisTool: "✅ In your browser",
-          other: "⚠️ Copy the file",
-        },
-        {
-          feature: "Works on a phone",
-          thisTool: "✅ Yes",
-          other: "❌ Rarely",
-        },
-        { feature: "Account required", thisTool: "❌ No", other: "❌ No" },
-        { feature: "Price", thisTool: "✅ Free", other: "✅ Usually free" },
-      ],
-    },
-    relatedSlugs: [
-      "freelance-invoice-template",
-      "invoice-template-pdf",
-      "invoice-generator-no-login",
-    ],
+    relatedSlugs: CONTRACTOR_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "Is this a 1099 invoice template?",
         answer:
-          "There is no special 1099 invoice. A 1099 contractor sends an ordinary invoice, and the client files a 1099-NEC from its own records at year end. This template covers the invoice; your tax ID goes to the client on a W-9.",
+          "There is no special 1099 invoice. A 1099 contractor sends an ordinary invoice, and the client files a 1099-NEC from its own records at year end. Your tax ID goes to the client on a W-9.",
       },
       {
         question: "Is there a blank contractor invoice template PDF?",
@@ -2326,11 +2306,6 @@ export const SEO_LANDING_DEFINITIONS = {
         question: "Do I have to show sales tax?",
         answer:
           "No. You can rename the tax label to Sales Tax and set a rate, or hide the tax columns so the invoice shows plain amounts. Whether your service is taxable depends on your state.",
-      },
-      {
-        question: "Can I add my logo?",
-        answer:
-          "Yes. Both templates accept a JPEG, PNG or WebP logo, which sits at the top of the PDF.",
       },
       {
         question: "Do I need an account?",
@@ -2354,23 +2329,18 @@ export const SEO_LANDING_DEFINITIONS = {
         "freelance invoice template, freelancer invoice template, freelance invoice, freelance invoice generator, consulting invoice template, self employed invoice template, freelance writer invoice template, freelance designer invoice, freelance invoice pdf, blank freelance invoice pdf, printable freelance invoice template",
     },
     hero: {
-      h1: "Free Freelance Invoice Template",
+      h1: "Free freelance invoice template",
       // violet-200
       h1Mark: {
-        phrase: "Freelance",
+        phrase: "freelance",
         type: "highlight",
         color: "rgb(221 214 254)",
       },
       subheading:
-        "Bill a client for a project, a retainer or a month of hours. Fill in the form, watch the PDF redraw beside it, and download it. Your details stay saved in your browser, so the next invoice takes a minute.",
-      bullets: [
-        "Your details saved for the next invoice",
-        "122 currencies, 13 invoice languages",
-        "Share a link instead of attaching a file",
-        "Free and open source, no signup",
-      ],
-      ctaLabel: "Create a Freelance Invoice",
+        "Bill a client for a project, a retainer or a month of hours. Your details stay saved in this browser, so the next invoice takes a minute.",
+      ctaLabel: "Create a freelance invoice",
       ctaHref: APP_HREF,
+      scene: "freelance-retainer-pdf",
       downloads: {
         label: "Prefer a blank PDF to fill in or print?",
         files: [
@@ -2378,106 +2348,106 @@ export const SEO_LANDING_DEFINITIONS = {
           { label: "Download US Letter", href: BLANK_INVOICE_PDF_HREFS.letter },
         ],
       },
-      heroImage: FREELANCE_HERO_IMAGE,
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
     },
-    factsTable: {
-      heading: "Freelance invoices at a glance",
-      rows: [
-        { label: "Currencies", value: "122, each with its own symbol" },
-        { label: "Invoice languages", value: "13" },
-        {
-          label: "Templates",
-          value: "A classic layout and a Stripe-style one",
-        },
-        { label: "Logo", value: "JPEG, PNG or WebP" },
-        {
-          label: "Payment details",
-          value: "Bank account, SWIFT/BIC, and an optional QR code",
-        },
-        { label: "Account required", value: "No" },
-        { label: "Price", value: "Free, and the source is on GitHub" },
+    story: {
+      secondaryCtaLabel: "See how it works",
+      proofPoints: [
+        "Details saved for next time",
+        "122 currencies",
+        "13 invoice languages",
+        "No account",
       ],
-    },
-    sections: [
-      {
-        title: "Built for repeat invoices",
+      steps: {
+        heading: "Built for the next invoice too",
+        // violet-500
+        headingMark: {
+          phrase: "next",
+          type: "underline",
+          color: "rgb(139 92 246)",
+        },
         lead: "A freelancer rarely sends one invoice. The tool keeps what stays the same between them.",
-        paragraphs: [
-          "Your own details, your clients and your last invoice are kept in your browser's storage. Open the page next month, bump the invoice number and the dates, and the rest is already there. Seller and buyer lists can be exported to a file and imported on another computer.",
+        items: [
+          {
+            label: "Saved for next time",
+            title: "Next month starts filled in",
+            body: "Your details, your clients and your last invoice are kept in this browser. Bump the number and the dates, and download. Export the lists to use them on another computer.",
+            art: "freelance-saved",
+          },
+          {
+            label: "Clients abroad",
+            title: "Their currency, your language, or theirs",
+            body: "Currency and language are separate settings. Euros with English labels for a client in Oslo, dollars for one in Ohio, from the same saved profile.",
+            art: "freelance-abroad",
+          },
+          {
+            label: "Get paid",
+            title: "Tell them exactly how to pay",
+            body: "Your account number and SWIFT/BIC for a wire, or a payment link as a QR code that prints on the invoice.",
+            art: "freelance-get-paid",
+          },
+          {
+            label: "Share a link",
+            title: "A link instead of an attachment",
+            body: "The invoice is compressed into the link itself, so no copy sits on a server. Your client opens it and sees the same PDF.",
+            art: "freelance-share-link",
+          },
         ],
       },
-      {
-        title: "What to put on a freelance invoice",
-        lead: "Clients pay faster when the invoice answers their questions before they ask:",
-        bullets: [
-          "A unique invoice number and the issue date",
-          "Your name, address and email, and the client's",
-          "One line per deliverable or per block of hours",
-          "The period the work covers",
-          "The due date and the total",
-          "How to pay: bank details, a payment link or a QR code",
-        ],
-      },
-      {
-        title: "Clients abroad",
-        lead: "Freelance work crosses borders more often than most small businesses do.",
-        paragraphs: [
-          "Currency and language are separate settings. Bill a German client in euros with German labels, or a US client in dollars in English, from the same saved profile. All 122 currencies keep their own symbol and number format.",
-        ],
-      },
-      {
-        title: "A link instead of an attachment",
-        lead: "Share a link to the finished invoice and the client opens the same PDF you see.",
-        paragraphs: [
-          "The invoice data is compressed into the link itself, so there is no copy of it on a server. Anyone with the link can view and download the PDF.",
-        ],
-      },
-      {
-        title: "Create a freelance invoice",
-        lead: "Four steps, and nothing to install:",
-        bullets: [
-          "Open the generator and fill in your details once",
-          "Pick the client's currency and invoice language",
-          "Add your line items, watching the preview update",
-          "Download the PDF, or send your client a link to it",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Freelance invoicing options compared",
-      intro:
-        "Freelancers usually choose between a template file and an invoicing app with an account. This compares both with a free generator.",
-      columnLabels: ["", "EasyInvoicePDF.com", "Invoicing app"],
-      rows: [
-        { feature: "Account required", thisTool: "❌ No", other: "✅ Yes" },
-        {
-          feature: "Monthly fee",
-          thisTool: "✅ None",
-          other: "⚠️ Often, past a free tier",
+      stepsCta: {
+        heading: "Set it up once",
+        // violet-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "once",
+          type: "underline",
+          color: "rgb(139 92 246)",
         },
-        {
-          feature: "Invoice data stored",
-          thisTool: "✅ Your browser only",
-          other: "⚠️ Vendor's servers",
+        lead: "Fill in your details today. Every invoice after that takes a minute.",
+      },
+      feature: {
+        heading: "A generator or an invoicing app?",
+        lead: "Freelancers usually choose between a template file and an app with an account. Here is what changes with a free generator.",
+        art: "freelance-comparison",
+      },
+      video: {
+        heading: "Full demo",
+        lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
+      },
+      related: {
+        heading: "More for freelancers",
+        cards: FREELANCE_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about freelance invoices",
+        // violet-200
+        headingMark: {
+          phrase: "freelance invoices",
+          type: "highlight",
+          color: "rgb(221 214 254)",
         },
-        {
-          feature: "Payment tracking",
-          thisTool: "❌ No",
-          other: "✅ Usually",
+        lead: "What's free, where it's stored and what it doesn't do.",
+      },
+      closing: {
+        heading: "Send your invoice now",
+        // violet-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(221 214 254)",
         },
-        {
-          feature: "Languages on the PDF",
-          thisTool: "✅ 13",
-          other: "⚠️ Varies",
-        },
-        { feature: "Open source", thisTool: "✅ AGPL-3.0", other: "❌ Rarely" },
-      ],
+        lead: "Any client, any currency. Free, open source, no account.",
+      },
     },
-    relatedSlugs: [
-      "contractor-invoice-template",
-      "multi-language-invoice-generator",
-      "export-invoice-format",
-    ],
+    relatedSlugs: FREELANCE_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "Is the freelance invoice template really free?",
@@ -2521,131 +2491,118 @@ export const SEO_LANDING_DEFINITIONS = {
         "proforma invoice template, proforma invoice, proforma invoice generator, proforma invoice format, proforma invoice pdf, pro forma invoice, proforma invoice format in word, create proforma invoice online, proforma invoice maker",
     },
     hero: {
-      h1: "Free Proforma Invoice Template",
+      h1: "Free proforma invoice template",
       // pink-500
       h1Mark: {
-        phrase: "Proforma",
+        phrase: "proforma",
         type: "underline",
         color: "rgb(236 72 153)",
       },
       subheading:
-        "Send a buyer the expected cost before the work starts or the goods ship. Rename the document to Proforma Invoice, fill in the lines, and download the PDF. No account, and the data stays in your browser.",
-      bullets: [
-        "Titled Proforma Invoice at the top of the PDF",
-        "Quote in any of 122 currencies",
-        "Taxes shown with your own label",
-        "Turn it into the final invoice later",
-        "Free, no signup",
-      ],
-      ctaLabel: "Create a Proforma Invoice",
+        "Send a buyer the expected cost before the work starts or the goods ship. Title it Proforma Invoice, fill in the lines and download the PDF.",
+      ctaLabel: "Create a proforma invoice",
       ctaHref: STRIPE_TEMPLATE_PATHNAME,
-      heroImage: STRIPE_TEMPLATE_HERO_IMAGE,
+      scene: "proforma-stripe-pdf",
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
     },
-    factsTable: {
-      heading: "Proforma invoices at a glance",
-      rows: [
-        {
-          label: "What it is",
-          value: "A preliminary bill sent before a sale is final",
-        },
-        { label: "Legally a tax invoice", value: "No" },
-        {
-          label: "Common uses",
-          value: "Advance payments, import licences, letters of credit, quotes",
-        },
-        {
-          label: "Title on the PDF",
-          value: "Proforma Invoice, set in the invoice number label",
-        },
-        { label: "Currencies", value: "122" },
-        { label: "Account required", value: "No" },
+    story: {
+      secondaryCtaLabel: "See how it works",
+      proofPoints: [
+        "Titled Proforma Invoice",
+        "122 currencies",
+        "Your own tax label",
+        "No account",
       ],
+      steps: {
+        heading: "A proforma in four steps",
+        // pink-500
+        headingMark: {
+          phrase: "four steps",
+          type: "underline",
+          color: "rgb(236 72 153)",
+        },
+        lead: "There is no separate proforma mode. Two fields do the job, and the numbers carry over to the final invoice.",
+        items: [
+          {
+            label: "Say Proforma",
+            title: "Rename the title to Proforma Invoice",
+            body: "On the Stripe-style template the invoice number label is the big title at the top. On the default template it sits beside the number, as Proforma Invoice No.",
+            art: "proforma-title",
+          },
+          {
+            label: "How long it holds",
+            title: "Say how long the quote is valid",
+            body: "The header notes print under the title on both templates. Use them for Valid for 30 days, or Not a tax invoice.",
+            art: "proforma-validity",
+          },
+          {
+            label: "Currency and tax",
+            title: "Quote in the buyer's currency",
+            body: "Any of 122 currencies. Show the tax so the buyer sees the full cost, labelled GST, VAT or Sales Tax.",
+            art: "proforma-currency-tax",
+          },
+          {
+            label: "Then the invoice",
+            title: "Turn it into the final invoice",
+            body: "Once the buyer confirms, change the label back to Invoice, take a number from your regular series, update the dates and download again.",
+            art: "proforma-to-invoice",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Quote it before you bill it",
+        // pink-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "before",
+          type: "underline",
+          color: "rgb(236 72 153)",
+        },
+        lead: "Rename the title, fill in the lines, download. No account.",
+      },
+      feature: {
+        heading: "Proforma invoice vs tax invoice",
+        lead: "The two look alike. What changes is when they're issued and what they prove.",
+        art: "proforma-vs-tax-invoice",
+      },
+      video: {
+        heading: "Full demo",
+        lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
+      },
+      related: {
+        heading: "After the quote",
+        cards: PROFORMA_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about proforma invoices",
+        // pink-200
+        headingMark: {
+          phrase: "proforma invoices",
+          type: "highlight",
+          color: "rgb(251 207 232)",
+        },
+        lead: "What it is, what it isn't, and the file format.",
+      },
+      closing: {
+        heading: "Send the quote now",
+        // pink-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(251 207 232)",
+        },
+        lead: "Proforma today, invoice later. Free, open source, no account.",
+      },
     },
-    sections: [
-      {
-        title: "What a proforma invoice is",
-        lead: "A proforma invoice is a quote dressed as an invoice. It tells the buyer what they will be billed if they go ahead.",
-        paragraphs: [
-          "It lists the same things a final invoice does: seller, buyer, goods or services, quantities, prices, taxes and the total. The difference is its status. It does not record a completed sale, so it is not a tax invoice and is not entered in the books as revenue.",
-          "Buyers ask for one to approve a purchase internally, to pay an advance, to apply for an import licence, or to open a letter of credit with their bank.",
-        ],
-      },
-      {
-        title: "Proforma invoice format",
-        lead: "A proforma invoice usually carries:",
-        bullets: [
-          "The words Proforma Invoice, clearly at the top",
-          "A proforma number and the date of issue",
-          "Seller and buyer names, addresses and tax numbers",
-          "A description of each item, with quantity and unit price",
-          "Taxes, any shipping or other charges, and the total",
-          "Payment terms and how long the quote stays valid",
-        ],
-      },
-      {
-        title: "Making it say Proforma",
-        lead: "The generator does not have a separate proforma mode. Two fields do the job.",
-        paragraphs: [
-          "On the Stripe-style template, the invoice number label is the large title at the top of the page. Change it from Invoice to Proforma Invoice. On the default template, the same label sits beside the number, so Proforma Invoice No. reads naturally.",
-          "Use the header notes field for a line such as Valid for 30 days or Not a tax invoice. It prints under the title on both templates.",
-        ],
-      },
-      {
-        title: "From proforma to final invoice",
-        lead: "Once the buyer confirms, the numbers are already filled in.",
-        paragraphs: [
-          "Change the label back to Invoice, give it a number from your regular invoice series, update the dates, and download again. The proforma PDF you sent earlier stays as it was.",
-        ],
-      },
-      {
-        title: "Create a proforma invoice",
-        lead: "Four steps, and nothing to install:",
-        bullets: [
-          "Open the generator and set the invoice number label to Proforma Invoice",
-          "Pick the currency and add the goods or services",
-          "Note how long the quote is valid in the header notes",
-          "Download the PDF, or send your buyer a link to it",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Proforma invoice vs tax invoice",
-      intro:
-        "The two documents look alike. What changes is when they are issued and what they prove.",
-      columnLabels: ["", "Proforma invoice", "Tax invoice"],
-      rows: [
-        {
-          feature: "Issued",
-          thisTool: "Before the sale",
-          other: "After the sale or delivery",
-        },
-        {
-          feature: "Payment demand",
-          thisTool: "No, an estimate",
-          other: "Yes",
-        },
-        {
-          feature: "Recorded as revenue",
-          thisTool: "No",
-          other: "Yes",
-        },
-        {
-          feature: "Tax can be claimed on it",
-          thisTool: "No",
-          other: "Yes, where rules allow",
-        },
-        {
-          feature: "Can change before final",
-          thisTool: "Yes",
-          other: "Only by credit note",
-        },
-      ],
-    },
-    relatedSlugs: [
-      "export-invoice-format",
-      "invoice-template-pdf",
-      "stripe-invoice-alternative",
-    ],
+    relatedSlugs: PROFORMA_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "Is a proforma invoice a legal invoice?",
