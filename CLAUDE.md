@@ -14,7 +14,7 @@ Package manager is **pnpm** (pinned via corepack). `save-exact=true` and a 5-day
 
 - Stage only the files the task changed (no `git add -A` over a tree that holds someone else's work), and write Conventional Commit messages.
 - Commits fire the husky pre-commit hook (see [Commands](#commands)), which can take a minute and rewrites files via `oxfmt`. Let it run; never skip it with `--no-verify`.
-- Open the PR with `gh pr create` against `main`, with a body that says why, what changed and how it was tested.
+- Open or update every PR with the `pr-description` skill (`.claude/skills/pr-description/`), against `main`. It writes the title and body in the house style (summary, screenshots and a clip of the change, a diagram, and a collapsed block of risks and the technical overview) and attaches the media through `gh`.
 - Merge only when every check is green, with a squash merge (the only method the repo allows). Never force-push and never rewrite pushed history.
 - Leave staging you did not cause alone: don't `git reset` or unstage files to tidy up.
 
