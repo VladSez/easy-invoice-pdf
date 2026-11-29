@@ -8,8 +8,9 @@ import type { StoryArtModule } from "./story-art-module";
 
 /**
  * The drawings of `/contractor-invoice-template`: a US contractor billing hours and a
- * flat fee in dollars, no tax. 32.5 hrs × $85.00 = $2,762.50, plus $350.00, makes
- * $3,112.50.
+ * flat fee in dollars, no tax. 32.5 hrs × 85.00 = 2,762.50, plus 350.00, makes 3,112.50
+ * USD. The default template prints bare amounts with the currency code after the
+ * total; only the Stripe-style one prints the $ sign.
  */
 export const CONTRACTOR_STORY_ART = {
   steps: {
@@ -62,8 +63,8 @@ function ContractorHeroScene() {
             email: "ap@lonestar.co",
           }}
           lines={CONTRACTOR_LINES}
-          sum="$3,112.50"
-          toPay="$3,112.50"
+          sum="3,112.50"
+          toPay="3,112.50 USD"
           inWords="three thousand one hundred twelve USD 50/100"
           highlightLine={0}
           highlightClassName="bg-teal-100"
@@ -99,7 +100,7 @@ function ContractorHoursArt() {
       <div className="h-px bg-gray-200" />
       <div className="flex justify-between rounded-lg bg-teal-50 px-2.5 py-2 text-[15px] shadow-[inset_0_0_0_1px_rgba(20,184,166,.35)]">
         <span>Total, calculated</span>
-        <b>$3,112.50</b>
+        <b>3,112.50 USD</b>
       </div>
     </div>
   );
@@ -121,16 +122,16 @@ function ContractorUsdDatesArt() {
   );
 }
 
-/** The tax label renamed to Sales Tax, and the tax columns switched off. */
+/** The tax label renamed to Sales Tax, and a rate of 0 for plain amounts. */
 function ContractorSalesTaxArt() {
   return (
     <div className={cn(CARD, "flex max-w-[440px] flex-col gap-3.5 p-5")}>
       <MockSectionTitle title="Invoice Items" isOpen />
-      <MockField label="Tax label" value="Sales Tax" isFocused />
-      <div className="h-px bg-gray-200" />
-      <MockSwitch label="Sales Tax column: In PDF" />
+      <MockField label="Tax label" value="Sales Tax" />
+      <MockField label="Sales Tax rate" value="0" isFocused />
       <div className="text-xs text-slate-600">
-        Off: the PDF shows amounts without tax.
+        A rate of 0 gives plain amounts. The In PDF switches only hide columns;
+        the total still includes any tax.
       </div>
     </div>
   );
@@ -245,21 +246,21 @@ const CONTRACTOR_LINES = [
     name: "Website build",
     qty: "32.5",
     unit: "hrs",
-    price: "$85.00",
-    amount: "$2,762.50",
+    price: "85.00",
+    amount: "2,762.50",
   },
   {
     name: "Hosting setup (flat fee)",
     qty: "1",
     unit: "job",
-    price: "$350.00",
-    amount: "$350.00",
+    price: "350.00",
+    amount: "350.00",
   },
 ];
 
 const HOURS_ROWS = [
-  { item: "Website build", hours: "32.5", rate: "$85.00", amount: "$2,762.50" },
-  { item: "Hosting setup", hours: "1 job", rate: "$350.00", amount: "$350.00" },
+  { item: "Website build", hours: "32.5", rate: "85.00", amount: "2,762.50" },
+  { item: "Hosting setup", hours: "1 job", rate: "350.00", amount: "350.00" },
 ] as const;
 
 const CHECKLIST = [

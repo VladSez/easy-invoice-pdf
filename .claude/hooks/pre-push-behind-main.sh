@@ -8,7 +8,8 @@
 # push goes ahead: being behind is not always wrong, so this asks rather than blocks.
 #
 # Reads the hook's JSON on stdin. Silence and exit 0 let the command run; a JSON
-# `permissionDecision: "ask"` puts the warning in front of the user.
+# `permissionDecision: "ask"` puts the warning in front of the user. Needs jq and
+# python3, both on macOS by default.
 
 set -uo pipefail
 
@@ -16,14 +17,52 @@ input=$(cat)
 
 command=$(jq -r '.tool_input.command // ""' <<<"$input")
 
-# only `git push`, as a command of its own (also after `&&`, `;` or `|`), not a mention
-if ! grep -Eq '(^|[;&|][[:space:]]*|^[[:space:]]*)git([[:space:]]+-[^[:space:]]+)*[[:space:]]+push([[:space:]]|$)' <<<"$command"; then
+cwd=$(jq -r '.cwd // empty' <<<"$input")
+
+# Find the folder the push runs in, or nothing when the command does not push. The
+# command is split into its parts at `&&`, `||`, `;` and `|`; a `cd <dir>` part moves
+# the folder for the parts after it, and git's `-C <dir>` moves it for that git call.
+# Options that take a value (`-C`, `-c`) are skipped with it, so `git -C . push` and
+# `git -c k=v push` count; a mention such as `echo "git push"` does not.
+push_dir=$(
+  COMMAND="$command" START_DIR="${cwd:-${CLAUDE_PROJECT_DIR:-.}}" python3 -I - <<'PY'
+import os, re, shlex
+
+command = os.environ["COMMAND"]
+folder = os.environ["START_DIR"]
+
+for part in re.split(r"&&|\|\||;|\||\n", command):
+    try:
+        words = shlex.split(part)
+    except ValueError:
+        continue
+    if not words:
+        continue
+    if words[0] == "cd" and len(words) > 1:
+        folder = os.path.join(folder, os.path.expanduser(words[1]))
+        continue
+    if words[0] != "git":
+        continue
+    target = folder
+    i = 1
+    while i < len(words) and words[i].startswith("-"):
+        if words[i] in ("-C", "-c") and i + 1 < len(words):
+            if words[i] == "-C":
+                target = os.path.join(target, os.path.expanduser(words[i + 1]))
+            i += 2
+        else:
+            i += 1
+    if i < len(words) and words[i] == "push":
+        print(os.path.normpath(target))
+        break
+PY
+)
+
+if [ -z "$push_dir" ]; then
   exit 0
 fi
 
-cwd=$(jq -r '.cwd // empty' <<<"$input")
-
-repo_root=$(git -C "${cwd:-${CLAUDE_PROJECT_DIR:-.}}" rev-parse --show-toplevel 2>/dev/null) || exit 0
+repo_root=$(git -C "$push_dir" rev-parse --show-toplevel 2>/dev/null) || exit 0
 
 cd "$repo_root" || exit 0
 

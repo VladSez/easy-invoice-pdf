@@ -2248,13 +2248,13 @@ export const SEO_LANDING_DEFINITIONS = {
           {
             label: "USD and US dates",
             title: "Dollars and dates a US client reads",
-            body: "Amounts print as $1,234.56. Pick MM/DD/YYYY, or use the Stripe-style template, which writes March 20, 2026.",
+            body: "The default template prints amounts as 1,234.56 USD; the Stripe-style one prints $1,234.56 and writes the date as March 20, 2026. On the default template, pick MM/DD/YYYY.",
             art: "contractor-usd-dates",
           },
           {
             label: "Sales tax",
             title: "Sales tax, only if you charge it",
-            body: "The label defaults to VAT. Rename it to Sales Tax and set a rate, or switch the tax columns off and the invoice shows plain amounts. Rules vary by state.",
+            body: "The label defaults to VAT. Rename it to Sales Tax and set a rate, or set the rate to 0 for plain amounts. Hiding the tax columns only changes the layout; the total still includes any tax. Rules vary by state.",
             art: "contractor-sales-tax",
           },
           {
@@ -2331,7 +2331,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Do I have to show sales tax?",
         answer:
-          "No. You can rename the tax label to Sales Tax and set a rate, or hide the tax columns so the invoice shows plain amounts. Whether your service is taxable depends on your state.",
+          "No. Rename the tax label to Sales Tax and set a rate if you charge it, or set the rate to 0 for plain amounts. Hiding the tax columns only changes the layout, not the total. Whether your service is taxable depends on your state.",
       },
       {
         question: "Do I need an account?",
@@ -2577,7 +2577,7 @@ export const SEO_LANDING_DEFINITIONS = {
           {
             label: "Then the invoice",
             title: "Turn it into the final invoice",
-            body: "Once the buyer confirms, change the label back to Invoice, take a number from your regular series, update the dates and download again.",
+            body: "Once the buyer confirms, change the label back to Invoice, take a number from your regular series, update the dates, and remove or replace proforma-only notes such as Not a tax invoice. Then download again.",
             art: "proforma-to-invoice",
           },
         ],
