@@ -17,6 +17,19 @@ Group keywords into page-level clusters and decide which existing or new page sh
 
 If keywords are not provided, use `list_saved_keywords` for saved sets, `research_keywords` for seed discovery, or `get_ranked_keywords` when the user starts from a target domain.
 
+## Project context
+
+The project-context tools are free and shared with the app and other agents.
+
+1. Call `get_project_context` first and ground the mapping in it — the saved key pages are the existing pages clusters should map to, and the business and goal decide which clusters are worth targeting.
+2. This skill needs key pages. If none are saved, run a minimal inline setup: ask the user for the pages that matter, or propose a shortlist from the site, an audit, or Search Console and confirm it, write it back with `update_project_context` (`addKeyPages`), then continue the clustering. Never front-load the full interview; suggest `seo-project-setup` at the end for the rest.
+3. Before spending credits, check the research log. If the same research ran within the last 30 days, reuse that result and say so instead of re-buying it.
+4. On finish, write back what is durable with `update_project_context` — new or corrected `addKeyPages` entries with the topic each page now targets — and append a research log entry: `{ appendResearchLog: { summary: "Keyword clustering: <keyword set>. Verdict: <conclusion>" } }`.
+
+## Deliver as a report
+
+Deliver through the `seo-report` skill, saving with `skill: "keyword-clustering"`. If that skill is not available, say so and stop before writing HTML.
+
 ## OpenSEO MCP tools
 
 - `list_saved_keywords`: fetch an existing keyword set, optionally filtered by tags.
@@ -48,25 +61,23 @@ If keywords are not provided, use `list_saved_keywords` for saved sets, `researc
 
 ## Output format
 
-Start with a short mapping summary:
+Title: "Keyword clustering" and the keyword set, such as "Keyword clustering: invoicing keywords". A map of the whole site's keywords is just "Keyword clustering".
 
-- Number of clusters
-- Pages to create
-- Existing pages to update
-- Cannibalization or consolidation issues
+If a report template applies (see `seo-report`), its sections and tone replace this list.
 
-Then include:
+Use the report shape in `seo-report`: the verdict, "What to do", the moves, then the data. For a cluster map:
 
-| Cluster | Primary keyword | Secondary keywords | Intent | Target page | Priority | Notes |
-| ------- | --------------- | ------------------ | ------ | ----------- | -------- | ----- |
+1. **Verdict**: how many clusters, how many pages to create and how many to update, which comes first, and any cannibalization found.
+2. **The moves**: the three highest-priority pages, each a page brief.
+   - **Facts**: the cluster's estimated monthly demand, how many keywords it holds, and "New page" or the existing URL to update.
+   - **Do this**: the page to create or update, a draft title on the primary keyword, the required sections nested under one step, and the pages to link from nested under another.
+   - **Why**: the searcher's problem, and the SERP evidence that these keywords belong on one page.
+3. **The cluster map**: one table of every cluster: Cluster | Primary keyword | Intent | Target page | Priority. The moves are the `pick` rows. Keep secondary keywords out of this table.
+4. **The other pages**: one `h3` per remaining cluster in priority order, each a short list: the page to create or update, its sections, its secondary keywords.
+5. **Cannibalization**: a table of the query, the competing URLs, and which one to keep, only when there is real evidence for it.
+6. **How this report was made**: opens with the skill link line from `seo-report`, pointing at `https://openseo.so/docs/skills/keyword-clustering` ("OpenSEO Keyword Clustering skill"), then where the keywords came from, and a note labelling target pages as proposed when no URL data was supplied.
 
-For each cluster, include a recommended page brief:
-
-- Page type
-- Searcher problem
-- Required sections
-- Internal-link opportunities
-- Save/tag suggestion
+Suggest the tags and ask before applying them in chat after the link. The report does not carry questions.
 
 ## Guardrails
 

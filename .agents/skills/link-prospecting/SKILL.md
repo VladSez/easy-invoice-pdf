@@ -17,6 +17,19 @@ Find realistic pages, sites, and authors that might reference the user's page, p
 - Optional competitors
 - Optional market/location/language
 
+## Project context
+
+The project-context tools are free and shared with the app and other agents.
+
+1. Call `get_project_context` first and ground the outreach in it — positioning supplies the claim that makes a link worth giving, and the saved competitors are the backlink profiles to mine.
+2. This skill needs `positioning` and competitors. If either is empty, run a minimal inline setup: ask the user why someone would cite them and who they compete with, or infer from the site and `find_serp_competitors` and confirm, write it back with `update_project_context`, then continue the prospecting. Never front-load the full interview; suggest `seo-project-setup` at the end for the rest.
+3. Before spending credits, check the research log. If the same research ran within the last 30 days, reuse that result and say so instead of re-buying it.
+4. On finish, write back what is durable — the linkable asset via `addKeyPages`, any competitor whose backlink profile proved useful via `addCompetitors` — and append a research log entry: `{ appendResearchLog: { summary: "Link prospecting: <asset/target page>. Verdict: <conclusion>" } }`.
+
+## Deliver as a report
+
+Deliver through the `seo-report` skill, saving with `skill: "link-prospecting"`. If that skill is not available, say so and stop before writing HTML.
+
 ## OpenSEO MCP tools
 
 - `get_serp_results`: find ranking articles, listicles, resource pages, comparisons, and topical publishers.
@@ -81,22 +94,20 @@ Use `get_serp_results` in batches for the most relevant patterns. Send at most 1
 
 ## Output format
 
-Start with:
+Title: "Link prospecting" and the linkable asset, such as "Link prospecting: invoice template library".
 
-- Best outreach angle
-- Highest-priority prospect type
-- Any data limitations
+If a report template applies (see `seo-report`), its sections and tone replace this list.
 
-Then include:
+Use the report shape in `seo-report`: the verdict, "What to do", the moves, then the data. For link prospecting:
 
-| Prospect URL | Site/domain | Source | Relevance | Suggested angle | Contact path | Priority |
-| ------------ | ----------- | ------ | --------- | --------------- | ------------ | -------- |
-
-Then provide 2-3 reusable outreach drafts:
-
-- Resource/list inclusion
-- Article update/reference suggestion
-- Competitor alternative/comparison angle
+1. **Verdict**: the best outreach angle and the prospect type to work first, with how many prospects it covers.
+2. **The moves**: one per outreach angle, in sending order, three at most: resource or list inclusion, an article update, a comparison mention.
+   - **Facts**: how many prospects fit the angle, and how many have a contact path.
+   - **Do this**: who to write to first, each prospect nested with its page and contact path, then the exact ask.
+   - **Why**: the evidence that these pages link to things like this.
+3. **Outreach drafts**: the message text for each angle, under an `h3` naming it. One line above them: personalize the first sentence for each page before sending.
+4. **Prospects**: one table: Prospect page | Site | Angle | Contact path | Priority. The first batch to send are the `pick` rows. A direct competitor or a likely paid placement says so in its Priority cell.
+5. **How this report was made**: opens with the skill link line from `seo-report`, pointing at `https://openseo.so/docs/skills/link-prospecting` ("OpenSEO Link Prospecting skill"), then which tools returned prospects, which came from the web or the browser, and which source found each contact detail. Contact paths not found go under Not established.
 
 ## Guardrails
 

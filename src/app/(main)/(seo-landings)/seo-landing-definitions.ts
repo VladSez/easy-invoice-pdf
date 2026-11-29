@@ -364,11 +364,11 @@ export const SEO_LANDING_DEFINITIONS = {
   "invoice-generator-no-login": {
     slug: "invoice-generator-no-login",
     metadata: {
-      title: "Free Invoice Generator - No Login, No Signup",
+      title: "Free Invoice Generator - No Sign Up, No Login",
       description:
-        "A free invoice generator with no account to make. Fill in the form, watch the PDF redraw beside it, download the file. No login, no email, no credit card.",
+        "A free invoice generator with no sign up and no login. Fill in the form, watch the PDF update beside it, and download. No email, no card, no subscription.",
       keywords:
-        "invoice generator, free invoice generator, invoice generator tool, invoice maker, invoice builder, create invoice free, free bill generator, invoice generator no login, no signup invoice maker, free invoice forms, bill template, browser invoice generator, ad-free invoice generator",
+        "free invoice generator no sign up, free invoice template no sign up, invoice generator online free without login, free invoice maker no subscription, invoice generator, free invoice generator, invoice generator tool, invoice maker, invoice builder, create invoice free, free bill generator, invoice generator no login, no signup invoice maker, free invoice forms, bill template, browser invoice generator, ad-free invoice generator",
     },
     hero: {
       h1: "Free invoice generator. No sign up, no login.",
@@ -491,12 +491,22 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Is it really free?",
         answer:
-          "Yes. There's no paywall, no premium tier and no card on file. The code is open source on GitHub under AGPL-3.0.",
+          "Yes. There's no paywall, no premium tier, no subscription and no card on file. The code is open source on GitHub under AGPL-3.0.",
       },
       {
         question: "How do I create a free invoice?",
         answer:
           "Open the app, fill in who is billing whom, add your line items and press Download PDF. Totals and tax calculate themselves, and a typical invoice takes about a minute.",
+      },
+      {
+        question: "Is there a free invoice template with no sign up?",
+        answer:
+          "Yes. The app is a fill-in invoice template: open it and start typing, with no account first. If you'd rather print a blank invoice and fill it in by hand, the invoice template PDF page has one in A4 and US Letter.",
+      },
+      {
+        question: "What should a free no-sign-up invoice generator give you?",
+        answer:
+          "The finished PDF without an account, a paywall or a trial that ends. Check for a watermark too: here there is none across the invoice, only a small credit line in the footer. And check where your data goes: this one keeps it in your browser.",
       },
       {
         question: "Where does my invoice data go?",
@@ -899,11 +909,11 @@ export const SEO_LANDING_DEFINITIONS = {
   "invoice-template-pdf": {
     slug: "invoice-template-pdf",
     metadata: {
-      title: "Free Invoice Template PDF - Fill In and Download",
+      title: "Free Invoice Template PDF - Blank or Fill In Online",
       description:
-        "A free invoice template PDF. Fill it in online with the totals done for you, or download a blank fillable PDF in A4 or US Letter. No signup, no Word file.",
+        "A free invoice template PDF. Download a blank, fillable invoice PDF in A4 or US Letter, or fill one in online with the totals done for you. No signup.",
       keywords:
-        "free invoice template PDF, blank invoice template pdf, fillable invoice template pdf, printable invoice template pdf, invoice template word, invoice format word, word document invoice template, invoice template google docs, bill template google docs, billing template google docs, invoice template canva, small business invoice template, bill template, billing template free, free sample invoice, free invoice example, printable invoice template, invoice PDF download",
+        "invoice pdf, invoice pdf format, blank invoice pdf, free pdf invoice generator, free invoice template PDF, blank invoice template pdf, fillable invoice template pdf, printable invoice template pdf, invoice template word, invoice format word, word document invoice template, invoice template google docs, bill template google docs, billing template google docs, invoice template canva, small business invoice template, bill template, billing template free, free sample invoice, free invoice example, printable invoice template, invoice PDF download",
     },
     hero: {
       h1: "Free Invoice Template PDF You Fill In Online",
@@ -992,7 +1002,8 @@ export const SEO_LANDING_DEFINITIONS = {
         ],
       },
       {
-        title: "What is on the invoice",
+        title: "The invoice PDF format: what goes on it",
+        lead: "A standard invoice PDF has the same parts wherever you send it. The online template and the blank PDF both include them.",
         bullets: [
           "Seller and buyer blocks, with tax numbers and bank account details",
           "Line items carrying description, quantity, unit, net price, tax rate and totals",
@@ -1013,7 +1024,7 @@ export const SEO_LANDING_DEFINITIONS = {
         ],
       },
       {
-        title: "A blank invoice template PDF, if you prefer one",
+        title: "A blank invoice PDF in A4 or US Letter",
         lead: "Some invoices are written by hand, or typed into a PDF reader. For those there is a blank template, in A4 and in US Letter.",
         paragraphs: [
           "Every field in it is a form field, so Acrobat, Preview or your browser lets you type straight into it. Each one also sits on a ruled line, so a printed copy works with a pen. It has room for ten line items, a subtotal, tax and total, payment details and notes.",
@@ -1086,6 +1097,11 @@ export const SEO_LANDING_DEFINITIONS = {
         question: "Can I download a blank invoice template PDF?",
         answer:
           "Yes, in A4 or US Letter, from the links at the top of the page. It is fillable, so you can type into it in any PDF reader, and printable, with ruled lines for writing by hand. It does not total anything for you; the online template does.",
+      },
+      {
+        question: "What is the standard invoice PDF format?",
+        answer:
+          "There is no single official layout, but an invoice PDF normally carries the seller and buyer details, an invoice number, the issue and due dates, line items with quantity and price, the tax, the total, and how to pay. Both the online template and the blank PDF have all of them.",
       },
       {
         question: "Is this better than a Word invoice template?",

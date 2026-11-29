@@ -18,6 +18,19 @@ Use this for a named competitor. For identifying the market leaders first, use `
 - User's domain when comparison is requested
 - Optional topic/category/location/language
 
+## Project context
+
+The project-context tools are free and shared with the app and other agents.
+
+1. Call `get_project_context` first and ground the analysis in it — the saved competitors say whether this domain is already known and what was concluded about it before.
+2. This skill needs competitors. If none are saved, run a minimal inline setup: save the competitor being analyzed, and ask the user (or infer from `find_serp_competitors` and confirm) whether there are others, write them back with `update_project_context` (`addCompetitors`), then continue the analysis. Never front-load the full interview; suggest `seo-project-setup` at the end for the rest.
+3. Before spending credits, check the research log. If the same research ran within the last 30 days, reuse that result and say so instead of re-buying it.
+4. On finish, write back what is durable with `update_project_context` — an `addCompetitors` upsert for this domain with a short note on its strengths and where it is vulnerable — and append a research log entry: `{ appendResearchLog: { summary: "Competitor analysis: <domain>. Verdict: <conclusion>" } }`.
+
+## Deliver as a report
+
+Deliver through the `seo-report` skill, saving with `skill: "competitor-analysis"`. If that skill is not available, say so and stop before writing HTML.
+
 ## OpenSEO MCP tools
 
 - `get_domain_overview`: baseline organic traffic and keyword count.
@@ -54,24 +67,21 @@ Use this for a named competitor. For identifying the market leaders first, use `
 
 ## Output format
 
-Start with:
+Title: "Competitor analysis" and the competitor's hostname, such as "Competitor analysis: example.com".
 
-- Competitor snapshot
-- Biggest lesson
-- Best opportunity to beat them
+If a report template applies (see `seo-report`), its sections and tone replace this list.
 
-Then include:
+Use the report shape in `seo-report`: the verdict, "What to do", the moves, then the data. For a competitor analysis:
 
-| Area | Competitor pattern | Evidence | OpenSEO opportunity |
-| ---- | ------------------ | -------- | ------------------- |
-
-Include sections for:
-
-- Top keyword themes
-- Content/page types working for them
-- Backlink/authority notes
-- Head-to-head SERP observations
-- Priority actions for the user
+1. **Verdict**: the biggest lesson in one sentence. What the competitor does that works, and where they can be beaten, with the number behind it.
+2. **The moves**: one per opening worth acting on, most winnable first, three at most.
+   - **Facts**: the theme's estimated demand, the competitor's position, and the user's position or "No page".
+   - **Do this**: the page to build or improve and the angle that answers the same intent better. Never "copy their page".
+   - **Why**: the evidence of the weakness, each bullet marked as seen on the page or inferred from keyword rows.
+3. **Snapshot**: a table of the competitor's organic footprint (traffic estimate, keyword count, referring domains), with the user's domain as a second row when comparing. One line above it on what the gap means.
+4. **Keyword themes**: Theme | Example keywords | Est. searches a month | Do you compete?. The themes the moves act on are the `pick` rows. A bar chart when a few themes dominate the footprint.
+5. **What they do well**: one table: Pattern | Evidence | What it means for you. Content patterns and authority go here, each ending in a decision: match it, beat it, or leave it.
+6. **How this report was made**: opens with the skill link line from `seo-report`, pointing at `https://openseo.so/docs/skills/competitor-analysis` ("OpenSEO Competitor Analysis skill"), then which tools reported what, and what you checked yourself.
 
 ## Guardrails
 
