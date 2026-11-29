@@ -6,9 +6,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-push-checks.sh",
-            "timeout": 600,
-            "statusMessage": "Running format and lint before git push..."
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-push-behind-main.sh",
+            "timeout": 60,
+            "statusMessage": "Checking the branch against origin/main before git push..."
           }
         ]
       }
