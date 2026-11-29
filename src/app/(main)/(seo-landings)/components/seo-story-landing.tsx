@@ -10,11 +10,12 @@ import {
 } from "@/app/(components)/header/go-to-app-button-cta";
 import { seoCtaClickEvent } from "@/app/(main)/(seo-landings)/components/seo-cta-click-event";
 import { seoHeroCtaMarker } from "@/app/(main)/(seo-landings)/components/seo-cta-marker";
-import {
-  HeroAppScene,
-  StoryStepArt,
-} from "@/app/(main)/(seo-landings)/components/seo-story-art";
 import { StickySeoCta } from "@/app/(main)/(seo-landings)/components/sticky-seo-cta";
+import { HeroAppScene } from "@/app/(main)/(seo-landings)/components/story-art/hero-app-scene";
+import {
+  StoryFeatureArt,
+  StoryStepArt,
+} from "@/app/(main)/(seo-landings)/components/story-art/story-art";
 import { GithubIcon } from "@/components/etc/github-logo";
 import { RoughAnnotation } from "@/components/rough-annotation";
 import { TrackClick } from "@/components/track-click";
@@ -109,7 +110,11 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
           </section>
 
           <section className={`${WRAP} pt-10 md:pt-14`}>
-            <HeroAppScene appHref={hero.ctaHref} slug={definition.slug} />
+            <HeroAppScene
+              appHref={hero.ctaHref}
+              slug={definition.slug}
+              scene={hero.scene ?? "invoice-form"}
+            />
             <p className="mt-6 text-pretty text-center text-[13px] text-neutral-500">
               {proofPoints.join(" · ")}
             </p>
@@ -206,6 +211,31 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
               </div>
             </div>
           </section>
+
+          {story.feature ? (
+            <section
+              className={`${WRAP} pt-20 md:pt-28`}
+              aria-labelledby="seo-story-feature-heading"
+              data-testid="seo-story-feature"
+            >
+              <h2
+                id="seo-story-feature-heading"
+                className="max-w-[680px] text-balance text-[32px] font-bold leading-[1.08] tracking-[-0.03em] md:text-[44px] md:leading-[1.05]"
+              >
+                <MarkedText
+                  text={story.feature.heading}
+                  mark={story.feature.headingMark}
+                  delayMs={SECTION_MARK_DELAY_MS}
+                />
+              </h2>
+              <p className="mt-4 max-w-[560px] text-pretty text-[17px] leading-relaxed text-neutral-700">
+                {story.feature.lead}
+              </p>
+              <div className="mt-8 md:mt-10">
+                <StoryFeatureArt art={story.feature.art} />
+              </div>
+            </section>
+          ) : null}
 
           <section
             className={`${WRAP} pt-20 md:pt-28`}

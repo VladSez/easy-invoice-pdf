@@ -8,6 +8,12 @@ import {
 } from "@/config";
 import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
 
+import type {
+  SeoStoryFeatureArt,
+  SeoStoryHeroScene,
+  SeoStoryStepArt,
+} from "./components/story-art/story-art-registry";
+
 export const SEO_LANDING_SLUGS = [
   "invoice-generator-no-login",
   "open-source-invoice-generator",
@@ -151,6 +157,12 @@ interface SeoStoryLandingHero {
   subheading: string;
   ctaLabel: string;
   ctaHref: string;
+  /**
+   * What the drawn app window shows under its header. Defaults to `invoice-form`, the
+   * form beside its PDF. Each page's scenes live in its own module under
+   * `components/story-art/`.
+   */
+  scene?: SeoStoryHeroScene;
   /** A hand-drawn frame around the hero's CTA button, drawn after `h1Mark`. */
   ctaMark?: {
     type: Extract<RoughAnnotationType, "box" | "circle">;
@@ -192,6 +204,12 @@ interface SeoLandingStory {
    * to try it.
    */
   stepsCta: SeoStoryHeading;
+  /**
+   * The page's own section, after the steps CTA and before the clip: whatever this page
+   * needs that the steps don't cover, such as a comparison or a grid of languages. The
+   * heading and lead are here; the body is a drawing from the page's art module.
+   */
+  feature?: SeoStoryHeading & { art: SeoStoryFeatureArt };
   /** Copy beside the demo clip, which is `hero.heroVideo`. */
   video: SeoStoryHeading;
   related: Omit<SeoStoryHeading, "lead"> & {
@@ -215,15 +233,12 @@ interface SeoStoryStep {
   label: string;
   title: string;
   body: string;
-  /** Which drawing of the app sits beside the step. */
+  /**
+   * Which drawing of the app sits beside the step, from the page's module under
+   * `components/story-art/`.
+   */
   art: SeoStoryStepArt;
 }
-
-export type SeoStoryStepArt =
-  | "blank-invoice"
-  | "live-preview"
-  | "download-or-share"
-  | "privacy-facts";
 
 interface SeoStoryRelatedCard {
   slug: SeoLandingSlug;
