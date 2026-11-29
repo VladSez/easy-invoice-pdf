@@ -442,6 +442,13 @@ const MULTI_LANGUAGE_RELATED_CARDS = [
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
 /**
+ * "W-9" with a non-breaking hyphen, so a heading never wraps it as "W-" / "9". Built
+ * from its codepoint because oxfmt rewrites escapes, and the character itself looks like
+ * a plain hyphen in the source.
+ */
+const W_9 = `W${String.fromCodePoint(0x20_11)}9`;
+
+/**
  * The related landings on each template landing, as cards. Each landing's
  * `relatedSlugs` is read off its list, so the two cannot disagree.
  */
@@ -2233,7 +2240,7 @@ export const SEO_LANDING_DEFINITIONS = {
           },
           {
             label: "Keep your SSN off",
-            title: "Your tax ID goes on the W-9, not the invoice",
+            title: `Your tax ID goes on the ${W_9}, not the invoice`,
             body: "The tax number field is optional and can be hidden. Have an EIN you want shown? Rename the label to EIN and fill it in.",
             art: "contractor-tax-id",
           },
