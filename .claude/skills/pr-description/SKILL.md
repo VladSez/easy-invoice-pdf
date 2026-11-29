@@ -126,6 +126,7 @@ If you're over, cut in this order: a fact that appears twice, then sub-bullets, 
 - Include at least one PNG of the screen after the change.
 - Add a before/after pair when the change replaces something, laid out as a two-column table so they sit side by side.
 - Crop to the part that changed. A change to the buyer section shows that section, not the whole editor; a PDF change shows the PDF preview, not the form.
+- A new page or a page redesign changed the whole page, so its before/after pair is two full-page shots (`"fullPage": true`), top to bottom, footer included. A shot of the hero alone hides every section below it.
 - Keep crops under about 4:1. For a full-width bar, crop an inner element or take that shot at a narrower viewport. A 5000×200 strip renders as a sliver on GitHub.
 - Keep alt text to about ten words that say what the picture shows.
 - The MP4, if there is one, goes here too. Video is covered under [Capturing media](#capturing-media).
@@ -251,7 +252,7 @@ The selectors above are placeholders: read the components for the real ones, or 
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wait       | `wait` (ms), or `waitFor` (a JS expression) with an optional `timeout` (default 5000)                                                                         |
 | Interact   | `click` (a CSS selector), `hover` (a CSS selector, for hover styles), `key` (`Space`, `Enter`, `Escape`, `Tab`, arrows…) with `hold` (ms), or `eval` (any JS) |
-| Screenshot | `screenshot` (a file name); add `selector` and `pad` to crop                                                                                                  |
+| Screenshot | `screenshot` (a file name); add `selector` and `pad` to crop, or `fullPage: true` for the whole scrollable page                                               |
 | Record     | `record` (a base name) with nested `steps`; writes `<name>.mp4` and `<name>.gif`                                                                              |
 
 **Scenario notes:**
@@ -262,6 +263,7 @@ The selectors above are placeholders: read the components for the real ones, or 
 - **Edits are debounced.** A form change reaches the PDF after `DEBOUNCE_TIMEOUT` (500ms) plus a re-render, so wait about 1500ms after typing before shooting the preview.
 - **The Stripe template** lives at `/stripe-template` (or `template: "stripe"` in the seeded data). A change to one PDF template usually needs a shot of the other.
 - The viewport is set once per scenario, so a phone shot needs its own scenario file with `"viewport": [375, 812]`, which also switches on mobile emulation. Add one whenever layout changed. On a phone the PDF is in its own tab of the mobile dock.
+- **Full-page shots** scroll the page to the bottom first, so lazy and scroll-in content has loaded, then shoot the whole height. Give that scenario `"scale": 1`: a 6000px-tall page at 2x makes a PNG near GitHub's 10 MB limit. Shoot the phone width full-page too, in its own scenario.
 - For a PDF change, a close crop of the preview usually beats a full-page shot. If the preview is too small to read, render the downloaded PDF the way `e2e/utils/render-pdf-on-canvas.ts` does and crop that instead.
 - Keep clips to 3–6 seconds of the one action that matters. The script prints each file's size and warns over GitHub's 10 MB limit. If you get the warning, shorten the clip, or lower `gifWidth` and `gifFps` on the record step (defaults 720 and 12).
 - `--recorder native` records a steady 60 fps, but only at 1x. Keep the default recorder here, where sharp text matters more than smooth motion; reach for native only for an animation-heavy change. If Chrome lacks the recording call, the script warns and uses the default recorder.
