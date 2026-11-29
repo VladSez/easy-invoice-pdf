@@ -12,6 +12,7 @@ import { seoCtaClickEvent } from "@/app/(main)/(seo-landings)/components/seo-cta
 import { seoHeroCtaMarker } from "@/app/(main)/(seo-landings)/components/seo-cta-marker";
 import { StickySeoCta } from "@/app/(main)/(seo-landings)/components/sticky-seo-cta";
 import { HeroAppScene } from "@/app/(main)/(seo-landings)/components/story-art/hero-app-scene";
+import { Reveal } from "@/app/(main)/(seo-landings)/components/story-art/motion/reveal";
 import {
   StoryFeatureArt,
   StoryStepArt,
@@ -64,6 +65,12 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
         slug={definition.slug}
       />
       <SeoLandingJsonLd definition={definition} />
+      {/* without JavaScript nothing would ever reveal the steps, so show them as they are */}
+      <noscript>
+        <style>
+          {"[data-reveal]{opacity:1!important;transform:none!important}"}
+        </style>
+      </noscript>
 
       <div className="flex min-h-screen flex-col bg-white text-neutral-900">
         <Header />
@@ -155,7 +162,7 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
                     className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.6fr)] md:gap-12"
                     data-testid="seo-story-step"
                   >
-                    <div>
+                    <Reveal variant="text">
                       <span className="rounded-[7px] border border-neutral-200 px-2.5 py-1 text-xs text-neutral-800">
                         {step.label}
                       </span>
@@ -165,8 +172,11 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
                       <p className="mt-3 text-pretty text-base leading-relaxed text-neutral-700">
                         {step.body}
                       </p>
-                    </div>
-                    <StoryStepArt art={step.art} />
+                    </Reveal>
+                    {/* a beat after the text, so the eye reads the claim, then sees it */}
+                    <Reveal variant="art" delayMs={ART_REVEAL_DELAY_MS}>
+                      <StoryStepArt art={step.art} />
+                    </Reveal>
                   </li>
                 );
               })}
@@ -510,6 +520,9 @@ const SECTION_MARK_DELAY_MS = 200;
 /** Once the circle is done, so the two marks read as one gesture after the other. */
 const CTA_MARK_DELAY_MS =
   H1_MARK_DELAY_MS + MARK_STYLES.circle.animationDuration;
+
+/** How long a step's drawing waits after its text starts to rise. */
+const ART_REVEAL_DELAY_MS = 120;
 
 /** The steps' anchor, which the hero's second button scrolls to. */
 const STEPS_ID = "how-it-works";

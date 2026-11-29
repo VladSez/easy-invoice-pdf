@@ -1,5 +1,3 @@
-import { Check } from "lucide-react";
-
 import {
   getDefaultInvoiceNumberLabel,
   INVOICE_PDF_TRANSLATIONS,
@@ -22,13 +20,8 @@ import {
 import { cn } from "@/lib/utils";
 import { numberToWords } from "@/utils/number-to-words";
 
-import {
-  CARD,
-  MockField,
-  MockParty,
-  MockSectionTitle,
-  PDF_CELL,
-} from "./shared";
+import { LanguagePickerScene } from "./motion/language-picker-scene";
+import { CARD, MockField, MockParty, PDF_CELL } from "./shared";
 import type { StoryArtModule } from "./story-art-module";
 
 /**
@@ -54,133 +47,118 @@ export const MULTI_LANGUAGE_STORY_ART = {
 } as const satisfies StoryArtModule;
 
 /**
- * The PDF language picker with Spanish just picked, beside the Spanish PDF it makes. On a
- * phone the form drops away and the PDF is left on its own, as in the default scene.
+ * The PDF language picker beside the PDF it makes, touring the list on its own (see
+ * `LanguagePickerScene`). It starts on Spanish, which is also what Reduced Motion shows.
+ * On a phone the form drops away and the PDF is left on its own, as in the default scene.
  */
 function LanguageDropdownHeroScene() {
-  // typed wide: the catalog's own type narrows each entry's label functions, and Spanish
-  // writes some of them without the tax-label argument the schema passes to every one
-  const t: TranslationSchema = INVOICE_PDF_TRANSLATIONS.es;
+  return (
+    <LanguagePickerScene
+      options={HERO_PICKER_LANGUAGES.map((language) => {
+        return {
+          language,
+          label: LANGUAGE_TO_LABEL_WITH_REGION[language],
+          pdf: <HeroPdf language={language} />,
+        };
+      })}
+      startIndex={HERO_PICKER_LANGUAGES.indexOf("es")}
+      currencyLabel="EUR € Euro"
+    />
+  );
+}
+
+/**
+ * The hero's PDF in one language. Only the template's own words change with it: the
+ * seller, the buyer and the item stay as they were typed, in Spanish, as they would.
+ */
+function HeroPdf({
+  language,
+}: {
+  language: (typeof HERO_PICKER_LANGUAGES)[number];
+}) {
+  // typed wide: the catalog's own type narrows each entry's label functions, and some
+  // languages write them without the tax-label argument the schema passes to every one
+  const t: TranslationSchema = INVOICE_PDF_TRANSLATIONS[language];
 
   const taxLabel = t.invoiceItemsTable.vat;
 
   const gross = HERO_NET_PRICE * (1 + HERO_TAX_RATE / 100);
 
-  const net = formatEur({ amount: HERO_NET_PRICE, language: "es" });
+  const net = formatEur({ amount: HERO_NET_PRICE, language });
 
-  const total = formatEur({ amount: gross, language: "es" });
+  const total = formatEur({ amount: gross, language });
 
   return (
-    <div className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
-      <div className="hidden flex-col gap-3 rounded-lg border border-gray-200 p-4 md:flex">
-        <MockSectionTitle title="General Information" isOpen />
-        <div className="flex flex-col gap-[5px] text-xs text-gray-900">
-          PDF language
-          <span className="flex justify-between rounded-md border border-sky-600 bg-white px-2.5 py-[7px] text-[13px] shadow-[0_0_0_3px_rgb(186_230_253)]">
-            {LANGUAGE_TO_LABEL_WITH_REGION.es}
-          </span>
+    <div className="bg-white px-[22px] pb-[30px] pt-[22px] text-[8.5px] leading-[1.45] text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,.12)]">
+      <div className="flex items-start justify-between gap-3">
+        <div className="text-[15px] font-bold">
+          {getDefaultInvoiceNumberLabel(language, "default")}{" "}
+          <span className="whitespace-nowrap">{DRAWN_INVOICE_NUMBER}</span>
         </div>
-        <ul className="m-0 flex list-none flex-col rounded-lg border border-gray-200 p-1 text-[13px] text-gray-900 shadow-[0_12px_24px_-12px_rgba(0,0,0,.2)]">
-          {HERO_PICKER_LANGUAGES.map((language) => {
-            const isPicked = language === "es";
-
-            return (
-              <li
-                key={language}
-                className={cn(
-                  "flex items-center justify-between rounded-[5px] px-2 py-1.5",
-                  isPicked ? "bg-sky-100" : null,
-                )}
-              >
-                {LANGUAGE_TO_LABEL_WITH_REGION[language]}
-                {isPicked ? (
-                  <Check className="size-3.5 text-sky-600" strokeWidth={2.6} />
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-        <MockField label="Currency" value="EUR € Euro" />
+        <div className="text-right text-[7.5px]">
+          {t.dateOfIssue}:{" "}
+          <b className="whitespace-nowrap">{DRAWN_ISSUE_DATE_ISO}</b>
+        </div>
       </div>
-
-      <div className="overflow-hidden rounded-lg bg-slate-100 px-3.5 pt-3.5">
-        <div
-          lang="es"
-          className="bg-white px-[22px] pb-[30px] pt-[22px] text-[8.5px] leading-[1.45] text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,.12)]"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="text-[15px] font-bold">
-              {getDefaultInvoiceNumberLabel("es", "default")}{" "}
-              <span className="whitespace-nowrap">{DRAWN_INVOICE_NUMBER}</span>
-            </div>
-            <div className="text-right text-[7.5px]">
-              {t.dateOfIssue}:{" "}
-              <b className="whitespace-nowrap">{DRAWN_ISSUE_DATE_ISO}</b>
-            </div>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-[18px]">
-            <MockParty
-              heading={t.seller.name}
-              name="Alex Morgan Design"
-              address="Calle Mayor 12, Madrid"
-              email="hello@example.com"
-              emailLabel={t.seller.email}
-            />
-            <MockParty
-              heading={t.buyer.name}
-              name="Cliente Ejemplo S.L."
-              address="Gran Vía 45, Madrid"
-              email="cuentas@example.com"
-              emailLabel={t.buyer.email}
-            />
-          </div>
-          <table className="mt-3.5 w-full border-collapse text-[7.5px]">
-            <thead>
-              <tr className="text-center font-bold">
-                {[
-                  t.invoiceItemsTable.no,
-                  t.invoiceItemsTable.nameOfGoodsService,
-                  t.invoiceItemsTable.amount,
-                  t.invoiceItemsTable.netPrice({ customTaxLabel: taxLabel }),
-                  taxLabel,
-                  t.invoiceItemsTable.preTaxAmount({
-                    customTaxLabel: taxLabel,
-                  }),
-                ].map((heading) => {
-                  return (
-                    <th key={heading} className={PDF_CELL}>
-                      {heading}
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className={PDF_CELL}>1.</td>
-                <td className={PDF_CELL}>Diseño web</td>
-                <td className={cn(PDF_CELL, "text-right")}>1</td>
-                <td className={cn(PDF_CELL, "text-right")}>{net}</td>
-                <td className={cn(PDF_CELL, "text-center")}>
-                  {HERO_TAX_RATE}%
-                </td>
-                <td className={cn(PDF_CELL, "text-right")}>{total}</td>
-              </tr>
-              <tr>
-                <td colSpan={6} className={cn(PDF_CELL, "text-right")}>
-                  {t.invoiceItemsTable.sum}: <b>{total}</b>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <div className="mt-3.5 text-[11px] font-bold underline">
-            {t.paymentTotals.toPay}: {total} EUR
-          </div>
-          <div className="mt-[3px]">
-            {t.paymentTotals.amountInWords}:{" "}
-            <b>{amountInWordsLine({ amount: gross, language: "es" })}</b>
-          </div>
-        </div>
+      <div className="mt-3 grid grid-cols-2 gap-[18px]">
+        <MockParty
+          heading={t.seller.name}
+          name="Alex Morgan Design"
+          address="Calle Mayor 12, Madrid"
+          email="hello@example.com"
+          emailLabel={t.seller.email}
+        />
+        <MockParty
+          heading={t.buyer.name}
+          name="Cliente Ejemplo S.L."
+          address="Gran Vía 45, Madrid"
+          email="cuentas@example.com"
+          emailLabel={t.buyer.email}
+        />
+      </div>
+      <table className="mt-3.5 w-full border-collapse text-[7.5px]">
+        <thead>
+          <tr className="text-center font-bold">
+            {[
+              t.invoiceItemsTable.no,
+              t.invoiceItemsTable.nameOfGoodsService,
+              t.invoiceItemsTable.amount,
+              t.invoiceItemsTable.netPrice({ customTaxLabel: taxLabel }),
+              taxLabel,
+              t.invoiceItemsTable.preTaxAmount({
+                customTaxLabel: taxLabel,
+              }),
+            ].map((heading) => {
+              return (
+                <th key={heading} className={PDF_CELL}>
+                  {heading}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td className={PDF_CELL}>1.</td>
+            <td className={PDF_CELL}>Diseño web</td>
+            <td className={cn(PDF_CELL, "text-right")}>1</td>
+            <td className={cn(PDF_CELL, "text-right")}>{net}</td>
+            <td className={cn(PDF_CELL, "text-center")}>{HERO_TAX_RATE}%</td>
+            <td className={cn(PDF_CELL, "text-right")}>{total}</td>
+          </tr>
+          <tr>
+            <td colSpan={6} className={cn(PDF_CELL, "text-right")}>
+              {t.invoiceItemsTable.sum}: <b>{total}</b>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="mt-3.5 text-[11px] font-bold underline">
+        {t.paymentTotals.toPay}: {total} EUR
+      </div>
+      <div className="mt-[3px]">
+        {t.paymentTotals.amountInWords}:{" "}
+        <b>{amountInWordsLine({ amount: gross, language })}</b>
       </div>
     </div>
   );

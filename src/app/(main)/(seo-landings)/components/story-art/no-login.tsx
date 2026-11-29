@@ -5,6 +5,11 @@ import { GITHUB_URL } from "@/config";
 import { cn } from "@/lib/utils";
 
 import {
+  TypedSellerField,
+  TypedSellerScene,
+  TypedSellerText,
+} from "./motion/typed-seller-scene";
+import {
   CARD,
   MockField,
   MockParty,
@@ -36,15 +41,18 @@ export const NO_LOGIN_STORY_ART = {
  */
 function InvoiceFormHeroScene() {
   return (
-    <div className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
+    <TypedSellerScene
+      seller={HERO_SELLER}
+      className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
+    >
       <div className="hidden flex-col gap-3 rounded-lg border border-gray-200 p-4 md:flex">
         <MockSectionTitle title="Seller Information" isOpen />
         <div className="text-[10px] font-semibold tracking-[0.08em] text-slate-500">
           BUSINESS
         </div>
-        <MockField label="Name" value="Alex Morgan Design" />
-        <MockField label="Address" value="12 High Street, London" />
-        <MockField label="Email" value="hello@example.com" />
+        <TypedSellerField field="name" label="Name" />
+        <TypedSellerField field="address" label="Address" />
+        <TypedSellerField field="email" label="Email" />
         <div className="my-0.5 h-px bg-gray-200" />
         <MockSectionTitle title="Buyer Information" isOpen={false} />
       </div>
@@ -64,9 +72,9 @@ function InvoiceFormHeroScene() {
           <div className="mt-3 grid grid-cols-2 gap-[18px]">
             <MockParty
               heading="Seller"
-              name="Alex Morgan Design"
-              address="12 High Street, London"
-              email="hello@example.com"
+              name={<TypedSellerText field="name" />}
+              address={<TypedSellerText field="address" />}
+              email={<TypedSellerText field="email" />}
             />
             <MockParty
               heading="Buyer"
@@ -121,7 +129,7 @@ function InvoiceFormHeroScene() {
           </div>
         </div>
       </div>
-    </div>
+    </TypedSellerScene>
   );
 }
 
@@ -277,6 +285,13 @@ function PrivacyFactsArt() {
     </dl>
   );
 }
+
+/** The seller the hero types in, field by field. */
+const HERO_SELLER = {
+  name: "Alex Morgan Design",
+  address: "12 High Street, London",
+  email: "hello@example.com",
+} as const;
 
 const PRIVACY_FACTS = [
   { label: "Invoice data uploaded", value: "None" },

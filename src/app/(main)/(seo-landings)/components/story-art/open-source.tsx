@@ -1,10 +1,11 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { GITHUB_URL } from "@/config";
 import { cn } from "@/lib/utils";
 
+import { DiffScene, DiffSceneLine, DiffSceneResult } from "./motion/diff-scene";
+import { type TerminalLine, TypedTerminal } from "./motion/typed-terminal";
 import { NO_LOGIN_STORY_ART } from "./no-login";
 import { CARD, PDF_CELL } from "./shared";
 import type { StoryArtModule } from "./story-art-module";
@@ -53,9 +54,9 @@ function RepoHeroScene() {
             AGPL-3.0
           </span>
         </div>
-        <CodeBlock
-          lines={HERO_TERMINAL_LINES}
-          className="px-3.5 py-3 text-[11.5px]"
+        <TypedTerminal
+          lines={toTerminalLines(HERO_TERMINAL_LINES)}
+          className={cn(CODE, "px-3.5 py-3 text-[11.5px]")}
         />
       </div>
     </>
@@ -93,10 +94,8 @@ function ReadTheCodeArt() {
 /** A one-line change to a column's heading, and the PDF table it renames. */
 function ChangeTheTemplateArt() {
   return (
-    <div
-      className="flex w-full flex-wrap items-center gap-4"
-      aria-hidden="true"
-    >
+    // the diff applies itself once on screen, and the PDF's heading follows
+    <DiffScene className="flex w-full flex-wrap items-center gap-4">
       <div className={cn(CARD, "min-w-0 flex-[1_1_100%] overflow-hidden")}>
         <div className="truncate border-b border-neutral-200/80 px-3.5 py-[9px] font-mono text-xs text-neutral-600">
           pdf-translations.ts
@@ -104,9 +103,9 @@ function ChangeTheTemplateArt() {
         <pre className={cn(CODE, "py-2.5 text-xs")}>
           {TRANSLATION_DIFF_LINES.map((line) => {
             return (
-              <DiffLine key={line.text} kind={line.kind}>
+              <DiffSceneLine key={line.text} kind={line.kind}>
                 {line.text}
-              </DiffLine>
+              </DiffSceneLine>
             );
           })}
         </pre>
@@ -117,7 +116,11 @@ function ChangeTheTemplateArt() {
           <thead>
             <tr className="text-center font-bold">
               <th className={PDF_CELL}>No</th>
-              <th className={cn(PDF_CELL, "bg-emerald-100")}>Description</th>
+              <DiffSceneResult
+                className={PDF_CELL}
+                before="Name of goods/service"
+                after="Description"
+              />
               <th className={PDF_CELL}>Qty</th>
               <th className={PDF_CELL}>Net price</th>
             </tr>
@@ -137,7 +140,7 @@ function ChangeTheTemplateArt() {
           </tbody>
         </table>
       </div>
-    </div>
+    </DiffScene>
   );
 }
 
@@ -156,7 +159,10 @@ function SelfHostArt() {
           ~/easy-invoice-pdf
         </span>
       </div>
-      <CodeBlock lines={SELF_HOST_TERMINAL_LINES} className="p-4" />
+      <TypedTerminal
+        lines={toTerminalLines(SELF_HOST_TERMINAL_LINES)}
+        className={cn(CODE, "p-4")}
+      />
       <div className="flex flex-wrap gap-1.5 px-4 pb-4">
         {SELF_HOST_PILLS.map((pill) => {
           return (
@@ -307,30 +313,6 @@ function CodeBlock({ lines, className }: CodeBlockProps) {
   );
 }
 
-interface DiffLineProps {
-  children: ReactNode;
-  /** Tints the line red or green; a context line stays plain. */
-  kind?: "added" | "removed";
-}
-
-/** One line of a unified diff, tinted the whole width of the block. */
-function DiffLine({ children, kind }: DiffLineProps) {
-  return (
-    <span
-      className={cn(
-        "block px-3.5",
-        kind === "removed"
-          ? "bg-red-50 text-red-800"
-          : kind === "added"
-            ? "bg-emerald-50 text-emerald-800"
-            : "text-neutral-600",
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
 /** A block of code: monospace, unwrapped, and scrolled sideways inside its card if long. */
 const CODE =
   "m-0 overflow-x-auto whitespace-pre font-mono text-[12.5px] leading-[1.7]";
@@ -434,6 +416,27 @@ const COMPARISON_ROWS = [
   { feature: "Price", thisTool: "Free", other: "Paid plans" },
 ] as const;
 
+/** A terminal session's lines with their tints resolved, for `TypedTerminal`. */
+function toTerminalLines(lines: readonly CodeLine[]): TerminalLine[] {
+  return lines.map(([first, ...rest]) => {
+    const isCommand = typeof first !== "string" && first.token === "prompt";
+
+    const segments = (isCommand ? rest : [first, ...rest]).map((segment) => {
+      return typeof segment === "string"
+        ? { text: segment }
+        : { text: segment.text, className: TOKEN_CLASS[segment.token] };
+    });
+
+    return isCommand
+      ? {
+          prompt: first.text,
+          promptClassName: TOKEN_CLASS.prompt,
+          segments,
+        }
+      : { segments };
+  });
+}
+
 /** A tinted run of code. */
 interface CodeToken {
   token: keyof typeof TOKEN_CLASS;
@@ -446,5 +449,6 @@ type CodeLine = readonly (string | CodeToken)[];
 /** One line of the drawn diff. */
 interface DiffLineData {
   text: string;
-  kind?: DiffLineProps["kind"];
+  /** Tints the line red or green; a context line stays plain. */
+  kind?: "added" | "removed";
 }

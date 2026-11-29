@@ -36,7 +36,8 @@ export function MockSectionTitle({ title, isOpen }: MockSectionTitleProps) {
 
 interface MockFieldProps {
   label: string;
-  value: string;
+  /** Usually text; a node for a value that is being typed, caret and all. */
+  value: React.ReactNode;
   /** Draws a dropdown arrow, for the app's selects. */
   isSelect?: boolean;
   /** Draws the focus ring, for the field being typed in. */
@@ -57,7 +58,8 @@ export function MockField({
         className={cn(
           "flex min-w-0 justify-between gap-2 truncate rounded-md border bg-white px-2.5 py-[7px] text-[13px]",
           isFocused
-            ? "border-slate-900 shadow-[0_0_0_3px_rgba(15,23,42,.12)]"
+            ? // inside a step's `Reveal`, the ring waits for the drawing to land first
+              "delay-[420ms] border-slate-900 shadow-[0_0_0_3px_rgba(15,23,42,.12)] transition-[border-color,box-shadow] duration-200 ease-out-strong group-data-[reveal=pending]/reveal:border-gray-300 group-data-[reveal=pending]/reveal:shadow-none"
             : "border-gray-300",
         )}
       >
@@ -73,9 +75,10 @@ export function MockField({
 interface MockPartyProps {
   /** The block's title on the PDF, e.g. "Seller". */
   heading: string;
-  name: string;
-  address: string;
-  email: string;
+  /** Text, or a node for a scene that types it in (`TypedSellerText`). */
+  name: React.ReactNode;
+  address: React.ReactNode;
+  email: React.ReactNode;
   /** The label before the email, e.g. "e-mail" or "E-Mail". */
   emailLabel?: string;
 }

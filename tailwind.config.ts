@@ -61,6 +61,11 @@ const config: Config = {
         "out-strong": "cubic-bezier(0.23, 1, 0.32, 1)",
       },
       keyframes: {
+        // a text caret: on for half the beat, off for the other half, no fade
+        "caret-blink": {
+          "0%, 49%": { opacity: "1" },
+          "50%, 100%": { opacity: "0" },
+        },
         "accordion-down": {
           from: {
             height: "0",
@@ -145,6 +150,7 @@ const config: Config = {
         "pulse-arrow": "pulse-arrow 5s infinite",
         "star-hover": "star-hover 2s ease-in-out infinite 6s",
         "rotate-shine": "rotate-shine 5s ease-in-out infinite",
+        "caret-blink": "caret-blink 1s step-end infinite",
       },
     },
   },
