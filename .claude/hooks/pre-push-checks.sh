@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Claude Code PreToolUse hook: before Claude runs `git push`, format, lint and run the
-# unit tests, and block the push if any of them fails.
+# Claude Code PreToolUse hook: before Claude runs `git push`, format and lint, and block
+# the push if either fails. Unit tests are left to the pre-commit hook and CI.
 #
 # Reads the hook's JSON on stdin. Exit 0 lets the command run; exit 2 blocks it and
 # hands stderr back to Claude as the reason.
@@ -64,11 +64,6 @@ fi
 # checkout that has no .env.local, such as a fresh worktree.
 if ! SKIP_ENV_VALIDATION=true pnpm lint >"$log" 2>&1; then
   fail "pnpm lint"
-fi
-
-# 3. unit tests
-if ! pnpm vitest --run >"$log" 2>&1; then
-  fail "pnpm vitest --run"
 fi
 
 exit 0
