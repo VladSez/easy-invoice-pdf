@@ -375,6 +375,31 @@ const NO_LOGIN_RELATED_CARDS = [
   },
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
+/**
+ * The related landings on `/export-invoice-format`, as cards. Its `relatedSlugs` are read
+ * off this list, so the two cannot disagree.
+ */
+const EXPORT_INVOICE_RELATED_CARDS = [
+  {
+    slug: "proforma-invoice-generator",
+    eyebrow: "Before the work",
+    title: "Proforma invoice",
+    description: "Quote the job before you bill it.",
+  },
+  {
+    slug: "freelance-invoice-template",
+    eyebrow: "Freelancers",
+    title: "Freelance invoice template",
+    description: "Hours, rates and a clear total.",
+  },
+  {
+    slug: "multi-language-invoice-generator",
+    eyebrow: "Languages",
+    title: "Invoices in 13 languages",
+    description: "For a client who doesn't read English.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
 export const SEO_LANDING_DEFINITIONS = {
   "invoice-generator-no-login": {
     slug: "invoice-generator-no-login",
@@ -2669,158 +2694,148 @@ export const SEO_LANDING_DEFINITIONS = {
         "export invoice format, export invoice, export invoice template, lut invoice format, export invoice format under lut, export of services invoice format, invoice for foreign client, invoice in usd from india, freelancer invoice format india, invoice format for freelancers",
     },
     hero: {
-      h1: "Export Invoice Format for Services from India",
+      h1: "Export invoice format for services from India",
       // orange-500, saffron
       h1Mark: {
-        phrase: "for Services",
+        phrase: "for services",
         type: "underline",
         color: "rgb(249 115 22)",
       },
       subheading:
-        "Bill a client abroad in their currency, with the LUT declaration and your GSTIN on the page. Fill in the form, watch the PDF redraw beside it, and download it. Free, no account, and nothing you type leaves your browser.",
-      bullets: [
-        "122 currencies, including USD, EUR and GBP",
-        "LUT declaration in the header notes",
-        "GSTIN and SAC code on the invoice",
-        "SWIFT/BIC and account number for the wire",
+        "Bill a client abroad in their currency, with the LUT declaration and your GSTIN on the page. Free, no account, and nothing you type leaves your browser.",
+      ctaLabel: "Create an export invoice",
+      ctaHref: APP_HREF,
+      scene: "export-usd-invoice",
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
+    },
+    story: {
+      secondaryCtaLabel: "See what goes on it",
+      proofPoints: [
+        "122 currencies",
+        "USD, EUR, GBP",
+        "No account",
         "Free and open source",
       ],
-      ctaLabel: "Create an Export Invoice",
-      ctaHref: APP_HREF,
-      heroImage: DEFAULT_TEMPLATE_HERO_IMAGE,
+      steps: {
+        heading: "An export invoice in four fields",
+        // orange-500
+        headingMark: {
+          phrase: "four fields",
+          type: "underline",
+          color: "rgb(249 115 22)",
+        },
+        lead: "The generator has no India-specific fields, but every label is yours to rename. These four are what a foreign client and your CA look for.",
+        items: [
+          {
+            label: "Client's currency",
+            title: "Bill in dollars, euros or pounds",
+            body: "Pick the currency the contract names, from 122. The total and the amount in words print in it, so your client reads exactly what they owe.",
+            art: "export-currency",
+          },
+          {
+            label: "LUT declaration",
+            title: "Say why no IGST is charged",
+            body: "Exporting under a Letter of Undertaking? Put the declaration and your LUT reference in the header notes. They print under the invoice number.",
+            art: "export-lut",
+          },
+          {
+            label: "GSTIN and SAC",
+            title: "Rename the labels to GSTIN and IGST",
+            body: "Rename the seller's tax number label to GSTIN, and the tax label to IGST at 0%. There's no SAC column, so write the code in the item name.",
+            art: "export-gstin-sac",
+          },
+          {
+            label: "Get paid from abroad",
+            title: "Bank details for the wire, or a QR code",
+            body: "Add your account number and SWIFT/BIC. Paid through PayPal or Wise? Put the link in a QR code and your client's phone opens it.",
+            art: "export-get-paid",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Your turn. Invoice your client abroad.",
+        // orange-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "Your turn.",
+          type: "underline",
+          color: "rgb(249 115 22)",
+        },
+        lead: "No account, no fee. Nothing you type leaves your browser.",
+      },
+      feature: {
+        heading: "What it does not do",
+        lead: "Better to know before you start. It's an invoice generator, not GST billing software.",
+        art: "export-limits",
+      },
+      video: {
+        heading: "Full demo",
+        lead: "A whole invoice, filled in and downloaded, with no account.",
+      },
+      related: {
+        heading: "More for invoicing abroad",
+        cards: EXPORT_INVOICE_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about export invoices",
+        // orange-200
+        headingMark: {
+          phrase: "export invoices",
+          type: "highlight",
+          color: "rgb(254 215 170)",
+        },
+        lead: "Currency, GST and what the tool leaves to your CA.",
+      },
+      closing: {
+        heading: "Send your first export invoice today",
+        // orange-200
+        headingMark: {
+          phrase: "today",
+          type: "highlight",
+          color: "rgb(254 215 170)",
+        },
+        lead: "No signup. Free and open source.",
+      },
     },
-    factsTable: {
-      heading: "An export of services invoice at a glance",
-      rows: [
-        {
-          label: "Currency",
-          value: "The client's, e.g. USD printed as $1,234.56",
-        },
-        {
-          label: "Tax under LUT",
-          value: "IGST at 0%, with the LUT declaration printed",
-        },
-        { label: "Your tax number", value: "GSTIN, in the seller block" },
-        { label: "SAC code", value: "In each line item's description" },
-        {
-          label: "Bank details",
-          value: "Account number or IBAN, and SWIFT/BIC",
-        },
-        { label: "Date format", value: "DD/MM/YYYY or any of 17 others" },
-        { label: "Account required", value: "No" },
-      ],
-    },
-    sections: [
-      {
-        title: "What an export invoice for services needs",
-        lead: "A GST-registered exporter of services generally shows these on the invoice. Confirm the details for your business with your CA.",
-        bullets: [
-          "Your name, address and GSTIN",
-          "A consecutive invoice number of up to 16 characters, and the date",
-          "The client's name and full address, including the country",
-          "A description of the service with its SAC code",
-          "The value, in the client's currency",
-          "IGST charged, or the LUT declaration if you export without paying it",
-        ],
-      },
-      {
-        title: "The LUT declaration",
-        lead: "Exporting under a Letter of Undertaking means no IGST is charged, and the invoice has to say why.",
-        paragraphs: [
-          "Put the declaration in the header notes field, for example: Supply meant for export under Letter of Undertaking without payment of integrated tax. Add your LUT reference number on the next line. The header notes print near the top of the invoice on both templates.",
-          "Rename the tax label to IGST and set the rate to 0, or hide the tax columns and let the declaration speak for itself.",
-        ],
-      },
-      {
-        title: "GSTIN and SAC codes",
-        lead: "The generator has no India-specific fields, but its labels are yours to rename.",
-        paragraphs: [
-          "Rename the seller's tax number label to GSTIN and enter your number. There is no separate SAC column, so write the code at the start or end of each line description, for example: Software development services (SAC 998314).",
-        ],
-      },
-      {
-        title: "Getting paid from abroad",
-        lead: "A wire from a foreign client needs exact bank details.",
-        paragraphs: [
-          "Fill in your account number and SWIFT/BIC in the seller block. If you take payment through a link, such as PayPal or Wise, put it in the QR code field. The QR code prints on the invoice, and the client's phone opens the link.",
-        ],
-      },
-      {
-        title: "What it does not do",
-        lead: "Better to know before you start:",
-        bullets: [
-          "Rupee amounts use 1,234,567 grouping, not lakh and crore",
-          "The amount in words counts in thousands and millions",
-          "There are no separate CGST and SGST columns for domestic invoices",
-          "No e-invoice IRN or GST portal filing",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Export invoice options compared",
-      intro:
-        "Freelancers in India usually invoice foreign clients from a Word or Excel format, or from GST billing software. This compares those with a free generator.",
-      columnLabels: ["", "EasyInvoicePDF.com", "GST billing software"],
-      rows: [
-        { feature: "Account required", thisTool: "❌ No", other: "✅ Yes" },
-        {
-          feature: "Invoice in USD, EUR, GBP",
-          thisTool: "✅ 122 currencies",
-          other: "⚠️ Often paid plans",
-        },
-        {
-          feature: "LUT declaration",
-          thisTool: "✅ Header notes",
-          other: "✅ Built in",
-        },
-        {
-          feature: "CGST/SGST split",
-          thisTool: "❌ No",
-          other: "✅ Yes",
-        },
-        {
-          feature: "E-invoice IRN",
-          thisTool: "❌ No",
-          other: "⚠️ Some",
-        },
-        { feature: "Price", thisTool: "✅ Free", other: "⚠️ Paid plans" },
-      ],
-    },
-    relatedSlugs: [
-      "proforma-invoice-generator",
-      "freelance-invoice-template",
-      "multi-language-invoice-generator",
-    ],
+    relatedSlugs: EXPORT_INVOICE_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "Should an export invoice be in rupees or dollars?",
         answer:
-          "Most freelancers bill in the client's currency, such as USD, and record the rupee value in their books at the exchange rate. Set the invoice currency to whatever the contract says.",
+          "Most freelancers bill in the client's currency, such as USD, and record the rupee value in their books. Use whatever the contract says.",
       },
       {
         question: "Do I charge GST to a foreign client?",
         answer:
-          "Export of services is zero-rated. You either export under an LUT and charge no IGST, or pay IGST and claim a refund. Most freelancers file an LUT. Check your case with your CA.",
+          "Export of services is zero-rated. Export under an LUT and charge no IGST, or pay IGST and claim a refund. Check your case with your CA.",
       },
       {
         question: "Where does the LUT declaration go?",
         answer:
-          "In the header notes field, which prints near the top of the invoice. Add your LUT reference number there too.",
+          "In the header notes field, which prints under the invoice number. Add your LUT reference number there too.",
       },
       {
         question: "Can I use this for domestic GST invoices?",
         answer:
-          "Only for a single tax line, such as IGST on an interstate sale. There are no separate CGST and SGST columns, so an intrastate invoice is better made in GST billing software.",
+          "Only with a single tax line, such as IGST on an interstate sale. There are no separate CGST and SGST columns.",
       },
       {
         question: "Is this a commercial invoice for shipping goods?",
         answer:
-          "It can list goods, but it has no fields for HS codes, ports, Incoterms or package weights, which customs paperwork needs. It is built for invoicing services.",
+          "No. It has no fields for HS codes, ports, Incoterms or package weights. It's built for invoicing services.",
       },
       {
         question: "Is this accounting software?",
         answer:
-          "No. It produces invoice PDFs and does not file, track or reconcile anything, and it makes no compliance guarantees. Check the result against GST rules with your CA.",
+          "No. It makes invoice PDFs. It doesn't file, track or reconcile anything, and makes no compliance guarantees.",
       },
     ],
   },

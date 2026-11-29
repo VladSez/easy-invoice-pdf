@@ -28,8 +28,12 @@ const MARKED_TEXTS = SEO_LANDING_SLUGS.flatMap((slug) => {
   }
 
   if ("story" in definition) {
-    for (const [section, copy] of Object.entries(definition.story)) {
-      if (typeof copy === "object" && "headingMark" in copy) {
+    // read as `unknown` and narrowed below: with more than one story landing the stories'
+    // literal types form a union, which `Object.entries` can only type as `any`
+    const sections: [string, unknown][] = Object.entries(definition.story);
+
+    for (const [section, copy] of sections) {
+      if (isMarkedHeading(copy)) {
         rows.push([`${slug} ${section}`, copy.heading, copy.headingMark]);
       }
     }
@@ -69,3 +73,21 @@ describe("hero mark phrases keep the text's accessible name intact", () => {
     },
   );
 });
+
+interface MarkedHeading {
+  heading: string;
+  headingMark: { phrase: string; type: string };
+}
+
+/** Whether a story section is a heading that carries a mark. */
+function isMarkedHeading(copy: unknown): copy is MarkedHeading {
+  return (
+    typeof copy === "object" &&
+    copy !== null &&
+    "heading" in copy &&
+    typeof copy.heading === "string" &&
+    "headingMark" in copy &&
+    typeof copy.headingMark === "object" &&
+    copy.headingMark !== null
+  );
+}
