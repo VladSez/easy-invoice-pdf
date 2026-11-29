@@ -400,6 +400,31 @@ const EXPORT_INVOICE_RELATED_CARDS = [
   },
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
+/**
+ * The related landings on `/multi-language-invoice-generator`, as cards. Its
+ * `relatedSlugs` are read off this list, so the two cannot disagree.
+ */
+const MULTI_LANGUAGE_RELATED_CARDS = [
+  {
+    slug: "spanish-invoice-generator",
+    eyebrow: "Spanish",
+    title: "Factura in Spanish",
+    description: "IVA, NIF/CIF and the total in Spanish words.",
+  },
+  {
+    slug: "german-invoice-generator",
+    eyebrow: "German",
+    title: "Rechnung in German",
+    description: "MwSt., USt-IdNr and German date style.",
+  },
+  {
+    slug: "swedish-invoice-generator",
+    eyebrow: "Swedish",
+    title: "Faktura in Swedish",
+    description: "Moms and SEK, with the total as one word.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
 export const SEO_LANDING_DEFINITIONS = {
   "invoice-generator-no-login": {
     slug: "invoice-generator-no-login",
@@ -1184,24 +1209,20 @@ export const SEO_LANDING_DEFINITIONS = {
         "multi language invoice generator, invoice in spanish, invoice in german, invoice in french, invoice in different languages, multilingual invoice template, swedish invoice generator, norwegian invoice generator, german invoice template, spanish invoice generator, brazilian portuguese invoice generator, invoice amount in words, foreign language invoice, international invoice PDF",
     },
     hero: {
-      h1: "Invoice Generator in 13 Languages - Free PDF",
+      h1: "Invoice generator in 13 languages",
       // sky-200
       h1Mark: {
-        phrase: "13 Languages",
+        phrase: "13 languages",
         type: "highlight",
         color: "rgb(186 230 253)",
       },
       subheading:
-        "Pick a language and the whole invoice follows: every label, the date format, the tax wording and the amount written out in words. Free, in your browser, with no signup.",
-      bullets: [
-        "13 languages, including Brazilian Portuguese and Swedish",
-        "Dates and tax wording follow each language",
-        "Amount in words, grammatically correct",
-        "122 currencies, chosen separately",
-        "Free and open-source. No login.",
-      ],
-      ctaLabel: "Invoice in Your Language",
+        "Pick a language and the whole invoice follows: every label, the dates, the tax wording and the amount in words. Currency is a separate choice. Free, in your browser, with no signup.",
+      ctaLabel: "Invoice in your language",
+      // sky-600
+      ctaMark: { type: "box", color: "rgb(2 132 199)" },
       ctaHref: APP_HREF,
+      scene: "multi-language-dropdown",
       heroVideo: {
         embedUrl: VIDEO_MULTI_LANGUAGE_YOUTUBE_URL,
         title:
@@ -1212,186 +1233,139 @@ export const SEO_LANDING_DEFINITIONS = {
         thumbnailUrl: "https://i.ytimg.com/vi/ITMeKohyz3I/maxresdefault.jpg",
       },
     },
-    sections: [
-      {
-        title: "Why the invoice language matters",
-        lead: "Your client's accountant reads the invoice too. One that arrives in the language their books are kept in is faster to approve and less likely to come back with questions.",
-        bullets: [
-          "Local tax wording your client's bookkeeper recognises",
-          "Dates that cannot be misread by a month",
-          "A document that looks native, not machine-translated",
-          "Useful whenever you invoice across a border",
-        ],
-      },
-      {
-        title: "Every label on the PDF is translated",
-        lead: "Switching the language rewrites the whole document rather than the word for invoice alone.",
-        bullets: [
-          "Seller and buyer blocks, tax number and account labels",
-          "Line item columns: description, quantity, unit, net price, tax and totals",
-          "The tax summary table and payment totals",
-          "Payment method and due date",
-          "Signature lines and the page footer",
-        ],
-      },
-      {
-        title: "The amount in words, written correctly",
-        lead: "Many invoices repeat the total in words. Getting that right needs the language's grammar rather than a dictionary lookup, so each language carries its own rules instead of a shared template.",
-        bullets: [
-          "Swedish compounds it into one word: ettusentvåhundratrettiofyra",
-          "Norwegian spaces it and adds og: ett tusen to hundre og trettifire",
-          "German runs it together: eintausendzweihundertvierunddreißig",
-          "Polish and Russian decline it: tysiąc dwieście trzydzieści cztery",
-          "French, Italian, Spanish, Portuguese, Dutch and Ukrainian each follow their own",
-        ],
-      },
-      {
-        title: "Dates in each language's own convention",
-        lead: "The same day, written the way each language writes it, down to the punctuation that is easy to get wrong.",
-        bullets: [
-          "German: 17. Dezember 2025",
-          "Spanish and Portuguese: 17 de diciembre de 2025",
-          "Russian and Ukrainian: 17 декабря 2025 г.",
-          "Swedish and Dutch: 17 december 2025",
-          "Or pick any numeric format, including ISO 2025-12-17",
-        ],
-      },
-      {
-        title: "The tax label follows the language",
-        lead: "VAT is called something different almost everywhere, and the invoice uses the local term automatically:",
-        bullets: [
-          "Moms in Swedish, MVA in Norwegian, MwSt. in German",
-          "TVA in French, IVA in Italian, Spanish and Portuguese, Imposto in Brazilian Portuguese",
-          "BTW in Dutch, НДС in Russian, ПДВ in Ukrainian",
-          "Or type your own: GST, Sales Tax, or whatever your jurisdiction uses",
-        ],
-      },
-      {
-        title: "All 13 languages, and their word for invoice",
-        lead: "Each language titles the PDF with its own word for invoice. This is what the Stripe-style template prints at the top of the page:",
-        bullets: [
-          "English: Invoice",
-          "Spanish (Español): Factura",
-          "German (Deutsch): Rechnung",
-          "French (Français): Facture",
-          "Italian (Italiano): Fattura",
-          "Dutch (Nederlands): Factuur",
-          "Polish (Polski): Faktura",
-          "Swedish (Svenska): Faktura",
-          "Norwegian (Norsk bokmål): Faktura",
-          "Portuguese (Português), Portugal and Brazil: Fatura",
-          "Russian (Русский): Счет",
-          "Ukrainian (Українська): Рахунок",
-        ],
-        paragraphs: [
-          "Brazilian Portuguese is the most recent addition, and a separate entry rather than a spelling variant: it labels the tax number CNPJ/CPF instead of NIF, calls the tax Imposto and its rate Alíquota rather than IVA, and writes the total the way Brazil counts — um bilhão where Portugal says mil milhões.",
-          "The language of the PDF is independent of the language you use the app in, and of the currency. Invoice a German client in EUR while working in English, or send a Swedish invoice in USD.",
-        ],
-      },
-      {
-        title: "Currency is a separate choice",
-        showComparisonTable: true,
-        bullets: [
-          "122 currencies, each with its own symbol and formatting",
-          "Number and decimal separators follow the invoice language",
-          "Zero-decimal currencies such as JPY are handled correctly",
-          "Change the currency without touching the language, and the reverse",
-        ],
-      },
-      {
-        title: "Create your invoice and download it",
-        bullets: [
-          "Open the generator. Nothing to install, and no account.",
-          "Pick your language from the dropdown; the form relabels itself",
-          "Fill in your client and line items, watching the live PDF preview",
-          "Download the PDF, or send a share link",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Language support compared",
-      intro:
-        "Plenty of invoicing tools offer a language setting that only changes their own interface. This compares what changes on the PDF itself.",
-      columnLabels: [
-        "On the PDF",
-        "EasyInvoicePDF.com",
-        "Typical invoice tool",
+    story: {
+      secondaryCtaLabel: "See what changes",
+      proofPoints: [
+        "13 languages",
+        "122 currencies",
+        "Amount in words in every language",
+        "No signup",
       ],
-      rows: [
-        {
-          feature: "Every label translated",
-          thisTool: "✅ Yes",
-          other: "⚠️ Often partial",
+      steps: {
+        heading: "One switch, and the whole invoice changes language",
+        // sky-600
+        headingMark: {
+          phrase: "whole invoice",
+          type: "underline",
+          color: "rgb(2 132 199)",
         },
-        {
-          feature: "Amount in words",
-          thisTool: "✅ 13 languages",
-          other: "❌ Rarely",
+        lead: "Not only the word for invoice. This is everything the language setting rewrites on the PDF.",
+        items: [
+          {
+            label: "Every label",
+            title: "The whole document, not one word",
+            body: "Seller and buyer blocks, tax number, line item columns, totals, payment terms and the footer all switch together. Your own text stays as you typed it.",
+            art: "multi-language-every-label",
+          },
+          {
+            label: "Amount in words",
+            title: "The total, written out with real grammar",
+            body: "Each language carries its own rules, so the words come out the way a native speaker writes them. Most invoice tools leave this part in English.",
+            art: "multi-language-amount-in-words",
+          },
+          {
+            label: "Dates and tax wording",
+            title: "Local dates and the local word for VAT",
+            body: "Every language has its own long date, which the Stripe-style template starts with, and its own word for VAT. Switch to ISO dates, or type GST or Sales Tax, whenever you need to.",
+            art: "multi-language-dates-and-tax",
+          },
+          {
+            label: "Currency stays separate",
+            title: "A Swedish invoice in EUR? Fine.",
+            body: "Language and currency are two settings. Pick any of 122 currencies, and the number format follows the invoice language.",
+            art: "multi-language-currency-separate",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Pick a language and see it change",
+        // sky-200, which also reads on the card's near-black
+        headingMark: {
+          phrase: "Pick a language",
+          type: "underline",
+          color: "rgb(186 230 253)",
         },
-        {
-          feature: "Local date convention",
-          thisTool: "✅ Per language",
-          other: "⚠️ One format",
+        lead: "No signup. The preview redraws as soon as you switch.",
+      },
+      feature: {
+        heading: "All 13 languages, and their word for invoice",
+        lead: "The title the Stripe-style template prints at the top of the page.",
+        art: "multi-language-grid",
+      },
+      video: {
+        heading: "Watch it switch",
+        // sky-200
+        headingMark: {
+          phrase: "Watch it switch",
+          type: "highlight",
+          color: "rgb(186 230 253)",
         },
-        {
-          feature: "Local tax wording",
-          thisTool: "✅ Automatic",
-          other: "⚠️ Manual",
+        lead: "Picking an invoice language and currency, and the PDF changing with them.",
+      },
+      related: {
+        heading: "One language in depth",
+        // sky-600
+        headingMark: {
+          phrase: "in depth",
+          type: "underline",
+          color: "rgb(2 132 199)",
         },
-        { feature: "Account required", thisTool: "❌ No", other: "✅ Usually" },
-        { feature: "Free", thisTool: "✅ Always", other: "⚠️ Paid plans" },
-      ],
+        cards: MULTI_LANGUAGE_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about invoices in other languages",
+        // sky-200
+        headingMark: {
+          phrase: "other languages",
+          type: "highlight",
+          color: "rgb(186 230 253)",
+        },
+        lead: "Which languages, what changes, and what stays yours.",
+      },
+      closing: {
+        heading: "Invoice your client in their language",
+        // sky-600
+        headingMark: {
+          phrase: "their language",
+          type: "underline",
+          color: "rgb(2 132 199)",
+        },
+        lead: "13 languages. Free, open source, no signup.",
+      },
     },
-    relatedSlugs: [
-      "spanish-invoice-generator",
-      "german-invoice-generator",
-      "swedish-invoice-generator",
-    ],
+    relatedSlugs: MULTI_LANGUAGE_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "Which languages can I create an invoice in?",
         answer:
-          "Thirteen: English, Polish, Dutch, French, German, Italian, Norwegian, Portuguese, Brazilian Portuguese, Russian, Spanish, Swedish and Ukrainian. Brazilian Portuguese is the newest addition, and it prints a different invoice from the European one rather than the same one spelled differently.",
+          "Thirteen: English, Polish, Dutch, French, German, Italian, Norwegian, Portuguese, Brazilian Portuguese, Russian, Spanish, Swedish and Ukrainian.",
       },
       {
         question: "Does changing the language change the currency?",
         answer:
-          "No. Language and currency are separate choices, so you can send a Swedish invoice in EUR or a German one in USD. Number formatting follows the invoice language, and 122 currencies are available.",
+          "No. They're separate, so a Swedish invoice can be in EUR. Number formatting follows the language, and 122 currencies are available.",
       },
       {
         question: "Is the amount in words translated too?",
         answer:
-          "Yes, and it follows each language's grammar rather than a word-for-word swap. Swedish compounds it into a single word, Norwegian spaces it and inserts og, and the Slavic languages decline it. This is the part most invoice tools leave in English.",
-      },
-      {
-        question: "Can I change the date format?",
-        answer:
-          "Each language starts with the format it conventionally uses, and you can switch to any other from the dropdown, including ISO 2025-12-17, which is unambiguous for cross-border invoices.",
+          "Yes, with each language's grammar: Swedish writes one word, Norwegian adds og, and German runs it all together.",
       },
       {
         question: "Can I use my own word for VAT?",
         answer:
-          "Yes. The tax label defaults to the term the selected language uses: Moms, MVA, MwSt., TVA, IVA, Imposto, BTW, НДС or ПДВ. You can replace it with GST, Sales Tax, or whatever your jurisdiction requires.",
-      },
-      {
-        question: "Do I need an account?",
-        answer:
-          "No. There is no signup, no email and no credit card. The invoice is built and rendered to PDF entirely in your browser, so the data never reaches a server.",
-      },
-      {
-        question: "Is it really free?",
-        answer:
-          "Yes. The generator is free and open-source, with no paid tier gating the languages. You can inspect the code on GitHub or host it yourself.",
-      },
-      {
-        question: "What is invoice in Spanish, German or French?",
-        answer:
-          "Factura in Spanish, Rechnung in German and Facture in French. Pick one of those as the invoice language and the PDF uses that word in its title, along with translated labels for every other field.",
+          "Yes. It defaults to the local term, like Moms, MwSt. or IVA, and you can type GST, Sales Tax or anything else.",
       },
       {
         question: "Can I send the same invoice in two languages?",
         answer:
-          "Switch the language and download again. The invoice content stays as you entered it, and only the generated labels change, so each download gives you a separate PDF.",
+          "Switch the language and download again. Your content stays the same, only the printed labels change.",
+      },
+      {
+        question: "Do I need an account?",
+        answer:
+          "No. No signup, email or card. The PDF is made in your browser, so your data never reaches a server.",
       },
     ],
   },
