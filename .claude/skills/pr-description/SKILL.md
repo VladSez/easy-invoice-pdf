@@ -1,6 +1,6 @@
 ---
 name: pr-description
-description: Open or update a pull request for EasyInvoicePDF with a title and description in the house style. That means a summary up top, a clickable table of contents, benefit-grouped sections a reader can scan, before/after screenshots and an MP4 + GIF of the change captured from headless Chrome, a mermaid diagram, a risk read and a technical overview. Media is uploaded with gh --attach and then deleted locally. Use this whenever the user says "open a PR", "create a PR", "make a pull request", "write the PR description", "draft the PR", "describe this PR", "PR title", "pr body", "update the PR description", "ship this as a PR", or asks what a PR for this branch should look like, even if they don't mention screenshots.
+description: Open or update a pull request for EasyInvoicePDF with a title and description in the house style. That means a summary up top, a clickable table of contents, benefit-grouped sections a reader can scan, before/after screenshots captured from headless Chrome (plus an MP4 + GIF when the change is in the editor or core logic), a mermaid diagram, a risk read and a technical overview. Media is uploaded with gh --attach and then deleted locally. Use this whenever the user says "open a PR", "create a PR", "make a pull request", "write the PR description", "draft the PR", "describe this PR", "PR title", "pr body", "update the PR description", "ship this as a PR", or asks what a PR for this branch should look like, even if they don't mention screenshots.
 user-invocable: true
 ---
 
@@ -31,7 +31,7 @@ EasyInvoicePDF is a Next.js app that renders the invoice PDF in the browser. Mos
    - A change to what `/`, `/stripe-template` or `/[locale]/about` shows has had the `update-screen-atlas` skill run.
    - Uncommitted work is either committed or deliberately left out; ask if unclear. Follow `CLAUDE.md`'s working agreements: stage only the files the change touched (never `git add -A`), write a Conventional Commit message, and let the pre-commit hook run (never `--no-verify`). Leave staging you didn't cause alone.
    - Agent tooling under `.claude/` (skills, `launch.json`) is not part of an app change. Point it out if it's in the diff, and suggest its own PR or its own 🛠️ section.
-3. **Capture media.** Follow [Capturing media](#capturing-media): before/after PNGs, plus one MP4 + GIF for anything that moves.
+3. **Capture media.** Follow [Capturing media](#capturing-media): before/after PNGs always, and one MP4 + GIF only when [a video earns its place](#when-a-video-earns-its-place).
 4. **Write the title and body.** Follow [Title](#title) and [What every body carries](#what-every-body-carries). Write the body to `<media dir>/body.md`, next to the media. gh resolves relative image paths from the body file's folder.
 5. **Show the user before pushing.** Give them the title, the body path and the media list. Pushing and opening a PR are visible to others, so get a yes first, unless the user has already said to open it.
    - Also tell them anything the captures revealed that the PR didn't intend, such as a wrapped label, an overlap, a console error or a PDF line that moved. Say it in your message, not only under Risks, so they can fix it first.
@@ -267,6 +267,16 @@ The selectors above are placeholders: read the components for the real ones, or 
 - `--recorder native` records a steady 60 fps, but only at 1x. Keep the default recorder here, where sharp text matters more than smooth motion; reach for native only for an animation-heavy change. If Chrome lacks the recording call, the script warns and uses the default recorder.
 
 **Look at every image before using it.** Open the PNGs, and pull a few frames from each MP4 into `$MEDIA/checks/`, for example `ffmpeg -ss 1 -i "$MEDIA/clip.mp4" -frames:v 1 "$MEDIA/checks/clip-1s.png"`. A screenshot of the wrong state is worse than none. Anything odd you spot is a finding for the user (step 5).
+
+### When a video earns its place
+
+Record a clip only for a change in the **editor or the core invoice logic**, where the point is an interaction or a result that follows from one:
+
+- the invoice form or a dialog in it: a new field, a flow, validation, saved sellers or buyers;
+- the live PDF preview reacting to an edit, totals and tax, or a template switch;
+- downloading, the share link, or hydrating an invoice from `?data=`.
+
+Everything else gets before/after screenshots and no clip: landing and marketing pages, copy, the about and changelog pages, layout and styling, a static change to the PDF's look, docs, tooling and refactors. A scroll through a static page shows nothing the screenshots don't. When unsure, ask whether a still frame would leave the reviewer guessing what happens; if not, skip the video.
 
 **Where video goes:**
 
