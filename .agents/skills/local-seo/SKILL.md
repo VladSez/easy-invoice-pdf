@@ -85,27 +85,76 @@ Local rank trackers (SE Ranking, Local Falcon, BrightLocal) all draw the same pi
 
 **Color scale.** Fixed, never restyled per report:
 
-| Value     | Fill      | Number  |
-| --------- | --------- | ------- |
-| 1–3       | `#3F9D4E` | white   |
-| over 3–5  | `#8BC34A` | white   |
-| over 5–7  | `#F2C94C` | `#2A1E05` |
-| over 7–10 | `#F28C28` | white   |
-| over 10–15 | `#E23B3B` | white  |
-| over 15–20 | `#A31515` | white  |
-| not found | `#A3ADB8` | white   |
+| Value      | Fill      | Number    |
+| ---------- | --------- | --------- |
+| 1–3        | `#3F9D4E` | white     |
+| over 3–5   | `#8BC34A` | white     |
+| over 5–7   | `#F2C94C` | `#2A1E05` |
+| over 7–10  | `#F28C28` | white     |
+| over 10–15 | `#E23B3B` | white     |
+| over 15–20 | `#A31515` | white     |
+| not found  | `#A3ADB8` | white     |
 
 **The SVG.** North up, west left, one circle per grid point on a 120-unit pitch with radius 22, so a 3x3 uses `viewBox="0 0 360 400"` and a 5x5 `viewBox="0 0 600 640"`. Set `width` to 360 for a 3x3 and 480 for a 5x5 so the drawing does not stretch to the column; the template already caps it at 100% on a phone. Print the value inside each circle (bold, 15px, centered with `text-anchor="middle"` and `dominant-baseline="central"`). Give the storefront circle a second ring: the same circle again with `fill="none"`, a 2px dark stroke, radius 27. Add an "N" label above the top row and the spacing under the bottom row, in the unit `get_local_rank_grid` returns as `distanceUnit` ("1.2 mi between points" or "2 km between points"). Then a `figcaption` that lists every value as text in reading order, because a chart never carries a number that is not also written out. First row of a 3x3, for the agent to repeat:
 
 ```html
-<svg viewBox="0 0 360 400" width="360" role="img" aria-label="Rank grid, 3 by 3, 1.2 mi spacing">
-<text x="180" y="18" text-anchor="middle" font-size="12" fill="#8f8f8f">N</text>
-<circle cx="60" cy="80" r="22" fill="#3F9D4E"/><text x="60" y="80" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">3.0</text>
-<circle cx="180" cy="80" r="22" fill="#8BC34A"/><text x="180" y="80" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">3.5</text>
-<circle cx="300" cy="80" r="22" fill="#8BC34A"/><text x="300" y="80" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff">3.5</text>
-<!-- rows 2 and 3 at cy 200 and 320; the storefront (cx 180, cy 200) also gets: -->
-<circle cx="180" cy="200" r="27" fill="none" stroke="#0a0a0a" stroke-width="2"/>
-<text x="180" y="372" text-anchor="middle" font-size="12" fill="#8f8f8f">1.2 mi between points</text>
+<svg
+  viewBox="0 0 360 400"
+  width="360"
+  role="img"
+  aria-label="Rank grid, 3 by 3, 1.2 mi spacing"
+>
+  <text x="180" y="18" text-anchor="middle" font-size="12" fill="#8f8f8f">
+    N
+  </text>
+  <circle cx="60" cy="80" r="22" fill="#3F9D4E" />
+  <text
+    x="60"
+    y="80"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-size="15"
+    font-weight="700"
+    fill="#fff"
+  >
+    3.0
+  </text>
+  <circle cx="180" cy="80" r="22" fill="#8BC34A" />
+  <text
+    x="180"
+    y="80"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-size="15"
+    font-weight="700"
+    fill="#fff"
+  >
+    3.5
+  </text>
+  <circle cx="300" cy="80" r="22" fill="#8BC34A" />
+  <text
+    x="300"
+    y="80"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-size="15"
+    font-weight="700"
+    fill="#fff"
+  >
+    3.5
+  </text>
+  <!-- rows 2 and 3 at cy 200 and 320; the storefront (cx 180, cy 200) also gets: -->
+  <circle
+    cx="180"
+    cy="200"
+    r="27"
+    fill="none"
+    stroke="#0a0a0a"
+    stroke-width="2"
+  />
+  <text x="180" y="372" text-anchor="middle" font-size="12" fill="#8f8f8f">
+    1.2 mi between points
+  </text>
 </svg>
 ```
 
