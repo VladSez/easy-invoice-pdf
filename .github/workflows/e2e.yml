@@ -24,6 +24,7 @@ jobs:
       pr_url: ${{ steps.resolve.outputs.pr_url }}
       pr_number: ${{ steps.resolve.outputs.pr_number }}
       pr_title: ${{ steps.resolve.outputs.pr_title }}
+      only_docs: ${{ steps.only-docs.outputs.only_docs }}
     steps:
       # Production (`main`) deploys share one key and skip the PR lookup: a merged PR's
       # commit still maps back to that PR, which would label a `main` run as the PR and
@@ -68,8 +69,40 @@ jobs:
             echo "pr_title=$(jq -r '.title // empty | gsub("[\\r\\n]"; " ")' <<<"${PR_JSON:-null}")"
           } >> "$GITHUB_OUTPUT"
 
+      # A change to Markdown docs alone (README, CLAUDE.md, skills...) can't change what
+      # the deployment serves, so e2e is skipped for it. The `.md` pages under `public/`
+      # are served by the site and still count as a change. A preview checks every file of
+      # its PR, not just the deployed commit, so a docs-only follow-up commit on a PR with
+      # code in it still runs e2e. Production checks its commit, which for a squash merge
+      # is the whole PR. Anything that can't be looked up runs the tests.
+      - name: 📝 Check for a docs-only change
+        id: only-docs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_SHA: ${{ github.event.deployment.sha }}
+          ENVIRONMENT: ${{ github.event.deployment.environment }}
+          PR_NUMBER: ${{ steps.resolve.outputs.pr_number }}
+        run: |
+          if [ "$ENVIRONMENT" = "Production" ]; then
+            FILES=$(gh api "repos/$GH_REPOSITORY/commits/$GH_SHA" --jq '.files[].filename') || FILES=""
+          elif [ -n "$PR_NUMBER" ]; then
+            FILES=$(gh api --paginate "repos/$GH_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename') || FILES=""
+          else
+            FILES=""
+          fi
+
+          if [ -n "$FILES" ] && ! grep -Ev '\.md$' <<<"$FILES" | grep -q . && ! grep -q '^public/' <<<"$FILES"; then
+            echo "Only Markdown docs changed, skipping e2e:"
+            echo "$FILES"
+            echo "only_docs=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "only_docs=false" >> "$GITHUB_OUTPUT"
+          fi
+
   e2e:
     needs: resolve
+    if: needs.resolve.outputs.only_docs != 'true'
 
     # One run per PR: a new deployment of the same PR cancels the superseded run, while
     # deployments of other PRs no longer touch it. See the `resolve` job.

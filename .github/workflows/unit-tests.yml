@@ -1,9 +1,14 @@
 name: 🧪 Vitest Unit Tests
 on:
+  # Skipped when only Markdown docs change (README, CLAUDE.md, skills...), which no test
+  # reads. The `.md` pages under `public/` are served by the site and covered by
+  # `llms-markdown-pages.test.ts`, so they still run it. Later patterns win, hence the order.
   push:
     branches: [main]
+    paths: ["**", "!**.md", "public/**"]
   pull_request:
     branches: [main]
+    paths: ["**", "!**.md", "public/**"]
 
 permissions:
   contents: read
