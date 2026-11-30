@@ -5,7 +5,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { CARD, MockField } from "../shared";
-import { ReplayButton } from "./replay-button";
+import { REPLAY_IN_PANEL_CORNER, ReplayButton } from "./replay-button";
 import { useSceneClock } from "./use-scene-clock";
 
 interface ExportCurrencySceneProps {
@@ -60,7 +60,7 @@ export function ExportCurrencyScene({
   return (
     <div
       ref={ref}
-      className="relative flex w-full flex-wrap items-center gap-4"
+      className="flex w-full flex-wrap items-center gap-4"
       onPointerEnter={() => {
         setIsHovered(true);
       }}
@@ -143,7 +143,7 @@ export function ExportCurrencyScene({
 
           restart();
         }}
-        className="absolute -right-2 -top-2"
+        className={REPLAY_IN_PANEL_CORNER}
       />
     </div>
   );
