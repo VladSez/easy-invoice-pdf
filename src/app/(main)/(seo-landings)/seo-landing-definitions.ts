@@ -1,6 +1,5 @@
 import type { RoughAnnotationType } from "@/components/rough-annotation";
 import {
-  STATIC_ASSETS_URL,
   VIDEO_DEMO_HERO_YOUTUBE_URL,
   VIDEO_LIVE_PREVIEW_YOUTUBE_URL,
   VIDEO_MULTI_LANGUAGE_YOUTUBE_URL,
@@ -308,14 +307,108 @@ export interface SeoLandingHeroVideo {
   thumbnailUrl: string;
 }
 
-const STRIPE_TEMPLATE_HERO_IMAGE = {
-  src: `${STATIC_ASSETS_URL}/seo-content/stripe-template-v1.png`,
-  width: 1920,
-  height: 1536,
-} as const satisfies SeoLandingHeroImage;
-
 /** The invoice app, opened on the visitor's last used template (default for new visitors). */
 const APP_HREF = "/";
+
+/**
+ * The related landings on `/spanish-invoice-generator`, as cards. Its `relatedSlugs`
+ * are read off this list, so the two cannot disagree.
+ */
+const SPANISH_RELATED_CARDS = [
+  {
+    slug: "german-invoice-generator",
+    eyebrow: "German",
+    title: "Invoice in German (Rechnung)",
+    description: "MwSt. wording and German labels.",
+  },
+  {
+    slug: "multi-language-invoice-generator",
+    eyebrow: "Languages",
+    title: "Invoices in 13 languages",
+    description: "Pick the language and currency separately.",
+  },
+  {
+    slug: "freelance-invoice-template",
+    eyebrow: "Freelancers",
+    title: "Freelance invoice template",
+    description: "Hours, rates and a clear total.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/swedish-invoice-generator`, as cards. Its `relatedSlugs`
+ * are read off this list, so the two cannot disagree.
+ */
+const SWEDISH_RELATED_CARDS = [
+  {
+    slug: "norwegian-invoice-generator",
+    eyebrow: "Norwegian",
+    title: "Norwegian invoice in NOK",
+    description: "MVA wording and Bokmål labels.",
+  },
+  {
+    slug: "multi-language-invoice-generator",
+    eyebrow: "Languages",
+    title: "Invoices in 13 languages",
+    description: "Pick the language and currency separately.",
+  },
+  {
+    slug: "freelance-invoice-template",
+    eyebrow: "Freelancers",
+    title: "Freelance invoice template",
+    description: "Hours, rates and a clear total.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/norwegian-invoice-generator`, as cards. Its `relatedSlugs`
+ * are read off this list, so the two cannot disagree.
+ */
+const NORWEGIAN_RELATED_CARDS = [
+  {
+    slug: "swedish-invoice-generator",
+    eyebrow: "Swedish",
+    title: "Swedish invoice in SEK",
+    description: "Moms wording and Swedish labels.",
+  },
+  {
+    slug: "multi-language-invoice-generator",
+    eyebrow: "Languages",
+    title: "Invoices in 13 languages",
+    description: "Pick the language and currency separately.",
+  },
+  {
+    slug: "freelance-invoice-template",
+    eyebrow: "Freelancers",
+    title: "Freelance invoice template",
+    description: "Hours, rates and a clear total.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/stripe-invoice-alternative`, as cards. Its `relatedSlugs`
+ * are read off this list, so the two cannot disagree.
+ */
+const STRIPE_ALTERNATIVE_RELATED_CARDS = [
+  {
+    slug: "invoice-template-pdf",
+    eyebrow: "Template",
+    title: "Blank invoice template PDF",
+    description: "Fill it in online, or print a blank one.",
+  },
+  {
+    slug: "invoice-generator-no-login",
+    eyebrow: "No login",
+    title: "Invoice generator, no login",
+    description: "Open the page and start typing.",
+  },
+  {
+    slug: "proforma-invoice-generator",
+    eyebrow: "Proforma",
+    title: "Proforma invoice",
+    description: "An estimate before the sale.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
 
 /**
  * The related landings on `/invoice-generator-no-login`, as cards. Its `relatedSlugs`
@@ -466,6 +559,12 @@ const MULTI_LANGUAGE_RELATED_CARDS = [
  * a plain hyphen in the source.
  */
 const W_9 = `W${String.fromCodePoint(0x20_11)}9`;
+
+/**
+ * A krona amount as the Stripe-style template prints it, with non-breaking spaces so a
+ * line never breaks inside it. Built from codepoints for the same reason as `W_9`.
+ */
+const SEK_EXAMPLE = `1${String.fromCodePoint(0x00_a0)}234,56${String.fromCodePoint(0x00_a0)}kr`;
 
 /**
  * The related landings on each template landing, as cards. Each landing's
@@ -921,131 +1020,118 @@ export const SEO_LANDING_DEFINITIONS = {
         "stripe invoice generator, stripe invoice pdf, stripe invoice alternative, invoice without stripe, create invoice without stripe, stripe style invoice template, invoice generator with logo, simple PDF invoice, invoice billing software, business billing software, wave accounting alternative, zoho billing alternative, ad-free invoicing",
     },
     hero: {
-      h1: "Stripe Invoice Generator, No Stripe Account Needed",
-      // Stripe's own blurple
+      h1: "Stripe invoice generator, no Stripe account needed",
+      // Stripe's own violet, for the template that borrows its layout
       h1Mark: {
-        phrase: "No Stripe Account Needed",
+        phrase: "no Stripe account needed",
         type: "underline",
         color: "rgb(99 91 255)",
       },
       subheading:
-        "The Stripe-style template is here as a layout you fill in and download. No payments account, no products to configure, no dashboard to learn. Add your logo, pick the currency, press Download PDF.",
-      bullets: [
-        "The Stripe-style invoice layout",
-        "No Stripe account and no dashboard",
-        "Your logo on the invoice",
-        "122 currencies and 13 languages",
-        "Free, with no signup",
-      ],
-      ctaLabel: "Create a Stripe-Style Invoice",
+        "The Stripe-style layout, as a form you fill in and download. No payments account, no products to set up, no dashboard. Add your logo, pick the currency, press Download PDF.",
+      ctaLabel: "Create a Stripe-style invoice",
       ctaHref: STRIPE_TEMPLATE_PATHNAME,
-      heroImage: STRIPE_TEMPLATE_HERO_IMAGE,
+      scene: "stripe-logo-drop",
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
     },
-    factsTable: {
-      heading: "What you get, and what you do not",
-      rows: [
-        {
-          label: "Stripe account",
-          value: "Not needed, and nothing is sent to Stripe",
-        },
-        {
-          label: "What you get",
-          value: "An invoice PDF, downloaded or sent as a share link",
-        },
-        {
-          label: "What you do not get",
-          value: "Card payments, subscriptions, reminders, reconciliation",
-        },
-        {
-          label: "Templates",
-          value: "The Stripe-style layout, plus a plainer default one",
-        },
-        { label: "Your logo", value: "JPEG, PNG or WebP, up to 3MB" },
-        { label: "Currencies", value: "122" },
-        { label: "Languages on the PDF", value: "13" },
-        { label: "Price", value: "Free" },
+    story: {
+      secondaryCtaLabel: "See how it works",
+      proofPoints: [
+        "The Stripe-style layout",
+        "Your logo on the invoice",
+        "122 currencies, 13 languages",
+        "No account",
       ],
+      steps: {
+        heading: "The invoice, without the payments stack",
+        // violet, as in the h1
+        headingMark: {
+          phrase: "without the payments stack",
+          type: "underline",
+          color: "rgb(99 91 255)",
+        },
+        lead: "For a document your client will pay by bank transfer anyway.",
+        items: [
+          {
+            label: "No setup",
+            title: "Skip the checklist",
+            body: "Stripe Invoicing sits on a payments account: a business profile, products or prices, a dashboard. That is the right trade for card payments on a schedule. For a one-off PDF, the first step here is the form.",
+            art: "stripe-no-setup",
+          },
+          {
+            label: "Your client's language",
+            title: "Long dates and amounts, written their way",
+            body: "The Stripe-style template spells the date out and formats the amount for the PDF language, in any of 13, with the currency symbol where that language puts it.",
+            art: "stripe-languages",
+          },
+          {
+            label: "Part payments",
+            title: "To pay, paid, left to pay",
+            body: "A deposit already in? The invoice shows what was paid and what is left, so a part-paid invoice still reads clearly.",
+            art: "stripe-part-paid",
+          },
+          {
+            label: "What it is not",
+            title: "An invoice, not billing software",
+            body: "Wave, Zoho Billing and QuickBooks do the accounting around an invoice. This makes the PDF and makes no compliance guarantees. If you need the ledger, keep the suite.",
+            art: "stripe-not-billing",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Your invoice is a minute away",
+        // violet-400, which reads on the card's near-black
+        headingMark: {
+          phrase: "a minute away",
+          type: "underline",
+          color: "rgb(167 139 250)",
+        },
+        lead: "Upload your logo, fill in the form, download. No Stripe account.",
+      },
+      feature: {
+        heading: "Against Stripe Invoicing",
+        lead: "A document generator against a payments platform. The difference is what you set up before a PDF exists.",
+        art: "stripe-comparison",
+      },
+      video: {
+        heading: "Full demo",
+        lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
+      },
+      related: {
+        heading: "More ways to make an invoice",
+        cards: STRIPE_ALTERNATIVE_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about the Stripe-style invoice",
+        // violet-200
+        headingMark: {
+          phrase: "Stripe-style invoice",
+          type: "highlight",
+          color: "rgb(221 214 254)",
+        },
+        lead: "Stripe, logos and what the PDF is not.",
+      },
+      closing: {
+        heading: "Make your invoice now",
+        // violet-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(221 214 254)",
+        },
+        lead: "The Stripe-style layout. Free, open source, no account.",
+      },
     },
-    sections: [
-      {
-        title: "When Stripe is more than the invoice needs",
-        lead: "Stripe Invoicing sits on top of a payments account. Before it prints anything there is a business profile to complete, products or prices to define, and a dashboard to find your way around.",
-        paragraphs: [
-          "That is the right trade when you are collecting card payments on a schedule. It is a lot of setup for a one-off document that a client will pay by bank transfer anyway.",
-        ],
-      },
-      {
-        title: "What this does instead",
-        showComparisonTable: true,
-        paragraphs: [
-          "One job: lay out an invoice and render it to PDF. The form is on one side, the finished document on the other, and it redraws as you type.",
-          "You still get paid the way you already get paid. Put your bank details, your payment link or your terms in the payment fields and send the file.",
-        ],
-      },
-      {
-        title: "The Stripe-style template",
-        lead: "The second template follows the layout people recognise from Stripe invoices, which is the one most accounts teams have already seen.",
-        bullets: [
-          "Your logo at the top, as a JPEG, PNG or WebP up to 3MB",
-          "Long-form dates, such as December 17, 2025",
-          "Amounts formatted the way the invoice language writes them, so SEK prints as 1 234,56 kr",
-          "To pay, Paid and Left to pay, so a part-paid invoice is still legible",
-          "The total repeated in words, in whichever of the 13 languages you picked",
-        ],
-      },
-      {
-        title: "This is not billing software",
-        paragraphs: [
-          "Wave, Zoho Billing and QuickBooks do the accounting around an invoice: ledgers, tax filing, reminders and reconciliation. This does none of that, and it makes no compliance guarantees.",
-          "If you already run one of those and need a clean PDF for a client outside it, this is faster than opening the suite. If what you need is the ledger, keep the suite.",
-        ],
-      },
-      {
-        title: "Create the invoice and download it",
-        lead: "Four steps, and nothing to set up first.",
-        bullets: [
-          "Open the generator with the Stripe-style template selected.",
-          "Upload your logo and fill in the seller and buyer blocks.",
-          "Add your line items and watch the preview redraw as the totals change.",
-          "Press Download PDF, or send your client a share link.",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Against Stripe Invoicing",
-      intro:
-        "Stripe Invoicing is part of a payments platform. This is a document generator. The difference shows up in what you have to set up before a PDF exists.",
-      columnLabels: ["", "EasyInvoicePDF.com", "Stripe Invoicing"],
-      rows: [
-        {
-          feature: "Account before the first invoice",
-          thisTool: "❌ None",
-          other: "✅ Required",
-        },
-        {
-          feature: "Business details verified first",
-          thisTool: "❌ No",
-          other: "✅ Yes",
-        },
-        { feature: "Stripe-style layout", thisTool: "✅ Yes", other: "✅ Yes" },
-        {
-          feature: "Invoice data stays on your device",
-          thisTool: "✅ Yes",
-          other: "❌ No",
-        },
-        {
-          feature: "Collects card payments",
-          thisTool: "❌ No",
-          other: "✅ Yes",
-        },
-        { feature: "Price", thisTool: "✅ Free", other: "⚠️ Paid" },
-      ],
-    },
-    relatedSlugs: [
-      "invoice-template-pdf",
-      "invoice-generator-no-login",
-      "proforma-invoice-generator",
-    ],
+    relatedSlugs: STRIPE_ALTERNATIVE_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "Do I need a Stripe account?",
@@ -1435,18 +1521,13 @@ export const SEO_LANDING_DEFINITIONS = {
     },
     hero: {
       h1: "Create a Swedish invoice in SEK",
-      // blue-600, from the Swedish flag
+      // blue-600, the blue of the Swedish flag
       h1Mark: { phrase: "Swedish", type: "underline", color: "rgb(37 99 235)" },
       subheading:
-        "Set the invoice language to Swedish and every printed label changes with it: the seller and buyer blocks, the moms wording, the dates, and the total written out in words. Set the currency to SEK for Swedish krona. Nothing to install, and no account to make.",
-      bullets: [
-        "Swedish labels on every field of the PDF",
-        "SEK amounts, formatted 1 234,56 kr",
-        "Total in words: ettusentvåhundratrettiofyra",
-        "Free and open source",
-      ],
-      ctaLabel: "Create a Swedish Invoice",
+        "Set the PDF language to Swedish and every printed label follows: Säljare and Köpare, the moms wording, the dates and the total in words. Bill in kronor, or any other currency. No account.",
+      ctaLabel: "Create a Swedish invoice",
       ctaHref: APP_HREF,
+      scene: "swedish-sek-pdf",
       heroVideo: {
         embedUrl: VIDEO_NORDIC_INVOICE_YOUTUBE_URL,
         title: "EasyInvoicePDF: Swedish and Norwegian Invoice Generator",
@@ -1456,130 +1537,97 @@ export const SEO_LANDING_DEFINITIONS = {
         thumbnailUrl: "https://i.ytimg.com/vi/cFFR-Y_obcU/maxresdefault.jpg",
       },
     },
-    factsTable: {
-      heading: "Swedish invoices at a glance",
-      rows: [
-        { label: "Invoice language", value: "Swedish (Svenska)" },
-        { label: "Currency", value: "SEK, the Swedish krona, printed as kr" },
-        {
-          label: "Tax wording",
-          value: "Moms on the line items, Momssats in the tax summary",
-        },
-        { label: "Tax number label", value: "Momsreg.nr" },
-        {
-          label: "Date on the invoice",
-          value: "2025-12-17, or 17 december 2025 on the Stripe-style template",
-        },
-        {
-          label: "Total in words",
-          value: "ettusentvåhundratrettiofyra for 1234",
-        },
-        { label: "Account required", value: "No" },
-        { label: "Price", value: "Free, and the source is on GitHub" },
+    story: {
+      secondaryCtaLabel: "See what changes",
+      proofPoints: [
+        "Swedish labels on every field",
+        `SEK as ${SEK_EXAMPLE}`,
+        "Total in Swedish words",
+        "No account",
       ],
+      steps: {
+        heading: "Pick Swedish, and the faktura reads Swedish",
+        // blue-600
+        headingMark: {
+          phrase: "reads Swedish",
+          type: "underline",
+          color: "rgb(37 99 235)",
+        },
+        lead: "Every label, the krona format, the total in words and the dates.",
+        items: [
+          {
+            label: "Every label",
+            title: "Säljare, Köpare, Moms",
+            body: "The seller and buyer blocks, the line items, the tax and the totals print in Swedish, from a Swedish translation rather than an English string with a Swedish title on top.",
+            art: "swedish-labels",
+          },
+          {
+            label: "Swedish krona",
+            title: `${SEK_EXAMPLE}, the way Sweden writes it`,
+            body: `On the Stripe-style template SEK takes a space between thousands, a comma before the öre and kr after the figure. The default template prints the same figure with SEK after it.`,
+            art: "swedish-krona-format",
+          },
+          {
+            label: "Total in words",
+            title: "One word for the whole total",
+            body: "Swedish writes the number as a single compound, ettusentvåhundratrettiofyra for 1234, with ett and tusen joined as ettusen: two t's, not three.",
+            art: "swedish-compound-words",
+          },
+          {
+            label: "Dates",
+            title: "Already in Swedish order",
+            body: "Sweden dates the ISO way, which is the default template's format: 2025-12-17. The Stripe-style template spells it out as 17 december 2025.",
+            art: "swedish-dates",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Your faktura is a minute away",
+        // blue-400, which reads on the card's near-black
+        headingMark: {
+          phrase: "faktura",
+          type: "underline",
+          color: "rgb(96 165 250)",
+        },
+        lead: "Set the language to Swedish, fill in the form, download. No account.",
+      },
+      feature: {
+        heading: "Swedish invoice terms in English",
+        lead: "The labels the PDF prints. Need a faktura på engelska instead? Switch the language to English and keep SEK; nothing else changes.",
+        art: "swedish-terms",
+      },
+      video: {
+        heading: "Swedish and Norwegian invoices",
+        lead: "Creating an invoice in Swedish and in Norwegian, with SEK and NOK amounts.",
+      },
+      related: {
+        heading: "Invoicing in other languages",
+        cards: SWEDISH_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about Swedish invoices",
+        // blue-200
+        headingMark: {
+          phrase: "Swedish invoices",
+          type: "highlight",
+          color: "rgb(191 219 254)",
+        },
+        lead: "The words, the currency and what the PDF is not.",
+      },
+      closing: {
+        heading: "Make your faktura now",
+        // blue-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(191 219 254)",
+        },
+        lead: "Swedish or English. Free, open source, no account.",
+      },
     },
-    sections: [
-      {
-        title: "What changes when you pick Swedish",
-        lead: "Choosing Swedish rewrites the PDF itself, not only the app around it. Each printed label comes from a Swedish translation rather than an English string with a Swedish title on top.",
-        bullets: [
-          "Säljare and Köpare head the seller and buyer blocks",
-          "Momsreg.nr labels the tax number, Kontonummer the bank account",
-          "The line items run Benämning vara/tjänst, Antal, Enhet, Nettopris",
-          "Moms and Momssats carry the tax, and SUMMA closes the table",
-          "Att betala, Betalt and Kvar att betala hold the totals",
-          "Betalningsmetod and Förfallodatum sit under the payment details",
-        ],
-      },
-      {
-        title: "Swedish krona, and every other currency",
-        lead: "Currency is a setting of its own, so the language you print in never limits who you can bill.",
-        paragraphs: [
-          "On the Stripe-style template, SEK follows Swedish convention. A space between thousands, a comma before the decimals, and kr after the figure gives 1 234,56 kr. The default template prints the same amount as 1 234.56 SEK.",
-          "You can keep Swedish wording and charge in euros, dollars or Norwegian kroner. All 122 currencies stay available, each with its own symbol.",
-        ],
-      },
-      {
-        title: "The total, written out in Swedish",
-        lead: "Swedish invoices commonly repeat the total in words under the figure, and Swedish writes those words as a single compound.",
-        paragraphs: [
-          "The generator spells 1234 as ettusentvåhundratrettiofyra. That includes the detail Swedish spelling depends on. Ett and tusen join as ettusen, because Swedish writes a tripled consonant as two.",
-          "Most invoice tools that offer a Swedish interface still print this line in English, or skip it. Here it follows the grammar of whichever of the 13 languages you pick.",
-        ],
-      },
-      {
-        title: "Dates, already in Swedish order",
-        showComparisonTable: true,
-        lead: "Sweden writes dates the ISO way, which is also what the default template uses, so nothing needs adjusting.",
-        paragraphs: [
-          "An invoice issued on 17 December 2025 is dated 2025-12-17 on the default template and 17 december 2025 on the Stripe-style one. Twelve other formats sit in the dropdown if a client expects something else.",
-        ],
-      },
-      {
-        title: "Swedish invoice terms in English",
-        lead: "Billing a client who does not read Swedish, or reading a Swedish invoice yourself? These are the labels the PDF uses, and their English equivalents:",
-        bullets: [
-          "Faktura: Invoice",
-          "Säljare and Köpare: Seller and Buyer",
-          "Moms: VAT, and Momsreg.nr: VAT number",
-          "Förfallodatum: Due date",
-          "Att betala: Amount to pay",
-          "Kontonummer: Account number",
-        ],
-        paragraphs: [
-          "Need the invoice in English instead, a faktura på engelska? Switch the invoice language to English and keep SEK as the currency. Nothing else changes.",
-        ],
-      },
-      {
-        title: "Create a Swedish invoice",
-        lead: "Four steps, and nothing to download:",
-        bullets: [
-          "Open the generator and set PDF language to Swedish",
-          "Set the currency to SEK",
-          "Fill in your details and line items, watching the preview update",
-          "Download the PDF, or send your client a link to it",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Swedish support compared",
-      intro:
-        "Many invoice tools translate their own interface and leave the document in English. This compares what reaches your client.",
-      columnLabels: [
-        "On the PDF",
-        "EasyInvoicePDF.com",
-        "Typical invoice tool",
-      ],
-      rows: [
-        {
-          feature: "Swedish labels",
-          thisTool: "✅ Every field",
-          other: "⚠️ Often partial",
-        },
-        {
-          feature: "Moms wording",
-          thisTool: "✅ Automatic",
-          other: "⚠️ Manual",
-        },
-        {
-          feature: "Total in Swedish words",
-          thisTool: "✅ Yes",
-          other: "❌ Rarely",
-        },
-        {
-          feature: "SEK formatting",
-          thisTool: "✅ 1 234,56 kr",
-          other: "⚠️ Varies",
-        },
-        { feature: "Account required", thisTool: "❌ No", other: "✅ Usually" },
-        { feature: "Price", thisTool: "✅ Free", other: "⚠️ Paid plans" },
-      ],
-    },
-    relatedSlugs: [
-      "norwegian-invoice-generator",
-      "multi-language-invoice-generator",
-      "freelance-invoice-template",
-    ],
+    relatedSlugs: SWEDISH_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question:
@@ -1615,8 +1663,7 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       {
         question: "How are SEK amounts formatted?",
-        answer:
-          "The Stripe-style template prints 1 234,56 kr, with a space between thousands and a comma before the decimals. The default template prints 1 234.56 SEK.",
+        answer: `The Stripe-style template prints ${SEK_EXAMPLE}, with a space between thousands and a comma before the decimals. The default template prints the same figure with SEK after it.`,
       },
       {
         question: "Do I need an account to create a Swedish invoice?",
@@ -1641,22 +1688,17 @@ export const SEO_LANDING_DEFINITIONS = {
     },
     hero: {
       h1: "Create a Norwegian invoice in NOK",
-      // red-600, from the Norwegian flag
+      // red-600, the red of the Norwegian flag
       h1Mark: {
         phrase: "Norwegian",
         type: "underline",
         color: "rgb(220 38 38)",
       },
       subheading:
-        "Set the invoice language to Norwegian and every printed label changes with it: the seller and buyer blocks, the MVA wording, the dates, and the total written out in words. Set the currency to NOK for Norwegian kroner. Nothing to install, and no account to make.",
-      bullets: [
-        "Norwegian Bokmål labels on every field of the PDF",
-        "NOK amounts, formatted 1 234,56 kr",
-        "Total in words: ett tusen to hundre og trettifire",
-        "Free and open source",
-      ],
-      ctaLabel: "Create a Norwegian Invoice",
+        "Set the PDF language to Norwegian and every printed label follows, in Bokmål: Selger and Kjøper, MVA, the dates and the total in words. Bill in kroner or any other currency. No account.",
+      ctaLabel: "Create a Norwegian invoice",
       ctaHref: APP_HREF,
+      scene: "norwegian-nok-pdf",
       heroVideo: {
         embedUrl: VIDEO_NORDIC_INVOICE_YOUTUBE_URL,
         title: "EasyInvoicePDF: Swedish and Norwegian Invoice Generator",
@@ -1666,135 +1708,97 @@ export const SEO_LANDING_DEFINITIONS = {
         thumbnailUrl: "https://i.ytimg.com/vi/cFFR-Y_obcU/maxresdefault.jpg",
       },
     },
-    factsTable: {
-      heading: "Norwegian invoices at a glance",
-      rows: [
-        { label: "Invoice language", value: "Norwegian Bokmål (Norsk bokmål)" },
-        { label: "Currency", value: "NOK, Norwegian kroner, printed as kr" },
-        {
-          label: "Tax wording",
-          value: "MVA on the line items and in the tax summary",
-        },
-        { label: "Tax number label", value: "Org.nr" },
-        {
-          label: "Date on the invoice",
-          value:
-            "2025-12-17, or 17. desember 2025 on the Stripe-style template",
-        },
-        {
-          label: "Total in words",
-          value: "ett tusen to hundre og trettifire for 1234",
-        },
-        { label: "Account required", value: "No" },
-        { label: "Price", value: "Free, and the source is on GitHub" },
+    story: {
+      secondaryCtaLabel: "See what changes",
+      proofPoints: [
+        "Bokmål labels on every field",
+        "MVA and Org.nr",
+        "Total in Norwegian words",
+        "No account",
       ],
+      steps: {
+        heading: "Pick Norwegian, and the small things come right",
+        // red-600
+        headingMark: {
+          phrase: "small things",
+          type: "underline",
+          color: "rgb(220 38 38)",
+        },
+        lead: "The labels, and the details translations tend to lose: og in the total, the point after the day, today's Bokmål spelling.",
+        items: [
+          {
+            label: "Every label",
+            title: "Selger, Kjøper, MVA",
+            body: "Every label prints in Bokmål, down to the totals: Å betale, Betalt and Gjenstår å betale, so a part-paid invoice still adds up for the client.",
+            art: "norwegian-totals",
+          },
+          {
+            label: "Total in words",
+            title: "Og before the last group",
+            body: "1234 is ett tusen to hundre og trettifire. Norwegian keeps the groups apart and brings in the last one with og; Swedish, next door, runs the whole number into one word.",
+            art: "norwegian-og",
+          },
+          {
+            label: "Dates",
+            title: "17. desember, with the point",
+            body: "Norwegian writes the day as an ordinal, so a full stop follows the number. The Stripe-style template keeps it; the default template dates the invoice 2025-12-17.",
+            art: "norwegian-ordinal",
+          },
+          {
+            label: "Modern Bokmål",
+            title: "Sju and tjue, not syv and tyve",
+            body: "The words follow today's spelling. Språkrådet accepts the older forms too, so this is a choice between two correct spellings.",
+            art: "norwegian-spelling",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Your faktura is a minute away",
+        // red-400, which reads on the card's near-black
+        headingMark: {
+          phrase: "faktura",
+          type: "underline",
+          color: "rgb(248 113 113)",
+        },
+        lead: "Set the language to Norwegian, fill in the form, download. No account.",
+      },
+      feature: {
+        heading: "Norwegian invoice terms in English",
+        lead: "The labels the PDF prints, for a client who reads one language and not the other.",
+        art: "norwegian-terms",
+      },
+      video: {
+        heading: "Swedish and Norwegian invoices",
+        lead: "Creating an invoice in Swedish and in Norwegian, with SEK and NOK amounts.",
+      },
+      related: {
+        heading: "Invoicing in other languages",
+        cards: NORWEGIAN_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about Norwegian invoices",
+        // red-200
+        headingMark: {
+          phrase: "Norwegian invoices",
+          type: "highlight",
+          color: "rgb(254 202 202)",
+        },
+        lead: "The words, the currency and what the PDF is not.",
+      },
+      closing: {
+        heading: "Make your faktura now",
+        // red-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(254 202 202)",
+        },
+        lead: "Norwegian or English. Free, open source, no account.",
+      },
     },
-    sections: [
-      {
-        title: "What changes when you pick Norwegian",
-        lead: "Choosing Norwegian rewrites the PDF itself, not only the app around it. Each printed label comes from a Bokmål translation rather than an English string with a Norwegian title on top.",
-        bullets: [
-          "Selger and Kjøper head the seller and buyer blocks",
-          "Org.nr labels the organisation number, Kontonummer the bank account",
-          "The line items run Beskrivelse vare/tjeneste, Antall, Enhet, Nettopris",
-          "MVA carries the tax, and SUM closes the table",
-          "Å betale, Betalt and Gjenstår å betale hold the totals",
-          "Betalingsmåte and Forfallsdato sit under the payment details",
-        ],
-      },
-      {
-        title: "Norwegian kroner, and every other currency",
-        lead: "Currency is a setting of its own, so the language you print in never limits who you can bill.",
-        paragraphs: [
-          "On the Stripe-style template, NOK follows Norwegian convention. A space between thousands, a comma before the decimals, and kr after the figure gives 1 234,56 kr. The default template prints the same amount as 1 234.56 NOK.",
-          "You can keep Norwegian wording and charge in euros, dollars or Swedish kronor. All 122 currencies stay available, each with its own symbol.",
-        ],
-      },
-      {
-        title: "The total, written out in Bokmål",
-        lead: "Norwegian invoices commonly repeat the total in words under the figure, and Norwegian builds those words differently from its Nordic neighbours.",
-        paragraphs: [
-          "The generator spells 1234 as ett tusen to hundre og trettifire. Tens and units join into one word, as in trettifire, while og introduces the last group under a hundred. Swedish, by contrast, runs the whole number together.",
-          "The spelling follows modern Bokmål, using sju and tjue rather than the older syv and tyve. Språkrådet accepts the run-together form as well, so this is a choice between two correct spellings.",
-        ],
-      },
-      {
-        title: "Dates with the Norwegian ordinal point",
-        showComparisonTable: true,
-        lead: "Norwegian writes the day as an ordinal, so a full stop follows the number. It is an easy mark to lose in translation.",
-        paragraphs: [
-          "An invoice issued on 17 December 2025 reads 17. desember 2025 on the Stripe-style template, with the point after 17. The default template dates it 2025-12-17. Thirteen other formats sit in the dropdown.",
-        ],
-      },
-      {
-        title: "Norwegian invoice terms in English",
-        lead: "Billing a client who does not read Norwegian, or reading a Norwegian invoice yourself? These are the labels the PDF uses, and their English equivalents:",
-        bullets: [
-          "Faktura: Invoice",
-          "Selger and Kjøper: Seller and Buyer",
-          "MVA: VAT, and Org.nr: Organisation number",
-          "Forfallsdato: Due date",
-          "Å betale: Amount to pay",
-          "Kontonummer: Account number",
-        ],
-        paragraphs: [
-          "Need the invoice in English instead? Switch the invoice language to English and keep NOK as the currency. Nothing else changes.",
-        ],
-      },
-      {
-        title: "Create a Norwegian invoice",
-        lead: "Four steps, and nothing to download:",
-        bullets: [
-          "Open the generator and set PDF language to Norwegian",
-          "Set the currency to NOK",
-          "Fill in your details and line items, watching the preview update",
-          "Download the PDF, or send your client a link to it",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Norwegian support compared",
-      intro:
-        "Many invoice tools translate their own interface and leave the document in English. This compares what reaches your client.",
-      columnLabels: [
-        "On the PDF",
-        "EasyInvoicePDF.com",
-        "Typical invoice tool",
-      ],
-      rows: [
-        {
-          feature: "Bokmål labels",
-          thisTool: "✅ Every field",
-          other: "⚠️ Often partial",
-        },
-        {
-          feature: "MVA wording",
-          thisTool: "✅ Automatic",
-          other: "⚠️ Manual",
-        },
-        {
-          feature: "Total in Norwegian words",
-          thisTool: "✅ Yes",
-          other: "❌ Rarely",
-        },
-        {
-          feature: "NOK formatting",
-          thisTool: "✅ 1 234,56 kr",
-          other: "⚠️ Varies",
-        },
-        {
-          feature: "Ordinal date point",
-          thisTool: "✅ 17. desember",
-          other: "⚠️ Often dropped",
-        },
-        { feature: "Price", thisTool: "✅ Free", other: "⚠️ Paid plans" },
-      ],
-    },
-    relatedSlugs: [
-      "swedish-invoice-generator",
-      "multi-language-invoice-generator",
-      "freelance-invoice-template",
-    ],
+    relatedSlugs: NORWEGIAN_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question:
@@ -1849,23 +1853,18 @@ export const SEO_LANDING_DEFINITIONS = {
         "invoice in spanish, spanish invoice, spanish invoice template, how to say invoice in spanish, invoice in spanish translation, factura, factura en inglés, invoice en español, factura template, IVA invoice, bilingual invoice",
     },
     hero: {
-      h1: "Create an Invoice in Spanish (Factura)",
-      // orange-200
+      h1: "Create an invoice in Spanish (Factura)",
+      // orange-200, a marker over the word the page is named for
       h1Mark: {
         phrase: "(Factura)",
         type: "highlight",
         color: "rgb(254 215 170)",
       },
       subheading:
-        "Invoice in Spanish is factura. Set the invoice language to Spanish and every printed label changes with it: Vendedor and Comprador, IVA, the dates, and the total written out in Spanish words. Pick any currency. Nothing to install, and no account to make.",
-      bullets: [
-        "Spanish labels on every field of the PDF",
-        "IVA wording and the NIF/CIF tax number label",
-        "Total in words: mil doscientos treinta y cuatro",
-        "Free and open source",
-      ],
-      ctaLabel: "Create a Spanish Invoice",
+        "Invoice in Spanish is factura. Set the PDF language to Spanish and every printed label follows: the IVA wording, the dates and the total in Spanish words. Any currency, nothing to sign up for.",
+      ctaLabel: "Create a Spanish invoice",
       ctaHref: APP_HREF,
+      scene: "spanish-pdf",
       heroVideo: {
         embedUrl: VIDEO_MULTI_LANGUAGE_YOUTUBE_URL,
         title:
@@ -1876,124 +1875,97 @@ export const SEO_LANDING_DEFINITIONS = {
         thumbnailUrl: "https://i.ytimg.com/vi/ITMeKohyz3I/maxresdefault.jpg",
       },
     },
-    factsTable: {
-      heading: "Spanish invoices at a glance",
-      rows: [
-        { label: "Invoice in Spanish", value: "Factura" },
-        { label: "Invoice language", value: "Spanish (Español)" },
-        { label: "Tax wording", value: "IVA, with Tipo IVA for the rate" },
-        { label: "Tax number label", value: "NIF/CIF, which you can rename" },
-        {
-          label: "Date on the invoice",
-          value:
-            "2025-12-17, or 17 de diciembre de 2025 on the Stripe-style template",
-        },
-        {
-          label: "Amounts",
-          value: "1.234,56, with a comma before the cents",
-        },
-        {
-          label: "Total in words",
-          value: "mil doscientos treinta y cuatro for 1234",
-        },
-        { label: "Account required", value: "No" },
+    story: {
+      secondaryCtaLabel: "See what changes",
+      proofPoints: [
+        "Spanish labels on every field",
+        "IVA and NIF/CIF",
+        "Total in Spanish words",
+        "No account",
       ],
+      steps: {
+        heading: "One switch, and the factura is Spanish throughout",
+        // orange-400
+        headingMark: {
+          phrase: "Spanish throughout",
+          type: "underline",
+          color: "rgb(251 146 60)",
+        },
+        lead: "Not a Spanish title on an English invoice. Every printed word comes from the Spanish translation.",
+        items: [
+          {
+            label: "Every label",
+            title: "Vendedor, Comprador, IVA",
+            body: "Set PDF language to Spanish and the seller and buyer blocks, the line items, the tax and the totals all print in Spanish.",
+            art: "spanish-glossary",
+          },
+          {
+            label: "Your tax, your label",
+            title: "IVA by default, IGIC from the Canaries",
+            body: "The tax reads IVA, with Tipo IVA for the rate. Billing under IGIC, or IVA with a Mexican RFC? Rename the tax and the tax number label, and the PDF prints yours.",
+            art: "spanish-tax-label",
+          },
+          {
+            label: "Total in words",
+            title: "Written the way Spanish counts",
+            body: "1234 becomes mil doscientos treinta y cuatro: mil, never un mil, and the y that joins tens and units.",
+            art: "spanish-words",
+          },
+          {
+            label: "Any currency",
+            title: "Spanish punctuation, in euros, pesos or dollars",
+            body: "Currency is its own setting, so bill in any of 122. Amounts take a point between thousands and a comma before the cents: 1.234,56.",
+            art: "spanish-currency",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Your factura is a minute away",
+        // orange-400, which also reads on the card's near-black
+        headingMark: {
+          phrase: "factura",
+          type: "underline",
+          color: "rgb(251 146 60)",
+        },
+        lead: "Set the language to Spanish, fill in the form, download. No account.",
+      },
+      feature: {
+        heading: "Spanish invoice terms in English",
+        lead: "The labels the PDF prints, with their English equivalents, for a client who reads one language and not the other.",
+        art: "spanish-terms",
+      },
+      video: {
+        heading: "Switch the language",
+        lead: "Pick an invoice language and currency, and watch the PDF change with them.",
+      },
+      related: {
+        heading: "Invoicing in other languages",
+        cards: SPANISH_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about Spanish invoices",
+        // orange-200
+        headingMark: {
+          phrase: "Spanish invoices",
+          type: "highlight",
+          color: "rgb(254 215 170)",
+        },
+        lead: "The words, the tax and what the PDF is not.",
+      },
+      closing: {
+        heading: "Make your factura now",
+        // orange-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(254 215 170)",
+        },
+        lead: "Spanish or English. Free, open source, no account.",
+      },
     },
-    sections: [
-      {
-        title: "Spanish invoice terms in English",
-        lead: "Invoice in Spanish is factura, and an invoice in English is what a Spanish speaker means by factura en inglés. These are the labels the PDF prints, with their English equivalents:",
-        bullets: [
-          "Factura: Invoice, and Factura n.º: Invoice number",
-          "Vendedor and Comprador: Seller and Buyer",
-          "Fecha de emisión: Date of issue",
-          "Fecha de vencimiento: Due date",
-          "IVA: VAT, and NIF/CIF: Tax ID",
-          "Precio neto and Importe bruto: Net price and Gross amount",
-          "Total a pagar: Total to pay",
-          "Importe en letras: Amount in words",
-          "Forma de pago: Payment method",
-        ],
-      },
-      {
-        title: "What changes when you pick Spanish",
-        lead: "Choosing Spanish rewrites the PDF itself, not only the app around it. Each printed label comes from a Spanish translation rather than an English string with a Spanish title on top.",
-        paragraphs: [
-          "The tax column reads IVA, and the summary table gives the rate as Tipo IVA. If you bill under another name, such as IGIC in the Canary Islands or IVA with a Mexican RFC, rename the tax label and the tax number label, and the new wording appears everywhere they print.",
-        ],
-      },
-      {
-        title: "The total, written out in Spanish",
-        lead: "Spanish invoices often repeat the total in words, and the generator writes it the way Spanish counts.",
-        paragraphs: [
-          "1234 becomes mil doscientos treinta y cuatro. Note mil, never un mil, and the y that joins tens and units, as in treinta y cuatro.",
-        ],
-      },
-      {
-        title: "Spanish words, any currency",
-        showComparisonTable: true,
-        lead: "Currency is a separate setting, so a Spanish invoice can be billed in euros, Mexican pesos, US dollars or any of 122 currencies.",
-        paragraphs: [
-          "Amounts follow Spanish punctuation: a point between thousands and a comma before the cents, so 1.234,56. On the Stripe-style template the date reads 17 de diciembre de 2025.",
-        ],
-      },
-      {
-        title: "The same invoice in English and in Spanish",
-        lead: "Language is one dropdown, so a bilingual client can get both.",
-        paragraphs: [
-          "Download the Spanish PDF, switch the language to English and download again. The line items, amounts and dates stay exactly as you entered them; only the printed labels change.",
-        ],
-      },
-      {
-        title: "Create a Spanish invoice",
-        lead: "Four steps, and nothing to download:",
-        bullets: [
-          "Open the generator and set PDF language to Spanish",
-          "Pick the currency your client pays in",
-          "Fill in your details and line items, watching the preview update",
-          "Download the PDF, or send your client a link to it",
-        ],
-      },
-    ],
-    comparisonTable: {
-      heading: "Spanish support compared",
-      intro:
-        "Many invoice tools translate their own interface and leave the document in English. This compares what reaches your client.",
-      columnLabels: [
-        "On the PDF",
-        "EasyInvoicePDF.com",
-        "Typical invoice tool",
-      ],
-      rows: [
-        {
-          feature: "Spanish labels",
-          thisTool: "✅ Every field",
-          other: "⚠️ Often partial",
-        },
-        {
-          feature: "IVA wording",
-          thisTool: "✅ Automatic",
-          other: "⚠️ Manual",
-        },
-        {
-          feature: "Total in Spanish words",
-          thisTool: "✅ Yes",
-          other: "❌ Rarely",
-        },
-        {
-          feature: "Spanish number format",
-          thisTool: "✅ 1.234,56",
-          other: "⚠️ Varies",
-        },
-        { feature: "Account required", thisTool: "❌ No", other: "✅ Usually" },
-        { feature: "Price", thisTool: "✅ Free", other: "⚠️ Paid plans" },
-      ],
-    },
-    relatedSlugs: [
-      "german-invoice-generator",
-      "multi-language-invoice-generator",
-      "freelance-invoice-template",
-    ],
+    relatedSlugs: SPANISH_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
     faq: [
       {
         question: "How do you say invoice in Spanish?",

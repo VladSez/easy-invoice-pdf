@@ -179,7 +179,10 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
             {/* readers who have just seen the whole flow are the likeliest to try it, and
                 the next CTA is otherwise past the video, the related pages and the FAQ.
                 Dark, so it doesn't run into the grey video card right below it. */}
-            <div className="mt-14 flex flex-col gap-6 rounded-3xl bg-neutral-950 px-6 py-8 text-white md:mt-20 md:flex-row md:items-center md:justify-between md:gap-8 md:px-11 md:py-11">
+            <div
+              data-testid="seo-landing-inline-cta"
+              className="mt-14 flex flex-col gap-6 rounded-3xl bg-neutral-950 px-6 py-8 text-white md:mt-20 md:flex-row md:items-center md:justify-between md:gap-8 md:px-11 md:py-11"
+            >
               <div>
                 <h2 className="text-balance text-[30px] font-extrabold leading-[1.15] tracking-[-0.035em] md:text-[40px]">
                   <MarkedText
