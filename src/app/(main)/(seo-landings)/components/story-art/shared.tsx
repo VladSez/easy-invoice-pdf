@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 export const CARD =
   "w-full rounded-xl bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,.08),0_24px_48px_-24px_rgba(0,0,0,.3)]";
 
+/** The ruled lines of a drawn blank sheet: far enough apart to write on. */
+export const RULED_LINES_CLASS = "flex flex-col gap-[18px] pt-2";
+
 /** A cell of the drawn PDF's tables, ruled like the default template. */
 export const PDF_CELL = "border border-gray-400 px-[5px] py-[3px]";
 
