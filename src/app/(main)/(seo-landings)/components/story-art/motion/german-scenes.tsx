@@ -5,6 +5,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { CARD } from "../shared";
+import { SlidingTabs } from "./sliding-tabs";
 import { useSceneClock } from "./use-scene-clock";
 
 /**
@@ -143,7 +144,7 @@ interface GermanLanguageToggleSceneProps {
 
 /**
  * One invoice in German and in English under a language switch that works: the pill
- * slides to the language picked, and that PDF comes forward while the other fades back.
+ * slides to the language picked, and the other PDF dims at once.
  */
 export function GermanLanguageToggleScene({
   german,
@@ -153,35 +154,15 @@ export function GermanLanguageToggleScene({
 
   return (
     <div className="flex w-full max-w-[480px] flex-col items-center gap-4">
-      <div
-        role="group"
-        aria-label="PDF language"
-        className="relative inline-grid grid-cols-2 rounded-full bg-white p-1 text-sm shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]"
-      >
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-slate-900 transition-transform duration-300 ease-out-strong motion-reduce:transition-none",
-            isGerman ? "translate-x-0" : "translate-x-full",
-          )}
-        />
-        <LanguageButton
-          isPressed={isGerman}
-          onPress={() => {
-            setIsGerman(true);
-          }}
-        >
-          Deutsch
-        </LanguageButton>
-        <LanguageButton
-          isPressed={!isGerman}
-          onPress={() => {
-            setIsGerman(false);
-          }}
-        >
-          English
-        </LanguageButton>
-      </div>
+      <SlidingTabs
+        label="PDF language"
+        options={LANGUAGES}
+        selectedIndex={isGerman ? 0 : 1}
+        onSelect={(index) => {
+          setIsGerman(index === 0);
+        }}
+        className="self-center"
+      />
       <div aria-hidden="true" className="grid w-full grid-cols-2 gap-3">
         <PdfSlot isPicked={isGerman}>{german}</PdfSlot>
         <PdfSlot isPicked={!isGerman}>{english}</PdfSlot>
@@ -248,28 +229,6 @@ function RateCell({ children, isShown, className }: RateCellProps) {
   );
 }
 
-interface LanguageButtonProps {
-  children: React.ReactNode;
-  isPressed: boolean;
-  onPress: () => void;
-}
-
-function LanguageButton({ children, isPressed, onPress }: LanguageButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-pressed={isPressed}
-      onClick={onPress}
-      className={cn(
-        "relative rounded-full px-4 py-1.5 transition-colors duration-200",
-        isPressed ? "font-semibold text-white" : "text-slate-700",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
 interface PdfSlotProps {
   children: React.ReactNode;
   isPicked: boolean;
@@ -278,12 +237,7 @@ interface PdfSlotProps {
 /** One of the two PDFs, forward when its language is picked. */
 function PdfSlot({ children, isPicked }: PdfSlotProps) {
   return (
-    <div
-      className={cn(
-        "min-w-0 transition-[opacity,transform] duration-300 ease-out-strong motion-reduce:transition-none",
-        isPicked ? "opacity-100" : "scale-[0.98] opacity-60",
-      )}
-    >
+    <div className={cn("min-w-0", isPicked ? "opacity-100" : "opacity-60")}>
       {children}
     </div>
   );
@@ -295,3 +249,5 @@ const SECTION_19_NOTE = "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.";
 const RATE_HIDDEN_AT_MS = 500;
 
 const NOTE_SHOWN_AT_MS = 1200;
+
+const LANGUAGES = ["Deutsch", "English"] as const;
