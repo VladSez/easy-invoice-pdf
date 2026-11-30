@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { VIDEO_DEMO_FALLBACK_IMG, VIDEO_DEMO_HERO_YOUTUBE_URL } from "@/config";
+import { getOptimizedPosterSrc } from "@/lib/optimized-poster-src";
 
 import { FeaturesCarousel } from "../features-carousel";
 import { HeroDemoVideo } from "../hero-demo-video";
@@ -112,7 +113,9 @@ describe("HeroDemoVideo", () => {
 
     // the <source> is only added once the video scrolls into view, so the poster
     // is what identifies it here
-    expect(video.getAttribute("poster")).toBe(VIDEO_DEMO_FALLBACK_IMG);
+    expect(video.getAttribute("poster")).toBe(
+      getOptimizedPosterSrc(VIDEO_DEMO_FALLBACK_IMG),
+    );
     expect(screen.queryByTestId("hero-about-page-video-youtube")).toBeNull();
   });
 

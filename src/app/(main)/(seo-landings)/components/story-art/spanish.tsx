@@ -42,9 +42,9 @@ export const SPANISH_STORY_ART = {
 } as const satisfies StoryArtModule;
 
 /**
- * The form set to Spanish beside the PDF it makes. The PDF opens in English and each
- * label turns Spanish in turn, as if the language had just been picked; the seller's
- * own details stay as typed. On a phone the form drops away.
+ * The form set to Spanish beside the PDF it makes, every label in Spanish. A still
+ * picture: the page's first screen reads better without motion. On a phone the form
+ * drops away.
  */
 function SpanishPdfHeroScene() {
   const net = formatAmount({ amount: NET, numberFormatLocale: "es" });
@@ -52,10 +52,7 @@ function SpanishPdfHeroScene() {
   const total = formatAmount({ amount: TOTAL, numberFormatLocale: "es" });
 
   return (
-    <TimelineScene
-      loopMs={HERO_LOOP_MS}
-      className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
-    >
+    <div className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
       <div className="hidden flex-col gap-3 rounded-lg border border-gray-200 p-4 md:flex">
         <MockSectionTitle title="General Information" isOpen />
         <MockField label="PDF language" value="Spanish (Español)" isFocused />
@@ -67,11 +64,11 @@ function SpanishPdfHeroScene() {
         <div className="bg-white px-[22px] pb-[30px] pt-[22px] text-[8.5px] leading-[1.45] text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,.12)]">
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
             <div className="text-[15px] font-bold">
-              <TimedSwap {...heroLabel("number")} />{" "}
+              {HERO_LABELS.number}{" "}
               <span className="whitespace-nowrap">1/11-2026</span>
             </div>
             <div className="text-right text-[7.5px]">
-              <TimedSwap {...heroLabel("issued")} />: <b>2026-11-25</b>
+              {HERO_LABELS.issued}: <b>2026-11-25</b>
             </div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-[18px]">
@@ -79,7 +76,7 @@ function SpanishPdfHeroScene() {
               return (
                 <div key={party} className="min-w-0">
                   <div className="border-b border-gray-500 pb-px text-[10.5px] font-bold">
-                    <TimedSwap {...heroLabel(party)} />
+                    {HERO_LABELS[party]}
                   </div>
                   <div className="mt-[5px] text-[9.5px] font-bold">
                     {PARTIES[party].name}
@@ -92,15 +89,9 @@ function SpanishPdfHeroScene() {
           <table className="mt-3.5 w-full border-collapse text-[7.5px]">
             <thead>
               <tr className="text-center font-bold">
-                <th className={PDF_CELL}>
-                  <TimedSwap {...heroLabel("item")} />
-                </th>
-                <th className={PDF_CELL}>
-                  <TimedSwap {...heroLabel("tax")} />
-                </th>
-                <th className={PDF_CELL}>
-                  <TimedSwap {...heroLabel("sum")} />
-                </th>
+                <th className={PDF_CELL}>{HERO_LABELS.item}</th>
+                <th className={PDF_CELL}>{HERO_LABELS.tax}</th>
+                <th className={PDF_CELL}>{HERO_LABELS.sum}</th>
               </tr>
             </thead>
             <tbody>
@@ -112,10 +103,10 @@ function SpanishPdfHeroScene() {
             </tbody>
           </table>
           <div className="mt-3.5 text-[11px] font-bold underline">
-            <TimedSwap {...heroLabel("toPay")} />: {total} EUR
+            {HERO_LABELS.toPay}: {total} EUR
           </div>
           <div className="mt-[3px]">
-            <TimedSwap {...heroLabel("words")} />:{" "}
+            {HERO_LABELS.words}:{" "}
             <b lang="es">{amountInWords({ amount: TOTAL, currency: "EUR" })}</b>
           </div>
           <div className="mt-[3px] text-neutral-500">
@@ -123,7 +114,7 @@ function SpanishPdfHeroScene() {
           </div>
         </div>
       </div>
-    </TimelineScene>
+    </div>
   );
 }
 
@@ -324,14 +315,6 @@ function isMarkedWord(word: string): word is keyof typeof WORD_MARKS {
 }
 
 /** A hero label's English and Spanish, and when it turns, from the label's place in the order. */
-function heroLabel(key: HeroLabelKey) {
-  return {
-    from: HERO_LABELS[key]("en"),
-    to: HERO_LABELS[key]("es"),
-    atMs: HERO_SWAP_START_MS + HERO_LABEL_ORDER.indexOf(key) * HERO_SWAP_GAP_MS,
-  };
-}
-
 interface AmountInWordsArgs {
   amount: number;
   currency: SupportedCurrencies;
@@ -354,62 +337,18 @@ const ES: TranslationSchema = INVOICE_PDF_TRANSLATIONS.es;
 
 const EN: TranslationSchema = INVOICE_PDF_TRANSLATIONS.en;
 
-/** The hero's labels, each read from the catalog of the language asked for. */
+/** The hero's labels, read from the Spanish catalog. */
 const HERO_LABELS = {
-  number: (language: HeroLanguage) => {
-    return getDefaultInvoiceNumberLabel(language, "default");
-  },
-  issued: (language: HeroLanguage) => {
-    return CATALOGS[language].dateOfIssue;
-  },
-  seller: (language: HeroLanguage) => {
-    return CATALOGS[language].seller.name;
-  },
-  buyer: (language: HeroLanguage) => {
-    return CATALOGS[language].buyer.name;
-  },
-  item: (language: HeroLanguage) => {
-    return CATALOGS[language].invoiceItemsTable.nameOfGoodsService;
-  },
-  tax: (language: HeroLanguage) => {
-    return CATALOGS[language].invoiceItemsTable.vat;
-  },
-  sum: (language: HeroLanguage) => {
-    return CATALOGS[language].invoiceItemsTable.sum;
-  },
-  toPay: (language: HeroLanguage) => {
-    return CATALOGS[language].paymentTotals.toPay;
-  },
-  words: (language: HeroLanguage) => {
-    return CATALOGS[language].paymentTotals.amountInWords;
-  },
+  number: getDefaultInvoiceNumberLabel("es", "default"),
+  issued: ES.dateOfIssue,
+  seller: ES.seller.name,
+  buyer: ES.buyer.name,
+  item: ES.invoiceItemsTable.nameOfGoodsService,
+  tax: ES.invoiceItemsTable.vat,
+  sum: ES.invoiceItemsTable.sum,
+  toPay: ES.paymentTotals.toPay,
+  words: ES.paymentTotals.amountInWords,
 } as const;
-
-/** The two languages the hero moves between. */
-type HeroLanguage = "en" | "es";
-
-const CATALOGS: Record<HeroLanguage, TranslationSchema> = { en: EN, es: ES };
-
-type HeroLabelKey = keyof typeof HERO_LABELS;
-
-/** The order the hero's labels turn Spanish in, top of the page down. */
-const HERO_LABEL_ORDER: readonly HeroLabelKey[] = [
-  "number",
-  "issued",
-  "seller",
-  "buyer",
-  "item",
-  "tax",
-  "sum",
-  "toPay",
-  "words",
-];
-
-const HERO_LOOP_MS = 9000;
-
-const HERO_SWAP_START_MS = 700;
-
-const HERO_SWAP_GAP_MS = 260;
 
 const PARTIES = {
   seller: { name: "Lucía Romero Diseño", address: "Calle Mayor 12, Madrid" },
