@@ -61,8 +61,7 @@ export function MockField({
         className={cn(
           "flex min-w-0 justify-between gap-2 overflow-hidden rounded-md border bg-white px-2.5 py-[7px] text-[13px]",
           isFocused
-            ? // inside a step's `Reveal`, the ring waits for the drawing to land first
-              "delay-[420ms] border-slate-900 shadow-[0_0_0_3px_rgba(15,23,42,.12)] transition-[border-color,box-shadow] duration-200 ease-out-strong group-data-[reveal=pending]/reveal:border-gray-300 group-data-[reveal=pending]/reveal:shadow-none"
+            ? "border-slate-900 shadow-[0_0_0_3px_rgba(15,23,42,.12)] transition-[border-color,box-shadow] duration-200 ease-out-strong"
             : "border-gray-300",
         )}
       >

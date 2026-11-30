@@ -1,10 +1,10 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { ReplayButton } from "./replay-button";
 import { useSceneClock } from "./use-scene-clock";
 
 interface ChipTourProps {
@@ -168,26 +168,14 @@ export function ChipTour({
           </div>
         </div>
 
-        <button
-          type="button"
-          aria-label="Replay"
-          title="Replay"
-          tabIndex={canReplay ? 0 : -1}
-          aria-hidden={!canReplay}
-          onClick={() => {
+        <ReplayButton
+          isShown={canReplay}
+          onReplay={() => {
             setPicked(null);
 
             restart();
           }}
-          className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-stone-600 shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)] transition-[opacity,transform,color] duration-200 ease-out-strong active:scale-[0.94] [@media(hover:hover)]:hover:text-stone-900",
-            canReplay
-              ? "opacity-100"
-              : "pointer-events-none scale-90 opacity-0",
-          )}
-        >
-          <RotateCcw className="size-3.5" strokeWidth={2.2} />
-        </button>
+        />
       </div>
 
       <div aria-hidden="true" className={cn("grid", panelClassName)}>

@@ -48,15 +48,15 @@ export const NORWEGIAN_STORY_ART = {
 } as const satisfies StoryArtModule;
 
 /**
- * The seller's organisation number typed into the form, landing under Selger on the
- * Norwegian PDF beside its Org.nr label. On a phone the form drops away.
+ * The seller's organisation number in the form, and under Selger on the Norwegian PDF
+ * beside its Org.nr label. A still picture, like the other language pages' heroes. On a phone the form drops away.
  */
 function NorwegianNokHeroScene() {
   const total = formatAmount({ amount: TOTAL, numberFormatLocale: "nb" });
 
   return (
     <TimelineScene
-      loopMs={HERO_LOOP_MS}
+      isStill
       className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
     >
       <div className="hidden flex-col gap-3 rounded-lg border border-gray-200 p-4 md:flex">
@@ -153,7 +153,7 @@ function NorwegianNokHeroScene() {
 function NorwegianTotalsArt() {
   return (
     <TimelineScene
-      loopMs={TOTALS_LOOP_MS}
+      isStill
       isDecorative
       className={cn(CARD, "flex w-full max-w-[420px] flex-col gap-2.5 p-5")}
     >
@@ -202,7 +202,7 @@ function NorwegianOgArt() {
 
   return (
     <TimelineScene
-      loopMs={WORDS_LOOP_MS}
+      isStill
       isDecorative
       className="flex w-full max-w-[520px] flex-col items-center gap-4"
     >
@@ -283,7 +283,7 @@ function NorwegianOrdinalArt() {
 function NorwegianSpellingArt() {
   return (
     <TimelineScene
-      loopMs={SPELLING_LOOP_MS}
+      isStill
       isDecorative
       className="grid w-full max-w-[460px] grid-cols-2 gap-3"
     >
@@ -364,17 +364,11 @@ const ISSUED = "2025-12-17";
 /** The shape of an organisation number, with nothing a reader could take for a real one. */
 const ORG_NUMBER = "000 000 000";
 
-const HERO_LOOP_MS = 7000;
-
 const ORG_TYPING_MS = 500;
-
-const TOTALS_LOOP_MS = 6000;
 
 const PAYMENT_MS = 1600;
 
 const WORDS_VALUE = 1234;
-
-const WORDS_LOOP_MS = 7000;
 
 const WORD_GAP_MS = 300;
 
@@ -392,8 +386,6 @@ export const SPELLINGS = [
   { value: 7, older: "syv" },
   { value: 20, older: "tyve" },
 ] as const;
-
-const SPELLING_LOOP_MS = 5000;
 
 const STRIKE_MS = 1200;
 

@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 
 import { StoryComparisonTable } from "./comparison-table";
 import { DiffScene, DiffSceneLine, DiffSceneResult } from "./motion/diff-scene";
-import { type TerminalLine, TypedTerminal } from "./motion/typed-terminal";
 import { NO_LOGIN_STORY_ART } from "./no-login";
 import { CARD, PDF_CELL } from "./shared";
 import type { StoryArtModule } from "./story-art-module";
@@ -54,9 +53,9 @@ function RepoHeroScene() {
             AGPL-3.0
           </span>
         </div>
-        <TypedTerminal
-          lines={toTerminalLines(HERO_TERMINAL_LINES)}
-          className={cn(CODE, "px-3.5 py-3 text-[11.5px]")}
+        <CodeBlock
+          lines={HERO_TERMINAL_LINES}
+          className="px-3.5 py-3 text-[11.5px]"
         />
       </div>
     </>
@@ -159,10 +158,7 @@ function SelfHostArt() {
           ~/easy-invoice-pdf
         </span>
       </div>
-      <TypedTerminal
-        lines={toTerminalLines(SELF_HOST_TERMINAL_LINES)}
-        className={cn(CODE, "p-4")}
-      />
+      <CodeBlock lines={SELF_HOST_TERMINAL_LINES} className="p-4" />
       <div className="flex flex-wrap gap-1.5 px-4 pb-4">
         {SELF_HOST_PILLS.map((pill) => {
           return (
@@ -386,27 +382,6 @@ const COMPARISON_ROWS = [
   },
   { feature: "Price", first: "Free", better: "first", second: "Paid plans" },
 ] as const;
-
-/** A terminal session's lines with their tints resolved, for `TypedTerminal`. */
-function toTerminalLines(lines: readonly CodeLine[]): TerminalLine[] {
-  return lines.map(([first, ...rest]) => {
-    const isCommand = typeof first !== "string" && first.token === "prompt";
-
-    const segments = (isCommand ? rest : [first, ...rest]).map((segment) => {
-      return typeof segment === "string"
-        ? { text: segment }
-        : { text: segment.text, className: TOKEN_CLASS[segment.token] };
-    });
-
-    return isCommand
-      ? {
-          prompt: first.text,
-          promptClassName: TOKEN_CLASS.prompt,
-          segments,
-        }
-      : { segments };
-  });
-}
 
 /** A tinted run of code. */
 interface CodeToken {
