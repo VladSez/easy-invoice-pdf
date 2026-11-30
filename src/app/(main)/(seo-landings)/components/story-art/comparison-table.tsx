@@ -60,7 +60,7 @@ export function StoryComparisonTable({
         className="relative p-1.5 md:p-2"
       >
         <div role="row" className={ROW}>
-          <span role="columnheader" className="hidden md:block">
+          <span role="columnheader" className="sr-only md:not-sr-only">
             <span className="sr-only">Compared on</span>
           </span>
           <ColumnHeader column={columns[0]} isDark={isVersus} />
@@ -151,7 +151,7 @@ function ColumnHeader({ column, isDark, isMuted }: ColumnHeaderProps) {
         <span
           className={cn(
             "text-xs md:text-[12.5px]",
-            isDark ? "text-neutral-400" : "text-stone-500",
+            isDark ? "text-neutral-400" : "text-stone-600",
           )}
         >
           {column.subtitle}
@@ -198,7 +198,7 @@ function AnswerCell({
         aria-hidden="true"
         className={cn(
           "text-xs font-normal md:hidden",
-          tone === "dark" ? "text-neutral-400" : "text-stone-500",
+          tone === "dark" ? "text-neutral-400" : "text-stone-600",
         )}
       >
         {feature}

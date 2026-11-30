@@ -1,10 +1,10 @@
 import { toast } from "sonner";
 
-import { BUG_REPORT_URL, CONTACT_SUPPORT_EMAIL } from "@/config";
+import { BUG_REPORT_URL, DISCORD_BUG_REPORTS_URL } from "@/config";
 
 /**
  * Displays a toast notification indicating an error occurred while generating a PDF document.
- * Provides troubleshooting steps and contact options for support/bug report.
+ * Provides troubleshooting steps and where to report the bug (Discord or the bug board).
  */
 export function ErrorGeneratingPdfToast() {
   return toast.error(
@@ -17,14 +17,14 @@ export function ErrorGeneratingPdfToast() {
       <br />
       2. Try using a different browser (Chrome or Firefox recommended)
       <br />
-      3. Contact support at{" "}
+      3. Report it on{" "}
       <a
-        href={`mailto:${CONTACT_SUPPORT_EMAIL}`}
+        href={DISCORD_BUG_REPORTS_URL}
         className="underline hover:text-blue-600"
         target="_blank"
         rel="noopener noreferrer"
       >
-        {CONTACT_SUPPORT_EMAIL}
+        Discord
       </a>{" "}
       or{" "}
       <a

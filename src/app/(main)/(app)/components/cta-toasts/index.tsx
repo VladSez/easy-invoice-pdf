@@ -3,7 +3,7 @@ import { toast as sonnerToast } from "sonner";
 
 import { GithubIcon } from "@/components/etc/github-logo";
 import { Button } from "@/components/ui/button";
-import { DISCORD_FEEDBACK_URL, GITHUB_URL } from "@/config";
+import { DISCORD_COMMUNITY_URL, GITHUB_URL } from "@/config";
 import { trackEvent } from "@/lib/analytics/track-event";
 
 interface ToastProps {
@@ -93,7 +93,7 @@ function PremiumDonationToast(props: ToastProps) {
             data-testid="toast-cta-btn"
           >
             <a
-              href={DISCORD_FEEDBACK_URL}
+              href={DISCORD_COMMUNITY_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {

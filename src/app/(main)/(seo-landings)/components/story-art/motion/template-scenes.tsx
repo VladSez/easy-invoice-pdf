@@ -15,7 +15,7 @@ import {
   PDF_CELL,
   RULED_LINES_CLASS,
 } from "../shared";
-import { typedText } from "./scene-timing";
+import { typingDurationMs, typingFrame } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
 /**
@@ -63,23 +63,29 @@ export function TemplateHeroScene({
     isHeld: isHovered,
   });
 
-  const firstPrice = typedText({
+  // the price follows the name, however long the name took to type
+  const secondPriceAtMs =
+    HERO.secondNameAtMs +
+    typingDurationMs({ text: items[1].name, msPerChar: HERO.msPerChar }) +
+    HERO.nameToPriceMs;
+
+  const firstPrice = heroField({
     text: items[0].priceDigits,
     startMs: HERO.firstPriceAtMs,
     msPerChar: HERO.msPerDigit,
     elapsedMs,
   });
 
-  const secondName = typedText({
+  const secondName = heroField({
     text: items[1].name,
     startMs: HERO.secondNameAtMs,
     msPerChar: HERO.msPerChar,
     elapsedMs,
   });
 
-  const secondPrice = typedText({
+  const secondPrice = heroField({
     text: items[1].priceDigits,
-    startMs: HERO.secondPriceAtMs,
+    startMs: secondPriceAtMs,
     msPerChar: HERO.msPerDigit,
     elapsedMs,
   });
@@ -89,7 +95,7 @@ export function TemplateHeroScene({
   const isAddPressed =
     elapsedMs >= HERO.addedAtMs - PRESS_MS && elapsedMs < HERO.addedAtMs;
 
-  const nets = [Number(firstPrice) || 0, Number(secondPrice) || 0];
+  const nets = [Number(firstPrice.text) || 0, Number(secondPrice.text) || 0];
 
   const grosses = nets.map((net) => {
     return net * (1 + taxRate / 100);
@@ -97,19 +103,7 @@ export function TemplateHeroScene({
 
   const total = grosses[0] + grosses[1];
 
-  const isTotalChanging =
-    isActive({
-      elapsedMs,
-      startMs: HERO.firstPriceAtMs,
-      text: items[0].priceDigits,
-      msPerChar: HERO.msPerDigit,
-    }) ||
-    isActive({
-      elapsedMs,
-      startMs: HERO.secondPriceAtMs,
-      text: items[1].priceDigits,
-      msPerChar: HERO.msPerDigit,
-    });
+  const isTotalChanging = firstPrice.isActive || secondPrice.isActive;
 
   return (
     <div
@@ -125,16 +119,7 @@ export function TemplateHeroScene({
       <div className="hidden flex-col gap-2.5 rounded-lg border border-gray-200 p-4 md:flex">
         <MockSectionTitle title="Invoice Items" isOpen />
         <MockField label="Name of goods/service" value={items[0].name} />
-        <PriceRow
-          price={firstPrice}
-          taxRate={taxRate}
-          isTyping={isActive({
-            elapsedMs,
-            startMs: HERO.firstPriceAtMs,
-            text: items[0].priceDigits,
-            msPerChar: HERO.msPerDigit,
-          })}
-        />
+        <PriceRow price={firstPrice} taxRate={taxRate} />
         <div
           className={cn(
             "flex flex-col gap-2.5 transition-[opacity,transform] duration-300 ease-out-strong",
@@ -144,24 +129,10 @@ export function TemplateHeroScene({
           <div className="h-px bg-gray-200" />
           <MockField
             label="Name of goods/service"
-            isFocused={isActive({
-              elapsedMs,
-              startMs: HERO.secondNameAtMs,
-              text: items[1].name,
-              msPerChar: HERO.msPerChar,
-            })}
-            value={<Typed text={secondName} />}
+            isFocused={secondName.isActive}
+            value={<Typed field={secondName} />}
           />
-          <PriceRow
-            price={secondPrice}
-            taxRate={taxRate}
-            isTyping={isActive({
-              elapsedMs,
-              startMs: HERO.secondPriceAtMs,
-              text: items[1].priceDigits,
-              msPerChar: HERO.msPerDigit,
-            })}
-          />
+          <PriceRow price={secondPrice} taxRate={taxRate} />
         </div>
         <span
           className={cn(
@@ -198,7 +169,7 @@ export function TemplateHeroScene({
             isSecondAdded
               ? {
                   // a space while empty, so the row keeps its height
-                  name: secondName || NBSP,
+                  name: secondName.text || NBSP,
                   qty: "1",
                   price: formatMoney(nets[1]),
                   amount: formatMoney(grosses[1]),
@@ -750,38 +721,42 @@ export function HandwrittenLines({ lines }: HandwrittenLinesProps) {
 }
 
 interface PriceRowProps {
-  price: string;
+  price: HeroField;
   taxRate: number;
-  isTyping: boolean;
 }
 
 /** An item's Qty, Net price and VAT fields, with the price being typed. */
-function PriceRow({ price, taxRate, isTyping }: PriceRowProps) {
+function PriceRow({ price, taxRate }: PriceRowProps) {
   return (
     <div className="grid grid-cols-3 gap-2.5">
       <MockField label="Qty" value="1" />
       <MockField
         label="Net price"
-        value={<Typed text={price} isTyping={isTyping} />}
-        isFocused={isTyping}
+        value={<Typed field={price} />}
+        isFocused={price.isActive}
       />
       <MockField label="VAT" value={String(taxRate)} />
     </div>
   );
 }
 
-interface TypedProps {
-  text: string;
-  isTyping?: boolean;
-}
-
-/** Text being typed, with a caret while it is. */
-function Typed({ text, isTyping = false }: TypedProps) {
+/**
+ * Text being typed, with a caret while the field has focus: solid while keys go in, as
+ * an editor holds it, and blinking in the pauses around them.
+ */
+function Typed({ field }: { field: HeroField }) {
   return (
     <>
-      {text || NBSP}
-      {isTyping ? (
-        <span className="ml-px animate-caret-blink text-slate-900">|</span>
+      {field.text || NBSP}
+      {field.isActive ? (
+        <span
+          className={cn(
+            "ml-px text-slate-900",
+            field.isKeying ? null : "animate-caret-blink",
+          )}
+        >
+          |
+        </span>
       ) : null}
     </>
   );
@@ -883,19 +858,31 @@ function useTweenedNumber(value: number) {
   return isReducedMotion ? value : shown;
 }
 
-interface IsActiveArgs {
-  elapsedMs: number;
-  startMs: number;
+interface HeroFieldArgs {
   text: string;
+  startMs: number;
   msPerChar: number;
+  elapsedMs: number;
 }
 
-/** Whether a field has focus: a little before its first character until just after its last. */
-function isActive({ elapsedMs, startMs, text, msPerChar }: IsActiveArgs) {
-  return (
-    elapsedMs >= startMs - FOCUS_LEAD_MS &&
-    elapsedMs < startMs + text.length * msPerChar + FOCUS_TRAIL_MS
-  );
+/** One hero field at `elapsedMs`: its text, and its focus a little before and after typing. */
+function heroField({
+  text,
+  startMs,
+  msPerChar,
+  elapsedMs,
+}: HeroFieldArgs): HeroField {
+  const frame = typingFrame({ text, startMs, msPerChar, elapsedMs });
+
+  const endMs = startMs + typingDurationMs({ text, msPerChar });
+
+  return {
+    text: frame.text,
+    isKeying: frame.isKeying,
+    isActive:
+      elapsedMs >= startMs - FOCUS_LEAD_MS &&
+      elapsedMs < endMs + FOCUS_TRAIL_MS,
+  };
 }
 
 /** A row added later: laid out from the start, shown when it arrives. */
@@ -915,6 +902,15 @@ function formatMoney(amount: number) {
 interface HeroItem {
   name: string;
   priceDigits: string;
+}
+
+interface HeroField {
+  /** What the field shows so far. */
+  text: string;
+  /** Whether keys are going in, which holds the caret solid. */
+  isKeying: boolean;
+  /** Whether the field has focus. */
+  isActive: boolean;
 }
 
 interface TaxSetting {
@@ -947,7 +943,8 @@ const HERO = {
   firstPriceAtMs: 300,
   addedAtMs: 2100,
   secondNameAtMs: 2500,
-  secondPriceAtMs: 3600,
+  /** From the name's last key to the price's first, as the next field is tabbed to. */
+  nameToPriceMs: 300,
   msPerDigit: 140,
   msPerChar: 45,
 } as const;

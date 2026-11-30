@@ -1,5 +1,7 @@
 "use client";
 
+import { preload } from "react-dom";
+
 import { AutoPlayVideo } from "@/components/video";
 import { YouTubeEmbed } from "@/components/youtube-embed";
 import {
@@ -8,9 +10,12 @@ import {
   VIDEO_DEMO_URL,
 } from "@/config";
 import { useSupportsInlineVideo } from "@/hooks/use-supports-inline-video";
+import { getOptimizedPosterSrc } from "@/lib/optimized-poster-src";
 
 const VIDEO_DESCRIPTION =
   "How to create and download an invoice as a PDF in EasyInvoicePDF.com";
+
+const HERO_POSTER_SRC = getOptimizedPosterSrc(VIDEO_DEMO_FALLBACK_IMG);
 
 /**
  * The demo in the hero's browser frame: the self-hosted MP4 normally, and the demo
@@ -21,6 +26,11 @@ const VIDEO_DESCRIPTION =
  */
 export function HeroDemoVideo() {
   const canPlayInlineVideo = useSupportsInlineVideo();
+
+  // The poster is the page's largest paint on a phone. Found only in the `<video>` tag,
+  // it waited behind the page's scripts at default priority and landed ~5s in on a
+  // throttled phone; a high-priority preload in the head starts it with the CSS.
+  preload(HERO_POSTER_SRC, { as: "image", fetchPriority: "high" });
 
   if (!canPlayInlineVideo) {
     return (
@@ -40,7 +50,7 @@ export function HeroDemoVideo() {
   return (
     <AutoPlayVideo
       src={VIDEO_DEMO_URL}
-      posterImg={VIDEO_DEMO_FALLBACK_IMG}
+      posterImg={HERO_POSTER_SRC}
       testId="hero-about-page-video"
       description={VIDEO_DESCRIPTION}
       // the browser frame is wide and short of the fold on a phone, where half of it is
