@@ -16,9 +16,12 @@ interface SlidingTabsProps {
 
 /**
  * The one tab control every SEO drawing uses: a white row of toggle buttons with a dark
- * pill that slides to the picked one. The pill is a dark copy of the row clipped to the
- * picked tab, so the white text changes exactly where the pill is, with no colour fading
- * on either side. Only the pill moves; whatever the tabs control swaps at once.
+ * pill that slides under the picked one, its text turning white as the pill arrives. Only
+ * the pill moves; whatever the tabs control swaps at once.
+ *
+ * The pill moves by `transform` (its width follows the tab), which every browser
+ * composites smoothly. A clipped dark copy of the row, tried first, flickered in Safari
+ * while its `clip-path` transitioned.
  */
 export function SlidingTabs({
   label,
@@ -29,7 +32,7 @@ export function SlidingTabs({
 }: SlidingTabsProps) {
   const rowRef = useRef<HTMLDivElement>(null);
 
-  const pillRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     const row = rowRef.current;
@@ -40,7 +43,7 @@ export function SlidingTabs({
       return;
     }
 
-    const clipToSelected = () => {
+    const moveToSelected = () => {
       const tab =
         row.querySelectorAll<HTMLElement>("[data-tab]")[selectedIndex];
 
@@ -48,20 +51,18 @@ export function SlidingTabs({
         return;
       }
 
-      const right = row.clientWidth - tab.offsetLeft - tab.offsetWidth;
+      pill.style.width = `${tab.offsetWidth}px`;
 
-      const bottom = row.clientHeight - tab.offsetTop - tab.offsetHeight;
-
-      pill.style.clipPath = `inset(${tab.offsetTop}px ${right}px ${bottom}px ${tab.offsetLeft}px round 999px)`;
+      pill.style.transform = `translate3d(${tab.offsetLeft}px, ${tab.offsetTop}px, 0)`;
     };
 
     if (row.dataset.pill === "ready") {
-      clipToSelected();
+      moveToSelected();
     } else {
       // the first placement jumps straight there; only later moves slide
       pill.style.transition = "none";
 
-      clipToSelected();
+      moveToSelected();
 
       void pill.offsetWidth;
 
@@ -70,7 +71,7 @@ export function SlidingTabs({
       row.dataset.pill = "ready";
     }
 
-    const observer = new ResizeObserver(clipToSelected);
+    const observer = new ResizeObserver(moveToSelected);
 
     observer.observe(row);
 
@@ -89,6 +90,13 @@ export function SlidingTabs({
         className,
       )}
     >
+      {/* the pill, under the tabs; hidden until placed, while the picked tab is dark itself */}
+      <span
+        ref={pillRef}
+        aria-hidden="true"
+        className="pointer-events-none invisible absolute left-0 top-0 h-8 rounded-full bg-neutral-900 transition-[transform,width] duration-300 ease-in-out-strong will-change-transform group-data-[pill=ready]/tabs:visible motion-reduce:transition-none"
+      />
+
       {options.map((option, index) => {
         const isSelected = index === selectedIndex;
 
@@ -102,38 +110,18 @@ export function SlidingTabs({
               onSelect(index);
             }}
             className={cn(
-              TAB,
-              "text-stone-700 transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97]",
-              // until the pill below is placed, the tab carries the dark itself; only the
+              "relative inline-flex h-8 items-center justify-center rounded-full px-3.5 text-[13px] font-medium transition-[color,background-color,transform] duration-200 ease-out-strong active:scale-[0.97] motion-reduce:transition-none",
+              // until the pill is placed, the picked tab carries the dark itself; only the
               // others take the hover wash, so the picked one never turns light
               isSelected
-                ? "bg-neutral-900 text-white group-data-[pill=ready]/tabs:bg-transparent group-data-[pill=ready]/tabs:text-stone-700"
-                : "[@media(hover:hover)]:hover:bg-stone-100",
+                ? "bg-neutral-900 text-white group-data-[pill=ready]/tabs:bg-transparent"
+                : "text-stone-700 [@media(hover:hover)]:hover:bg-stone-100",
             )}
           >
             {option}
           </button>
         );
       })}
-
-      {/* the pill: the same row in dark, clipped to the selected tab */}
-      <div
-        ref={pillRef}
-        aria-hidden="true"
-        className="pointer-events-none invisible absolute inset-0 flex flex-wrap gap-1 rounded-[20px] bg-neutral-900 p-1 text-white transition-[clip-path] duration-300 ease-in-out-strong group-data-[pill=ready]/tabs:visible motion-reduce:transition-none"
-      >
-        {options.map((option) => {
-          return (
-            <span key={option} className={TAB}>
-              {option}
-            </span>
-          );
-        })}
-      </div>
     </div>
   );
 }
-
-/** Both rows share it, so the dark copy lines up with the real tabs to the pixel. */
-const TAB =
-  "inline-flex h-8 items-center justify-center rounded-full px-3.5 text-[13px] font-medium";
