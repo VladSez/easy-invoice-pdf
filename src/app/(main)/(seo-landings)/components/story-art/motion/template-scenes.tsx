@@ -1,9 +1,8 @@
 "use client";
 
 import { CircleAlert, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
-import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 import { EnglishInvoicePdf } from "../english-invoice-pdf";
@@ -16,6 +15,7 @@ import {
 } from "../shared";
 import { REPLAY_IN_PANEL_CORNER, ReplayButton } from "./replay-button";
 import { typingDurationMs, typingFrame } from "./scene-timing";
+import { SlidingTabs } from "./sliding-tabs";
 import { useSceneClock } from "./use-scene-clock";
 
 /**
@@ -357,8 +357,8 @@ interface TemplateTotalsSceneProps {
 
 /**
  * The tax summary with the two settings it depends on as chips: the rate, and what the
- * tax is called. The scene tours a few combinations on its own; each one counts the
- * amounts to their new value and rewrites the total in words. It tours once, then a
+ * tax is called. The scene tours a few combinations on its own; each one rewrites the
+ * amounts and the total in words at once, as the PDF would. It tours once, then a
  * replay button offers it again; a chip pressed by the reader stops the tour.
  */
 export function TemplateTotalsScene({
@@ -387,36 +387,27 @@ export function TemplateTotalsScene({
   const canReplay =
     !isReducedMotion && (picked !== null || elapsedMs >= tourMs);
 
-  const tax = useTweenedNumber((net * rate) / 100);
-
-  const isChanging = Math.abs(tax - (net * rate) / 100) > 0.005;
-
-  const lit = cn(
-    "transition-colors duration-300 ease-out-strong",
-    isChanging ? "bg-yellow-200" : "bg-yellow-200/0",
-  );
+  const tax = (net * rate) / 100;
 
   return (
     <div ref={ref} className="flex w-full max-w-[460px] flex-col gap-3">
       <div className="flex flex-wrap gap-x-4 gap-y-2">
-        <ChipGroup
+        <LabelledTabs
           label="Tax rate"
           options={rates.map((option) => {
-            return { value: option, text: `${option}%` };
+            return `${option}%`;
           })}
-          selected={rate}
-          onSelect={(value) => {
-            setPicked({ rate: value, label });
+          selectedIndex={rates.indexOf(rate)}
+          onSelect={(index) => {
+            setPicked({ rate: rates[index], label });
           }}
         />
-        <ChipGroup
+        <LabelledTabs
           label="Tax label"
-          options={labels.map((option) => {
-            return { value: option, text: option };
-          })}
-          selected={label}
-          onSelect={(value) => {
-            setPicked({ rate, label: value });
+          options={labels}
+          selectedIndex={labels.indexOf(label)}
+          onSelect={(index) => {
+            setPicked({ rate, label: labels[index] });
           }}
         />
         <ReplayButton
@@ -464,10 +455,10 @@ export function TemplateTotalsScene({
                   <td className={cn(PDF_CELL, "text-right")}>
                     {formatMoney(net)}
                   </td>
-                  <td className={cn(PDF_CELL, "text-right", lit)}>
+                  <td className={cn(PDF_CELL, "text-right")}>
                     {formatMoney(tax)}
                   </td>
-                  <td className={cn(PDF_CELL, "text-right", lit)}>
+                  <td className={cn(PDF_CELL, "text-right")}>
                     {formatMoney(net + tax)}
                   </td>
                 </tr>
@@ -476,8 +467,7 @@ export function TemplateTotalsScene({
           </tbody>
         </table>
         <div className="mt-3 text-[13px] font-bold underline">
-          To pay: <span className={lit}>{formatMoney(net + tax)}</span>{" "}
-          {currency}
+          To pay: {formatMoney(net + tax)} {currency}
         </div>
         <div className="mt-0.5">
           Amount in words: <b>{wordsByRate[rate]}</b>
@@ -750,100 +740,31 @@ function Typed({ field }: { field: HeroField }) {
   );
 }
 
-interface ChipGroupProps<Value extends string | number> {
+interface LabelledTabsProps {
   label: string;
-  options: readonly { value: Value; text: string }[];
-  selected: Value;
-  onSelect: (value: Value) => void;
+  options: readonly string[];
+  selectedIndex: number;
+  onSelect: (index: number) => void;
 }
 
-function ChipGroup<Value extends string | number>({
+/** A setting's name over its tabs, as the app's form lays one out. */
+function LabelledTabs({
   label,
   options,
-  selected,
+  selectedIndex,
   onSelect,
-}: ChipGroupProps<Value>) {
+}: LabelledTabsProps) {
   return (
     <div className="flex flex-col gap-1.5 text-xs text-stone-600">
       {label}
-      <div
-        role="group"
-        aria-label={label}
-        className="inline-flex gap-1 rounded-full bg-white p-1 shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]"
-      >
-        {options.map((option) => {
-          const isSelected = option.value === selected;
-
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => {
-                onSelect(option.value);
-              }}
-              className={cn(
-                "h-8 rounded-full px-3 text-[13px] transition-colors duration-150",
-                isSelected
-                  ? "bg-neutral-900 font-semibold text-white"
-                  : "text-stone-700 hover:bg-stone-100",
-              )}
-            >
-              {option.text}
-            </button>
-          );
-        })}
-      </div>
+      <SlidingTabs
+        label={label}
+        options={options}
+        selectedIndex={selectedIndex}
+        onSelect={onSelect}
+      />
     </div>
   );
-}
-
-/** Counts to `value` over a short ease-out when it changes; at once with Reduced Motion. */
-function useTweenedNumber(value: number) {
-  const isReducedMotion = usePrefersReducedMotion();
-
-  const [shown, setShown] = useState(value);
-
-  const fromRef = useRef(value);
-
-  useEffect(() => {
-    if (isReducedMotion) {
-      fromRef.current = value;
-
-      return;
-    }
-
-    const from = fromRef.current;
-
-    const startedAt = performance.now();
-
-    let frame = 0;
-
-    function step(now: number) {
-      const progress = Math.min(1, (now - startedAt) / COUNT_MS);
-
-      const eased = 1 - (1 - progress) ** 3;
-
-      const current = from + (value - from) * eased;
-
-      fromRef.current = current;
-
-      setShown(current);
-
-      if (progress < 1) {
-        frame = requestAnimationFrame(step);
-      }
-    }
-
-    frame = requestAnimationFrame(step);
-
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [value, isReducedMotion]);
-
-  // Reduced Motion skips the count and shows the figure itself
-  return isReducedMotion ? value : shown;
 }
 
 interface HeroFieldArgs {
@@ -952,8 +873,6 @@ const TOTALS_TOUR: readonly TaxSetting[] = [
 ];
 
 const TOTALS_STEP_MS = 2000;
-
-const COUNT_MS = 360;
 
 const FOCUS_LEAD_MS = 150;
 

@@ -121,10 +121,8 @@ export function LanguagePickerScene({
               key={option.language}
               lang={option.language}
               className={cn(
-                "col-start-1 row-start-1 transition-[opacity,filter] ease-out-strong motion-reduce:transition-none",
-                isShown
-                  ? "opacity-100 blur-0 duration-200"
-                  : "opacity-0 blur-[2px] duration-150",
+                "col-start-1 row-start-1",
+                isShown ? "opacity-100" : "invisible opacity-0",
               )}
             >
               {option.pdf}
