@@ -12,12 +12,7 @@ import { cn } from "@/lib/utils";
 import { numberToWords } from "@/utils/number-to-words";
 
 import { ChipTour } from "./motion/chip-tour";
-import {
-  TimedMark,
-  TimedShow,
-  TimedSwap,
-  TimelineScene,
-} from "./motion/timeline-scene";
+import { TimedMark, TimedShow, TimelineScene } from "./motion/timeline-scene";
 import { CARD, MockField, MockSectionTitle, PDF_CELL } from "./shared";
 import type { StoryArtModule } from "./story-art-module";
 
@@ -118,32 +113,27 @@ function SpanishPdfHeroScene() {
   );
 }
 
-/** The labels a Spanish PDF prints, flipping between English and Spanish on a loop. */
+/** The labels a Spanish PDF prints, each over the English it stands for. */
 function SpanishGlossaryArt() {
   return (
-    <TimelineScene
-      loopMs={GLOSSARY_LOOP_MS}
-      isDecorative
+    <div
+      aria-hidden="true"
       className="grid w-full max-w-[520px] grid-cols-2 gap-3 sm:grid-cols-3"
     >
       {GLOSSARY.map((pick, index) => {
         return (
           <div
             key={index}
-            className={cn(
-              CARD,
-              "flex h-[72px] items-center px-4 text-[15px] font-semibold",
-            )}
+            className={cn(CARD, "flex h-[72px] flex-col justify-center px-4")}
           >
-            <TimedSwap
-              atMs={GLOSSARY_SWAP_MS + index * GLOSSARY_STAGGER_MS}
-              from={pick(EN)}
-              to={pick(ES)}
-            />
+            <span lang="es" className="text-[15px] font-semibold">
+              {pick(ES)}
+            </span>
+            <span className="text-xs text-stone-600">{pick(EN)}</span>
           </div>
         );
       })}
-    </TimelineScene>
+    </div>
   );
 }
 
@@ -214,7 +204,7 @@ function SpanishWordsArt() {
 
   return (
     <TimelineScene
-      loopMs={WORDS_LOOP_MS}
+      isStill
       isDecorative
       className="flex w-full max-w-[520px] flex-col items-start gap-4"
     >
@@ -385,13 +375,6 @@ const GLOSSARY = [
   },
 ] as const;
 
-const GLOSSARY_LOOP_MS = 5600;
-
-/** Halfway: the cards rest in English, then in Spanish. */
-const GLOSSARY_SWAP_MS = 2400;
-
-const GLOSSARY_STAGGER_MS = 70;
-
 /** What the tax step tours: Spain's IVA, the Canaries' IGIC, and Mexico's IVA with an RFC. */
 const TAX_SETUPS = [
   {
@@ -419,8 +402,6 @@ const TAX_SETUPS = [
 ] as const;
 
 const WORDS_VALUE = 1234;
-
-const WORDS_LOOP_MS = 7000;
 
 const WORD_GAP_MS = 320;
 

@@ -69,7 +69,7 @@ function SwedishSekHeroScene() {
 
   return (
     <TimelineScene
-      loopMs={HERO_LOOP_MS}
+      isStill
       className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
     >
       <div className="hidden flex-col gap-3 rounded-lg border border-gray-200 p-4 md:flex">
@@ -140,35 +140,33 @@ function SwedishSekHeroScene() {
   );
 }
 
-/** The labels a Swedish PDF prints, turning from English to Swedish one after another. */
+/** The labels a Swedish PDF prints, each over the English it stands for. */
 function SwedishLabelsArt() {
   return (
-    <TimelineScene
-      loopMs={LABELS_LOOP_MS}
-      isDecorative
+    <div
+      aria-hidden="true"
       className={cn(
         CARD,
         "flex max-w-[420px] flex-col gap-2 p-5 text-[13px] text-neutral-900",
       )}
     >
-      {LABEL_ROWS.map((row, index) => {
+      {LABEL_ROWS.map((row) => {
         return (
           <div
             key={row.value}
-            className="flex justify-between gap-4 border-b border-stone-100 pb-1.5 last:border-b-0"
+            className="flex items-end justify-between gap-4 border-b border-stone-100 pb-1.5 last:border-b-0"
           >
-            <span lang="sv" className="font-semibold">
-              <TimedSwap
-                atMs={LABELS_SWAP_MS + index * LABELS_STAGGER_MS}
-                from={row.label(EN)}
-                to={row.label(SV)}
-              />
+            <span className="flex flex-col">
+              <span lang="sv" className="font-semibold">
+                {row.label(SV)}
+              </span>
+              <span className="text-xs text-stone-600">{row.label(EN)}</span>
             </span>
-            <span className="text-stone-400">{row.value}</span>
+            <span className="text-stone-500">{row.value}</span>
           </div>
         );
       })}
-    </TimelineScene>
+    </div>
   );
 }
 
@@ -190,7 +188,7 @@ function SwedishKronaFormatArt() {
 
   return (
     <TimelineScene
-      loopMs={FORMAT_LOOP_MS}
+      durationMs={FORMAT_DONE_MS}
       isDecorative
       className="flex w-full max-w-[520px] flex-col items-center gap-4"
     >
@@ -241,7 +239,7 @@ function SwedishCompoundWordsArt() {
 
   return (
     <TimelineScene
-      loopMs={COMPOUND_LOOP_MS}
+      durationMs={joinAtMs + COMPOUND_SETTLE_MS}
       isDecorative
       className="flex w-full max-w-[520px] flex-col items-center gap-4"
     >
@@ -353,8 +351,6 @@ const DUE = "2025-12-31";
 /** The shape of a Swedish VAT number, with nothing a reader could take for a real one. */
 const VAT_NUMBER_PLACEHOLDER = "SE000000000001";
 
-const HERO_LOOP_MS = 7000;
-
 const CURRENCY_SWITCH_MS = 1500;
 
 const LABEL_ROWS = [
@@ -390,13 +386,8 @@ const LABEL_ROWS = [
   },
 ] as const;
 
-const LABELS_LOOP_MS = 5600;
-
-const LABELS_SWAP_MS = 1800;
-
-const LABELS_STAGGER_MS = 160;
-
-const FORMAT_LOOP_MS = 6000;
+/** The last format step has landed. */
+const FORMAT_DONE_MS = 3000;
 
 /** When each formatting rule lands: the group space, the decimal comma, then kr. */
 const FORMAT_STEPS_MS = [900, 1700, 2500] as const;
@@ -417,7 +408,8 @@ export const COMPOUND_PARTS = [
   "fyra",
 ] as const;
 
-const COMPOUND_LOOP_MS = 6500;
+/** From the join to the scene's rest, as the joined word settles. */
+const COMPOUND_SETTLE_MS = 600;
 
 const COMPOUND_GAP_MS = 320;
 

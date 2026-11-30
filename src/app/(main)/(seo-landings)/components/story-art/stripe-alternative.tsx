@@ -123,7 +123,7 @@ function StripeLogoDropHeroScene() {
 function StripeNoSetupArt() {
   return (
     <TimelineScene
-      loopMs={SETUP_LOOP_MS}
+      isStill
       isDecorative
       className="grid w-full max-w-[540px] items-center gap-4 sm:grid-cols-2"
     >
@@ -194,7 +194,7 @@ function StripeLanguagesArt() {
 function StripePartPaidArt() {
   return (
     <TimelineScene
-      loopMs={PAID_LOOP_MS}
+      isStill
       isDecorative
       className={cn(
         CARD,
@@ -338,8 +338,6 @@ const STRIPE_SETUP = [
   "Find your way around the dashboard",
 ] as const;
 
-const SETUP_LOOP_MS = 6000;
-
 const SETUP_FIRST_STRIKE_MS = 700;
 
 const SETUP_STRIKE_GAP_MS = 450;
@@ -353,8 +351,6 @@ const LANGUAGES = [
   language: SupportedLanguages;
   currency: SupportedCurrencies;
 }[];
-
-const PAID_LOOP_MS = 6000;
 
 const PAYMENT_MS = 1600;
 

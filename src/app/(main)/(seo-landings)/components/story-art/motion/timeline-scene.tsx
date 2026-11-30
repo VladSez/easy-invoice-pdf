@@ -4,12 +4,25 @@ import { createContext, useContext, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { ReplayButton } from "./replay-button";
 import { typedText, typingDurationMs } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
-interface TimelineSceneProps {
-  /** One run of the scene; it starts over after this, while on screen. */
-  loopMs: number;
+type TimelineSceneProps = TimelineSceneBaseProps &
+  (
+    | {
+        /** How long the scene plays, once, before it rests with a replay button. */
+        durationMs: number;
+        isStill?: false;
+      }
+    | {
+        /** Drawn at its finished state with no clock: every piece has already changed. */
+        isStill: true;
+        durationMs?: never;
+      }
+  );
+
+interface TimelineSceneBaseProps {
   children: React.ReactNode;
   className?: string;
   /** For a drawing, which screen readers should skip. */
@@ -23,32 +36,35 @@ interface TimelineSceneProps {
  * server component, and the strings they show are worked out on the server, from the
  * PDF's own catalog and formatters.
  *
- * The clock runs while the scene is on screen and holds under the pointer. Reduced Motion
- * gets the end of the clock, where every piece has changed, which is the finished state.
+ * The clock runs once while the scene is on screen, holds under the pointer, and ends on
+ * the finished state with a replay button. A still scene skips the clock and is drawn
+ * finished, as is every scene under Reduced Motion.
  */
 export function TimelineScene({
-  loopMs,
+  durationMs = 0,
+  isStill = false,
   children,
   className,
   isDecorative = false,
 }: TimelineSceneProps) {
   const [isHovered, setIsHovered] = useState(false);
 
-  const { ref, elapsedMs } = useSceneClock({
-    durationMs: loopMs,
-    isLooping: true,
-    isHeld: isHovered,
+  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+    durationMs,
+    isHeld: isStill || isHovered,
   });
 
-  // the loop's last moment stands for "after everything", which is where Reduced Motion
-  // also lands, so a piece timed at the end still shows
-  const now = elapsedMs >= loopMs ? Infinity : elapsedMs;
+  // the end of the clock stands for "after everything", where Reduced Motion and a still
+  // scene land, so a piece timed at the very end still shows
+  const now = isStill || elapsedMs >= durationMs ? Infinity : elapsedMs;
+
+  const canReplay = !isStill && !isReducedMotion && elapsedMs >= durationMs;
 
   return (
     <TimelineContext.Provider value={now}>
       <div
         ref={ref}
-        className={className}
+        className={cn(isStill ? null : "relative", className)}
         aria-hidden={isDecorative ? true : undefined}
         onPointerEnter={() => {
           setIsHovered(true);
@@ -58,6 +74,14 @@ export function TimelineScene({
         }}
       >
         {children}
+        {isStill ? null : (
+          <ReplayButton
+            isShown={canReplay}
+            onReplay={restart}
+            className="absolute -right-2 -top-2"
+            isDecorative={isDecorative}
+          />
+        )}
       </div>
     </TimelineContext.Provider>
   );
@@ -92,9 +116,10 @@ export function TimedSwap({
       // a new key per side, so the incoming text fades in rather than popping
       key={isChanged ? "to" : "from"}
       className={cn(
-        "rounded-sm transition-colors duration-500 ease-out-strong",
+        "rounded-sm transition-colors duration-300 ease-out-strong",
         isLit ? "bg-yellow-200" : "bg-yellow-200/0",
-        isChanged
+        // a still scene mounts already changed, with nothing to fade in from
+        isChanged && now !== Infinity
           ? "duration-300 animate-in fade-in motion-reduce:animate-none"
           : null,
         className,
@@ -222,7 +247,7 @@ export function TimedMark({ atMs, children, markClassName }: TimedMarkProps) {
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-x-[-2px] inset-y-[8%] origin-left rounded-sm transition-transform duration-500 ease-out-strong motion-reduce:transition-none",
+          "absolute inset-x-[-2px] inset-y-[8%] origin-left rounded-sm transition-transform duration-300 ease-out-strong motion-reduce:transition-none",
           markClassName,
           isMarked ? "scale-x-100" : "scale-x-0",
         )}
