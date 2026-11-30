@@ -172,11 +172,11 @@ export function TemplateHeroScene({
           <Plus className="size-3" strokeWidth={2.4} />
           Add invoice item
         </span>
-        <div className="flex justify-between rounded-md bg-rose-50 px-2.5 py-2 text-xs text-slate-600 shadow-[inset_0_0_0_1px_rgba(244,63,94,.35)]">
+        <div className="flex justify-between rounded-md bg-emerald-50 px-2.5 py-2 text-xs text-emerald-800 shadow-[inset_0_0_0_1px_rgba(16,185,129,.3)]">
           <span>Total, calculated</span>
           <b
             className={cn(
-              "rounded-sm text-slate-900 transition-colors duration-500 ease-out-strong",
+              "rounded-sm text-emerald-950 transition-colors duration-500 ease-out-strong",
               isTotalChanging ? "bg-yellow-200" : "bg-yellow-200/0",
             )}
           >
@@ -452,7 +452,7 @@ export function TemplateTotalsScene({
           <tbody>
             {[`${rate}%`, "Total"].map((first, index) => {
               return (
-                <tr key={index} className={index === 0 ? "bg-rose-100" : ""}>
+                <tr key={index} className={index === 0 ? "bg-stone-100" : ""}>
                   <td
                     className={cn(
                       PDF_CELL,
