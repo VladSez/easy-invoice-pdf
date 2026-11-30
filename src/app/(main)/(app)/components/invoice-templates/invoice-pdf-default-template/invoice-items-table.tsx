@@ -98,7 +98,7 @@ export function InvoiceItemsTable({
   });
 
   return (
-    <View style={{ marginBottom: 5, marginTop: 14 }}>
+    <View style={{ marginTop: 14 }}>
       <View style={styles.table}>
         {/*
           START: Table header row with columns
