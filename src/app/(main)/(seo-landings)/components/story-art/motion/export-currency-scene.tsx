@@ -164,7 +164,7 @@ function RollingCode({ codes, index, isUnderlined }: RollingCodeProps) {
   return (
     <span className="inline-flex h-[1.25em] overflow-hidden align-bottom">
       <span
-        className="flex flex-col transition-transform duration-300 ease-out-strong motion-reduce:transition-none"
+        className="flex flex-col"
         style={{ transform: `translateY(${-index * 1.25}em)` }}
       >
         {codes.map((code) => {
