@@ -6,6 +6,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { MockField, MockSectionTitle } from "../shared";
+import { ReplayButton } from "./replay-button";
 import { useSceneClock } from "./use-scene-clock";
 
 interface LanguagePickerSceneProps {
@@ -20,7 +21,8 @@ interface LanguagePickerSceneProps {
 /**
  * The multi-language hero, acted out: the PDF language picker moves down its list on its
  * own, and the whole PDF beside it follows, every label and the number format with it.
- * A click on a row picks it and stops the tour.
+ * It goes down the list once and comes back to where it started, then a replay button
+ * offers it again. A click on a row picks it and stops the tour.
  *
  * Every language's PDF is drawn up front and stacked in one cell, so the scene is as tall
  * as the tallest of them and switching only fades one out and the next in.
@@ -38,15 +40,19 @@ export function LanguagePickerScene({
 
   const [isHovered, setIsHovered] = useState(false);
 
-  const { ref, elapsedMs, isReducedMotion } = useSceneClock({
-    durationMs: options.length * STEP_MS,
-    isLooping: true,
+  const tourMs = options.length * STEP_MS;
+
+  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+    durationMs: tourMs,
     isHeld: isHovered || pickedIndex !== null,
   });
 
-  const touredIndex = isReducedMotion
-    ? startIndex
-    : (startIndex + Math.floor(elapsedMs / STEP_MS)) % options.length;
+  // past the last row the count wraps: the tour ends back where it started
+  const touredIndex =
+    (startIndex + Math.floor(elapsedMs / STEP_MS)) % options.length;
+
+  const canReplay =
+    !isReducedMotion && (pickedIndex !== null || elapsedMs >= tourMs);
 
   const index = pickedIndex ?? touredIndex;
 
@@ -55,7 +61,7 @@ export function LanguagePickerScene({
   return (
     <div
       ref={ref}
-      className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
+      className="relative mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
       onPointerEnter={() => {
         setIsHovered(true);
       }}
@@ -126,6 +132,16 @@ export function LanguagePickerScene({
           );
         })}
       </div>
+      <ReplayButton
+        isShown={canReplay}
+        onReplay={() => {
+          setPickedIndex(null);
+
+          restart();
+        }}
+        className="absolute bottom-3 right-3"
+        isDecorative
+      />
     </div>
   );
 }
