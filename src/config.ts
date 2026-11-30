@@ -238,14 +238,16 @@ export const PRODUCT_TWITTER_URL = "https://x.com/EasyInvoicePDF";
 
 export const REDDIT_COMMUNITY_URL = "https://www.reddit.com/r/EasyInvoicePDF/";
 export const DISCORD_COMMUNITY_URL = "https://discord.gg/gAr3HteWta";
-export const DISCORD_FEEDBACK_URL = "https://discord.gg/kxTCK2Q7";
+/**
+ * Invite straight into the server's #bug-reports channel, for "report this bug" links.
+ * Set to never expire, with no use limit (checked against Discord's API on 2026-11-30).
+ */
+export const DISCORD_BUG_REPORTS_URL = "https://discord.gg/7rxBavNsgv";
 
 export const PERSONAL_WEBSITE_URL = "https://vladsazon.com";
 
 export const BUG_REPORT_URL =
   "https://pdfinvoicegenerator.userjot.com/board/bugs";
-
-export const CONTACT_SUPPORT_EMAIL = "vlad@mail.easyinvoicepdf.com";
 
 /**
  * Marketing features cards for the about page

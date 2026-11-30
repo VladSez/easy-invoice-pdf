@@ -1,7 +1,7 @@
 "use client";
 
 import { useInvoicePdfInstance } from "@/app/(main)/(app)/contexts/invoice-pdf-instance-context";
-import { BUG_REPORT_URL } from "@/config";
+import { DISCORD_BUG_REPORTS_URL } from "@/config";
 
 export function DesktopInvoicePDFViewer() {
   const { url, error } = useInvoicePdfInstance();
@@ -15,15 +15,16 @@ export function DesktopInvoicePDFViewer() {
             <b>Something went wrong.</b>
             <br /> Please try refreshing the page or using the{" "}
             <span className="font-bold">Chrome</span> browser. If the issue
-            persists, please fill a bug report{" "}
+            persists, please report it on{" "}
             <a
-              href={BUG_REPORT_URL}
+              href={DISCORD_BUG_REPORTS_URL}
               className="underline"
               target="_blank"
               rel="noopener noreferrer"
             >
-              here.
+              Discord
             </a>
+            .
           </p>
         </div>
       </div>

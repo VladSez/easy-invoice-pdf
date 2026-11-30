@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Document, Page } from "react-pdf";
 
 import { useInvoicePdfInstance } from "@/app/(main)/(app)/contexts/invoice-pdf-instance-context";
-import { BUG_REPORT_URL } from "@/config";
+import { BUG_REPORT_URL, DISCORD_BUG_REPORTS_URL } from "@/config";
 
 // This import registers the PDF.js worker globally so that react-pdf can render PDFs in the browser.
 // https://github.com/wojtekmaj/react-pdf/issues/1824#issuecomment-2266150831
@@ -116,14 +116,14 @@ export const MobileInvoicePDFViewer = () => {
           <div className="text-center">
             <p className="text-balance text-red-600">
               Error generating PDF preview. Please refresh the page or use a
-              different browser. If the issue persists, please file a{" "}
+              different browser. If the issue persists, please report it on{" "}
               <a
-                href="https://pdfinvoicegenerator.userjot.com/board/bugs?cursor=1&order=top&limit=10"
+                href={DISCORD_BUG_REPORTS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 underline hover:text-blue-800"
               >
-                bug report
+                Discord
               </a>
               .
             </p>
