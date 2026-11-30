@@ -9,7 +9,7 @@ import type { InvoiceData } from "@/app/schema";
 
 import type { InvoicePdfInstance } from "./invoice-pdf-instance-context";
 
-interface InvoicePdfGeneratorProps {
+export interface InvoicePdfGeneratorProps {
   invoiceData: InvoiceData;
   qrCodeDataUrl: string;
   /** Receives every new state of the render: loading, then the blob and its URL, or the error. */
