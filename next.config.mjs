@@ -183,6 +183,20 @@ const nextConfig = {
       "pdfjs-dist": { browser: "pdfjs-dist/legacy/build/pdf.mjs" },
     },
   },
+  // The demo-video posters are 2500px+ PNGs of 150-250 KB on the static host. Going
+  // through the image optimizer turns them into ~40 KB WebP at display size; on a phone
+  // the hero poster is the about page's largest paint, so its size is the LCP. See
+  // `getOptimizedPosterSrc`. Scoped to the PNG posters in that folder: the MP4s beside
+  // them are served straight from the host, and the optimizer has no business fetching them.
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "static.easyinvoicepdf.com",
+        pathname: "/demo-videos/*.png",
+      },
+    ],
+  },
   async rewrites() {
     return [
       {

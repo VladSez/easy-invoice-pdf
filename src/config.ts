@@ -10,9 +10,15 @@ export const APP_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const STATIC_ASSETS_URL = "https://static.easyinvoicepdf.com";
 
 /**
- * Main demo video on marketing page and "How it works" dialog
+ * Main demo video on marketing page and "How it works" dialog.
+ *
+ * v3 is v1 remuxed with `-movflags +faststart`: the same H.264 stream byte for byte, with
+ * the `moov` index moved from the end of the file to the front, so playback can start
+ * after the first few KB instead of after a range request to the end. Don't re-encode
+ * it to save bytes: the recorder's encode is already lean (~400 kbps), and visually
+ * lossless x264/AV1 re-encodes came out 2-3x larger.
  */
-export const VIDEO_DEMO_URL = `${STATIC_ASSETS_URL}/demo-videos/easy-invoice-demo-01-2026-v1.mp4`;
+export const VIDEO_DEMO_URL = `${STATIC_ASSETS_URL}/demo-videos/easy-invoice-demo-01-2026-v3.mp4`;
 
 /**
  * Fallback image for main demo video on marketing page and "How it works" dialog

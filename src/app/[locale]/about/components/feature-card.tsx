@@ -2,6 +2,7 @@ import { AutoPlayVideo } from "@/components/video";
 import { ManualPlayYouTubeEmbed } from "@/components/youtube-embed-manual-play";
 import { useIsXlUp } from "@/hooks/use-media-query";
 import { useSupportsInlineVideo } from "@/hooks/use-supports-inline-video";
+import { getOptimizedPosterSrc } from "@/lib/optimized-poster-src";
 import { cn } from "@/lib/utils";
 
 export interface FeatureCardProps {
@@ -92,14 +93,14 @@ export function FeatureCard({
               <ManualPlayYouTubeEmbed
                 videoId={youtubeVideoId}
                 title={videoDescription}
-                posterImg={videoFallbackImg}
+                posterImg={getOptimizedPosterSrc(videoFallbackImg)}
                 testId={`${testId}-youtube`}
               />
             ) : (
               /* Self-hosted demo on desktop */
               <AutoPlayVideo
                 src={videoSrc}
-                posterImg={videoFallbackImg}
+                posterImg={getOptimizedPosterSrc(videoFallbackImg)}
                 description={videoDescription}
                 testId={testId}
               />
