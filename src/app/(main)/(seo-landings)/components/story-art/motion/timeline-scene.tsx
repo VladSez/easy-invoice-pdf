@@ -4,7 +4,7 @@ import { createContext, useContext, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { ReplayButton } from "./replay-button";
+import { REPLAY_IN_PANEL_CORNER, ReplayButton } from "./replay-button";
 import { typedText, typingDurationMs } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
@@ -64,7 +64,7 @@ export function TimelineScene({
     <TimelineContext.Provider value={now}>
       <div
         ref={ref}
-        className={cn(isStill ? null : "relative", className)}
+        className={className}
         aria-hidden={isDecorative ? true : undefined}
         onPointerEnter={() => {
           setIsHovered(true);
@@ -78,7 +78,7 @@ export function TimelineScene({
           <ReplayButton
             isShown={canReplay}
             onReplay={restart}
-            className="absolute -right-2 -top-2"
+            className={REPLAY_IN_PANEL_CORNER}
             isDecorative={isDecorative}
           />
         )}

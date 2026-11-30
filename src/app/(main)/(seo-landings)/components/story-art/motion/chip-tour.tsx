@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { ReplayButton } from "./replay-button";
+import { REPLAY_IN_PANEL_CORNER, ReplayButton } from "./replay-button";
 import { useSceneClock } from "./use-scene-clock";
 
 interface ChipTourProps {
@@ -175,6 +175,7 @@ export function ChipTour({
 
             restart();
           }}
+          className={REPLAY_IN_PANEL_CORNER}
         />
       </div>
 
