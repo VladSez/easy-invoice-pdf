@@ -14,7 +14,7 @@ import {
   PDF_CELL,
   RULED_LINES_CLASS,
 } from "../shared";
-import { ReplayButton } from "./replay-button";
+import { REPLAY_IN_PANEL_CORNER, ReplayButton } from "./replay-button";
 import { typingDurationMs, typingFrame } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
@@ -426,7 +426,7 @@ export function TemplateTotalsScene({
 
             restart();
           }}
-          className="ml-auto self-end"
+          className={REPLAY_IN_PANEL_CORNER}
         />
       </div>
 
