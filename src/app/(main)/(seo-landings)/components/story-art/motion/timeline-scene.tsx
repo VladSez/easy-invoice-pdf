@@ -4,7 +4,7 @@ import { createContext, useContext, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { typedText } from "./scene-timing";
+import { typedText, typingDurationMs } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
 interface TimelineSceneProps {
@@ -129,7 +129,9 @@ export function TimedTyping({
       : typedText({ text, startMs: atMs, msPerChar, elapsedMs: now });
 
   const isTyping =
-    hasCaret && now >= atMs && now < atMs + text.length * msPerChar + 200;
+    hasCaret &&
+    now >= atMs &&
+    now < atMs + typingDurationMs({ text, msPerChar }) + 200;
 
   return (
     <>
