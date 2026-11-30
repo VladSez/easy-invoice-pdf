@@ -1,5 +1,7 @@
 "use client";
 
+import { inView } from "motion";
+import { animate } from "motion/mini";
 import { useLayoutEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
@@ -14,18 +16,20 @@ interface RevealProps {
 }
 
 /**
- * Fades and lifts its children in the moment they scroll into view.
+ * Fades and lifts its children in as they scroll into view, using motion's `inView`
+ * (one shared IntersectionObserver) and its WAAPI `animate`, so the fade runs on the
+ * compositor and stays smooth while the page is busy (the story scenes tick while on
+ * screen).
  *
- * The server renders the block visible, so nothing waits on JavaScript: a page that is
- * slow to hydrate, or has no JavaScript, simply shows it. Just before the first paint
- * after hydration, a block still below the screen is set to `data-reveal="pending"`
- * (hidden), and it flips back as soon as any of it enters the viewport. A block already
- * on screen, or scrolled past, is left alone, so it never blinks out and back in.
+ * The server renders the block visible, so nothing waits on JavaScript: a slow
+ * hydration, or none, shows it as it is. Just before the first paint after hydration, a
+ * block still below the screen is set to its hidden pose, and it plays in once it is a
+ * little way into the viewport. A block already on screen, or scrolled past, is left
+ * alone, so it never blinks. Reduced Motion leaves every block as the server drew it.
  *
- * The attribute is set on the element directly rather than through state, so revealing
- * re-renders nothing. It names itself `group/reveal`, so a drawing inside can hold a
- * detail back until the block arrives (the focus ring of the field a step is about, in
- * `MockField`). Reduced Motion leaves every block as the server drew it.
+ * `data-reveal` mirrors the state, and the block names itself `group/reveal`, so a
+ * drawing inside can hold a detail back until it arrives (the focus ring of the field a
+ * step is about, in `MockField`).
  */
 export function Reveal({
   children,
@@ -46,44 +50,52 @@ export function Reveal({
       return;
     }
 
+    const { y, scale } = POSES[variant];
+
     element.dataset.reveal = "pending";
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const isOnScreen = entries.some((entry) => {
-          return entry.isIntersecting;
-        });
+    element.style.opacity = "0";
 
-        if (isOnScreen) {
-          element.dataset.reveal = "shown";
+    element.style.transform = `translateY(${y}px) scale(${scale})`;
 
-          observer.disconnect();
-        }
+    const stop = inView(
+      element,
+      () => {
+        element.dataset.reveal = "shown";
+
+        animate(
+          element,
+          { opacity: [0, 1], transform: [element.style.transform, "none"] },
+          {
+            duration: POSES[variant].durationS,
+            delay: delayMs / 1000,
+            ease: EASE_OUT,
+          },
+        );
+
+        stop();
       },
-      // the first pixel is enough: waiting for more of a tall drawing reads as lag
-      { threshold: 0 },
+      // a sliver in, so the start of the fade is seen rather than happening off screen
+      { amount: "some", margin: "0px 0px -40px 0px" },
     );
 
-    observer.observe(element);
-
     return () => {
-      observer.disconnect();
+      stop();
     };
-  }, []);
+  }, [delayMs, variant]);
 
   return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
-      className={cn(
-        "group/reveal transition-[opacity,transform] ease-out-strong data-[reveal=pending]:opacity-0 motion-reduce:transition-none",
-        variant === "text"
-          ? "duration-[250ms] data-[reveal=pending]:translate-y-3"
-          : "duration-[350ms] data-[reveal=pending]:translate-y-4 data-[reveal=pending]:scale-[0.98]",
-        className,
-      )}
-    >
+    <div ref={ref} className={cn("group/reveal", className)}>
       {children}
     </div>
   );
 }
+
+/** Where each kind of block starts, and how long it takes to settle. */
+const POSES = {
+  text: { y: 14, scale: 1, durationS: 0.4 },
+  art: { y: 22, scale: 0.98, durationS: 0.55 },
+} as const;
+
+/** The site's strong ease-out (`ease-out-strong`): quick to start, slow to settle. */
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
