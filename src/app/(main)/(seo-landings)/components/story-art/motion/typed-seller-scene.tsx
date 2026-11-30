@@ -5,6 +5,7 @@ import { createContext, useContext, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { MockField } from "../shared";
+import { ReplayButton } from "./replay-button";
 import { typingFrame, typingSchedule } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
@@ -22,8 +23,9 @@ interface TypedSellerSceneProps {
  * cell lit for as long as it changes. The point it makes is the one the page is about:
  * the PDF follows the form live, with nothing to sign in to first.
  *
- * Loops while on screen and holds still under the pointer, so it can be read. Reduced
- * Motion gets the filled-in form.
+ * Plays once when it comes on screen and rests on the filled-in form, with a replay
+ * button; it holds still under the pointer, so it can be read. Reduced Motion gets the
+ * filled-in form.
  */
 export function TypedSellerScene({
   seller,
@@ -31,12 +33,6 @@ export function TypedSellerScene({
   className,
 }: TypedSellerSceneProps) {
   const [isHovered, setIsHovered] = useState(false);
-
-  const { ref, elapsedMs } = useSceneClock({
-    durationMs: LOOP_MS,
-    isLooping: true,
-    isHeld: isHovered,
-  });
 
   const schedule = typingSchedule({
     texts: SELLER_FIELDS.map((field) => {
@@ -46,6 +42,16 @@ export function TypedSellerScene({
     msPerChar: MS_PER_CHAR,
     gapMs: GAP_MS,
   });
+
+  // done once the last field's focus has left
+  const durationMs = (schedule.at(-1)?.endMs ?? 0) + FOCUS_TRAIL_MS;
+
+  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+    durationMs,
+    isHeld: isHovered,
+  });
+
+  const isFinished = !isReducedMotion && elapsedMs >= durationMs;
 
   const typed = Object.fromEntries(
     SELLER_FIELDS.map((field, index) => {
@@ -77,7 +83,7 @@ export function TypedSellerScene({
     <TypedSellerContext.Provider value={typed}>
       <div
         ref={ref}
-        className={className}
+        className={cn("relative", className)}
         onPointerEnter={() => {
           setIsHovered(true);
         }}
@@ -86,6 +92,12 @@ export function TypedSellerScene({
         }}
       >
         {children}
+        <ReplayButton
+          isShown={isFinished}
+          onReplay={restart}
+          className="absolute bottom-3 right-3"
+          isDecorative
+        />
       </div>
     </TypedSellerContext.Provider>
   );
@@ -170,9 +182,6 @@ const TypedSellerContext = createContext<Record<
 > | null>(null);
 
 const NBSP = String.fromCodePoint(0x00_a0);
-
-/** One run: the three fields typed in about four and a half seconds, then held to read. */
-const LOOP_MS = 9000;
 
 /** A beat after the scene comes into view, so the first character is seen landing. */
 const FIRST_START_MS = 200;

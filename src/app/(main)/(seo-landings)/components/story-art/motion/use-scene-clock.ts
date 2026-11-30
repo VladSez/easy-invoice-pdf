@@ -79,6 +79,10 @@ export function useSceneClock({
     ref,
     elapsedMs: isReducedMotion ? durationMs : elapsedMs,
     isReducedMotion,
+    /** Back to the first frame, so a finished one-off scene plays again. */
+    restart: () => {
+      setElapsedMs(0);
+    },
   };
 }
 

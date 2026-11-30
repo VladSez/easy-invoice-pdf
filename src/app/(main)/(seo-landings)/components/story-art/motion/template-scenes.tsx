@@ -2,7 +2,6 @@
 
 import { CircleAlert, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "react-intersection-observer";
 
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
@@ -15,6 +14,7 @@ import {
   PDF_CELL,
   RULED_LINES_CLASS,
 } from "../shared";
+import { ReplayButton } from "./replay-button";
 import { typingDurationMs, typingFrame } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
@@ -46,7 +46,8 @@ interface TemplateHeroSceneProps {
  * second item is typed in, and the sum, To pay and the amount in words move again.
  *
  * The second row is in the PDF from the start, unseen, so the page never grows when it
- * arrives (the hero is not a fixed height on a phone).
+ * arrives (the hero is not a fixed height on a phone). It plays once and rests on the
+ * finished invoice, with a replay button.
  */
 export function TemplateHeroScene({
   pdf,
@@ -57,17 +58,25 @@ export function TemplateHeroScene({
 }: TemplateHeroSceneProps) {
   const [isHovered, setIsHovered] = useState(false);
 
-  const { ref, elapsedMs } = useSceneClock({
-    durationMs: HERO.loopMs,
-    isLooping: true,
-    isHeld: isHovered,
-  });
-
   // the price follows the name, however long the name took to type
   const secondPriceAtMs =
     HERO.secondNameAtMs +
     typingDurationMs({ text: items[1].name, msPerChar: HERO.msPerChar }) +
     HERO.nameToPriceMs;
+
+  // done once the last price's focus has left and the total has settled
+  const durationMs =
+    secondPriceAtMs +
+    typingDurationMs({
+      text: items[1].priceDigits,
+      msPerChar: HERO.msPerDigit,
+    }) +
+    FOCUS_TRAIL_MS;
+
+  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+    durationMs,
+    isHeld: isHovered,
+  });
 
   const firstPrice = heroField({
     text: items[0].priceDigits,
@@ -105,10 +114,12 @@ export function TemplateHeroScene({
 
   const isTotalChanging = firstPrice.isActive || secondPrice.isActive;
 
+  const isFinished = !isReducedMotion && elapsedMs >= durationMs;
+
   return (
     <div
       ref={ref}
-      className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
+      className="relative mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
       onPointerEnter={() => {
         setIsHovered(true);
       }}
@@ -147,7 +158,7 @@ export function TemplateHeroScene({
           <span>Total, calculated</span>
           <b
             className={cn(
-              "rounded-sm text-emerald-950 transition-colors duration-500 ease-out-strong",
+              "rounded-sm text-emerald-950 transition-colors duration-300 ease-out-strong",
               isTotalChanging ? "bg-yellow-200" : "bg-yellow-200/0",
             )}
           >
@@ -192,6 +203,12 @@ export function TemplateHeroScene({
           doLinesFadeIn
         />
       </div>
+      <ReplayButton
+        isShown={isFinished}
+        onReplay={restart}
+        className="absolute bottom-3 right-3"
+        isDecorative
+      />
     </div>
   );
 }
@@ -207,16 +224,15 @@ interface TemplateFormSceneProps {
  * The form beside a Word file. Rows are added to both; the form's total keeps up, while
  * the Word file's hand-typed one stays put, turns red and is struck out.
  *
- * It adds the rows itself and starts over, on a loop. Add invoice item really adds one,
- * and stops the loop. Every row is laid out from the start and only shown when added, so
+ * It adds the rows itself once, then rests; Add invoice item really adds one, and Start
+ * over clears them. Every row is laid out from the start and only shown when added, so
  * the cards never change height.
  */
 export function TemplateFormScene({ items, docTotal }: TemplateFormSceneProps) {
   const [pickedCount, setPickedCount] = useState<number | null>(null);
 
   const { ref, elapsedMs } = useSceneClock({
-    durationMs: FORM.loopMs,
-    isLooping: true,
+    durationMs: FORM.doneAtMs,
     isHeld: pickedCount !== null,
   });
 
@@ -342,8 +358,8 @@ interface TemplateTotalsSceneProps {
 /**
  * The tax summary with the two settings it depends on as chips: the rate, and what the
  * tax is called. The scene tours a few combinations on its own; each one counts the
- * amounts to their new value and rewrites the total in words. A chip pressed by the
- * reader stops the tour.
+ * amounts to their new value and rewrites the total in words. It tours once, then a
+ * replay button offers it again; a chip pressed by the reader stops the tour.
  */
 export function TemplateTotalsScene({
   net,
@@ -354,9 +370,10 @@ export function TemplateTotalsScene({
 }: TemplateTotalsSceneProps) {
   const [picked, setPicked] = useState<TaxSetting | null>(null);
 
-  const { ref, elapsedMs } = useSceneClock({
-    durationMs: TOTALS_TOUR.length * TOTALS_STEP_MS,
-    isLooping: true,
+  const tourMs = TOTALS_TOUR.length * TOTALS_STEP_MS;
+
+  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+    durationMs: tourMs,
     isHeld: picked !== null,
   });
 
@@ -367,12 +384,15 @@ export function TemplateTotalsScene({
 
   const { rate, label } = picked ?? toured;
 
+  const canReplay =
+    !isReducedMotion && (picked !== null || elapsedMs >= tourMs);
+
   const tax = useTweenedNumber((net * rate) / 100);
 
   const isChanging = Math.abs(tax - (net * rate) / 100) > 0.005;
 
   const lit = cn(
-    "transition-colors duration-500 ease-out-strong",
+    "transition-colors duration-300 ease-out-strong",
     isChanging ? "bg-yellow-200" : "bg-yellow-200/0",
   );
 
@@ -398,6 +418,15 @@ export function TemplateTotalsScene({
           onSelect={(value) => {
             setPicked({ rate, label: value });
           }}
+        />
+        <ReplayButton
+          isShown={canReplay}
+          onReplay={() => {
+            setPicked(null);
+
+            restart();
+          }}
+          className="ml-auto self-end"
         />
       </div>
 
@@ -464,30 +493,16 @@ interface TemplateFormatSceneProps {
 }
 
 /**
- * Every part of an invoice PDF, as switches beside a small PDF. The scene walks the
- * parts on a loop, lighting where each one prints. Hovering a part lights it too, and
- * switching one off folds its region away so the page closes up: hide a field and the PDF
- * has no empty rows. Either stops the walk.
+ * Every part of an invoice PDF, as switches beside a small PDF. Hovering a part lights
+ * where it prints, and switching one off folds its region away so the page closes up:
+ * hide a field and the PDF has no empty rows.
  */
 export function TemplateFormatScene({ parts }: TemplateFormatSceneProps) {
   const [hidden, setHidden] = useState<ReadonlySet<InvoicePartKey>>(new Set());
 
   const [hovered, setHovered] = useState<InvoicePartKey | null>(null);
 
-  const [isTouched, setIsTouched] = useState(false);
-
-  const { ref, elapsedMs, isReducedMotion } = useSceneClock({
-    durationMs: parts.length * FORMAT_STEP_MS,
-    isLooping: true,
-    isHeld: isTouched,
-  });
-
-  const toured =
-    isTouched || isReducedMotion
-      ? null
-      : parts[Math.floor(elapsedMs / FORMAT_STEP_MS)]?.key;
-
-  const lit = hovered ?? toured ?? null;
+  const lit = hovered;
 
   function region(key: InvoicePartKey) {
     const isHidden = hidden.has(key);
@@ -502,10 +517,7 @@ export function TemplateFormatScene({ parts }: TemplateFormatSceneProps) {
   }
 
   return (
-    <div
-      ref={ref}
-      className="grid w-full max-w-[560px] items-center gap-5 sm:grid-cols-[minmax(0,1fr)_200px]"
-    >
+    <div className="grid w-full max-w-[560px] items-center gap-5 sm:grid-cols-[minmax(0,1fr)_200px]">
       <div
         role="group"
         aria-label="Parts of the invoice"
@@ -520,8 +532,6 @@ export function TemplateFormatScene({ parts }: TemplateFormatSceneProps) {
               type="button"
               aria-pressed={isOn}
               onClick={() => {
-                setIsTouched(true);
-
                 setHidden((previous) => {
                   const next = new Set(previous);
 
@@ -535,8 +545,6 @@ export function TemplateFormatScene({ parts }: TemplateFormatSceneProps) {
                 });
               }}
               onPointerEnter={() => {
-                setIsTouched(true);
-
                 setHovered(part.key);
               }}
               onPointerLeave={() => {
@@ -677,38 +685,18 @@ interface HandwrittenLinesProps {
   lines: readonly (string | null)[];
 }
 
-/**
- * The blank PDF's ruled lines, filled in by hand once they come into view: each line's
- * writing wipes in from the left, one after another, as a pen would. It plays once and
- * stays written; Reduced Motion shows it written.
- */
+/** The blank PDF's ruled lines, some filled in by hand. */
 export function HandwrittenLines({ lines }: HandwrittenLinesProps) {
-  const { ref, inView } = useInView({ threshold: 0.4, triggerOnce: true });
-
-  const isReducedMotion = usePrefersReducedMotion();
-
-  const isWritten = inView || Boolean(isReducedMotion);
-
   return (
-    <div ref={ref} aria-hidden="true" className={RULED_LINES_CLASS}>
+    <div aria-hidden="true" className={RULED_LINES_CLASS}>
       {lines.map((text, index) => {
         return (
           // the lines never reorder, and most are blank
           <span key={index} className="relative h-px bg-neutral-300">
             {text ? (
               <span
-                className={cn(
-                  "absolute bottom-0.5 left-0.5 whitespace-nowrap text-[13px] leading-none text-blue-900 motion-reduce:transition-none",
-                  isWritten
-                    ? "[clip-path:inset(0_0_0_0)]"
-                    : "[clip-path:inset(0_100%_0_0)]",
-                )}
-                style={{
-                  fontFamily: HANDWRITING,
-                  transition: isWritten
-                    ? `clip-path ${INK_MS}ms cubic-bezier(.45,.05,.55,.95) ${index * INK_GAP_MS}ms`
-                    : undefined,
-                }}
+                className="absolute bottom-0.5 left-0.5 whitespace-nowrap text-[13px] leading-none text-blue-900"
+                style={{ fontFamily: HANDWRITING }}
               >
                 {text}
               </span>
@@ -939,7 +927,6 @@ const NBSP = String.fromCodePoint(0x00_a0);
 
 /** The hero's script: a price typed, a row added, a second item typed, then a rest. */
 const HERO = {
-  loopMs: 10_000,
   firstPriceAtMs: 300,
   addedAtMs: 2100,
   secondNameAtMs: 2500,
@@ -952,8 +939,8 @@ const HERO = {
 /** How long the Add invoice item press shows before the row lands. */
 const PRESS_MS = 180;
 
-/** The form scene adds a row at each of these times, then rests and starts over. */
-const FORM = { loopMs: 6400, addAtMs: [1200, 2800] } as const;
+/** The form scene adds a row at each of these times, then rests on the full list. */
+const FORM = { addAtMs: [1200, 2800], doneAtMs: 3200 } as const;
 
 /** The combinations the totals scene tours, one every `TOTALS_STEP_MS`. */
 const TOTALS_TOUR: readonly TaxSetting[] = [
@@ -965,9 +952,6 @@ const TOTALS_TOUR: readonly TaxSetting[] = [
 ];
 
 const TOTALS_STEP_MS = 2000;
-
-/** How long the format scene lights each part on its walk. */
-const FORMAT_STEP_MS = 900;
 
 const COUNT_MS = 360;
 
@@ -981,8 +965,3 @@ const FOCUS_TRAIL_MS = 250;
  */
 const HANDWRITING =
   '"Bradley Hand", "Segoe Print", "Chalkboard SE", "Comic Neue", cursive';
-
-/** One line of handwriting, and the pause before the next starts. */
-const INK_MS = 600;
-
-const INK_GAP_MS = 520;

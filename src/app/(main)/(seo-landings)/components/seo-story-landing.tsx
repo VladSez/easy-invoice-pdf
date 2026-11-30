@@ -12,7 +12,6 @@ import { seoCtaClickEvent } from "@/app/(main)/(seo-landings)/components/seo-cta
 import { seoHeroCtaMarker } from "@/app/(main)/(seo-landings)/components/seo-cta-marker";
 import { StickySeoCta } from "@/app/(main)/(seo-landings)/components/sticky-seo-cta";
 import { HeroAppScene } from "@/app/(main)/(seo-landings)/components/story-art/hero-app-scene";
-import { Reveal } from "@/app/(main)/(seo-landings)/components/story-art/motion/reveal";
 import {
   StoryFeatureArt,
   StoryStepArt,
@@ -156,7 +155,7 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
                     className="grid grid-cols-[minmax(0,1fr)] items-center gap-6 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.6fr)] md:gap-12"
                     data-testid="seo-story-step"
                   >
-                    <Reveal variant="text">
+                    <div>
                       <span className="rounded-[7px] border border-neutral-200 px-2.5 py-1 text-xs text-neutral-800">
                         {step.label}
                       </span>
@@ -166,11 +165,8 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
                       <p className="mt-3 text-pretty text-base leading-relaxed text-neutral-700">
                         {step.body}
                       </p>
-                    </Reveal>
-                    {/* a beat after the text, so the eye reads the claim, then sees it */}
-                    <Reveal variant="art" delayMs={ART_REVEAL_DELAY_MS}>
-                      <StoryStepArt art={step.art} />
-                    </Reveal>
+                    </div>
+                    <StoryStepArt art={step.art} />
                   </li>
                 );
               })}
@@ -516,8 +512,6 @@ const CTA_MARK_DELAY_MS =
   H1_MARK_DELAY_MS + MARK_STYLES.circle.animationDuration;
 
 /** How long a step's drawing waits after its text starts to rise. */
-const ART_REVEAL_DELAY_MS = 80;
-
 /** The steps' anchor, which the hero's second button scrolls to. */
 const STEPS_ID = "how-it-works";
 

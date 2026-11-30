@@ -5,6 +5,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { CARD, MockField } from "../shared";
+import { ReplayButton } from "./replay-button";
 import { useSceneClock } from "./use-scene-clock";
 
 interface ExportCurrencySceneProps {
@@ -23,8 +24,9 @@ interface ExportCurrencySceneProps {
  * total, and in the amount in words, rolls to each one. The figure never moves, because
  * the app doesn't convert, which is the thing the step wants a reader to notice.
  *
- * The options are buttons, so a reader can pick one; that ends the tour. Reduced Motion
- * holds on the first option until then.
+ * It tours once and comes back to the first option, then a replay button offers it
+ * again. The options are buttons, so a reader can pick one; that ends the tour. Reduced
+ * Motion holds on the first option until then.
  */
 export function ExportCurrencyScene({
   options,
@@ -36,15 +38,18 @@ export function ExportCurrencyScene({
 
   const [isHovered, setIsHovered] = useState(false);
 
-  const { ref, elapsedMs, isReducedMotion } = useSceneClock({
-    durationMs: options.length * STEP_MS,
-    isLooping: true,
+  const tourMs = options.length * STEP_MS;
+
+  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+    durationMs: tourMs,
     isHeld: isHovered || pickedIndex !== null,
   });
 
-  const touredIndex = isReducedMotion
-    ? 0
-    : Math.floor(elapsedMs / STEP_MS) % options.length;
+  // past the last option the count wraps to 0: the tour ends back on the first
+  const touredIndex = Math.floor(elapsedMs / STEP_MS) % options.length;
+
+  const canReplay =
+    !isReducedMotion && (pickedIndex !== null || elapsedMs >= tourMs);
 
   const index = pickedIndex ?? touredIndex;
 
@@ -55,7 +60,7 @@ export function ExportCurrencyScene({
   return (
     <div
       ref={ref}
-      className="flex w-full flex-wrap items-center gap-4"
+      className="relative flex w-full flex-wrap items-center gap-4"
       onPointerEnter={() => {
         setIsHovered(true);
       }}
@@ -131,6 +136,15 @@ export function ExportCurrencyScene({
           </b>
         </div>
       </div>
+      <ReplayButton
+        isShown={canReplay}
+        onReplay={() => {
+          setPickedIndex(null);
+
+          restart();
+        }}
+        className="absolute -right-2 -top-2"
+      />
     </div>
   );
 }
