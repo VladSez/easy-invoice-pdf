@@ -6,7 +6,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { MockField, MockSectionTitle } from "../shared";
-import { ReplayButton } from "./replay-button";
+import { HeroReplayButton } from "./hero-replay";
 import { useSceneClock } from "./use-scene-clock";
 
 interface LanguagePickerSceneProps {
@@ -130,15 +130,13 @@ export function LanguagePickerScene({
           );
         })}
       </div>
-      <ReplayButton
+      <HeroReplayButton
         isShown={canReplay}
         onReplay={() => {
           setPickedIndex(null);
 
           restart();
         }}
-        className="absolute bottom-3 right-3"
-        isDecorative
       />
     </div>
   );

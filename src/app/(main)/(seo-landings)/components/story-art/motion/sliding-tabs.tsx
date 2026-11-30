@@ -103,11 +103,12 @@ export function SlidingTabs({
             }}
             className={cn(
               TAB,
-              "text-stone-700 transition-transform duration-150 ease-out-strong active:scale-[0.97] [@media(hover:hover)]:hover:bg-stone-100",
-              // until the pill below is placed, the tab carries the dark itself
+              "text-stone-700 transition-[background-color,transform] duration-150 ease-out-strong active:scale-[0.97]",
+              // until the pill below is placed, the tab carries the dark itself; only the
+              // others take the hover wash, so the picked one never turns light
               isSelected
                 ? "bg-neutral-900 text-white group-data-[pill=ready]/tabs:bg-transparent group-data-[pill=ready]/tabs:text-stone-700"
-                : null,
+                : "[@media(hover:hover)]:hover:bg-stone-100",
             )}
           >
             {option}
