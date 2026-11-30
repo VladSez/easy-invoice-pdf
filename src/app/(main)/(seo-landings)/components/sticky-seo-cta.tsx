@@ -49,7 +49,7 @@ export function StickySeoCta({
   const [heroCtaIsOnScreen, setHeroCtaIsOnScreen] = useState(true);
 
   useEffect(() => {
-    // `SeoLandingShell` is the only caller and always marks its hero CTA, so the observer
+    // `SeoStoryLanding` is the only caller and always marks its hero CTA, so the observer
     // is the one thing that ever moves this state.
     const heroCta = document.querySelector(SEO_HERO_CTA_SELECTOR);
 
