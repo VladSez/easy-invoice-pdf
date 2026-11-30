@@ -25,7 +25,7 @@ function keyLandingTimes({
   msPerChar: number;
 }) {
   const counts = frames({ text, msPerChar }).map((frame) => {
-    return frame.correctCount;
+    return frame.count;
   });
 
   return Array.from(text, (_, index) => {
@@ -85,34 +85,16 @@ describe("typingFrame", () => {
     expect(gaps.size).toBeGreaterThan(3);
   });
 
-  it("only ever shows the text typed so far, plus at most one slipped key", () => {
-    for (const text of SELLER_TEXTS) {
-      for (const frame of frames({ text, msPerChar: 55 })) {
-        expect(frame.text).toBe(
-          text.slice(0, frame.correctCount) + frame.stray,
+  it("never types a wrong key: each frame is the text so far, and only grows", () => {
+    for (const text of [...SELLER_TEXTS, "1800", "250"]) {
+      const all = frames({ text, msPerChar: 55 });
+
+      for (const [index, frame] of all.entries()) {
+        expect(frame.text).toBe(text.slice(0, frame.count));
+
+        expect(frame.count).toBeGreaterThanOrEqual(
+          all[Math.max(0, index - 1)].count,
         );
-
-        expect(frame.stray.length).toBeLessThanOrEqual(1);
-      }
-    }
-  });
-
-  it("slips on some longer texts, and erases the slip before going on", () => {
-    const slipped = SELLER_TEXTS.filter((text) => {
-      return frames({ text, msPerChar: 55 }).some((frame) => {
-        return frame.stray !== "";
-      });
-    });
-
-    expect(slipped.length).toBeGreaterThan(0);
-
-    expect(slipped.length).toBeLessThan(SELLER_TEXTS.length);
-  });
-
-  it("never slips inside a number, so a typed price never jumps", () => {
-    for (const text of ["1800", "250", "123456789012"]) {
-      for (const frame of frames({ text, msPerChar: 140 })) {
-        expect(frame.stray).toBe("");
       }
     }
   });

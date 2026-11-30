@@ -1,7 +1,7 @@
 /**
  * Typing that reads as a person at a keyboard rather than a ticker: keys land unevenly,
- * a word starts a beat later than the letters inside it run, punctuation brings a short
- * pause, and a longer text may get one slip, a neighbouring key, noticed and backspaced.
+ * a word starts a beat later than the letters inside it run, and punctuation brings a
+ * short pause. Every key is the right one; the text only ever grows.
  *
  * The rhythm is worked out from the text itself, never from `Math.random`, so the server
  * and the browser draw the same frame and every loop plays the same way.
@@ -19,54 +19,39 @@ interface TypedTextArgs {
 }
 
 interface TypingFrame {
-  /** What the field shows: the text typed so far, plus a slipped key not yet erased. */
+  /** The text typed so far. */
   text: string;
-  /** How many characters of the real text are in, ignoring a slipped key. */
-  correctCount: number;
-  /** A slipped key on screen, waiting to be backspaced. Empty most of the time. */
-  stray: string;
+  /** How many characters are in. */
+  count: number;
   /** Whether keys are still going in, so a caret holds solid instead of blinking. */
   isKeying: boolean;
 }
 
-/** What a field shows at `elapsedMs`, with the slip included while it is on screen. */
+/** What a field shows at `elapsedMs`. */
 export function typingFrame({
   text,
   startMs,
   msPerChar,
   elapsedMs,
 }: TypedTextArgs): TypingFrame {
-  const { keys, durationMs } = keystrokes({ text, msPerChar });
+  const { landsAtMs, durationMs } = keystrokes({ text, msPerChar });
 
   const at = elapsedMs - startMs;
 
-  let correctCount = 0;
+  const pending = landsAtMs.findIndex((landAtMs) => {
+    return landAtMs > at;
+  });
 
-  let stray = "";
-
-  for (const key of keys) {
-    if (key.atMs > at) {
-      break;
-    }
-
-    if (key.kind === "type") {
-      correctCount += 1;
-    } else if (key.kind === "slip") {
-      stray = key.char;
-    } else {
-      stray = "";
-    }
-  }
+  const count = pending === -1 ? text.length : pending;
 
   return {
-    text: text.slice(0, correctCount) + stray,
-    correctCount,
-    stray,
+    text: text.slice(0, count),
+    count,
     isKeying: at >= 0 && at < durationMs,
   };
 }
 
-/** How much of `text` has been typed by `elapsedMs`, a slipped key included. */
+/** How much of `text` has been typed by `elapsedMs`. */
 export function typedText(args: TypedTextArgs) {
   return typingFrame(args).text;
 }
@@ -123,7 +108,7 @@ interface KeystrokesArgs {
   msPerChar: number;
 }
 
-/** Every key press for `text`, timed from the start, slip and backspace included. */
+/** When each character of `text` lands, timed from the start. */
 function keystrokes({ text, msPerChar }: KeystrokesArgs): Keystrokes {
   const cacheKey = `${msPerChar}|${text}`;
 
@@ -133,30 +118,17 @@ function keystrokes({ text, msPerChar }: KeystrokesArgs): Keystrokes {
     return cached;
   }
 
-  const slipIndex = pickSlipIndex(text);
-
-  const keys: Keystroke[] = [];
+  const landsAtMs: number[] = [];
 
   let atMs = 0;
 
   for (let index = 0; index < text.length; index++) {
     atMs += msPerChar * keyFactor({ text, index });
 
-    if (index === slipIndex) {
-      keys.push({ kind: "slip", atMs, char: neighbourKey(text[index]) });
-
-      // the slip is seen, then erased
-      atMs += msPerChar * NOTICE_FACTOR;
-
-      keys.push({ kind: "erase", atMs, char: "" });
-
-      atMs += msPerChar * RETYPE_FACTOR;
-    }
-
-    keys.push({ kind: "type", atMs, char: text[index] });
+    landsAtMs.push(atMs);
   }
 
-  const result = { keys, durationMs: atMs };
+  const result = { landsAtMs, durationMs: atMs };
 
   KEYSTROKES_CACHE.set(cacheKey, result);
 
@@ -190,54 +162,6 @@ function keyFactor({ text, index }: KeyFactorArgs) {
   return factor;
 }
 
-/**
- * Where a text gets its one slip, or -1. Only a longer text, only some of them, and only
- * inside a word, so a digit of a price or a punctuation mark never comes out wrong.
- */
-function pickSlipIndex(text: string) {
-  if (text.length < MIN_SLIP_LENGTH || seeded(`${text}#slip`) < 0.4) {
-    return -1;
-  }
-
-  const candidates: number[] = [];
-
-  for (let index = 2; index < text.length - 1; index++) {
-    if (
-      isLetter(text[index]) &&
-      isLetter(text[index - 1]) &&
-      neighbourKey(text[index]) !== text[index]
-    ) {
-      candidates.push(index);
-    }
-  }
-
-  if (candidates.length === 0) {
-    return -1;
-  }
-
-  return candidates[Math.floor(seeded(`${text}#at`) * candidates.length)];
-}
-
-/** The key next to `char` on a QWERTY keyboard, in the same case. */
-function neighbourKey(char: string) {
-  const lower = char.toLowerCase();
-
-  for (const row of QWERTY_ROWS) {
-    const position = row.indexOf(lower);
-
-    if (position === -1) {
-      continue;
-    }
-
-    const neighbour =
-      position < row.length - 1 ? row[position + 1] : row[position - 1];
-
-    return char === lower ? neighbour : neighbour.toUpperCase();
-  }
-
-  return char;
-}
-
 function isLetter(char: string) {
   return /^\p{L}$/u.test(char);
 }
@@ -255,21 +179,13 @@ function seeded(seed: string) {
   return (hash >>> 0) / 0xff_ff_ff_ff;
 }
 
-interface Keystroke {
-  kind: "type" | "slip" | "erase";
-  /** When the key lands, from the start of typing. */
-  atMs: number;
-  char: string;
-}
-
 interface Keystrokes {
-  keys: Keystroke[];
+  /** When each character lands, from the start of typing. */
+  landsAtMs: number[];
   durationMs: number;
 }
 
 const KEYSTROKES_CACHE = new Map<string, Keystrokes>();
-
-const QWERTY_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"] as const;
 
 const PAUSE_AFTER = new Set([",", ".", "@", ":", ";", "/"]);
 
@@ -278,11 +194,3 @@ const WORD_PAUSE_FACTOR = 0.9;
 const PUNCTUATION_PAUSE_FACTOR = 1.3;
 
 const IN_WORD_FACTOR = 0.85;
-
-/** The pause while the slip is looked at, before the backspace. */
-const NOTICE_FACTOR = 4;
-
-/** From the backspace to the right key. */
-const RETYPE_FACTOR = 1.6;
-
-const MIN_SLIP_LENGTH = 10;

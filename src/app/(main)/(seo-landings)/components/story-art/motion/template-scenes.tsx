@@ -905,7 +905,7 @@ interface HeroItem {
 }
 
 interface HeroField {
-  /** What the field shows so far, a slipped key included. */
+  /** What the field shows so far. */
   text: string;
   /** Whether keys are going in, which holds the caret solid. */
   isKeying: boolean;

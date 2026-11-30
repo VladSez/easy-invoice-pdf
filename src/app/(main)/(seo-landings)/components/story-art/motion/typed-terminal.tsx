@@ -83,8 +83,7 @@ export function TypedTerminal({ lines, className }: TypedTerminalProps) {
             )}
           >
             <span className={line.promptClassName}>{line.prompt}</span>
-            <Segments segments={line.segments} count={frame.correctCount} />
-            {frame.stray}
+            <Segments segments={line.segments} count={frame.count} />
             {isTyping ? (
               // solid while keys go in, blinking in the pause before the next command
               <span

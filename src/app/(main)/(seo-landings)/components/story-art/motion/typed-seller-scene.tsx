@@ -156,7 +156,7 @@ const SELLER_FIELDS = ["name", "address", "email"] as const;
 type SellerField = (typeof SELLER_FIELDS)[number];
 
 interface TypedValue {
-  /** What has been typed so far, a slipped key included. */
+  /** What has been typed so far. */
   text: string;
   /** Whether keys are going in, which holds the caret solid. */
   isKeying: boolean;
