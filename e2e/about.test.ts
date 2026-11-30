@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 
 import { LANGUAGE_TO_NATIVE_LABEL, SUPPORTED_I18N_LOCALES } from "@/app/schema";
 import { GITHUB_URL, TWITTER_URL, VIDEO_DEMO_FALLBACK_IMG } from "@/config";
+import { getOptimizedPosterSrc } from "@/lib/optimized-poster-src";
 
 test.describe("About page", () => {
   test("should display about page content in English", async ({
@@ -115,7 +116,10 @@ test.describe("About page", () => {
     const video = heroSection.getByTestId("hero-about-page-video");
 
     await expect(video).toBeVisible();
-    await expect(video).toHaveAttribute("poster", VIDEO_DEMO_FALLBACK_IMG);
+    await expect(video).toHaveAttribute(
+      "poster",
+      getOptimizedPosterSrc(VIDEO_DEMO_FALLBACK_IMG),
+    );
     await expect(video).toHaveAttribute("loop");
     await expect(video).toHaveAttribute("playsinline");
     await expect(video).toHaveAttribute("preload", "metadata");

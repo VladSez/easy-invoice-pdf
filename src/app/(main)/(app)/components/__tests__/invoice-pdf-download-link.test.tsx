@@ -71,6 +71,14 @@ vi.mock("@react-pdf/renderer/lib/react-pdf.browser", async (importOriginal) => {
   };
 });
 
+// The generator is lazy-loaded in the app; render it synchronously here
+vi.mock("@/app/(main)/(app)/contexts/lazy-invoice-pdf-generator", async () => {
+  const { InvoicePdfGenerator } =
+    await import("@/app/(main)/(app)/contexts/invoice-pdf-generator");
+
+  return { LazyInvoicePdfGenerator: InvoicePdfGenerator };
+});
+
 vi.mock("@/lib/analytics/track-event", () => {
   return {
     trackEvent: vi.fn(),

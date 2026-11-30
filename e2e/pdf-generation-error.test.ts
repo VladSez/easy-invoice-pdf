@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { BUG_REPORT_URL, CONTACT_SUPPORT_EMAIL } from "@/config";
+import { BUG_REPORT_URL, DISCORD_BUG_REPORTS_URL } from "@/config";
 
 import { getDownloadPdfLink } from "./utils/pdf-download";
 
@@ -45,12 +45,29 @@ test.describe("PDF generation errors", () => {
     );
 
     await expect(
-      errorToast.getByRole("link", { name: CONTACT_SUPPORT_EMAIL }),
-    ).toHaveAttribute("href", `mailto:${CONTACT_SUPPORT_EMAIL}`);
+      errorToast.getByRole("link", { name: "Discord" }),
+    ).toHaveAttribute("href", DISCORD_BUG_REPORTS_URL);
 
     await expect(
       errorToast.getByRole("link", { name: "submit a bug report" }),
     ).toHaveAttribute("href", BUG_REPORT_URL);
+  });
+
+  // on a phone the preview sits in its own tab, closed until the user opens it
+  test("the preview pane shows the error with a Discord link to report it @desktop-only", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const previewError = page
+      .locator("p")
+      .filter({ hasText: "please report it on" });
+
+    await expect(previewError).toBeVisible();
+
+    await expect(
+      previewError.getByRole("link", { name: "Discord" }),
+    ).toHaveAttribute("href", DISCORD_BUG_REPORTS_URL);
   });
 
   test("clicking download when no PDF is available explains why", async ({

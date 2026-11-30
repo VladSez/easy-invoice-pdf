@@ -10,9 +10,15 @@ export const APP_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const STATIC_ASSETS_URL = "https://static.easyinvoicepdf.com";
 
 /**
- * Main demo video on marketing page and "How it works" dialog
+ * Main demo video on marketing page and "How it works" dialog.
+ *
+ * v3 is v1 remuxed with `-movflags +faststart`: the same H.264 stream byte for byte, with
+ * the `moov` index moved from the end of the file to the front, so playback can start
+ * after the first few KB instead of after a range request to the end. Don't re-encode
+ * it to save bytes: the recorder's encode is already lean (~400 kbps), and visually
+ * lossless x264/AV1 re-encodes came out 2-3x larger.
  */
-export const VIDEO_DEMO_URL = `${STATIC_ASSETS_URL}/demo-videos/easy-invoice-demo-01-2026-v1.mp4`;
+export const VIDEO_DEMO_URL = `${STATIC_ASSETS_URL}/demo-videos/easy-invoice-demo-01-2026-v3.mp4`;
 
 /**
  * Fallback image for main demo video on marketing page and "How it works" dialog
@@ -232,14 +238,16 @@ export const PRODUCT_TWITTER_URL = "https://x.com/EasyInvoicePDF";
 
 export const REDDIT_COMMUNITY_URL = "https://www.reddit.com/r/EasyInvoicePDF/";
 export const DISCORD_COMMUNITY_URL = "https://discord.gg/gAr3HteWta";
-export const DISCORD_FEEDBACK_URL = "https://discord.gg/kxTCK2Q7";
+/**
+ * Invite straight into the server's #bug-reports channel, for "report this bug" links.
+ * Set to never expire, with no use limit (checked against Discord's API on 2026-11-30).
+ */
+export const DISCORD_BUG_REPORTS_URL = "https://discord.gg/7rxBavNsgv";
 
 export const PERSONAL_WEBSITE_URL = "https://vladsazon.com";
 
 export const BUG_REPORT_URL =
   "https://pdfinvoicegenerator.userjot.com/board/bugs";
-
-export const CONTACT_SUPPORT_EMAIL = "vlad@mail.easyinvoicepdf.com";
 
 /**
  * Marketing features cards for the about page

@@ -1,5 +1,6 @@
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
 import { INITIAL_INVOICE_DATA } from "@/app/constants";
+import { DISCORD_COMMUNITY_URL } from "@/config";
 
 import { uploadLogoFile } from "../stripe-invoice-template/utils";
 // IMPORTANT: we use custom extended test fixture that provides a temporary download directory for each test
@@ -424,6 +425,11 @@ test.describe("Default Invoice Template", () => {
         await expect(
           downloadPdfToast.getByTestId("toast-cta-btn"),
         ).toBeVisible();
+
+        // an invite expired here once and the button led to "Invite Invalid"
+        await expect(
+          downloadPdfToast.getByTestId("toast-cta-btn"),
+        ).toHaveAttribute("href", DISCORD_COMMUNITY_URL);
       },
     });
 
