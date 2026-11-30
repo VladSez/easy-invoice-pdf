@@ -51,8 +51,14 @@ test.describe("PDF generation errors", () => {
     await expect(
       errorToast.getByRole("link", { name: "submit a bug report" }),
     ).toHaveAttribute("href", BUG_REPORT_URL);
+  });
 
-    // the preview pane shows its own error, pointing at the same Discord channel
+  // on a phone the preview sits in its own tab, closed until the user opens it
+  test("the preview pane shows the error with a Discord link to report it @desktop-only", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
     const previewError = page
       .locator("p")
       .filter({ hasText: "please report it on" });
