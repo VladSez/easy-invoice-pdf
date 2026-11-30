@@ -14,12 +14,7 @@ import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
 
 import { StoryComparisonTable } from "./comparison-table";
 import { ChipTour } from "./motion/chip-tour";
-import {
-  TimedShow,
-  TimedStrike,
-  TimedSwap,
-  TimelineScene,
-} from "./motion/timeline-scene";
+import { TimedStrike, TimedSwap, TimelineScene } from "./motion/timeline-scene";
 import { CARD, MockField, MockSectionTitle } from "./shared";
 import type { StoryArtModule } from "./story-art-module";
 
@@ -44,9 +39,9 @@ export const STRIPE_ALTERNATIVE_STORY_ART = {
 } as const satisfies StoryArtModule;
 
 /**
- * The form beside the Stripe-style PDF. A logo file is dropped onto the Logo field and
- * lands in the invoice's top corner. On a phone the form drops away and the logo simply
- * arrives on the PDF.
+ * The form beside the Stripe-style PDF, the seller's logo uploaded and printed in the
+ * invoice's top corner. A still picture: the page's first screen reads better without
+ * motion. On a phone the form drops away.
  */
 function StripeLogoDropHeroScene() {
   const amount = usd(AMOUNT);
@@ -54,20 +49,13 @@ function StripeLogoDropHeroScene() {
   const due = longDate({ date: DUE, language: "en" });
 
   return (
-    <TimelineScene
-      loopMs={HERO_LOOP_MS}
-      className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
-    >
+    <div className="mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
       <div className="hidden flex-col gap-3 rounded-lg border border-gray-200 p-4 md:flex">
         <MockSectionTitle title="Seller Information" isOpen />
         <div className="flex flex-col gap-[5px] text-xs text-gray-900">
           Logo
           <span className="rounded-md border border-dashed border-slate-300 px-2.5 py-3 text-center text-[12.5px] text-slate-600">
-            <TimedSwap
-              atMs={LOGO_DROP_MS}
-              from="JPEG, PNG or WebP, up to 3MB"
-              to="logo.png"
-            />
+            logo.png
           </span>
         </div>
         <MockField label="Name" value={SELLER.name} />
@@ -84,12 +72,10 @@ function StripeLogoDropHeroScene() {
             <div className="text-xl font-bold tracking-tight">
               {EN.stripe.invoice}
             </div>
-            <TimedShow atMs={LOGO_DROP_MS + LOGO_LAND_DELAY_MS} variant="pop">
-              {/* a lettermark standing in for the seller's own logo file */}
-              <span className="flex size-9 items-center justify-center rounded-lg bg-[#635bff] text-lg font-extrabold text-white">
-                N
-              </span>
-            </TimedShow>
+            {/* a lettermark standing in for the seller's own logo file */}
+            <span className="flex size-9 items-center justify-center rounded-lg bg-[#635bff] text-lg font-extrabold text-white">
+              N
+            </span>
           </div>
           <dl className="m-0 mt-2.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-neutral-600">
             <dt>{EN.stripe.invoiceNumber}</dt>
@@ -129,7 +115,7 @@ function StripeLogoDropHeroScene() {
           </div>
         </div>
       </div>
-    </TimelineScene>
+    </div>
   );
 }
 
@@ -344,13 +330,6 @@ const SELLER = {
   name: "Northside Studio Ltd",
   address: "14 Mill Lane, Leeds",
 } as const;
-
-const HERO_LOOP_MS = 7000;
-
-const LOGO_DROP_MS = 1200;
-
-/** The logo lands on the PDF a beat after it is dropped on the form. */
-const LOGO_LAND_DELAY_MS = 250;
 
 const STRIPE_SETUP = [
   "Create a Stripe account",

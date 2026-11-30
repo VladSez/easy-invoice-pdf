@@ -59,6 +59,8 @@ const config: Config = {
       transitionTimingFunction: {
         // Strong ease-out. The built-in `ease-out` is too weak to read as intentional.
         "out-strong": "cubic-bezier(0.23, 1, 0.32, 1)",
+        // Strong ease-in-out, for something that moves across the screen, like a tab pill.
+        "in-out-strong": "cubic-bezier(0.77, 0, 0.175, 1)",
       },
       keyframes: {
         // a text caret: on for half the beat, off for the other half, no fade
