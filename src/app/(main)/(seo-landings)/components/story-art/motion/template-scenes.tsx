@@ -13,6 +13,7 @@ import {
   PDF_CELL,
   RULED_LINES_CLASS,
 } from "../shared";
+import { HeroReplayButton } from "./hero-replay";
 import { REPLAY_IN_PANEL_CORNER, ReplayButton } from "./replay-button";
 import { typingDurationMs, typingFrame } from "./scene-timing";
 import { SlidingTabs } from "./sliding-tabs";
@@ -203,12 +204,7 @@ export function TemplateHeroScene({
           doLinesFadeIn
         />
       </div>
-      <ReplayButton
-        isShown={isFinished}
-        onReplay={restart}
-        className="absolute bottom-3 right-3"
-        isDecorative
-      />
+      <HeroReplayButton isShown={isFinished} onReplay={restart} />
     </div>
   );
 }

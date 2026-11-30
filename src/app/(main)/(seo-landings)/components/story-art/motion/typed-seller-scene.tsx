@@ -5,7 +5,7 @@ import { createContext, useContext, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { MockField } from "../shared";
-import { ReplayButton } from "./replay-button";
+import { HeroReplayButton } from "./hero-replay";
 import { typingFrame, typingSchedule } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
@@ -92,12 +92,7 @@ export function TypedSellerScene({
         }}
       >
         {children}
-        <ReplayButton
-          isShown={isFinished}
-          onReplay={restart}
-          className="absolute bottom-3 right-3"
-          isDecorative
-        />
+        <HeroReplayButton isShown={isFinished} onReplay={restart} />
       </div>
     </TypedSellerContext.Provider>
   );
