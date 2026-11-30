@@ -5,7 +5,7 @@ import { createContext, useContext, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { MockField } from "../shared";
-import { typedText, typingSchedule } from "./scene-timing";
+import { typingFrame, typingSchedule } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
 interface TypedSellerSceneProps {
@@ -51,15 +51,18 @@ export function TypedSellerScene({
     SELLER_FIELDS.map((field, index) => {
       const { startMs, endMs } = schedule[index];
 
+      const frame = typingFrame({
+        text: seller[field],
+        startMs,
+        msPerChar: MS_PER_CHAR,
+        elapsedMs,
+      });
+
       return [
         field,
         {
-          text: typedText({
-            text: seller[field],
-            startMs,
-            msPerChar: MS_PER_CHAR,
-            elapsedMs,
-          }),
+          text: frame.text,
+          isKeying: frame.isKeying,
           // a little before the first character and after the last, as a person's
           // focus arrives before they type and leaves after
           isActive:
@@ -95,7 +98,7 @@ interface TypedSellerFieldProps {
 
 /** One of the form's seller fields, being typed into. */
 export function TypedSellerField({ field, label }: TypedSellerFieldProps) {
-  const { text, isActive } = useTypedValue(field);
+  const { text, isActive, isKeying } = useTypedValue(field);
 
   return (
     <MockField
@@ -106,7 +109,15 @@ export function TypedSellerField({ field, label }: TypedSellerFieldProps) {
         <span className="min-w-0 truncate">
           {text || NBSP}
           {isActive ? (
-            <span className="ml-px animate-caret-blink text-slate-900">|</span>
+            // solid while keys go in, as an editor holds it, blinking in the pauses
+            <span
+              className={cn(
+                "ml-px text-slate-900",
+                isKeying ? null : "animate-caret-blink",
+              )}
+            >
+              |
+            </span>
           ) : null}
         </span>
       }
@@ -145,8 +156,10 @@ const SELLER_FIELDS = ["name", "address", "email"] as const;
 type SellerField = (typeof SELLER_FIELDS)[number];
 
 interface TypedValue {
-  /** What has been typed so far. */
+  /** What has been typed so far, a slipped key included. */
   text: string;
+  /** Whether keys are going in, which holds the caret solid. */
+  isKeying: boolean;
   /** Whether the field has focus, typing or about to. */
   isActive: boolean;
 }

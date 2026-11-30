@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 
-import { typingSchedule } from "./scene-timing";
+import { typingFrame, typingSchedule } from "./scene-timing";
 import { useSceneClock } from "./use-scene-clock";
 
 interface TypedTerminalProps {
@@ -65,7 +65,12 @@ export function TypedTerminal({ lines, className }: TypedTerminalProps) {
 
         const { startMs, endMs } = schedule[commandIndexes[lineIndex]];
 
-        const typedCount = Math.floor((elapsedMs - startMs) / MS_PER_CHAR);
+        const frame = typingFrame({
+          text: lineText(line),
+          startMs,
+          msPerChar: MS_PER_CHAR,
+          elapsedMs,
+        });
 
         const isTyping = elapsedMs >= startMs && elapsedMs < endMs + GAP_MS;
 
@@ -78,9 +83,18 @@ export function TypedTerminal({ lines, className }: TypedTerminalProps) {
             )}
           >
             <span className={line.promptClassName}>{line.prompt}</span>
-            <Segments segments={line.segments} count={typedCount} />
+            <Segments segments={line.segments} count={frame.correctCount} />
+            {frame.stray}
             {isTyping ? (
-              <span className="animate-caret-blink text-neutral-400">▍</span>
+              // solid while keys go in, blinking in the pause before the next command
+              <span
+                className={cn(
+                  "text-neutral-400",
+                  frame.isKeying ? null : "animate-caret-blink",
+                )}
+              >
+                ▍
+              </span>
             ) : null}
           </span>
         );
