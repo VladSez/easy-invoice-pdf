@@ -17,7 +17,13 @@ interface DiffSceneProps {
  * the drawn PDF) changes to match. Plays once; Reduced Motion starts on the applied diff.
  */
 export function DiffScene({ children, className }: DiffSceneProps) {
-  const { ref, elapsedMs } = useSceneClock({ durationMs: APPLIED_AT_MS });
+  const {
+    ref,
+    phase: scenePhase,
+    elapsedMs,
+  } = useSceneClock({
+    durationMs: APPLIED_AT_MS,
+  });
 
   const phase: DiffPhase =
     elapsedMs >= APPLIED_AT_MS
@@ -29,7 +35,12 @@ export function DiffScene({ children, className }: DiffSceneProps) {
   return (
     <DiffPhaseContext.Provider value={phase}>
       {/* a drawing, like every story-art scene */}
-      <div ref={ref} className={className} aria-hidden="true">
+      <div
+        ref={ref}
+        data-scene={scenePhase}
+        className={className}
+        aria-hidden="true"
+      >
         {children}
       </div>
     </DiffPhaseContext.Provider>

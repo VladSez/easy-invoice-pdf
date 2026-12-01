@@ -81,3 +81,21 @@ textarea {
     color: #ffffff;
   }
 }
+
+/*
+ * Animated drawings on the SEO landings (`useSceneClock`). The server draws each one at
+ * its finished frame, so crawlers and readers without JavaScript get the whole picture;
+ * in the browser the scene then jumps back to its first frame to play. While it is still
+ * `pending` it stays transparent, with transitions off, so readers with JavaScript never
+ * see the finished frame flash before the animation. Without scripting it simply shows.
+ */
+@media (scripting: enabled) {
+  [data-scene="pending"] {
+    opacity: 0;
+  }
+
+  [data-scene="pending"] * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

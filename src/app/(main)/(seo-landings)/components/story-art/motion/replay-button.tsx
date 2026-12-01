@@ -41,7 +41,8 @@ export function ReplayButton({
       aria-hidden={!isShown}
       onClick={onReplay}
       className={cn(
-        "z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-stone-500 transition-[opacity,transform,color,background-color] duration-150 ease-out-strong active:scale-[0.94] motion-reduce:transition-none [@media(hover:hover)]:hover:bg-black/5 [@media(hover:hover)]:hover:text-stone-900",
+        // nothing to replay without JavaScript, which draws the finished frame
+        "z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-stone-500 transition-[opacity,transform,color,background-color] duration-150 ease-out-strong active:scale-[0.94] motion-reduce:transition-none [@media(hover:hover)]:hover:bg-black/5 [@media(hover:hover)]:hover:text-stone-900 [@media(scripting:none)]:hidden",
         isShown ? "opacity-100" : "pointer-events-none scale-90 opacity-0",
         className,
       )}

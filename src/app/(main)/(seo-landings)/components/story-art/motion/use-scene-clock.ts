@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useInView } from "react-intersection-observer";
 
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
@@ -37,7 +42,30 @@ export function useSceneClock({
 
   const isTabVisible = useIsTabVisible();
 
-  const [elapsedMs, setElapsedMs] = useState(0);
+  // the server, and the first client render that must match it, draw the finished frame:
+  // that is the HTML crawlers and readers without JavaScript get, a complete picture
+  const [elapsedMs, setElapsedMs] = useState(durationMs);
+
+  // `pending` until the clock has gone back to the start in the browser. A scene's root
+  // carries it as `data-scene`, and `globals.css` keeps a pending scene transparent while
+  // scripting is on, so nobody with JavaScript sees the finished frame flash first.
+  const [phase, setPhase] = useState<"pending" | "live">("pending");
+
+  useLayoutEffect(() => {
+    // back to the first frame while the scene is still hidden, then show it next frame,
+    // after the jump has painted with its transitions off. This has to follow mount: the
+    // server and hydration must both draw the finished frame for the HTML to carry it.
+    // eslint-disable-next-line react/set-state-in-effect -- a one-time reset after hydration
+    setElapsedMs(0);
+
+    const frame = window.requestAnimationFrame(() => {
+      setPhase("live");
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const isFinished = !isLooping && elapsedMs >= durationMs;
 
@@ -77,6 +105,8 @@ export function useSceneClock({
   return {
     /** Attach to the scene's root, so the clock knows when it is on screen. */
     ref,
+    /** Put on the scene's root as `data-scene`; see `[data-scene="pending"]` in `globals.css`. */
+    phase,
     elapsedMs: isReducedMotion ? durationMs : elapsedMs,
     isReducedMotion,
     /** Back to the first frame, so a finished one-off scene plays again. */
