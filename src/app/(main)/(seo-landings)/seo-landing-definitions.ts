@@ -629,7 +629,7 @@ export const SEO_LANDING_DEFINITIONS = {
         lead: "No sign up, no login. Your invoice stays in your browser.",
       },
       video: {
-        heading: "Full demo",
+        heading: "Full demo: an invoice with no sign-up",
         // rose-300
         headingMark: {
           phrase: "Full demo",
@@ -659,7 +659,7 @@ export const SEO_LANDING_DEFINITIONS = {
         lead: "What's free, where your data goes, and what it doesn't do.",
       },
       closing: {
-        heading: "Make your invoice now",
+        heading: "Make your invoice now, no login",
         // yellow-300
         headingMark: {
           phrase: "now",
@@ -982,7 +982,7 @@ export const SEO_LANDING_DEFINITIONS = {
         ],
       },
       stepsCta: {
-        heading: "Your invoice is a minute away",
+        heading: "Your Stripe-style invoice is a minute away",
         // violet-400, which reads on the card's near-black
         headingMark: {
           phrase: "a minute away",
@@ -997,7 +997,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "stripe-comparison",
       },
       video: {
-        heading: "Full demo",
+        heading: "Full demo: a Stripe-style invoice, no account",
         lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
       },
       related: {
@@ -1015,7 +1015,7 @@ export const SEO_LANDING_DEFINITIONS = {
         lead: "Stripe, logos and what the PDF is not.",
       },
       closing: {
-        heading: "Make your invoice now",
+        heading: "Make your Stripe-style invoice now",
         // violet-200
         headingMark: {
           phrase: "now",
@@ -1172,7 +1172,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "template-pdf-comparison",
       },
       video: {
-        heading: "Full demo",
+        heading: "Full demo: fill in the invoice template",
         lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
       },
       related: {
@@ -1478,7 +1478,7 @@ export const SEO_LANDING_DEFINITIONS = {
         ],
       },
       stepsCta: {
-        heading: "Your faktura is a minute away",
+        heading: "Your Swedish faktura is a minute away",
         // blue-400, which reads on the card's near-black
         headingMark: {
           phrase: "faktura",
@@ -1493,7 +1493,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "swedish-terms",
       },
       video: {
-        heading: "Swedish and Norwegian invoices",
+        heading: "A Swedish invoice in SEK, step by step",
         lead: "Creating an invoice in Swedish and in Norwegian, with SEK and NOK amounts.",
       },
       related: {
@@ -1511,7 +1511,7 @@ export const SEO_LANDING_DEFINITIONS = {
         lead: "The words, the currency and what the PDF is not.",
       },
       closing: {
-        heading: "Make your faktura now",
+        heading: "Make your Swedish faktura now",
         // blue-200
         headingMark: {
           phrase: "now",
@@ -1609,6 +1609,7 @@ export const SEO_LANDING_DEFINITIONS = {
       proofPoints: [
         "Bokmål labels on every field",
         "MVA and Org.nr",
+        "NOK or any other currency",
         "Total in Norwegian words",
         "No account",
       ],
@@ -1625,13 +1626,13 @@ export const SEO_LANDING_DEFINITIONS = {
           {
             label: "Every label",
             title: "Selger, Kjøper, MVA",
-            body: "Every label prints in Bokmål, down to the totals: Å betale, Betalt and Gjenstår å betale, so a part-paid invoice still adds up for the client.",
+            body: "Every label prints in Bokmål, down to the totals: Å betale, Betalt and Gjenstår å betale, so a part-paid invoice in NOK still adds up for the client.",
             art: "norwegian-totals",
           },
           {
             label: "Total in words",
             title: "Og before the last group",
-            body: "1234 is ett tusen to hundre og trettifire. Norwegian keeps the groups apart and brings in the last one with og; Swedish, next door, runs the whole number into one word.",
+            body: "1234 NOK is ett tusen to hundre og trettifire. Norwegian keeps the groups apart and brings in the last one with og; Swedish, next door, runs the whole number into one word.",
             art: "norwegian-og",
           },
           {
@@ -1649,14 +1650,14 @@ export const SEO_LANDING_DEFINITIONS = {
         ],
       },
       stepsCta: {
-        heading: "Your faktura is a minute away",
+        heading: "Your Norwegian faktura is a minute away",
         // red-400, which reads on the card's near-black
         headingMark: {
           phrase: "faktura",
           type: "underline",
           color: "rgb(248 113 113)",
         },
-        lead: "Set the language to Norwegian, fill in the form, download. No account.",
+        lead: "Set the language to Norwegian, pick NOK, fill in the form, download. No account.",
       },
       feature: {
         heading: "Norwegian invoice terms in English",
@@ -1664,7 +1665,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "norwegian-terms",
       },
       video: {
-        heading: "Swedish and Norwegian invoices",
+        heading: "A Norwegian invoice in NOK, step by step",
         lead: "Creating an invoice in Swedish and in Norwegian, with SEK and NOK amounts.",
       },
       related: {
@@ -1682,7 +1683,7 @@ export const SEO_LANDING_DEFINITIONS = {
         lead: "The words, the currency and what the PDF is not.",
       },
       closing: {
-        heading: "Make your faktura now",
+        heading: "Make your Norwegian faktura now",
         // red-200
         headingMark: {
           phrase: "now",
@@ -1742,7 +1743,7 @@ export const SEO_LANDING_DEFINITIONS = {
   "spanish-invoice-generator": {
     slug: "spanish-invoice-generator",
     metadata: {
-      title: "Invoice in Spanish - Free Factura Generator (PDF)",
+      title: "Invoice in Spanish - Free Factura Template & Generator (PDF)",
       description:
         "Create an invoice in Spanish, a factura, with IVA wording and Spanish labels on every field. The total is written out in Spanish words. Free PDF, no signup.",
       keywords:
@@ -1816,7 +1817,7 @@ export const SEO_LANDING_DEFINITIONS = {
         ],
       },
       stepsCta: {
-        heading: "Your factura is a minute away",
+        heading: "Your Spanish factura is a minute away",
         // orange-400, which also reads on the card's near-black
         headingMark: {
           phrase: "factura",
@@ -1831,7 +1832,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "spanish-terms",
       },
       video: {
-        heading: "Switch the language",
+        heading: "Switching an invoice to Spanish",
         lead: "Pick an invoice language and currency, and watch the PDF change with them.",
       },
       related: {
@@ -1849,7 +1850,7 @@ export const SEO_LANDING_DEFINITIONS = {
         lead: "The words, the tax and what the PDF is not.",
       },
       closing: {
-        heading: "Make your factura now",
+        heading: "Make your Spanish factura now",
         // orange-200
         headingMark: {
           phrase: "now",
@@ -1987,7 +1988,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "german-invoice-checklist",
       },
       video: {
-        heading: "Switch the language",
+        heading: "Switching an invoice to German",
         lead: "Pick an invoice language and currency, and watch the PDF change with them.",
       },
       related: {
@@ -2005,7 +2006,7 @@ export const SEO_LANDING_DEFINITIONS = {
         lead: "The words, the tax and what the PDF is not.",
       },
       closing: {
-        heading: "Make your Rechnung now",
+        heading: "Make your German Rechnung now",
         // amber-200
         headingMark: {
           phrase: "now",
@@ -2149,7 +2150,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "contractor-checklist",
       },
       video: {
-        heading: "Full demo",
+        heading: "Full demo: a contractor invoice",
         lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
       },
       related: {
@@ -2311,7 +2312,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "freelance-comparison",
       },
       video: {
-        heading: "Full demo",
+        heading: "Full demo: a freelance invoice",
         lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
       },
       related: {
@@ -2466,7 +2467,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "proforma-vs-tax-invoice",
       },
       video: {
-        heading: "Full demo",
+        heading: "Full demo: a proforma invoice",
         lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
       },
       related: {
@@ -2621,7 +2622,7 @@ export const SEO_LANDING_DEFINITIONS = {
         art: "export-limits",
       },
       video: {
-        heading: "Full demo",
+        heading: "Full demo: an export invoice",
         lead: "A whole invoice, filled in and downloaded, with no account.",
       },
       related: {
