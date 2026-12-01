@@ -63,6 +63,16 @@ const config: Config = {
         "in-out-strong": "cubic-bezier(0.77, 0, 0.175, 1)",
       },
       keyframes: {
+        // a value replaced in place: the new one settles from just below, its blur
+        // clearing, so the eye reads one value changing rather than two swapping
+        "value-in": {
+          from: {
+            opacity: "0",
+            transform: "translateY(4px)",
+            filter: "blur(2px)",
+          },
+          to: { opacity: "1", transform: "none", filter: "none" },
+        },
         // a text caret: on for half the beat, off for the other half, no fade
         "caret-blink": {
           "0%, 49%": { opacity: "1" },
@@ -153,6 +163,7 @@ const config: Config = {
         "star-hover": "star-hover 2s ease-in-out infinite 6s",
         "rotate-shine": "rotate-shine 5s ease-in-out infinite",
         "caret-blink": "caret-blink 1s step-end infinite",
+        "value-in": "value-in 220ms cubic-bezier(0.23, 1, 0.32, 1)",
       },
     },
   },
