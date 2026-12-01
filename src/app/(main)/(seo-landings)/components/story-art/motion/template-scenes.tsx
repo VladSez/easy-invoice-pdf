@@ -74,7 +74,7 @@ export function TemplateHeroScene({
     }) +
     FOCUS_TRAIL_MS;
 
-  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+  const { ref, phase, elapsedMs, isReducedMotion, restart } = useSceneClock({
     durationMs,
     isHeld: isHovered,
   });
@@ -120,6 +120,7 @@ export function TemplateHeroScene({
   return (
     <div
       ref={ref}
+      data-scene={phase}
       className="relative mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
       onPointerEnter={() => {
         setIsHovered(true);
@@ -227,7 +228,7 @@ interface TemplateFormSceneProps {
 export function TemplateFormScene({ items, docTotal }: TemplateFormSceneProps) {
   const [pickedCount, setPickedCount] = useState<number | null>(null);
 
-  const { ref, elapsedMs } = useSceneClock({
+  const { ref, phase, elapsedMs } = useSceneClock({
     durationMs: FORM.doneAtMs,
     isHeld: pickedCount !== null,
   });
@@ -251,6 +252,7 @@ export function TemplateFormScene({ items, docTotal }: TemplateFormSceneProps) {
   return (
     <div
       ref={ref}
+      data-scene={phase}
       className="grid w-full max-w-[520px] gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-center"
     >
       <div
@@ -368,7 +370,7 @@ export function TemplateTotalsScene({
 
   const tourMs = TOTALS_TOUR.length * TOTALS_STEP_MS;
 
-  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+  const { ref, phase, elapsedMs, isReducedMotion, restart } = useSceneClock({
     durationMs: tourMs,
     isHeld: picked !== null,
   });
@@ -386,7 +388,11 @@ export function TemplateTotalsScene({
   const tax = (net * rate) / 100;
 
   return (
-    <div ref={ref} className="flex w-full max-w-[460px] flex-col gap-3">
+    <div
+      ref={ref}
+      data-scene={phase}
+      className="flex w-full max-w-[460px] flex-col gap-3"
+    >
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         <LabelledTabs
           label="Tax rate"

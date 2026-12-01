@@ -46,7 +46,7 @@ export function TypedSellerScene({
   // done once the last field's focus has left
   const durationMs = (schedule.at(-1)?.endMs ?? 0) + FOCUS_TRAIL_MS;
 
-  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+  const { ref, phase, elapsedMs, isReducedMotion, restart } = useSceneClock({
     durationMs,
     isHeld: isHovered,
   });
@@ -83,6 +83,7 @@ export function TypedSellerScene({
     <TypedSellerContext.Provider value={typed}>
       <div
         ref={ref}
+        data-scene={phase}
         className={cn("relative", className)}
         onPointerEnter={() => {
           setIsHovered(true);
