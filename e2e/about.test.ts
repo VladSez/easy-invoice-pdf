@@ -471,7 +471,7 @@ test.describe("About page", () => {
 
     await expect(
       footerAboutLinks.getByRole("heading", {
-        level: 3,
+        level: 2,
         name: "About EasyInvoicePDF",
         exact: true,
       }),

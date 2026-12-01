@@ -287,10 +287,10 @@ export default async function ChangelogEntryPage({
                       <ArrowLeftIcon className="inline-block size-4 transition-transform group-hover:-translate-x-0.5" />
                       Previous
                     </p>
-                    <h3 className="mt-1 text-pretty text-end text-sm font-semibold text-gray-900 group-hover:underline dark:text-gray-100 sm:text-base">
+                    <p className="mt-1 text-pretty text-end text-sm font-semibold text-gray-900 group-hover:underline dark:text-gray-100 sm:text-base">
                       {previousEntry.metadata.title ||
                         `Update ${formatChangelogDate(previousEntry.metadata.date)}`}
-                    </h3>
+                    </p>
                   </Link>
                 ) : (
                   <div className="flex-1"></div>
@@ -309,10 +309,10 @@ export default async function ChangelogEntryPage({
                       Next
                       <ArrowRightIcon className="inline-block size-4 transition-transform group-hover:translate-x-0.5" />
                     </p>
-                    <h3 className="mt-1 text-pretty text-start text-sm font-semibold text-gray-900 group-hover:underline dark:text-gray-100 sm:text-base">
+                    <p className="mt-1 text-pretty text-start text-sm font-semibold text-gray-900 group-hover:underline dark:text-gray-100 sm:text-base">
                       {nextEntry.metadata.title ||
                         `Update ${formatChangelogDate(nextEntry.metadata.date)}`}
-                    </h3>
+                    </p>
                   </Link>
                 ) : (
                   <div className="flex-1"></div>
