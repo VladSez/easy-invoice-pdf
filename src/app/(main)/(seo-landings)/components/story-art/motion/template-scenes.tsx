@@ -429,7 +429,7 @@ export function TemplateTotalsScene({
                   return (
                     // by position: the headings' text changes with the label
                     <th key={index} className={PDF_CELL}>
-                      {heading}
+                      <ChangingValue value={heading} />
                     </th>
                   );
                 },
@@ -446,16 +446,16 @@ export function TemplateTotalsScene({
                       index === 0 ? "text-center" : "font-bold",
                     )}
                   >
-                    {first}
+                    <ChangingValue value={first} />
                   </td>
                   <td className={cn(PDF_CELL, "text-right")}>
                     {formatMoney(net)}
                   </td>
                   <td className={cn(PDF_CELL, "text-right")}>
-                    {formatMoney(tax)}
+                    <ChangingValue value={formatMoney(tax)} />
                   </td>
                   <td className={cn(PDF_CELL, "text-right")}>
-                    {formatMoney(net + tax)}
+                    <ChangingValue value={formatMoney(net + tax)} />
                   </td>
                 </tr>
               );
@@ -463,10 +463,15 @@ export function TemplateTotalsScene({
           </tbody>
         </table>
         <div className="mt-3 text-[13px] font-bold underline">
-          To pay: {formatMoney(net + tax)} {currency}
+          To pay:{" "}
+          <ChangingValue value={formatMoney(net + tax)} className="underline" />{" "}
+          {currency}
         </div>
         <div className="mt-0.5">
-          Amount in words: <b>{wordsByRate[rate]}</b>
+          Amount in words:{" "}
+          <b>
+            <ChangingValue value={wordsByRate[rate] ?? ""} />
+          </b>
         </div>
       </div>
     </div>
@@ -736,6 +741,45 @@ function Typed({ field }: { field: HeroField }) {
   );
 }
 
+interface ChangingValueProps {
+  value: string;
+  /**
+   * Its own classes. An inline-block drops out of its parent's underline, so an
+   * underlined line passes `underline` here too.
+   */
+  className?: string;
+}
+
+/**
+ * A value in the drawn PDF that animates in when it changes: the new text settles from
+ * just below with its blur clearing (`animate-value-in`), so a reader sees which figures
+ * the setting moved. Nothing animates on first paint, only after the first change.
+ */
+function ChangingValue({ value, className }: ChangingValueProps) {
+  const [seen, setSeen] = useState({ first: value, hasChanged: false });
+
+  // derived during render, as React allows: once the value has moved off its first one,
+  // every later change animates too, including a change back to it
+  if (!seen.hasChanged && value !== seen.first) {
+    setSeen({ first: seen.first, hasChanged: true });
+  }
+
+  return seen.hasChanged ? (
+    // a new key per value restarts the animation
+    <span
+      key={value}
+      className={cn(
+        "inline-block animate-value-in motion-reduce:animate-none",
+        className,
+      )}
+    >
+      {value}
+    </span>
+  ) : (
+    value
+  );
+}
+
 interface LabelledTabsProps {
   label: string;
   options: readonly string[];
@@ -859,11 +903,14 @@ const PRESS_MS = 180;
 /** The form scene adds a row at each of these times, then rests on the full list. */
 const FORM = { addAtMs: [1200, 2800], doneAtMs: 3200 } as const;
 
-/** The combinations the totals scene tours, one every `TOTALS_STEP_MS`. */
+/**
+ * The combinations the totals scene tours, one every `TOTALS_STEP_MS`: the rate climbs
+ * from none to the full 20%, so the tax grows step by step, then the label changes.
+ */
 const TOTALS_TOUR: readonly TaxSetting[] = [
-  { rate: 20, label: "VAT" },
-  { rate: 5, label: "VAT" },
   { rate: 0, label: "VAT" },
+  { rate: 5, label: "VAT" },
+  { rate: 20, label: "VAT" },
   { rate: 20, label: "GST" },
   { rate: 20, label: "Sales Tax" },
 ];
