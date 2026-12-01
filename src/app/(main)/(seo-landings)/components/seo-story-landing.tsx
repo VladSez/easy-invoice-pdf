@@ -81,8 +81,7 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
               {hero.subheading}
             </p>
             <div
-              // room for the frame drawn around the first button
-              className="mt-7 flex flex-col gap-6 sm:flex-row"
+              className="mt-7 flex flex-col gap-2 sm:flex-row"
               {...seoHeroCtaMarker}
             >
               <TrackClick
@@ -91,14 +90,12 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
                   position: "hero",
                 })}
               >
-                <MarkedCta mark={hero.ctaMark}>
-                  <BlackGoToAppButton
-                    className="h-11 w-full rounded-[10px] px-5 text-[15px] sm:w-auto"
-                    href={hero.ctaHref}
-                  >
-                    {hero.ctaLabel}
-                  </BlackGoToAppButton>
-                </MarkedCta>
+                <BlackGoToAppButton
+                  className="h-11 w-full rounded-[10px] px-5 text-[15px] sm:w-auto"
+                  href={hero.ctaHref}
+                >
+                  {hero.ctaLabel}
+                </BlackGoToAppButton>
               </TrackClick>
               <Button
                 variant="outline"
@@ -459,38 +456,6 @@ function MarkedText({ text, mark, delayMs }: MarkedTextProps) {
   );
 }
 
-interface MarkedCtaProps {
-  children: React.ReactNode;
-  /** The frame to draw around the button. Without one the button renders as it is. */
-  mark: SeoLandingDefinition["hero"]["ctaMark"];
-}
-
-/**
- * The hero's CTA button with a hand-drawn frame around it. The spans the frame is
- * measured from are blocks, so on a phone, where the button is full width, the frame
- * is too.
- */
-function MarkedCta({ children, mark }: MarkedCtaProps) {
-  if (!mark) {
-    return children;
-  }
-
-  return (
-    <RoughAnnotation
-      type={mark.type}
-      color={mark.color}
-      delayMs={CTA_MARK_DELAY_MS}
-      animationDuration={800}
-      strokeWidth={2.5}
-      padding={8}
-      className="block sm:inline-block"
-      innerClassName="block"
-    >
-      {children}
-    </RoughAnnotation>
-  );
-}
-
 /**
  * How each mark is drawn. Highlights and underlines keep a small padding because the
  * headings' lines sit close together, and a wider one would reach into the next line.
@@ -509,10 +474,6 @@ const H1_MARK_DELAY_MS = 300;
  * arrives, so the mark is seen being drawn rather than already there.
  */
 const SECTION_MARK_DELAY_MS = 200;
-
-/** Once the circle is done, so the two marks read as one gesture after the other. */
-const CTA_MARK_DELAY_MS =
-  H1_MARK_DELAY_MS + MARK_STYLES.circle.animationDuration;
 
 /** How long a step's drawing waits after its text starts to rise. */
 /** The steps' anchor, which the hero's second button scrolls to. */

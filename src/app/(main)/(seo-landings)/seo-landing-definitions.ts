@@ -91,12 +91,6 @@ interface SeoLandingHero {
   scene?: SeoStoryHeroScene;
   /** Files to download under the CTAs. */
   downloads?: SeoLandingHeroDownloads;
-  /** A hand-drawn frame around the hero's CTA button, drawn after `h1Mark`. */
-  ctaMark?: {
-    type: Extract<RoughAnnotationType, "box" | "circle">;
-    /** Any CSS colour. */
-    color: string;
-  };
   heroVideo: SeoLandingHeroVideo;
 }
 
@@ -568,7 +562,6 @@ export const SEO_LANDING_DEFINITIONS = {
         "EasyInvoicePDF is a free invoice generator with no sign-up: fill in the form, watch the PDF update next to it, and download. Your invoice is made in your browser and never uploaded.",
       ctaLabel: "Create an invoice",
       // blue-500, the same as the steps heading's underline
-      ctaMark: { type: "box", color: "rgb(59 130 246)" },
       ctaHref: APP_HREF,
       heroVideo: {
         embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
@@ -1257,7 +1250,6 @@ export const SEO_LANDING_DEFINITIONS = {
         "EasyInvoicePDF is a free invoice generator in 13 languages: pick one and the whole invoice follows, from every label and date to the tax wording and the amount in words. Currency is a separate choice. No signup.",
       ctaLabel: "Invoice in your language",
       // sky-600
-      ctaMark: { type: "box", color: "rgb(2 132 199)" },
       ctaHref: APP_HREF,
       scene: "multi-language-dropdown",
       heroVideo: {
