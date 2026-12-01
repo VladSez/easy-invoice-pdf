@@ -74,11 +74,15 @@ export const InvoiceBody = ({
         styles={styles}
       />
 
+      {/* The gap under the items table lives here, not as the table's marginBottom: react-pdf
+          counts a bottom margin as "presence" the node needs on the page, so a table that ends
+          within 5pt of the page bottom was moved whole to the next page */}
       <View
         style={{
           display: "flex",
           flexDirection: "row",
           justifyContent: "space-between",
+          marginTop: 5,
         }}
       >
         <View style={{ width: "50%" }}>
