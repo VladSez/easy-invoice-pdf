@@ -18,6 +18,8 @@ Package manager is **pnpm** (pinned via corepack). `save-exact=true` and a 5-day
 - Merge only when every check is green, with a squash merge (the only method the repo allows). Never force-push and never rewrite pushed history.
 - Leave staging you did not cause alone: don't `git reset` or unstage files to tidy up.
 
+**Start from the latest `origin/main`.** At the start of every session and every new worktree, run `git fetch origin` and check how far behind you are (`git rev-list --count HEAD..origin/main`) before reading or changing code. Branch new work from `origin/main`, never from a local `main`, which often lags. Check the main checkout too: Claude Code loads project skills from it, not from the worktree, so a stale main checkout hides newly added skills (that's why `/prototype` was missing on 2026-12-01). If it's clean, fast-forward it with `git -C <main checkout> merge --ff-only origin/main`; if it has local changes, tell the user instead of touching it.
+
 **Summarize what you did in simple terms.** When you finish a feature or fix a bug (anything beyond a minor tweak), end with a short plain-language summary: what changed from the user's point of view, and why. Skip the jargon and file-by-file detail; those can follow the summary if they matter.
 
 **Clean up after a merge.** Once a PR opened from a worktree session is merged, delete that worktree and archive the session. Stop any dev server the session started first, and land any lasting change (like this file) through a commit, because the worktree goes with the session.
