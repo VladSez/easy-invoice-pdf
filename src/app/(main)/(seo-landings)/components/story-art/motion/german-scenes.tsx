@@ -18,7 +18,9 @@ import { useSceneClock } from "./use-scene-clock";
  * whether the PDF prints the column, so the total never changes.
  */
 export function GermanTaxSettingsScene() {
-  const { ref, elapsedMs } = useSceneClock({ durationMs: NOTE_SHOWN_AT_MS });
+  const { ref, phase, elapsedMs } = useSceneClock({
+    durationMs: NOTE_SHOWN_AT_MS,
+  });
 
   const [rateOverride, setRateOverride] = useState<boolean | null>(null);
 
@@ -31,6 +33,7 @@ export function GermanTaxSettingsScene() {
   return (
     <div
       ref={ref}
+      data-scene={phase}
       className="flex w-full max-w-[640px] flex-wrap items-center gap-4"
     >
       <div

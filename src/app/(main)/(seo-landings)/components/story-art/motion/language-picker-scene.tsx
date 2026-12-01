@@ -42,7 +42,7 @@ export function LanguagePickerScene({
 
   const tourMs = options.length * STEP_MS;
 
-  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+  const { ref, phase, elapsedMs, isReducedMotion, restart } = useSceneClock({
     durationMs: tourMs,
     isHeld: isHovered || pickedIndex !== null,
   });
@@ -61,6 +61,7 @@ export function LanguagePickerScene({
   return (
     <div
       ref={ref}
+      data-scene={phase}
       className="relative mt-4 grid gap-3.5 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]"
       onPointerEnter={() => {
         setIsHovered(true);

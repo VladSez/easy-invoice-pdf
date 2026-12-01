@@ -40,7 +40,7 @@ export function ExportCurrencyScene({
 
   const tourMs = options.length * STEP_MS;
 
-  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+  const { ref, phase, elapsedMs, isReducedMotion, restart } = useSceneClock({
     durationMs: tourMs,
     isHeld: isHovered || pickedIndex !== null,
   });
@@ -60,6 +60,7 @@ export function ExportCurrencyScene({
   return (
     <div
       ref={ref}
+      data-scene={phase}
       className="flex w-full flex-wrap items-center gap-4"
       onPointerEnter={() => {
         setIsHovered(true);
