@@ -106,7 +106,8 @@ export function HeroAppScene({ appHref, slug, scene }: HeroAppSceneProps) {
                   <SceneActionButtons />
                 </div>
 
-                <div aria-hidden="true">
+                {/* sample data: kept out of search snippets, like the step drawings */}
+                <div aria-hidden="true" data-nosnippet>
                   <Scene />
                 </div>
               </div>
