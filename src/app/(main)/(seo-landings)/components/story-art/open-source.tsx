@@ -1,10 +1,10 @@
-import { Check } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { GITHUB_URL } from "@/config";
 import { cn } from "@/lib/utils";
 
+import { StoryComparisonTable } from "./comparison-table";
+import { DiffScene, DiffSceneLine, DiffSceneResult } from "./motion/diff-scene";
 import { NO_LOGIN_STORY_ART } from "./no-login";
 import { CARD, PDF_CELL } from "./shared";
 import type { StoryArtModule } from "./story-art-module";
@@ -93,10 +93,8 @@ function ReadTheCodeArt() {
 /** A one-line change to a column's heading, and the PDF table it renames. */
 function ChangeTheTemplateArt() {
   return (
-    <div
-      className="flex w-full flex-wrap items-center gap-4"
-      aria-hidden="true"
-    >
+    // the diff applies itself once on screen, and the PDF's heading follows
+    <DiffScene className="flex w-full flex-wrap items-center gap-4">
       <div className={cn(CARD, "min-w-0 flex-[1_1_100%] overflow-hidden")}>
         <div className="truncate border-b border-neutral-200/80 px-3.5 py-[9px] font-mono text-xs text-neutral-600">
           pdf-translations.ts
@@ -104,9 +102,9 @@ function ChangeTheTemplateArt() {
         <pre className={cn(CODE, "py-2.5 text-xs")}>
           {TRANSLATION_DIFF_LINES.map((line) => {
             return (
-              <DiffLine key={line.text} kind={line.kind}>
+              <DiffSceneLine key={line.text} kind={line.kind}>
                 {line.text}
-              </DiffLine>
+              </DiffSceneLine>
             );
           })}
         </pre>
@@ -117,7 +115,11 @@ function ChangeTheTemplateArt() {
           <thead>
             <tr className="text-center font-bold">
               <th className={PDF_CELL}>No</th>
-              <th className={cn(PDF_CELL, "bg-emerald-100")}>Description</th>
+              <DiffSceneResult
+                className={PDF_CELL}
+                before="Name of goods/service"
+                after="Description"
+              />
               <th className={PDF_CELL}>Qty</th>
               <th className={PDF_CELL}>Net price</th>
             </tr>
@@ -137,7 +139,7 @@ function ChangeTheTemplateArt() {
           </tbody>
         </table>
       </div>
-    </div>
+    </DiffScene>
   );
 }
 
@@ -219,61 +221,20 @@ function PrivacyFactsArt() {
  */
 function ComparisonArt() {
   return (
-    <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200/80">
-      <table className="w-full border-collapse text-left text-[13px] md:text-sm">
-        <thead className="bg-neutral-50">
-          <tr>
-            <th
-              scope="col"
-              className="w-[38%] border-b border-neutral-200/80 p-3 md:px-[18px] md:py-3.5"
-            >
-              <span className="sr-only">Feature</span>
-            </th>
-            <th
-              scope="col"
-              className="border-b border-neutral-200/80 p-3 font-semibold md:px-[18px] md:py-3.5"
-            >
-              EasyInvoicePDF
-            </th>
-            <th
-              scope="col"
-              className="border-b border-neutral-200/80 p-3 font-semibold text-neutral-600 md:px-[18px] md:py-3.5"
-            >
-              Closed invoicing tools
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {COMPARISON_ROWS.map((row) => {
-            return (
-              <tr
-                key={row.feature}
-                className="border-b border-neutral-200/80 last:border-b-0"
-              >
-                <th
-                  scope="row"
-                  className="p-3 font-normal text-neutral-600 md:px-[18px] md:py-3.5"
-                >
-                  {row.feature}
-                </th>
-                <td className="p-3 font-semibold md:px-[18px] md:py-3.5">
-                  <span className="flex items-start gap-2">
-                    <Check
-                      className="mt-0.5 size-[15px] flex-none text-emerald-600"
-                      strokeWidth={2.5}
-                      aria-hidden="true"
-                    />
-                    {row.thisTool}
-                  </span>
-                </td>
-                <td className="p-3 text-neutral-600 md:px-[18px] md:py-3.5">
-                  {row.other}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <div className="mt-6">
+      <StoryComparisonTable
+        variant="versus"
+        columns={[
+          { title: "EasyInvoicePDF", subtitle: "Open source, in your browser" },
+          { title: "Closed invoicing tools", subtitle: "Hosted by the vendor" },
+        ]}
+        rows={COMPARISON_ROWS}
+        cta={{
+          href: "/",
+          label: "Create an invoice",
+          slug: "open-source-invoice-generator",
+        }}
+      />
     </div>
   );
 }
@@ -304,30 +265,6 @@ function CodeBlock({ lines, className }: CodeBlockProps) {
         );
       })}
     </pre>
-  );
-}
-
-interface DiffLineProps {
-  children: ReactNode;
-  /** Tints the line red or green; a context line stays plain. */
-  kind?: "added" | "removed";
-}
-
-/** One line of a unified diff, tinted the whole width of the block. */
-function DiffLine({ children, kind }: DiffLineProps) {
-  return (
-    <span
-      className={cn(
-        "block px-3.5",
-        kind === "removed"
-          ? "bg-red-50 text-red-800"
-          : kind === "added"
-            ? "bg-emerald-50 text-emerald-800"
-            : "text-neutral-600",
-      )}
-    >
-      {children}
-    </span>
   );
 }
 
@@ -418,20 +355,32 @@ const PRIVACY_FACTS = [
 ] as const;
 
 const COMPARISON_ROWS = [
-  { feature: "Source code public", thisTool: "Yes, AGPL-3.0", other: "No" },
-  { feature: "Host it yourself", thisTool: "Yes", other: "No" },
+  {
+    feature: "Source code public",
+    first: "Yes, AGPL-3.0",
+    better: "first",
+    second: "No",
+  },
+  { feature: "Host it yourself", first: "Yes", better: "first", second: "No" },
   {
     feature: "PDF built on your device",
-    thisTool: "Yes",
-    other: "Usually server-side",
+    first: "Yes",
+    better: "first",
+    second: "Usually server-side",
   },
-  { feature: "Works without an account", thisTool: "Yes", other: "No" },
+  {
+    feature: "Works without an account",
+    first: "Yes",
+    better: "first",
+    second: "No",
+  },
   {
     feature: "Still works if the company folds",
-    thisTool: "Your copy builds",
-    other: "No",
+    first: "Your copy builds",
+    better: "first",
+    second: "No",
   },
-  { feature: "Price", thisTool: "Free", other: "Paid plans" },
+  { feature: "Price", first: "Free", better: "first", second: "Paid plans" },
 ] as const;
 
 /** A tinted run of code. */
@@ -446,5 +395,6 @@ type CodeLine = readonly (string | CodeToken)[];
 /** One line of the drawn diff. */
 interface DiffLineData {
   text: string;
-  kind?: DiffLineProps["kind"];
+  /** Tints the line red or green; a context line stays plain. */
+  kind?: "added" | "removed";
 }

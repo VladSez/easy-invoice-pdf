@@ -1,5 +1,7 @@
+import { RoughAnnotation } from "@/components/rough-annotation";
 import { cn } from "@/lib/utils";
 
+import { ExportCurrencyScene } from "./motion/export-currency-scene";
 import { CARD, MockField, MockSectionTitle, PDF_CELL } from "./shared";
 import type { StoryArtModule } from "./story-art-module";
 
@@ -135,46 +137,14 @@ function ExportUsdInvoiceHeroScene() {
 /** The currency picker open on USD, and the totals it prints. */
 function ExportCurrencyArt() {
   return (
-    <div
-      className="flex w-full flex-wrap items-center gap-4"
-      aria-hidden="true"
-    >
-      <div
-        className={cn(
-          CARD,
-          "flex min-w-0 flex-[1_1_220px] flex-col gap-1.5 p-[18px]",
-        )}
-      >
-        <MockField label="Currency" value={USD_LABEL} isSelect isFocused />
-        <div className="overflow-hidden rounded-lg border border-gray-200 text-[13px] text-slate-900">
-          {CURRENCY_OPTIONS.map((option, index) => {
-            return (
-              <div
-                key={option}
-                className={cn(
-                  "truncate px-2.5 py-[7px]",
-                  index === 0 ? "bg-slate-100 font-semibold" : null,
-                )}
-              >
-                {option}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="min-w-0 flex-[1_1_200px] rounded bg-white p-[18px] text-[9px] leading-[1.45] text-neutral-900 shadow-[0_24px_48px_-24px_rgba(0,0,0,.3),0_1px_3px_rgba(0,0,0,.1)]">
-        <div className="inline-block bg-orange-50 text-xs font-bold underline">
-          To pay: {AMOUNT} USD
-        </div>
-        <div className="mt-1">
-          Left to pay: <b>{AMOUNT} USD</b>
-        </div>
-        <div className="mt-1">
-          Amount in words: <b>{AMOUNT_IN_WORDS}</b>
-        </div>
-      </div>
-    </div>
+    <ExportCurrencyScene
+      options={CURRENCY_OPTIONS.map((label) => {
+        return { code: label.slice(0, 3), label };
+      })}
+      amount={AMOUNT}
+      amountInWords={AMOUNT_WORDS}
+      fraction={AMOUNT_FRACTION}
+    />
   );
 }
 
@@ -200,10 +170,18 @@ function ExportLutArt() {
             Date of issue: <b>{ISSUE_DATE}</b>
           </span>
         </div>
-        <div className="mt-1 max-w-[300px] bg-orange-50 font-bold">
-          {LUT_DECLARATION}
-          <br />
-          {LUT_REFERENCE}
+        {/* drawn on as the PDF comes into view, as a reader would mark what to check */}
+        <div className="mt-1 max-w-[300px] font-bold">
+          <RoughAnnotation
+            type="highlight"
+            color={LUT_HIGHLIGHT}
+            delayMs={LUT_HIGHLIGHT_DELAY_MS}
+            padding={1}
+          >
+            {LUT_DECLARATION}
+            <br />
+            {LUT_REFERENCE}
+          </RoughAnnotation>
         </div>
       </div>
     </div>
@@ -229,7 +207,8 @@ function ExportGstinSacArt() {
           <MockField label="Number" value={GSTIN_PLACEHOLDER} />
         </div>
         <div className="my-0.5 h-px bg-gray-200" />
-        <MockField label="Name" value={SERVICE_NAME} />
+        {/* the app's item name is a textarea, so a long name wraps rather than clips */}
+        <MockTextarea label="Name" lines={[SERVICE_NAME]} />
         <MockSubheading title="Tax settings" />
         <div className="grid grid-cols-2 gap-2">
           <MockField label="Label" value="IGST" />
@@ -444,8 +423,18 @@ const ISSUE_DATE = "29/11/2026";
 /** The sample total. The default template prints it with the currency code, no symbol. */
 const AMOUNT = "1,234.56";
 
-/** What the app writes out for 1,234.56 USD in English. */
-const AMOUNT_IN_WORDS = "one thousand two hundred and thirty-four USD 56/100";
+/** What the app writes out for 1,234.56 USD in English, split around the currency code. */
+const AMOUNT_WORDS = "one thousand two hundred and thirty-four";
+
+const AMOUNT_FRACTION = "56/100";
+
+const AMOUNT_IN_WORDS = `${AMOUNT_WORDS} USD ${AMOUNT_FRACTION}`;
+
+/** The PDF drawings' orange-50 marking, a shade deeper so a hand-drawn stroke shows. */
+const LUT_HIGHLIGHT = "#ffedd5";
+
+/** After the drawing has risen into place. */
+const LUT_HIGHLIGHT_DELAY_MS = 250;
 
 const LUT_DECLARATION =
   "Supply meant for export under Letter of Undertaking without payment of integrated tax";

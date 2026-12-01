@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 export const CARD =
   "w-full rounded-xl bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,.08),0_24px_48px_-24px_rgba(0,0,0,.3)]";
 
+/** The ruled lines of a drawn blank sheet: far enough apart to write on. */
+export const RULED_LINES_CLASS = "flex flex-col gap-[18px] pt-2";
+
 /** A cell of the drawn PDF's tables, ruled like the default template. */
 export const PDF_CELL = "border border-gray-400 px-[5px] py-[3px]";
 
@@ -36,7 +39,8 @@ export function MockSectionTitle({ title, isOpen }: MockSectionTitleProps) {
 
 interface MockFieldProps {
   label: string;
-  value: string;
+  /** Usually text; a node for a value that is being typed, caret and all. */
+  value: React.ReactNode;
   /** Draws a dropdown arrow, for the app's selects. */
   isSelect?: boolean;
   /** Draws the focus ring, for the field being typed in. */
@@ -55,13 +59,14 @@ export function MockField({
       {label}
       <span
         className={cn(
-          "flex min-w-0 justify-between gap-2 truncate rounded-md border bg-white px-2.5 py-[7px] text-[13px]",
+          "flex min-w-0 justify-between gap-2 overflow-hidden rounded-md border bg-white px-2.5 py-[7px] text-[13px]",
           isFocused
-            ? "border-slate-900 shadow-[0_0_0_3px_rgba(15,23,42,.12)]"
+            ? "border-slate-900 shadow-[0_0_0_3px_rgba(15,23,42,.12)] transition-[border-color,box-shadow] duration-200 ease-out-strong"
             : "border-gray-300",
         )}
       >
-        {value}
+        {/* its own box, so a long value ends in an ellipsis instead of being cut off */}
+        <span className="min-w-0 truncate">{value}</span>
         {isSelect ? (
           <ChevronDown className="size-3.5 flex-none self-center text-slate-500" />
         ) : null}
@@ -73,9 +78,10 @@ export function MockField({
 interface MockPartyProps {
   /** The block's title on the PDF, e.g. "Seller". */
   heading: string;
-  name: string;
-  address: string;
-  email: string;
+  /** Text, or a node for a scene that types it in (`TypedSellerText`). */
+  name: React.ReactNode;
+  address: React.ReactNode;
+  email: React.ReactNode;
   /** The label before the email, e.g. "e-mail" or "E-Mail". */
   emailLabel?: string;
 }

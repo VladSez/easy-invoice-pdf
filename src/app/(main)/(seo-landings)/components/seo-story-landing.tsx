@@ -511,6 +511,7 @@ const SECTION_MARK_DELAY_MS = 200;
 const CTA_MARK_DELAY_MS =
   H1_MARK_DELAY_MS + MARK_STYLES.circle.animationDuration;
 
+/** How long a step's drawing waits after its text starts to rise. */
 /** The steps' anchor, which the hero's second button scrolls to. */
 const STEPS_ID = "how-it-works";
 

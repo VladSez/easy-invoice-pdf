@@ -32,6 +32,18 @@ interface EnglishInvoicePdfProps {
   highlightLine?: number;
   /** Tailwind background class for the tinted line. */
   highlightClassName?: string;
+  /**
+   * Index of a line not added yet, for a scene that adds it. It is left out of its place
+   * and drawn invisibly after the SUM row instead, borders and text transparent, so the
+   * PDF is already as tall as it will be and the page around it doesn't move when the line
+   * arrives. (Hidden in place, its collapsed borders would still show.) Pass the line's
+   * final text, so the stand-in wraps as the real line will.
+   */
+  pendingLine?: number;
+  /** Lights the SUM and To pay amounts, while a scene changes them. */
+  isTotalLit?: boolean;
+  /** Fades each line in as it appears, for a scene that adds lines. */
+  doLinesFadeIn?: boolean;
 }
 
 /**
@@ -51,7 +63,15 @@ export function EnglishInvoicePdf({
   inWords,
   highlightLine,
   highlightClassName,
+  pendingLine,
+  isTotalLit = false,
+  doLinesFadeIn = false,
 }: EnglishInvoicePdfProps) {
+  const totalLit = cn(
+    "rounded-sm transition-colors duration-500 ease-out-strong",
+    isTotalLit ? "bg-yellow-200" : "bg-yellow-200/0",
+  );
+
   const hasUnit = lines.some((line) => {
     return line.unit !== undefined;
   });
@@ -95,10 +115,21 @@ export function EnglishInvoicePdf({
         </thead>
         <tbody>
           {lines.map((line, index) => {
+            if (index === pendingLine) {
+              return null;
+            }
+
             return (
               <tr
-                key={line.name}
-                className={index === highlightLine ? highlightClassName : ""}
+                // the index, as a scene types a line's name in and it changes as it goes
+                key={index}
+                className={cn(
+                  index === highlightLine ? highlightClassName : null,
+                  // plays as the row mounts, which is when a scene adds it
+                  doLinesFadeIn
+                    ? "duration-300 animate-in fade-in motion-reduce:animate-none"
+                    : null,
+                )}
               >
                 <td className={PDF_CELL}>{index + 1}.</td>
                 <td className={PDF_CELL}>{line.name}</td>
@@ -116,14 +147,30 @@ export function EnglishInvoicePdf({
               colSpan={headings.length}
               className={cn(PDF_CELL, "text-right")}
             >
-              SUM: <b>{sum}</b>
+              SUM: <b className={totalLit}>{sum}</b>
             </td>
           </tr>
+          {pendingLine === undefined ? null : (
+            // holds the pending line's height; the row above keeps its border
+            <tr
+              aria-hidden="true"
+              className="text-transparent [&>td]:border-transparent"
+            >
+              <td className={PDF_CELL}>{pendingLine + 1}.</td>
+              <td className={PDF_CELL}>{lines[pendingLine].name}</td>
+              <td className={PDF_CELL}>{lines[pendingLine].qty}</td>
+              {hasUnit ? (
+                <td className={PDF_CELL}>{lines[pendingLine].unit}</td>
+              ) : null}
+              <td className={PDF_CELL}>{lines[pendingLine].price}</td>
+              <td className={PDF_CELL}>{lines[pendingLine].amount}</td>
+            </tr>
+          )}
         </tbody>
       </table>
 
       <div className="mt-3.5 text-[11px] font-bold underline">
-        To pay: {toPay}
+        To pay: <span className={totalLit}>{toPay}</span>
       </div>
       <div className="mt-[3px]">
         Amount in words: <b>{inWords}</b>

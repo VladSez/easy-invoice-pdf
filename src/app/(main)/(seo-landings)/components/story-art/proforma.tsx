@@ -136,10 +136,14 @@ function ProformaToInvoiceArt() {
 /** A proforma set against a tax invoice; both columns are peers here. */
 function ProformaVsTaxInvoiceArt() {
   return (
+    // two kinds of document rather than a choice of tool, so neither side is marked
     <StoryComparisonTable
-      columns={["Proforma invoice", "Tax invoice"]}
+      variant="peer"
+      columns={[
+        { title: "Proforma invoice", subtitle: "An estimate, before the sale" },
+        { title: "Tax invoice", subtitle: "The bill, after it" },
+      ]}
       rows={COMPARISON_ROWS}
-      isSecondMuted={false}
     />
   );
 }

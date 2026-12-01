@@ -12,7 +12,13 @@ export function StoryStepArt({ art }: { art: SeoStoryStepArt }) {
   const Art = STORY_STEP_ART[art];
 
   return (
-    <div className="flex justify-center rounded-3xl bg-[#eeeeec] p-5 sm:p-8 md:p-10">
+    // relative: a step scene's replay button sits in this panel's top-right corner
+    // data-nosnippet: the drawings hold sample names and placeholder numbers, which
+    // should never be quoted in a search result's snippet (they still count for indexing)
+    <div
+      data-nosnippet
+      className="relative flex justify-center rounded-3xl bg-[#eeeeec] p-5 sm:p-8 md:p-10"
+    >
       <Art />
     </div>
   );

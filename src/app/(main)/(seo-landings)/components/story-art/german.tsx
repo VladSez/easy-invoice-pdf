@@ -2,6 +2,10 @@ import { Check, Info } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import {
+  GermanLanguageToggleScene,
+  GermanTaxSettingsScene,
+} from "./motion/german-scenes";
 import { CARD, MockField, MockSectionTitle, PDF_CELL } from "./shared";
 import type { StoryArtModule } from "./story-art-module";
 
@@ -257,71 +261,18 @@ function GermanTaxAndDatesArt() {
 }
 
 /**
- * The tax rate's "In PDF" switch turned off, and the § 19 UStG note in the notes field,
- * which is how a Kleinunternehmer invoice is written in the app.
+ * The Tax settings a small business uses (rate 0, its column left off the PDF, the § 19
+ * note printed), with working switches and the PDF they make; see `GermanTaxSettingsScene`.
  */
 function GermanKleinunternehmerArt() {
-  return (
-    <div
-      className={cn(CARD, "flex max-w-[420px] flex-col gap-3.5 p-5")}
-      aria-hidden="true"
-    >
-      <span className="text-[15px] font-semibold text-slate-900">
-        Invoice Items
-      </span>
-      <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">
-        Tax settings
-      </span>
-      <div className="flex flex-col gap-[5px] text-xs text-gray-900">
-        <div className="flex items-center justify-between gap-2">
-          Rate
-          <span className="inline-flex items-center gap-1.5 text-slate-600">
-            <span className="flex h-4 w-7 items-center rounded-full bg-slate-200 p-0.5">
-              <span className="size-3 rounded-full bg-white shadow-sm" />
-            </span>
-            In PDF
-          </span>
-        </div>
-        <span className="rounded-md border border-gray-300 bg-white px-2.5 py-[7px] text-[13px] text-slate-400">
-          0
-        </span>
-      </div>
-      <div className="h-px bg-gray-200" />
-      <div className="flex flex-col gap-[5px] text-xs text-gray-900">
-        <div className="flex items-center justify-between gap-2">
-          Notes
-          <span className="inline-flex items-center gap-1.5 text-slate-600">
-            <span className="flex h-4 w-7 items-center justify-end rounded-full bg-slate-900 p-0.5">
-              <span className="size-3 rounded-full bg-white" />
-            </span>
-            In PDF
-          </span>
-        </div>
-        <span
-          lang="de"
-          className="rounded-md border border-slate-900 bg-white px-2.5 py-[7px] text-[13px] shadow-[0_0_0_3px_rgba(15,23,42,.12)]"
-        >
-          Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.
-        </span>
-      </div>
-    </div>
-  );
+  return <GermanTaxSettingsScene />;
 }
 
 /** One invoice in German and in English, under the language switch that turns one into the other. */
 function GermanEnglishToggleArt() {
   return (
-    <div
-      className="flex w-full max-w-[480px] flex-col items-center gap-4"
-      aria-hidden="true"
-    >
-      <div className="inline-flex rounded-full bg-white p-1 text-sm shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]">
-        <span className="rounded-full bg-slate-900 px-4 py-1.5 font-semibold text-white">
-          Deutsch
-        </span>
-        <span className="px-4 py-1.5 text-slate-700">English</span>
-      </div>
-      <div className="grid w-full grid-cols-2 gap-3">
+    <GermanLanguageToggleScene
+      german={
         <MiniPdf
           lang="de"
           number="Rechnungsnummer:"
@@ -329,16 +280,17 @@ function GermanEnglishToggleArt() {
           seller="Verkäufer"
           total="Zu zahlen: 1.190,00 EUR"
         />
+      }
+      english={
         <MiniPdf
           lang="en"
           number="Invoice No. of:"
           date="Date of issue:"
           seller="Seller"
           total="To pay: 1,190.00 EUR"
-          isFaded
         />
-      </div>
-    </div>
+      }
+    />
   );
 }
 
@@ -352,19 +304,14 @@ interface MiniPdfProps {
   seller: string;
   /** The "to pay" line, label and amount. */
   total: string;
-  /** Draws the copy that is not selected a little lighter. */
-  isFaded?: boolean;
 }
 
 /** The top of a PDF, small, to compare one language with another. */
-function MiniPdf({ lang, number, date, seller, total, isFaded }: MiniPdfProps) {
+function MiniPdf({ lang, number, date, seller, total }: MiniPdfProps) {
   return (
     <div
       lang={lang}
-      className={cn(
-        "min-w-0 rounded bg-white p-3.5 text-[9px] leading-[1.5] text-neutral-900 shadow-[0_24px_48px_-24px_rgba(0,0,0,.3),0_1px_3px_rgba(0,0,0,.1)]",
-        isFaded ? "opacity-60" : null,
-      )}
+      className="min-w-0 rounded bg-white p-3.5 text-[9px] leading-[1.5] text-neutral-900 shadow-[0_24px_48px_-24px_rgba(0,0,0,.3),0_1px_3px_rgba(0,0,0,.1)]"
     >
       <div className="text-[11px] font-bold leading-tight">
         {number} <span className="whitespace-nowrap">1/11-2026</span>
