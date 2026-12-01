@@ -43,7 +43,7 @@ export function ChipTour({
 
   const tourMs = options.length * stepMs;
 
-  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+  const { ref, phase, elapsedMs, isReducedMotion, restart } = useSceneClock({
     durationMs: tourMs,
     isHeld: isHovered || picked !== null,
   });
@@ -59,6 +59,7 @@ export function ChipTour({
   return (
     <div
       ref={ref}
+      data-scene={phase}
       className="flex w-full max-w-[480px] flex-col gap-4"
       onPointerEnter={() => {
         setIsHovered(true);

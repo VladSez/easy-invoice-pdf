@@ -49,7 +49,7 @@ export function TimelineScene({
 }: TimelineSceneProps) {
   const [isHovered, setIsHovered] = useState(false);
 
-  const { ref, elapsedMs, isReducedMotion, restart } = useSceneClock({
+  const { ref, phase, elapsedMs, isReducedMotion, restart } = useSceneClock({
     durationMs,
     isHeld: isStill || isHovered,
   });
@@ -64,6 +64,7 @@ export function TimelineScene({
     <TimelineContext.Provider value={now}>
       <div
         ref={ref}
+        data-scene={phase}
         className={className}
         aria-hidden={isDecorative ? true : undefined}
         onPointerEnter={() => {
