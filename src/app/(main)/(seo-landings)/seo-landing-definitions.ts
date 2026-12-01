@@ -13,6 +13,7 @@ import type {
   SeoStoryStepArt,
 } from "./components/story-art/story-art-registry";
 import { BLANK_INVOICE_PDF_HREFS } from "./invoice-template-pdf/blank-invoice-pdf-hrefs";
+import { SAMPLE_INVOICE_PDF_HREFS } from "./invoice-template-pdf/sample-invoice-pdf-hrefs";
 
 export const SEO_LANDING_SLUGS = [
   "invoice-generator-no-login",
@@ -89,8 +90,8 @@ interface SeoLandingHero {
    * `components/story-art/`.
    */
   scene?: SeoStoryHeroScene;
-  /** Files to download under the CTAs. */
-  downloads?: SeoLandingHeroDownloads;
+  /** Files to download under the CTAs, one line each (e.g. blank PDFs, then a sample). */
+  downloads?: SeoLandingHeroDownloads[];
   heroVideo: SeoLandingHeroVideo;
 }
 
@@ -1069,7 +1070,7 @@ export const SEO_LANDING_DEFINITIONS = {
     metadata: {
       title: "Free Invoice Template PDF - Blank or Fill In Online",
       description:
-        "A free invoice template PDF. Download a blank, fillable invoice PDF in A4 or US Letter, or fill one in online with the totals done for you. No signup.",
+        "A free invoice template PDF: download a blank, fillable invoice or a filled-in sample in A4 or US Letter, or fill one in online with the totals done. No signup.",
       keywords:
         "invoice pdf, invoice pdf format, blank invoice pdf, free pdf invoice generator, free invoice template PDF, blank invoice template pdf, fillable invoice template pdf, printable invoice template pdf, invoice template word, invoice format word, word document invoice template, invoice template google docs, bill template google docs, billing template google docs, invoice template canva, small business invoice template, bill template, billing template free, free sample invoice, free invoice example, printable invoice template, invoice PDF download",
     },
@@ -1086,16 +1087,25 @@ export const SEO_LANDING_DEFINITIONS = {
       ctaLabel: "Fill in and download a PDF",
       ctaHref: APP_HREF,
       scene: "template-pdf-app",
-      downloads: {
-        label: "Prefer a blank PDF to fill in or print?",
-        files: [
-          { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
-          {
-            label: "Download US Letter",
-            href: BLANK_INVOICE_PDF_HREFS.letter,
-          },
-        ],
-      },
+      downloads: [
+        {
+          label: "Prefer a blank PDF to fill in or print?",
+          files: [
+            { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
+            {
+              label: "Download US Letter",
+              href: BLANK_INVOICE_PDF_HREFS.letter,
+            },
+          ],
+        },
+        {
+          label: "Want to see a finished one first? Sample invoice PDF:",
+          files: [
+            { label: "US Letter", href: SAMPLE_INVOICE_PDF_HREFS.letter },
+            { label: "A4", href: SAMPLE_INVOICE_PDF_HREFS.a4 },
+          ],
+        },
+      ],
       heroVideo: {
         embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
         title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
@@ -1201,6 +1211,11 @@ export const SEO_LANDING_DEFINITIONS = {
         question: "Can I download a blank invoice template PDF?",
         answer:
           "Yes, in A4 or US Letter, from the links at the top of the page. It's fillable in any PDF reader and printable, with ruled lines for writing by hand. It doesn't total anything for you; the online template does.",
+      },
+      {
+        question: "Is there a sample invoice PDF I can look at?",
+        answer:
+          "Yes. The sample links at the top of the page open a finished invoice, a freelancer billing a client in US dollars with sales tax, made with this template. It shows what your own PDF will look like, down to the small footer credit, and every name and number on it is made up.",
       },
       {
         question: "What is the standard invoice PDF format?",
@@ -2066,13 +2081,18 @@ export const SEO_LANDING_DEFINITIONS = {
       ctaLabel: "Create a contractor invoice",
       ctaHref: APP_HREF,
       scene: "contractor-hours-pdf",
-      downloads: {
-        label: "Prefer a blank PDF to fill in or print?",
-        files: [
-          { label: "Download US Letter", href: BLANK_INVOICE_PDF_HREFS.letter },
-          { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
-        ],
-      },
+      downloads: [
+        {
+          label: "Prefer a blank PDF to fill in or print?",
+          files: [
+            {
+              label: "Download US Letter",
+              href: BLANK_INVOICE_PDF_HREFS.letter,
+            },
+            { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
+          ],
+        },
+      ],
       heroVideo: {
         embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
         title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
@@ -2228,13 +2248,18 @@ export const SEO_LANDING_DEFINITIONS = {
       ctaLabel: "Create a freelance invoice",
       ctaHref: APP_HREF,
       scene: "freelance-retainer-pdf",
-      downloads: {
-        label: "Prefer a blank PDF to fill in or print?",
-        files: [
-          { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
-          { label: "Download US Letter", href: BLANK_INVOICE_PDF_HREFS.letter },
-        ],
-      },
+      downloads: [
+        {
+          label: "Prefer a blank PDF to fill in or print?",
+          files: [
+            { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
+            {
+              label: "Download US Letter",
+              href: BLANK_INVOICE_PDF_HREFS.letter,
+            },
+          ],
+        },
+      ],
       heroVideo: {
         embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
         title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
