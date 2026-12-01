@@ -38,9 +38,8 @@ Font.register({
  */
 const InvoicePdfTemplateToRenderOnBackend = ({
   invoiceData,
-}: {
-  invoiceData: InvoiceData;
-}) => {
+  pageSize,
+}: RenderInvoicePdfBufferParams) => {
   const invoiceNumberLabel = invoiceData?.invoiceNumberObject?.label;
 
   const invoiceNumberValue = invoiceData?.invoiceNumberObject?.value;
@@ -50,7 +49,7 @@ const InvoicePdfTemplateToRenderOnBackend = ({
 
   return (
     <Document title={invoiceDocTitle}>
-      <Page size="A4" style={PDF_DEFAULT_TEMPLATE_STYLES.page}>
+      <Page size={pageSize} style={PDF_DEFAULT_TEMPLATE_STYLES.page}>
         <InvoiceBody
           invoiceData={invoiceData}
           styles={PDF_DEFAULT_TEMPLATE_STYLES}
@@ -61,18 +60,28 @@ const InvoicePdfTemplateToRenderOnBackend = ({
   );
 };
 
+interface RenderInvoicePdfBufferParams {
+  /** Data for the invoice to be rendered. */
+  invoiceData: InvoiceData;
+  /**
+   * Paper size. A4 by default, which is what the app renders; Letter is for the sample
+   * invoice PDF offered to US searchers on `/invoice-template-pdf`.
+   */
+  pageSize?: "A4" | "LETTER";
+}
+
 /**
  * Renders invoice data to a PDF buffer for server-side (backend) usage.
- *
- * @param invoiceData - Data for invoice to be rendered.
  */
 export function renderInvoicePdfBuffer({
   invoiceData,
-}: {
-  invoiceData: InvoiceData;
-}) {
+  pageSize = "A4",
+}: RenderInvoicePdfBufferParams) {
   return renderToBuffer(
-    <InvoicePdfTemplateToRenderOnBackend invoiceData={invoiceData} />,
+    <InvoicePdfTemplateToRenderOnBackend
+      invoiceData={invoiceData}
+      pageSize={pageSize}
+    />,
   );
 }
 

@@ -22,6 +22,7 @@ import { TrackClick } from "@/components/track-click";
 import { Button } from "@/components/ui/button";
 import { YouTubeEmbed } from "@/components/youtube-embed";
 import { GITHUB_URL } from "@/config";
+import { cn } from "@/lib/utils";
 import { githubStarCountFormatter } from "@/utils/number-formatter";
 
 import type { SeoLandingDefinition } from "../seo-landing-definitions";
@@ -105,13 +106,19 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
                 <a href={`#${STEPS_ID}`}>{story.secondaryCtaLabel}</a>
               </Button>
             </div>
-            {hero.downloads ? (
-              <SeoHeroDownloads
-                downloads={hero.downloads}
-                slug={definition.slug}
-                className="mt-5 text-sm text-neutral-600"
-              />
-            ) : null}
+            {hero.downloads?.map((downloads, index) => {
+              return (
+                <SeoHeroDownloads
+                  key={downloads.label}
+                  downloads={downloads}
+                  slug={definition.slug}
+                  className={cn(
+                    "text-sm text-neutral-600",
+                    index === 0 ? "mt-5" : "mt-1.5",
+                  )}
+                />
+              );
+            })}
           </section>
 
           <section className={`${WRAP} pt-10 md:pt-14`}>
