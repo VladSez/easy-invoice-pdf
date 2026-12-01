@@ -1,8 +1,9 @@
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
-import { posthog } from "posthog-js";
-import { z } from "zod";
+import * as z from "zod";
+
+import { isPostHogEnabled, loadPostHog } from "@/lib/analytics/posthog-client";
 
 type TrackEventData = Record<string, string | number | boolean | undefined>;
 
@@ -29,8 +30,8 @@ const UMAMI_ERROR_EVENT = "error_tracking_umami_event";
 /**
  * Sends a custom event to both Umami and PostHog while the two run side by side.
  *
- * Both only load in production (Umami's script in `root-document.tsx`, PostHog in
- * `instrumentation-client.ts`), so everywhere else this is a no-op.
+ * Both only load in production (Umami's script in `root-document.tsx`, PostHog through
+ * `posthog-client.ts`), so everywhere else this is a no-op.
  */
 export function trackEvent({ event, data }: TrackEventOptions) {
   if (typeof window === "undefined") return;
@@ -59,12 +60,18 @@ export function trackEvent({ event, data }: TrackEventOptions) {
     }
   }
 
-  if (!posthog.__loaded) return;
+  if (!isPostHogEnabled()) return;
 
-  try {
-    posthog.capture(event, data);
-  } catch (error) {
-    console.error("Failed to track PostHog event:", error);
-    Sentry.captureException(error);
-  }
+  // PostHog loads once the page is idle; an event from before that waits for it, stamped
+  // with the moment it happened rather than the moment PostHog arrived.
+  const timestamp = new Date();
+
+  loadPostHog()
+    .then((posthog) => {
+      posthog.capture(event, data, { timestamp });
+    })
+    .catch((error: unknown) => {
+      console.error("Failed to track PostHog event:", error);
+      Sentry.captureException(error);
+    });
 }
