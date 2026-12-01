@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
 import { SUPPORTED_INVOICE_PDF_LANGUAGES } from "@/app/schema";

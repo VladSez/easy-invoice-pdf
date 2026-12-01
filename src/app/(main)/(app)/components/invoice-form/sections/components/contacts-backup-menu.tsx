@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/nextjs";
 import { Download, Ellipsis, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import type { z } from "zod";
+import type * as z from "zod";
 
 import {
   ImportContactsDialog,

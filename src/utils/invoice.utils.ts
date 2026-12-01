@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { toast } from "sonner";
-import { z } from "zod";
+import * as z from "zod";
 
 import {
   SUPPORTED_INVOICE_PDF_LANGUAGES,

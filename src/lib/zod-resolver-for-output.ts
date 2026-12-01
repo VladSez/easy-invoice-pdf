@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { FieldValues, Resolver } from "react-hook-form";
-import type { z } from "zod";
+import type * as z from "zod";
 
 /**
  * `zodResolver` for a form whose state is typed on the schema's **output** type.
