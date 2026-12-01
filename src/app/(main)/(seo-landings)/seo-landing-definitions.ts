@@ -565,7 +565,7 @@ export const SEO_LANDING_DEFINITIONS = {
       // yellow-300
       h1Mark: { phrase: "Free", type: "circle", color: "rgb(253 224 71)" },
       subheading:
-        "Fill in the form, watch the PDF update next to it, and download. Your invoice is made in your browser and never uploaded.",
+        "EasyInvoicePDF is a free invoice generator with no sign-up: fill in the form, watch the PDF update next to it, and download. Your invoice is made in your browser and never uploaded.",
       ctaLabel: "Create an invoice",
       // blue-500, the same as the steps heading's underline
       ctaMark: { type: "box", color: "rgb(59 130 246)" },
@@ -757,7 +757,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(16 185 129)",
       },
       subheading:
-        "The whole generator is on GitHub under AGPL-3.0. Use the hosted copy or run your own. Either way the PDF is made in your browser, with no account.",
+        "EasyInvoicePDF is a free, open-source invoice generator, on GitHub under AGPL-3.0. Use the hosted copy or run your own. Either way the PDF is made in your browser, with no account.",
       ctaLabel: "Create an invoice",
       ctaHref: APP_HREF,
       scene: "open-source-repo",
@@ -924,7 +924,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(99 91 255)",
       },
       subheading:
-        "The Stripe-style layout, as a form you fill in and download. No payments account, no products to set up, no dashboard. Add your logo, pick the currency, press Download PDF.",
+        "EasyInvoicePDF makes Stripe-style invoice PDFs for free, with no Stripe account: no payments setup, no products, no dashboard. Add your logo, pick the currency, press Download PDF.",
       ctaLabel: "Create a Stripe-style invoice",
       ctaHref: STRIPE_TEMPLATE_PATHNAME,
       scene: "stripe-logo-drop",
@@ -1089,7 +1089,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(244 63 94)",
       },
       subheading:
-        "A Word template is a document you keep repairing. This one is a form: type into the fields, watch the PDF redraw beside them, and download it when it reads right.",
+        "EasyInvoicePDF is a free invoice template you fill in online, not a Word file to repair: type into the fields, watch the PDF redraw beside them, and download it when it reads right.",
       ctaLabel: "Fill in and download a PDF",
       ctaHref: APP_HREF,
       scene: "template-pdf-app",
@@ -1254,7 +1254,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(186 230 253)",
       },
       subheading:
-        "Pick a language and the whole invoice follows: every label, the dates, the tax wording and the amount in words. Currency is a separate choice. Free, in your browser, with no signup.",
+        "EasyInvoicePDF is a free invoice generator in 13 languages: pick one and the whole invoice follows, from every label and date to the tax wording and the amount in words. Currency is a separate choice. No signup.",
       ctaLabel: "Invoice in your language",
       // sky-600
       ctaMark: { type: "box", color: "rgb(2 132 199)" },
@@ -1420,7 +1420,7 @@ export const SEO_LANDING_DEFINITIONS = {
       // blue-600, the blue of the Swedish flag
       h1Mark: { phrase: "Swedish", type: "underline", color: "rgb(37 99 235)" },
       subheading:
-        "Set the PDF language to Swedish and every printed label follows: Säljare and Köpare, the moms wording, the dates and the total in words. Bill in kronor, or any other currency. No account.",
+        "EasyInvoicePDF is a free Swedish invoice generator: set the PDF language to Swedish and every label follows, from Säljare and Köpare to the moms wording and the total in words. Bill in SEK or any other currency. No account.",
       ctaLabel: "Create a Swedish invoice",
       ctaHref: APP_HREF,
       scene: "swedish-sek-pdf",
@@ -1591,7 +1591,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(220 38 38)",
       },
       subheading:
-        "Set the PDF language to Norwegian and every printed label follows, in Bokmål: Selger and Kjøper, MVA, the dates and the total in words. Bill in kroner or any other currency. No account.",
+        "EasyInvoicePDF is a free Norwegian invoice generator: set the PDF language to Norwegian and every label follows in Bokmål, from Selger and Kjøper to MVA and the total in words. Bill in NOK or any other currency. No account.",
       ctaLabel: "Create a Norwegian invoice",
       ctaHref: APP_HREF,
       scene: "norwegian-nok-pdf",
@@ -1758,7 +1758,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(254 215 170)",
       },
       subheading:
-        "Invoice in Spanish is factura. Set the PDF language to Spanish and every printed label follows: the IVA wording, the dates and the total in Spanish words. Any currency, nothing to sign up for.",
+        "EasyInvoicePDF makes an invoice in Spanish, a factura, for free: set the PDF language to Spanish and every label follows, with the IVA wording, the dates and the total in Spanish words. Any currency, nothing to sign up for.",
       ctaLabel: "Create a Spanish invoice",
       ctaHref: APP_HREF,
       scene: "spanish-pdf",
@@ -1914,7 +1914,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(245 158 11)",
       },
       subheading:
-        "Invoice in German is Rechnung. Set the PDF language to German and every label follows, down to the total in words. Or keep it in English for a client abroad. No account to make.",
+        "EasyInvoicePDF makes an invoice in German, a Rechnung, for free: set the PDF language to German and every label follows, down to the total in words. Or keep it in English for a client abroad. No account to make.",
       ctaLabel: "Create a German invoice",
       ctaHref: APP_HREF,
       scene: "german-pdf",
@@ -2070,7 +2070,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(20 184 166)",
       },
       subheading:
-        "Bill a client for hours or a flat fee, in US dollars, on a PDF that looks the same in every inbox. No account, and nothing you type leaves your browser.",
+        "EasyInvoicePDF is a free contractor invoice template: bill a client for hours or a flat fee, in US dollars, on a PDF that looks the same in every inbox. No account, and nothing you type leaves your browser.",
       ctaLabel: "Create a contractor invoice",
       ctaHref: APP_HREF,
       scene: "contractor-hours-pdf",
@@ -2232,7 +2232,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(221 214 254)",
       },
       subheading:
-        "Bill a client for a project, a retainer or a month of hours. Your details stay saved in this browser, so the next invoice takes a minute.",
+        "EasyInvoicePDF is a free freelance invoice template: bill a client for a project, a retainer or a month of hours. Your details stay saved in this browser, so the next invoice takes a minute.",
       ctaLabel: "Create a freelance invoice",
       ctaHref: APP_HREF,
       scene: "freelance-retainer-pdf",
@@ -2394,7 +2394,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(236 72 153)",
       },
       subheading:
-        "Send a buyer the expected cost before the work starts or the goods ship. Title it Proforma Invoice, fill in the lines and download the PDF.",
+        "EasyInvoicePDF is a free proforma invoice template: send a buyer the expected cost before the work starts or the goods ship. Title it Proforma Invoice, fill in the lines and download the PDF.",
       ctaLabel: "Create a proforma invoice",
       ctaHref: STRIPE_TEMPLATE_PATHNAME,
       scene: "proforma-stripe-pdf",
@@ -2549,7 +2549,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(249 115 22)",
       },
       subheading:
-        "Bill a client abroad in their currency, with the LUT declaration and your GSTIN on the page. Free, no account, and nothing you type leaves your browser.",
+        "EasyInvoicePDF is a free export invoice generator for services from India: bill a client abroad in their currency, with the LUT declaration and your GSTIN on the page. No account, and nothing you type leaves your browser.",
       ctaLabel: "Create an export invoice",
       ctaHref: APP_HREF,
       scene: "export-usd-invoice",
