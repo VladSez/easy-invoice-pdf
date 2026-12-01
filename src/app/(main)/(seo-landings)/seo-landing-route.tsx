@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { SeoLandingShell } from "@/app/(main)/(seo-landings)/components/seo-landing-shell";
 import { SeoStoryLanding } from "@/app/(main)/(seo-landings)/components/seo-story-landing";
 import {
   SEO_LANDING_DEFINITIONS,
@@ -81,9 +80,5 @@ export function SeoLandingRoutePage({ slug }: { slug: SeoLandingSlug }) {
     );
   }
 
-  return "story" in definition ? (
-    <SeoStoryLanding definition={definition} />
-  ) : (
-    <SeoLandingShell definition={definition} />
-  );
+  return <SeoStoryLanding definition={definition} />;
 }

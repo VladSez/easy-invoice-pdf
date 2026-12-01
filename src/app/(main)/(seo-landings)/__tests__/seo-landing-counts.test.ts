@@ -25,7 +25,7 @@ const EXPECTED_COUNTS = {
 type CountedThing = keyof typeof EXPECTED_COUNTS;
 
 interface CountClaim {
-  /** Where the claim was found, e.g. `stripe-invoice-alternative.factsTable.rows[5]`. */
+  /** Where the claim was found, e.g. `stripe-invoice-alternative.story.proofPoints[2]`. */
   where: string;
   thing: CountedThing;
   count: number;
@@ -84,7 +84,7 @@ interface CollectCountClaimsParams {
 /**
  * Walks the landing copy and returns every number it states for languages or currencies:
  * "13 languages" in any string, and the number in a table row labelled with the thing
- * ("Languages on the PDF" -> "✅ 13").
+ * ("Languages on the PDF" -> "13").
  *
  * Embedded videos are skipped: their title and description are the published YouTube
  * metadata (one says "10 languages"), not copy we can keep current.
@@ -120,9 +120,9 @@ function collectCountClaims({
   const record = value as Record<string, unknown>;
   const claims: CountClaim[] = [];
 
-  // a table row: { label | feature: "Languages on the PDF", value | thisTool: "✅ 13" }
+  // a table row: { label | feature: "Languages on the PDF", value | first: "13" }
   const rowLabel = record.label ?? record.feature;
-  const rowValue = record.value ?? record.thisTool;
+  const rowValue = record.value ?? record.first;
 
   if (typeof rowLabel === "string" && typeof rowValue === "string") {
     const thing = /languages/i.test(rowLabel)

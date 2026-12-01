@@ -15,10 +15,7 @@ const SEO_LANDING_CASES = SLUGS.map((slug) => {
     h1: SEO_LANDING_DEFINITIONS[slug].hero.h1,
     subheading: SEO_LANDING_DEFINITIONS[slug].hero.subheading,
     ctaName: SEO_LANDING_DEFINITIONS[slug].hero.ctaLabel,
-    heroVideo:
-      "heroVideo" in SEO_LANDING_DEFINITIONS[slug].hero
-        ? SEO_LANDING_DEFINITIONS[slug].hero.heroVideo
-        : undefined,
+    heroVideo: SEO_LANDING_DEFINITIONS[slug].hero.heroVideo,
     ctaHref: SEO_LANDING_DEFINITIONS[slug].hero.ctaHref,
   };
 });
@@ -136,15 +133,9 @@ test.describe("SEO landing sticky CTA", () => {
   });
 });
 
-/** Every landing's hero is a demo clip now; a still image is left to the article shell. */
-const VIDEO_HERO_CASES = SEO_LANDING_CASES.filter(
-  (landingCase): landingCase is SeoLandingCaseWith<"heroVideo"> => {
-    return landingCase.heroVideo !== undefined;
-  },
-);
-
 test.describe("SEO landing hero art @desktop-only", () => {
-  for (const { path, heroVideo } of VIDEO_HERO_CASES) {
+  // every landing has a demo clip, played under its steps
+  for (const { path, heroVideo } of SEO_LANDING_CASES) {
     test(`shows the hero video on ${path}`, async ({ page }) => {
       await page.goto(path);
 
@@ -176,10 +167,3 @@ test.describe("SEO landing hero art @desktop-only", () => {
     });
   }
 });
-
-type SeoLandingCase = (typeof SEO_LANDING_CASES)[number];
-
-/** A landing case whose `key` is known to be set, which `.filter` can't infer by itself. */
-type SeoLandingCaseWith<Key extends keyof SeoLandingCase> = SeoLandingCase & {
-  [K in Key]-?: NonNullable<SeoLandingCase[K]>;
-};

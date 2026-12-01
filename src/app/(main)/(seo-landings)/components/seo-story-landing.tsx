@@ -24,12 +24,12 @@ import { YouTubeEmbed } from "@/components/youtube-embed";
 import { GITHUB_URL } from "@/config";
 import { githubStarCountFormatter } from "@/utils/number-formatter";
 
-import type { SeoStoryLandingDefinition } from "../seo-landing-definitions";
+import type { SeoLandingDefinition } from "../seo-landing-definitions";
 import { SeoHeroDownloads } from "./seo-hero-downloads";
 import { SeoLandingJsonLd } from "./seo-landing-json-ld";
 
 interface SeoStoryLandingProps {
-  definition: SeoStoryLandingDefinition;
+  definition: SeoLandingDefinition;
 }
 
 /**
@@ -423,7 +423,7 @@ interface MarkedTextProps {
   /** The text to render, unchanged whether or not it carries a mark. */
   text: string;
   /** The phrase to mark. A phrase missing from `text` renders the plain text. */
-  mark: SeoStoryLandingDefinition["hero"]["h1Mark"] | undefined;
+  mark: SeoLandingDefinition["hero"]["h1Mark"] | undefined;
   /** Wait after the text comes into view before drawing, to sequence the hero's marks. */
   delayMs: number;
 }
@@ -462,7 +462,7 @@ function MarkedText({ text, mark, delayMs }: MarkedTextProps) {
 interface MarkedCtaProps {
   children: React.ReactNode;
   /** The frame to draw around the button. Without one the button renders as it is. */
-  mark: SeoStoryLandingDefinition["hero"]["ctaMark"];
+  mark: SeoLandingDefinition["hero"]["ctaMark"];
 }
 
 /**

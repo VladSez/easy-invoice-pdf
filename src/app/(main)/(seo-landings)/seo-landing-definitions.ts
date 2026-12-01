@@ -37,41 +37,20 @@ interface SeoFaqItem {
   answer: string;
 }
 
-export interface SeoSection {
-  title: string;
-  /** Short lead before body content */
-  lead?: string;
-  /** Show comparison table */
-  showComparisonTable?: boolean;
-  paragraphs?: string[];
-  bullets?: string[];
-}
-
-export interface ComparisonTable {
-  /** Heading above the table. Say what the two columns are being compared on. */
-  heading?: string;
-  /** Optional intro copy shown above the comparison table */
-  intro?: string;
-  columnLabels: [string, string, string];
-  rows: { feature: string; thisTool: string; other: string }[];
-}
-
 /**
- * One landing page. Most are articles, rendered by `SeoLandingShell`: a hero, then
- * titled sections of prose. A landing with `story` set is rendered by
- * `SeoStoryLanding` instead: a product scene, a few illustrated steps and an open FAQ.
+ * One landing page, told as a short story by `SeoStoryLanding`: a hero with a drawn scene
+ * of the app, a few illustrated steps, the page's own section, the demo clip, related
+ * pages and an open FAQ.
  */
-export type SeoLandingDefinition =
-  | SeoArticleLandingDefinition
-  | SeoStoryLandingDefinition;
-
-interface SeoLandingDefinitionBase {
+export interface SeoLandingDefinition {
   slug: SeoLandingSlug;
   metadata: {
     title: string;
     description: string;
     keywords: string;
   };
+  hero: SeoLandingHero;
+  story: SeoLandingStory;
   faq: SeoFaqItem[];
   /**
    * Other landings this one links to, in a block under the FAQ.
@@ -82,62 +61,6 @@ interface SeoLandingDefinitionBase {
    */
   relatedSlugs: readonly SeoLandingSlug[];
 }
-
-export interface SeoArticleLandingDefinition extends SeoLandingDefinitionBase {
-  hero: SeoArticleLandingHero;
-  sections: SeoSection[];
-  /**
-   * A short table of plain facts, shown directly under the hero.
-   *
-   * Two columns of label and value, which is the shape both a reader skimming for one
-   * number and a model answering a question about the page can lift without parsing prose.
-   */
-  factsTable?: {
-    heading: string;
-    rows: { label: string; value: string }[];
-  };
-  comparisonTable?: ComparisonTable;
-  story?: never;
-}
-
-export interface SeoStoryLandingDefinition extends SeoLandingDefinitionBase {
-  hero: SeoStoryLandingHero;
-  story: SeoLandingStory;
-}
-
-type SeoArticleLandingHero = {
-  h1: string;
-  /**
-   * The hand-drawn mark drawn on one phrase of the h1 once the page loads.
-   *
-   * A phrase, so the mark points at the reason to read on (No Sign Up, Factura, SEK)
-   * rather than painting the whole heading. Only highlight and underline: they draw one
-   * stroke per line if the phrase wraps, where a box or circle around a wide word cuts
-   * through its corners. Each landing gets its own type and colour pairing (checked in
-   * `seo-landing-h1-marks.test.ts`).
-   */
-  h1Mark: {
-    /**
-     * Text inside `h1` to annotate, matched exactly.
-     *
-     * rough-notation inserts its SVG beside the phrase (before a highlight, after an
-     * underline), and that absolutely positioned SVG counts as a word break in the
-     * heading's accessible name. So a highlight's phrase must follow a space or open the
-     * heading, and an underline's must precede a space or end it; otherwise the name
-     * reads "Spanish ( Factura)". Hence "(Factura)" with its parentheses.
-     */
-    phrase: string;
-    type: Extract<RoughAnnotationType, "highlight" | "underline">;
-    /** Any CSS colour; highlights sit behind the text, so keep them light. */
-    color: string;
-  };
-  subheading: string;
-  bullets: string[];
-  ctaLabel: string;
-  ctaHref: string;
-  /** Files to download straight from the hero, under the CTA. */
-  downloads?: SeoLandingHeroDownloads;
-} & SeoLandingHeroMedia;
 
 /**
  * Files to download straight from a hero, under the CTA. For queries where the searcher
@@ -150,10 +73,10 @@ export interface SeoLandingHeroDownloads {
 }
 
 /**
- * The story layout's hero. Its art is a drawn scene of the app rather than an image,
- * and the demo clip plays further down, under the steps.
+ * A landing's hero. Its art is a drawn scene of the app rather than an image, and the
+ * demo clip plays further down, under the steps.
  */
-interface SeoStoryLandingHero {
+interface SeoLandingHero {
   h1: string;
   /** A hand-drawn mark on one phrase of `h1`, drawn first. */
   h1Mark?: SeoStoryMark;
@@ -166,7 +89,7 @@ interface SeoStoryLandingHero {
    * `components/story-art/`.
    */
   scene?: SeoStoryHeroScene;
-  /** Files to download under the CTAs, as on the article layout. */
+  /** Files to download under the CTAs. */
   downloads?: SeoLandingHeroDownloads;
   /** A hand-drawn frame around the hero's CTA button, drawn after `h1Mark`. */
   ctaMark?: {
@@ -174,7 +97,6 @@ interface SeoStoryLandingHero {
     /** Any CSS colour. */
     color: string;
   };
-  heroImage?: never;
   heroVideo: SeoLandingHeroVideo;
 }
 
@@ -254,33 +176,7 @@ interface SeoStoryRelatedCard {
 }
 
 /**
- * What fills the hero under the CTA: a still image or a demo clip, never both. The shell
- * renders one or the other, so a definition that set both would carry an image nobody sees.
- */
-type SeoLandingHeroMedia =
-  | {
-      /** Screenshot of the generator, linked to the CTA. */
-      heroImage: SeoLandingHeroImage;
-      heroVideo?: never;
-    }
-  | {
-      heroImage?: never;
-      heroVideo: SeoLandingHeroVideo;
-    };
-
-/**
- * A hero screenshot with its intrinsic size. The `<img>` gets these as `width`/`height`,
- * so the browser reserves a box of the right shape before the file arrives; a size that
- * doesn't match the file shifts the page when it loads.
- */
-interface SeoLandingHeroImage {
-  src: string;
-  width: number;
-  height: number;
-}
-
-/**
- * A demo shown in the hero instead of a still image.
+ * The landing's demo clip, played under the steps.
  *
  * Every field is here because Google's video rich results need it: the landing's
  * JSON-LD graph turns this into a `VideoObject`, and a clip embedded in an iframe is
