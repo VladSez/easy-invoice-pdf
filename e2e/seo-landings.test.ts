@@ -15,10 +15,6 @@ const SEO_LANDING_CASES = SLUGS.map((slug) => {
     h1: SEO_LANDING_DEFINITIONS[slug].hero.h1,
     subheading: SEO_LANDING_DEFINITIONS[slug].hero.subheading,
     ctaName: SEO_LANDING_DEFINITIONS[slug].hero.ctaLabel,
-    heroImage:
-      "heroImage" in SEO_LANDING_DEFINITIONS[slug].hero
-        ? SEO_LANDING_DEFINITIONS[slug].hero.heroImage
-        : undefined,
     heroVideo:
       "heroVideo" in SEO_LANDING_DEFINITIONS[slug].hero
         ? SEO_LANDING_DEFINITIONS[slug].hero.heroVideo
@@ -104,12 +100,11 @@ test.describe("SEO landing sticky CTA", () => {
   test("sticky CTA stays up once the hero CTA is behind you", async ({
     page,
   }) => {
-    // an article landing: the story layout has no inline CTA for the last check below
     await page.goto("/stripe-invoice-alternative");
 
     const stickyRoot = page.getByTestId("seo-sticky-cta-root");
     const heroCta = page.getByRole("link", {
-      name: "Create a Stripe-Style Invoice",
+      name: "Create a Stripe-style invoice",
       exact: true,
     });
 
@@ -141,17 +136,7 @@ test.describe("SEO landing sticky CTA", () => {
   });
 });
 
-/**
- * The hero shows a demo clip where one is defined and the still image otherwise, so the
- * two shapes are asserted by separate tests rather than a branch inside one -- a
- * conditional `expect` passes just as happily when neither arm runs.
- */
-const IMAGE_HERO_CASES = SEO_LANDING_CASES.filter(
-  (landingCase): landingCase is SeoLandingCaseWith<"heroImage"> => {
-    return landingCase.heroImage !== undefined;
-  },
-);
-
+/** Every landing's hero is a demo clip now; a still image is left to the article shell. */
 const VIDEO_HERO_CASES = SEO_LANDING_CASES.filter(
   (landingCase): landingCase is SeoLandingCaseWith<"heroVideo"> => {
     return landingCase.heroVideo !== undefined;
@@ -159,34 +144,6 @@ const VIDEO_HERO_CASES = SEO_LANDING_CASES.filter(
 );
 
 test.describe("SEO landing hero art @desktop-only", () => {
-  for (const { path, h1, heroImage } of IMAGE_HERO_CASES) {
-    test(`shows the hero image on ${path}`, async ({ page }) => {
-      await page.goto(path);
-
-      const img = page.getByRole("img", { name: h1 });
-
-      await expect(img).toBeVisible();
-      await expect(img).toHaveAttribute("src", heroImage.src);
-
-      // the declared size reserves the hero's box before the file loads, so it has to
-      // match the file itself or the page shifts when the image arrives
-      await expect
-        .poll(() => {
-          return img.evaluate((el: HTMLImageElement) => {
-            return { width: el.naturalWidth, height: el.naturalHeight };
-          });
-        })
-        .toEqual({ width: heroImage.width, height: heroImage.height });
-
-      /** Check that hero image exists and loads  */
-      const imageRes = await fetch(heroImage.src);
-
-      expect(imageRes.ok).toBe(true);
-      expect(imageRes.status).toBe(200);
-      expect(imageRes.headers.get("content-type")).toContain("image/png");
-    });
-  }
-
   for (const { path, heroVideo } of VIDEO_HERO_CASES) {
     test(`shows the hero video on ${path}`, async ({ page }) => {
       await page.goto(path);

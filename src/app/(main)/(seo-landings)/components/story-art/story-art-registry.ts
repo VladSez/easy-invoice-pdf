@@ -5,8 +5,12 @@ import { GERMAN_STORY_ART } from "./german";
 import { INVOICE_TEMPLATE_PDF_STORY_ART } from "./invoice-template-pdf";
 import { MULTI_LANGUAGE_STORY_ART } from "./multi-language";
 import { NO_LOGIN_STORY_ART } from "./no-login";
+import { NORWEGIAN_STORY_ART } from "./norwegian";
 import { OPEN_SOURCE_STORY_ART } from "./open-source";
 import { PROFORMA_STORY_ART } from "./proforma";
+import { SPANISH_STORY_ART } from "./spanish";
+import { STRIPE_ALTERNATIVE_STORY_ART } from "./stripe-alternative";
+import { SWEDISH_STORY_ART } from "./swedish";
 
 /**
  * Every story landing's art module. A new story landing adds its module here once;
@@ -22,6 +26,10 @@ export const STORY_ART_MODULES = [
   CONTRACTOR_STORY_ART,
   FREELANCE_STORY_ART,
   PROFORMA_STORY_ART,
+  SPANISH_STORY_ART,
+  SWEDISH_STORY_ART,
+  NORWEGIAN_STORY_ART,
+  STRIPE_ALTERNATIVE_STORY_ART,
 ] as const;
 
 export const STORY_STEP_ART = {
@@ -34,6 +42,10 @@ export const STORY_STEP_ART = {
   ...CONTRACTOR_STORY_ART.steps,
   ...FREELANCE_STORY_ART.steps,
   ...PROFORMA_STORY_ART.steps,
+  ...SPANISH_STORY_ART.steps,
+  ...SWEDISH_STORY_ART.steps,
+  ...NORWEGIAN_STORY_ART.steps,
+  ...STRIPE_ALTERNATIVE_STORY_ART.steps,
 } as const;
 
 export const STORY_HERO_SCENES = {
@@ -46,6 +58,10 @@ export const STORY_HERO_SCENES = {
   ...CONTRACTOR_STORY_ART.heroScenes,
   ...FREELANCE_STORY_ART.heroScenes,
   ...PROFORMA_STORY_ART.heroScenes,
+  ...SPANISH_STORY_ART.heroScenes,
+  ...SWEDISH_STORY_ART.heroScenes,
+  ...NORWEGIAN_STORY_ART.heroScenes,
+  ...STRIPE_ALTERNATIVE_STORY_ART.heroScenes,
 } as const;
 
 export const STORY_FEATURE_ART = {
@@ -58,6 +74,10 @@ export const STORY_FEATURE_ART = {
   ...CONTRACTOR_STORY_ART.features,
   ...FREELANCE_STORY_ART.features,
   ...PROFORMA_STORY_ART.features,
+  ...SPANISH_STORY_ART.features,
+  ...SWEDISH_STORY_ART.features,
+  ...NORWEGIAN_STORY_ART.features,
+  ...STRIPE_ALTERNATIVE_STORY_ART.features,
 } as const;
 
 /** The drawing beside a step, named in a story landing's definition. */
