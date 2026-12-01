@@ -797,7 +797,7 @@ test.describe("Invoice Generator Page", () => {
       }),
     ).toBeChecked();
 
-    // Pre-tax Amount field (read-only) and visibility toggle
+    // Gross Amount field (read-only) and visibility toggle
     await expect(
       invoiceItemsSection.getByTestId(/^itemPreTaxAmount\d+$/),
     ).toContainText(
@@ -808,7 +808,7 @@ test.describe("Invoice Generator Page", () => {
     );
     await expect(
       invoiceItemsSection.getByRole("switch", {
-        name: "Show the 'Pre-tax Amount' Column in the PDF for item 1",
+        name: "Show the 'Gross Amount' Column in the PDF for item 1",
       }),
     ).toBeChecked();
 

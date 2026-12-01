@@ -78,7 +78,7 @@ export const INVOICE_PDF_TRANSLATIONS = {
         return `${customTaxLabel || "VAT"} Amount`;
       },
       preTaxAmount: () => {
-        return `Pre-tax amount `;
+        return `Gross amount`;
       },
       sum: "SUM",
       discount: withBreaks("Dis|count"),
@@ -110,14 +110,14 @@ export const INVOICE_PDF_TRANSLATIONS = {
       },
       vat: "VAT",
       /**
-       * You can pass a custom text for the pre-tax label. i.e. for i18n
+       * The gross column label (net + tax; the key keeps its old "preTax" name). You can pass a custom text, i.e. for i18n
        * @example
        * preTax: ({ customTaxLabel: string }) => {
        *   return `С ${customTaxLabel || "НДС"}`;
        * }
        */
       preTax: () => {
-        return `Pre-tax`;
+        return `Gross`;
       },
       total: "Total",
     },

@@ -94,7 +94,7 @@ function ExportUsdInvoiceHeroScene() {
                   "Net price",
                   "IGST",
                   "IGST Amount",
-                  "Pre-tax amount",
+                  "Gross amount",
                 ].map((heading) => {
                   return (
                     <th key={heading} className={PDF_CELL}>

@@ -9,7 +9,7 @@ interface EnglishPdfLine {
   /** Printed under "Unit"; leave out to drop the column. */
   unit?: string;
   price: string;
-  /** The line's total with tax, printed under the app's "Pre-tax amount" heading. */
+  /** The line's total with tax, printed under the app's "Gross amount" heading. */
   amount: string;
 }
 
@@ -82,7 +82,7 @@ export function EnglishInvoicePdf({
     "Qty",
     ...(hasUnit ? ["Unit"] : []),
     "Net price",
-    "Pre-tax amount",
+    "Gross amount",
   ];
 
   return (

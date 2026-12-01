@@ -1244,11 +1244,12 @@ export const invoiceItemSchema = z
     vatAmountFieldIsVisible: z.boolean().default(true),
 
     /**
-     * Pre-tax Amount (**calculated automatically** - read only field in the UI)
+     * Gross amount: net amount + tax (**calculated automatically** - read only field in the UI).
+     * Named "preTax" for historical reasons; the name is kept so saved invoices and share links still load.
      */
     preTaxAmount: z.coerce
       .number()
-      .nonnegative("Pre-tax amount must be non-negative"),
+      .nonnegative("Gross amount must be non-negative"),
     preTaxAmountFieldIsVisible: z.boolean().default(true),
 
     discountType: z.enum(ITEM_DISCOUNT_TYPES).default("percentage"),
