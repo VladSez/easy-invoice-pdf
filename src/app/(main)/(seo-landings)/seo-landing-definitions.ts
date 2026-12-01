@@ -1891,9 +1891,9 @@ export const SEO_LANDING_DEFINITIONS = {
   "german-invoice-generator": {
     slug: "german-invoice-generator",
     metadata: {
-      title: "Free Invoice Generator in German - Rechnung PDF, No Signup",
+      title: "Invoice in German - Free Rechnung Generator (PDF)",
       description:
-        "A free invoice generator for Germany: make a Rechnung in German or English, with MwSt. wording and the total written out in words. Download the PDF, no signup.",
+        "Create an invoice in German, a Rechnung, with MwSt. wording and German labels on every field. The total is written out in German. Free PDF, no signup.",
       keywords:
         "invoice in german, german invoice, german invoice template, invoice deutsch, rechnung englisch, rechnung auf englisch, englische rechnung vorlage, rechnungsvorlage englisch, MwSt invoice, kleinunternehmer rechnung englisch",
     },
