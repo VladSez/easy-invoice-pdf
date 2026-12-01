@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { assert, describe, expect, it } from "vitest";
-import { z } from "zod";
+import * as z from "zod";
 
 import { SUPPORTED_I18N_LOCALES, type SupportedLocale } from "@/app/schema";
 

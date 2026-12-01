@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { SUPPORTED_INVOICE_PDF_LANGUAGES } from "../../../schema/index";
 

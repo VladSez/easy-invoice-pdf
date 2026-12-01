@@ -1,4 +1,3 @@
-import { Footer } from "@/app/(components)/footer";
 import { ProjectLogoDescription } from "@/app/(components)/project-logo-description";
 import { APP_PAGE_HEADING } from "@/app/(main)/(app)/app-page-heading";
 import type { SupportedTemplates } from "@/app/schema";
@@ -15,14 +14,15 @@ import { RouteInvoicePageLoadingSkeleton } from "./components/route-invoice-page
  * one a moment later, a visible flicker on every reload of `/stripe-template`. It renders
  * the tagline without a heading: the h1 comes from the page's fallback (see
  * `InvoiceAppPage`).
+ *
+ * No footer. React streams a page this large as this fallback followed by the real
+ * content, so the prerendered HTML of both routes carries the fallback too. A footer here
+ * was a second copy of the page's own (and, as a server component, a third in the RSC
+ * payload): about a quarter of the gzipped HTML, for a fallback that is below the fold
+ * and on screen for a moment.
  */
 export default function Loading() {
-  return (
-    <>
-      <RouteInvoicePageLoadingSkeleton />
-      <Footer />
-    </>
-  );
+  return <RouteInvoicePageLoadingSkeleton />;
 }
 
 /**
