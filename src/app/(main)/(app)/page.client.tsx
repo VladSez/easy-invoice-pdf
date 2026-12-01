@@ -865,7 +865,14 @@ export function AppPageClient({
 
   // we only want to render the page on client side
   if (!invoiceDataState) {
-    return <InvoicePageLoadingSkeleton />;
+    // the route's template, like the server-rendered fallback this replaces: any other
+    // tagline would flash before the editor appears
+    return (
+      <InvoicePageLoadingSkeleton
+        template={getRouteTemplate(pathname)}
+        isPageHeading
+      />
+    );
   }
 
   return (

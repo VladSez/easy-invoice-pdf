@@ -68,7 +68,11 @@ export async function InvoiceAppPage({
           `loading.tsx`, above everything here -- the JSON-LD was left out of the static
           HTML. The editor is client-only anyway (the invoice lives in localStorage or
           `?data=`), and the fallback is the skeleton `loading.tsx` renders. */}
-      <Suspense fallback={<InvoicePageLoadingSkeleton template={template} />}>
+      <Suspense
+        fallback={
+          <InvoicePageLoadingSkeleton template={template} isPageHeading />
+        }
+      >
         <AppPageClient githubStarsCount={githubStarsCount} />
       </Suspense>
       <TemplateSeoContentSwap routeTemplate={template}>
