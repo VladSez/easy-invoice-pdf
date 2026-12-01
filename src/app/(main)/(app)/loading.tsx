@@ -5,17 +5,21 @@ import type { SupportedTemplates } from "@/app/schema";
 import { ProjectLogo } from "@/components/etc/project-logo";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { RouteInvoicePageLoadingSkeleton } from "./components/route-invoice-page-loading-skeleton";
+
 /**
  * The route-level skeleton, shown on navigation to `/` or `/stripe-template`.
  *
- * It is in the prerendered HTML alongside the page's own fallback, and it cannot tell the
- * two routes apart, so it renders the tagline without a heading: the h1 comes from the
- * page's fallback (see `InvoiceAppPage`), which knows its template.
+ * It is in the HTML alongside the page's own fallback and shows first, so it reads the
+ * template from the pathname: a tagline of the other template here swapped to the right
+ * one a moment later, a visible flicker on every reload of `/stripe-template`. It renders
+ * the tagline without a heading: the h1 comes from the page's fallback (see
+ * `InvoiceAppPage`).
  */
 export default function Loading() {
   return (
     <>
-      <InvoicePageLoadingSkeleton />
+      <RouteInvoicePageLoadingSkeleton />
       <Footer />
     </>
   );
@@ -30,13 +34,8 @@ export default function Loading() {
  */
 export function InvoicePageLoadingSkeleton({
   template,
-}: {
-  /**
-   * The template the route opens with. Picks the page's h1; without it the tagline is not
-   * a heading, see `Loading`.
-   */
-  template?: SupportedTemplates;
-}) {
+  isPageHeading,
+}: InvoicePageLoadingSkeletonProps) {
   return (
     <main
       className="flex flex-col items-center justify-start bg-gray-100 pb-4 sm:p-4 md:justify-center lg:min-h-screen"
@@ -44,7 +43,7 @@ export function InvoicePageLoadingSkeleton({
       aria-label="Loading invoice editor"
     >
       <div className="w-full max-w-[62rem] bg-white p-3 shadow-lg sm:mb-0 sm:rounded-lg sm:p-6 sm:pb-1 min-[1400px]:max-w-7xl 2xl:max-w-[1480px]">
-        <LoadingHeader template={template} />
+        <LoadingHeader template={template} isPageHeading={isPageHeading} />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <MobileEditorLoading />
@@ -55,7 +54,10 @@ export function InvoicePageLoadingSkeleton({
   );
 }
 
-function LoadingHeader({ template }: { template?: SupportedTemplates }) {
+function LoadingHeader({
+  template,
+  isPageHeading,
+}: InvoicePageLoadingSkeletonProps) {
   const taglineClassName =
     "text-balance text-[12px] text-slate-700 sm:text-[13px]";
 
@@ -67,12 +69,14 @@ function LoadingHeader({ template }: { template?: SupportedTemplates }) {
             <ProjectLogo className="h-8 w-8" />
             <ProjectLogoDescription
               description={
-                template ? (
+                isPageHeading ? (
                   <h1 className={taglineClassName}>
                     {APP_PAGE_HEADING[template]}
                   </h1>
                 ) : (
-                  <p className={taglineClassName}>{APP_PAGE_HEADING.default}</p>
+                  <p className={taglineClassName}>
+                    {APP_PAGE_HEADING[template]}
+                  </p>
                 )
               }
             />
@@ -190,4 +194,14 @@ function FormLoadingContent() {
       </div>
     </div>
   );
+}
+
+interface InvoicePageLoadingSkeletonProps {
+  /** The template of the route being loaded. Picks the tagline under the logo. */
+  template: SupportedTemplates;
+  /**
+   * Whether the tagline is the page's h1. The route-level skeleton (`Loading`) sits in the
+   * HTML next to the page's own fallback, so only one of them may be the heading.
+   */
+  isPageHeading: boolean;
 }
