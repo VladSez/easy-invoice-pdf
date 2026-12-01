@@ -106,9 +106,9 @@ export function Footer({ links, translations }: FooterProps) {
           <div className="grid grid-cols-1 gap-10 md:ml-20 md:flex-1 md:grid-cols-2">
             <div className="order-2 space-y-10 md:order-1">
               <div className="space-y-5" data-testid="footer-about-links">
-                <h3 className="text-lg font-semibold text-slate-800">
+                <h2 className="text-lg font-semibold text-slate-800">
                   {aboutHeading}
-                </h3>
+                </h2>
                 <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
                   {SUPPORTED_I18N_LOCALES.map((lang) => {
                     return (
@@ -125,9 +125,9 @@ export function Footer({ links, translations }: FooterProps) {
                 </ul>
               </div>
               <div className="space-y-5" data-testid="footer-solutions-links">
-                <h3 className="text-lg font-semibold text-slate-800">
+                <h2 className="text-lg font-semibold text-slate-800">
                   {solutionsHeading}
-                </h3>
+                </h2>
                 <ul className="space-y-2">
                   {APP_FOOTER_SOLUTION_LINKS.map(({ href, label }) => {
                     return (
@@ -161,9 +161,9 @@ export function Footer({ links, translations }: FooterProps) {
               className="order-1 space-y-5 md:order-2"
               data-testid="footer-social-links"
             >
-              <h3 className="text-lg font-semibold text-slate-800">
+              <h2 className="text-lg font-semibold text-slate-800">
                 {resources}
-              </h3>
+              </h2>
               {footerLinks}
             </div>
           </div>

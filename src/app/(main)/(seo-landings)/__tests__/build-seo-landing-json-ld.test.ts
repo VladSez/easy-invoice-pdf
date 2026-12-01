@@ -21,7 +21,7 @@ describe("buildSeoLandingJsonLd", () => {
     expect(webPage).toMatchObject({
       "@type": "WebPage",
       "@id": "https://easyinvoicepdf.com/invoice-generator-no-login#webpage",
-      name: "Free Invoice Generator - No Sign Up, No Login",
+      name: "Free Invoice Generator, No Sign Up - Download as PDF",
       mainEntity: {
         "@id": "https://easyinvoicepdf.com/invoice-generator-no-login#faq",
       },

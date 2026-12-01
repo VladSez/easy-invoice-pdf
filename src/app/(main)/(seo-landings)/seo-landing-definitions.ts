@@ -554,9 +554,9 @@ export const SEO_LANDING_DEFINITIONS = {
   "invoice-generator-no-login": {
     slug: "invoice-generator-no-login",
     metadata: {
-      title: "Free Invoice Generator - No Sign Up, No Login",
+      title: "Free Invoice Generator, No Sign Up - Download as PDF",
       description:
-        "A free invoice generator with no sign up and no login. Fill in the form, watch the PDF update beside it, and download. No email, no card, no subscription.",
+        "Fill in a free invoice and download it as a PDF. No sign up, no login, no app to install and no card. It runs in your browser, so your data stays with you.",
       keywords:
         "free invoice generator no sign up, free invoice template no sign up, invoice generator online free without login, free invoice maker no subscription, invoice generator, free invoice generator, invoice generator tool, invoice maker, invoice builder, create invoice free, free bill generator, invoice generator no login, no signup invoice maker, free invoice forms, bill template, browser invoice generator, ad-free invoice generator",
     },
@@ -1899,9 +1899,9 @@ export const SEO_LANDING_DEFINITIONS = {
   "german-invoice-generator": {
     slug: "german-invoice-generator",
     metadata: {
-      title: "Invoice in German - Free Rechnung Generator (PDF)",
+      title: "Free Invoice Generator in German - Rechnung PDF, No Signup",
       description:
-        "Create an invoice in German, a Rechnung, with MwSt. wording and German labels on every field. The total is written out in German. Free PDF, no signup.",
+        "A free invoice generator for Germany: make a Rechnung in German or English, with MwSt. wording and the total written out in words. Download the PDF, no signup.",
       keywords:
         "invoice in german, german invoice, german invoice template, invoice deutsch, rechnung englisch, rechnung auf englisch, englische rechnung vorlage, rechnungsvorlage englisch, MwSt invoice, kleinunternehmer rechnung englisch",
     },
