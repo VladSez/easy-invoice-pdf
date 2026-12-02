@@ -1,6 +1,5 @@
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { PencilIcon } from "lucide-react";
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useState } from "react";
 import { type Control, Controller, useWatch } from "react-hook-form";
 
 import {
@@ -9,14 +8,6 @@ import {
   getDefaultAmountColumnLabel,
 } from "@/app/(main)/(app)/utils/amount-column-labels";
 import type { InvoiceData } from "@/app/schema";
-import {
-  Dialog,
-  DialogDescription,
-  DialogOverlay,
-  DialogPortal,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -24,16 +15,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 /**
  * An amount's label in the item's amounts card (net, tax or gross), with an always-visible
  * pencil that opens a small menu for that column's heading in the PDF. The "In PDF" switch stays on the
  * row beside it: hiding the column is the common action, renaming the rare one.
- *
- * On a phone the menu is a bottom sheet rather than a popover: the field takes focus as it
- * opens, and a popover pinned under the label would end up behind the keyboard.
  *
  * An empty heading prints the invoice language's own, so the menu shows that default as
  * the placeholder and in the help line.
@@ -44,8 +31,6 @@ export function AmountHeadingMenu({
   taxLabelText,
 }: AmountHeadingMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
-
-  const isPhone = useIsPhoneWidth() ?? false;
 
   const [language, customLabel] = useWatch({
     control,
@@ -91,26 +76,11 @@ export function AmountHeadingMenu({
       column={column}
       defaultLabel={defaultLabel}
       suggestions={suggestions}
-      isSheet={isPhone}
       onDone={() => {
         setIsOpen(false);
       }}
     />
   );
-
-  if (isPhone) {
-    return (
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogTrigger asChild>{triggerButton}</DialogTrigger>
-        <DialogPortal>
-          <DialogOverlay className="bg-black/40" />
-          <HeadingSheet column={column} uiLabel={uiLabel}>
-            {fields}
-          </HeadingSheet>
-        </DialogPortal>
-      </Dialog>
-    );
-  }
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -127,44 +97,12 @@ export function AmountHeadingMenu({
   );
 }
 
-/**
- * The phone's sheet: full width, docked to the bottom of what is visible, so it sits
- * right above the keyboard once the field takes focus.
- */
-function HeadingSheet({ column, uiLabel, children }: HeadingSheetProps) {
-  const keyboardInset = useKeyboardInset();
-
-  return (
-    <DialogPrimitive.Content
-      // `bottom` follows the keyboard; the sheet itself never scrolls the page
-      style={{ bottom: keyboardInset }}
-      className="fixed inset-x-0 z-[101] flex max-h-[85svh] flex-col gap-4 overflow-y-auto rounded-t-2xl bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.18)] duration-200 focus:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom"
-      data-testid={`${column}AmountHeadingMenu`}
-    >
-      <div
-        aria-hidden="true"
-        className="mx-auto h-1 w-9 shrink-0 rounded-full bg-slate-300"
-      />
-      <div className="flex flex-col gap-0.5">
-        <DialogTitle className="text-[17px] font-semibold leading-snug">
-          Rename the {lowerFirstWord(uiLabel)} column
-        </DialogTitle>
-        <DialogDescription className="text-[13px]">
-          Its heading in the PDF&apos;s items table and VAT summary.
-        </DialogDescription>
-      </div>
-      {children}
-    </DialogPrimitive.Content>
-  );
-}
-
-/** The heading field, the suggestions and the menu's footer, shared by popover and sheet. */
+/** The heading field, the suggestions and the menu's footer. */
 function HeadingFields({
   control,
   column,
   defaultLabel,
   suggestions,
-  isSheet,
   onDone,
 }: HeadingFieldsProps) {
   const inputId = useId();
@@ -190,10 +128,7 @@ function HeadingFields({
                 placeholder={defaultLabel}
                 maxLength={AMOUNT_LABEL_MAX_LENGTH}
                 aria-describedby={helpId}
-                className={cn(
-                  "max-md:text-base",
-                  isSheet ? "h-11 rounded-lg" : "h-9",
-                )}
+                className="h-9 max-md:text-base"
                 onKeyDown={(event) => {
                   // Enter confirms, as the Done button does
                   if (event.key !== "Enter") return;
@@ -212,7 +147,7 @@ function HeadingFields({
               <div
                 role="group"
                 aria-label="Suggested headings"
-                className={cn("flex flex-wrap", isSheet ? "gap-2" : "gap-1.5")}
+                className="flex flex-wrap gap-1.5"
               >
                 {suggestions.map((suggestion) => {
                   // the default is stored as empty, so it stays translated
@@ -230,8 +165,7 @@ function HeadingFields({
                         field.onChange(isDefault ? "" : suggestion);
                       }}
                       className={cn(
-                        "rounded-full border transition-[background-color,border-color,transform] active:scale-[0.97]",
-                        isSheet ? "h-9 px-3.5 text-sm" : "h-7 px-2.5 text-xs",
+                        "h-7 rounded-full border px-2.5 text-xs transition-[background-color,border-color,transform] active:scale-[0.97]",
                         isPressed
                           ? "border-slate-900 bg-slate-900 text-white"
                           : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
@@ -244,14 +178,7 @@ function HeadingFields({
               </div>
             ) : null}
 
-            <div
-              className={cn(
-                "flex items-center gap-3",
-                isSheet
-                  ? "flex-col-reverse items-stretch"
-                  : "justify-between border-t border-slate-200 pt-2.5",
-              )}
-            >
+            <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-2.5">
               {value.trim() ? (
                 <button
                   type="button"
@@ -262,23 +189,17 @@ function HeadingFields({
                     // to the field rather than dropping out of the menu
                     document.getElementById(inputId)?.focus();
                   }}
-                  className={cn(
-                    "text-xs text-slate-500 underline underline-offset-2 hover:text-slate-950",
-                    isSheet && "h-9 text-sm",
-                  )}
+                  className="text-xs text-slate-500 underline underline-offset-2 hover:text-slate-950"
                 >
                   Reset to default
                 </button>
-              ) : isSheet ? null : (
+              ) : (
                 <span />
               )}
               <button
                 type="button"
                 onClick={onDone}
-                className={cn(
-                  "rounded-lg bg-slate-900 font-medium text-white transition-transform hover:bg-slate-800 active:scale-[0.97]",
-                  isSheet ? "h-11 text-[15px]" : "h-8 px-3 text-[13px]",
-                )}
+                className="h-8 rounded-lg bg-slate-900 px-3 text-[13px] font-medium text-white transition-transform hover:bg-slate-800 active:scale-[0.97]"
               >
                 Done
               </button>
@@ -288,53 +209,6 @@ function HeadingFields({
       }}
     />
   );
-}
-
-/**
- * How far the on-screen keyboard reaches up from the bottom of the layout viewport.
- *
- * iOS Safari and Android Chrome open the keyboard over the page without resizing it, so
- * a `bottom: 0` element stays behind the keyboard; the visual viewport is what shrinks.
- */
-function useKeyboardInset() {
-  return useSyncExternalStore(
-    subscribeToVisualViewport,
-    getKeyboardInset,
-    getNoKeyboardInset,
-  );
-}
-
-function subscribeToVisualViewport(onChange: () => void) {
-  const viewport = window.visualViewport;
-
-  if (!viewport) {
-    return () => {
-      // nothing to unsubscribe from
-    };
-  }
-
-  viewport.addEventListener("resize", onChange);
-  viewport.addEventListener("scroll", onChange);
-
-  return () => {
-    viewport.removeEventListener("resize", onChange);
-    viewport.removeEventListener("scroll", onChange);
-  };
-}
-
-function getKeyboardInset() {
-  const viewport = window.visualViewport;
-
-  if (!viewport) return 0;
-
-  const inset = window.innerHeight - viewport.height - viewport.offsetTop;
-
-  // rounded, so sub-pixel zoom noise doesn't re-render the sheet
-  return Math.max(0, Math.round(inset));
-}
-
-function getNoKeyboardInset() {
-  return 0;
 }
 
 /**
@@ -379,14 +253,6 @@ export function getAmountUiLabel({
   }
 }
 
-/** "Gross amount" reads "gross amount" mid-sentence; a tax label like "VAT" keeps its case. */
-function lowerFirstWord(label: string) {
-  const [first = "", ...rest] = label.split(" ");
-  const lowered = first === first.toUpperCase() ? first : first.toLowerCase();
-
-  return [lowered, ...rest].join(" ");
-}
-
 /** Matches the schema's limit on the `*AmountColumnLabel` fields. */
 const AMOUNT_LABEL_MAX_LENGTH = 40;
 
@@ -396,14 +262,6 @@ interface AmountHeadingMenuProps {
   column: AmountColumn;
   /** The invoice's tax label, for the default heading and the suggestions that name it. */
   taxLabelText: string;
-}
-
-interface HeadingSheetProps {
-  /** Which amount's heading the sheet renames, for its test id. */
-  column: AmountColumn;
-  /** The column's name in the editor, for the sheet's title. */
-  uiLabel: string;
-  children: React.ReactNode;
 }
 
 interface GetEnglishSuggestionsArgs {
@@ -430,8 +288,6 @@ interface HeadingFieldsProps {
   defaultLabel: string;
   /** Headings offered as one-tap chips; empty when the invoice isn't in English. */
   suggestions: string[];
-  /** Larger targets and a stacked footer for the phone's bottom sheet. */
-  isSheet: boolean;
   /** Closes the menu, from the Done button or Enter in the field. */
   onDone: () => void;
 }

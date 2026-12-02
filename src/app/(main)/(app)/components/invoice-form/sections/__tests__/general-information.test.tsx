@@ -47,9 +47,6 @@ vi.mock("@/hooks/use-media-query", () => {
     useIsDesktop: () => {
       return true;
     },
-    useIsPhoneWidth: () => {
-      return false;
-    },
   };
 });
 
