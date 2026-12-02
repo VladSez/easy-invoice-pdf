@@ -72,10 +72,10 @@ export function GrossAmountHeadingMenu({
       {/* a tight line box keeps the hover fill clear of the amount below it;
           wraps rather than truncates, as the form column can be narrow */}
       <span className="min-w-0 [overflow-wrap:anywhere]">{shownLabel}</span>
-      {/* the pencil tilts as if about to write */}
+      {/* the pencil scribbles a stroke once on hover */}
       <PencilIcon
         aria-hidden="true"
-        className="size-3.5 shrink-0 transition-transform duration-200 ease-out motion-safe:group-hover:-translate-y-px motion-safe:group-hover:-rotate-12"
+        className="size-3.5 shrink-0 motion-safe:group-hover:animate-pencil-scribble"
       />
     </button>
   );
