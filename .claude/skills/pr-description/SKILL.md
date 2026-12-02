@@ -49,8 +49,9 @@ EasyInvoicePDF is a Next.js app that renders the invoice PDF in the browser. Mos
    - The alt text written in the Markdown is kept, so a plain `--attach "$MEDIA/after.png"` is enough. Skip the `#alt` suffix and its quoting.
 
 7. **Verify, then clean up.**
-   - Run `gh pr view --json body -q .body | grep -c 'user-attachments'`. It should count one URL per attached file.
+   - Run `gh pr view --json body -q .body | grep -o 'user-attachments' | wc -l`. It should count one URL per attached file. (`grep -c` counts lines, and a before/after table puts two images on one line.)
    - Also check that no `](./` local paths remain.
+   - Open the PR page and check that the mermaid diagram renders. A parse error shows "Unable to render rich display" in its place; fix the fence (see the diagram rules under [What every body carries](#what-every-body-carries)) and `gh pr edit --body-file` again.
    - Only then run `rm -rf "$MEDIA"`. If any upload failed, keep the folder, say which file failed, and retry with `gh pr edit --attach`.
 8. **Report** the PR URL, and what the reviewer should look at first.
 
@@ -145,6 +146,10 @@ If you're over, cut in this order: a fact that appears twice, then sub-bullets, 
   - `flowchart` for data flow, such as form → debounce → `localStorage` → PDF, or which module now owns what.
   - `stateDiagram-v2` for UI state, such as a dialog's lifecycle or a saved party's states.
   - `sequenceDiagram` for timing, such as hydration from `?data=`, PDF regeneration or the server route's email-and-upload chain.
+- Write it so GitHub can parse it. A parse error replaces the whole diagram with "Unable to render rich display":
+  - Never use a Mermaid keyword as a node id: `click`, `end`, `style`, `class`, `classDef`, `linkStyle`, `subgraph`, `call`, `href`, `graph`, `flowchart`. Give ids a prefix or a camelCase name instead (`tabClick`, `flowEnd`). `click --> copy[...]` broke #351.
+  - Quote any label that holds punctuation (`'`, `(`, `)`, `:`, `,`, `#`, `;`, `/`): `pill["Pill: translateX(x)"]`, not `pill[Pill: translateX(x)]`.
+  - Once the PR is open, open its page and check that the diagram renders, before you report it (step 7).
 
 **Details for reviewers, collapsed.** Risks and the technical overview go last, inside `<details>`, so they cost nothing for a reader who doesn't open them.
 
