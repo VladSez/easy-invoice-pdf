@@ -136,6 +136,9 @@ const APP_STATES = {
   "editor/vat-heading-menu": {
     title: "Rename the VAT amount column",
   },
+  "editor/tax-label-custom": {
+    title: "Tax label edited, with a reset to the language's default",
+  },
   "editor/custom-column": { title: "Custom column named on item 1" },
   "editor/custom-column-second": {
     title: "Custom column value on item 2",
@@ -427,7 +430,7 @@ export const FLOWS = [
     title: "Items and discounts",
     area: "items",
     summary:
-      "Each item can carry a percentage or fixed discount, applied before tax. The gross amount column can be renamed for the PDF. Deleting an item asks first.",
+      "Each item can carry a percentage or fixed discount, applied before tax. The amount columns can be renamed for the PDF, and an edited tax label resets to the invoice language's own. Deleting an item asks first.",
     roots: [
       {
         state: "editor/items",
@@ -441,6 +444,10 @@ export const FLOWS = [
                 via: "Discount value 150",
               },
             ],
+          },
+          {
+            state: "editor/tax-label-custom",
+            via: "Tax label GST",
           },
           {
             state: "editor/net-heading-menu",

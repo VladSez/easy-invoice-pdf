@@ -104,6 +104,28 @@ test("rename the net and tax amount columns", async ({ page, atlas }) => {
   }
 });
 
+test("reset the tax label", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  const section = page.getByTestId("invoice-items-section");
+  const taxLabel = section.getByRole("textbox", { name: "Tax label" });
+
+  await atlas.editAndWait(async () => {
+    await taxLabel.fill("GST");
+  });
+
+  const reset = section.getByTestId("resetTaxLabelButton");
+
+  await expect(reset).toHaveText("Reset to “VAT”");
+  await atlas.snap("editor/tax-label-custom", { scrollTo: taxLabel });
+
+  await atlas.editAndWait(async () => {
+    await reset.click();
+  });
+
+  await expect(taxLabel).toHaveValue("VAT");
+});
+
 test("custom column", async ({ page, atlas }) => {
   await atlas.openEditor();
 

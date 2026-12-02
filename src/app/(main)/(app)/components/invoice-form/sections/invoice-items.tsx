@@ -29,6 +29,7 @@ import {
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/item-custom-column-field";
 import { ItemDiscountFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/item-discount-fields";
 import { PdfColumnSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
+import { getDefaultTaxLabel } from "@/app/(main)/(app)/utils/default-tax-label";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import {
   type InvoiceData,
@@ -379,15 +380,39 @@ export const InvoiceItems = memo(function InvoiceItems({
                 </span>
 
                 {isFirstItem ? (
-                  <div>
-                    <Label htmlFor="taxLabelText" className="mb-1.5 block">
-                      Label
-                    </Label>
-                    <Controller
-                      name="taxLabelText"
-                      control={control}
-                      render={({ field }) => {
-                        return (
+                  <Controller
+                    name="taxLabelText"
+                    control={control}
+                    render={({ field }) => {
+                      // the language's own name for the tax, which a language change
+                      // also sets: "VAT", "MwSt.", "TVA", ...
+                      const defaultTaxLabel = getDefaultTaxLabel(language);
+                      const isDefault =
+                        (field.value ?? "").trim() === defaultTaxLabel;
+
+                      return (
+                        <div>
+                          <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <Label htmlFor="taxLabelText">Label</Label>
+                            {isDefault ? null : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  field.onChange(defaultTaxLabel);
+
+                                  // the button goes once the label is back to the
+                                  // default, so focus moves to the field
+                                  document
+                                    .getElementById("taxLabelText")
+                                    ?.focus();
+                                }}
+                                className="rounded text-xs text-slate-500 underline underline-offset-2 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+                                data-testid="resetTaxLabelButton"
+                              >
+                                Reset to “{defaultTaxLabel}”
+                              </button>
+                            )}
+                          </div>
                           <Input
                             {...field}
                             type="text"
@@ -400,13 +425,15 @@ export const InvoiceItems = memo(function InvoiceItems({
                               inputErrorClassName(!!errors.taxLabelText),
                             )}
                           />
-                        );
-                      }}
-                    />
-                    {errors.taxLabelText ? (
-                      <ErrorMessage>{errors.taxLabelText.message}</ErrorMessage>
-                    ) : null}
-                  </div>
+                          {errors.taxLabelText ? (
+                            <ErrorMessage>
+                              {errors.taxLabelText.message}
+                            </ErrorMessage>
+                          ) : null}
+                        </div>
+                      );
+                    }}
+                  />
                 ) : null}
 
                 <div

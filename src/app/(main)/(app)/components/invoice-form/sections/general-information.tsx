@@ -21,6 +21,7 @@ import {
   getDefaultInvoiceNumberLabel,
   INVOICE_PDF_TRANSLATIONS,
 } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
+import { getDefaultTaxLabel } from "@/app/(main)/(app)/utils/default-tax-label";
 import {
   formatDateWithLocale,
   formatTodayWithLocale,
@@ -457,14 +458,10 @@ export const GeneralInformation = memo(function GeneralInformation({
                         INVOICE_PDF_TRANSLATIONS[newLanguage].buyer.vatNo,
                       );
 
-                      const newTranslation =
-                        INVOICE_PDF_TRANSLATIONS[newLanguage].invoiceItemsTable
-                          .vat;
-
                       // Update TAX LABEL TEXT (VAT/GST/etc.) when language changes
                       // This ensures the tax column header in the invoice items table
                       // displays the correct translation for the selected language
-                      setValue("taxLabelText", newTranslation);
+                      setValue("taxLabelText", getDefaultTaxLabel(newLanguage));
 
                       // Update DATE FORMAT when language changes, so the spelled-out month
                       // the Stripe template prints reads the way the language writes it

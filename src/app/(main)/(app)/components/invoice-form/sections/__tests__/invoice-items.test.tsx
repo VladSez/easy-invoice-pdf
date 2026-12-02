@@ -82,6 +82,8 @@ interface InvoiceItemsTestHarnessProps {
    * way the real form does. Takes precedence over `errors`.
    */
   validate?: boolean;
+  /** The invoice's language, `en` unless a test picks another one. */
+  language?: InvoiceData["language"];
 }
 
 function InvoiceItemsTestHarness({
@@ -95,6 +97,7 @@ function InvoiceItemsTestHarness({
   formOverrides,
   errors = {},
   validate = false,
+  language = "en",
 }: InvoiceItemsTestHarnessProps) {
   const invoiceData = useMemo(() => {
     return {
@@ -147,7 +150,7 @@ function InvoiceItemsTestHarness({
         template={template}
         taxLabelText="VAT"
         numberFormatLocale={numberFormatLocale}
-        language="en"
+        language={language}
         getValues={getValues}
         setValue={setValue}
         clearErrors={clearErrors}
@@ -1780,5 +1783,58 @@ describe("InvoiceItems validation errors", () => {
     await vi.waitFor(() => {
       expect(screen.queryByText(message)).not.toBeInTheDocument();
     });
+  });
+});
+
+describe("InvoiceItems - resetting the tax label", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("offers no reset while the label is the language's default", () => {
+    renderInvoiceItems({ itemCount: 1 });
+
+    expect(
+      screen.queryByRole("button", { name: /^Reset to/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("puts back the invoice language's own tax name, and moves focus to the field", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({
+      itemCount: 1,
+      language: "de",
+      formOverrides: { language: "de", taxLabelText: "GST" },
+    });
+
+    const taxLabel = screen.getByRole("textbox", { name: "Tax label" });
+
+    await user.click(screen.getByRole("button", { name: "Reset to “MwSt.”" }));
+
+    expect(taxLabel).toHaveValue("MwSt.");
+    expect(taxLabel).toHaveFocus();
+    expect(
+      screen.queryByRole("button", { name: /^Reset to/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("appears once the label is edited away from the default", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({
+      itemCount: 1,
+      language: "fr",
+      formOverrides: { language: "fr", taxLabelText: "TVA" },
+    });
+
+    const taxLabel = screen.getByRole("textbox", { name: "Tax label" });
+
+    await user.clear(taxLabel);
+    await user.type(taxLabel, "Taxe");
+
+    await user.click(screen.getByRole("button", { name: "Reset to “TVA”" }));
+
+    expect(taxLabel).toHaveValue("TVA");
   });
 });
