@@ -4,8 +4,8 @@ import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translatio
 import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 
 import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
-import { formatAmountChunks } from "../../../utils/format-amount";
 import { getAmountColumnLabels } from "../../../utils/amount-column-labels";
+import { formatAmountChunks } from "../../../utils/format-amount";
 import {
   CELL_HYPHENATION_PENALTY,
   hyphenateCellWord,

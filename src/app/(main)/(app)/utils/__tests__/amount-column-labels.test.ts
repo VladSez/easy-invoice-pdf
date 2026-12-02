@@ -35,7 +35,11 @@ describe("getAmountColumnLabels", () => {
 
   it("keeps the translation for another language", () => {
     const labels = getAmountColumnLabels({
-      invoiceData: { ...NO_TYPED_HEADINGS, language: "fr", taxLabelText: "TVA" },
+      invoiceData: {
+        ...NO_TYPED_HEADINGS,
+        language: "fr",
+        taxLabelText: "TVA",
+      },
       column: "gross",
     });
 

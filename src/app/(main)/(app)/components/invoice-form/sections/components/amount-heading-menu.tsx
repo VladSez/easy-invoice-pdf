@@ -362,7 +362,10 @@ function getEnglishSuggestions({
  * The card's own name for an amount, in the editor's language (English), shown until the
  * user types a heading.
  */
-export function getAmountUiLabel({ column, taxLabelText }: GetAmountUiLabelArgs) {
+export function getAmountUiLabel({
+  column,
+  taxLabelText,
+}: GetAmountUiLabelArgs) {
   switch (column) {
     case "net": {
       return "Net amount";
