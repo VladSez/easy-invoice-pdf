@@ -130,7 +130,7 @@ function HeadingSheet({ children }: { children: React.ReactNode }) {
     <DialogPrimitive.Content
       // `bottom` follows the keyboard; the sheet itself never scrolls the page
       style={{ bottom: keyboardInset }}
-      className="fixed inset-x-0 z-[101] flex max-h-[85svh] flex-col gap-4 overflow-y-auto rounded-t-2xl bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.18)] duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom focus:outline-none"
+      className="fixed inset-x-0 z-[101] flex max-h-[85svh] flex-col gap-4 overflow-y-auto rounded-t-2xl bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.18)] duration-200 focus:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom"
       data-testid="grossAmountHeadingMenu"
     >
       <div
