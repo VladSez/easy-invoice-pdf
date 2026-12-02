@@ -53,18 +53,13 @@ export function GrossAmountHeadingMenu({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="-mx-1 -my-0.5 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-0.5 text-left text-[13px] text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950"
+          className="-mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950"
           aria-label={`Rename the '${shownLabel}' column in the PDF`}
           data-testid="grossAmountHeadingButton"
         >
-          {/* wraps rather than truncates: the form column can be narrow */}
+          {/* a tight line box keeps the hover fill clear of the amount below it;
+              wraps rather than truncates, as the form column can be narrow */}
           <span className="min-w-0 [overflow-wrap:anywhere]">{shownLabel}</span>
-          {isCustom ? (
-            <span
-              aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full bg-blue-600"
-            />
-          ) : null}
           <PencilIcon aria-hidden="true" className="size-3.5 shrink-0" />
         </button>
       </PopoverTrigger>

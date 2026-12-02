@@ -168,7 +168,7 @@ export function ItemAmountsCard({
                 columnIndex > 0 && "border-t border-slate-200",
               )}
             >
-              <dt className="min-w-0 text-[13px] text-slate-500">
+              <dt className="min-w-0 pb-1 text-[13px] text-slate-500">
                 {/* the heading is renamed where the switches are: item 1, default template */}
                 {column.key === "preTax" && showColumnSwitches ? (
                   <GrossAmountHeadingMenu
