@@ -577,7 +577,7 @@ test.describe("Stripe Invoice Template", () => {
       name: "Show the 'VAT Amount' Column in the PDF for item 1",
     });
     const preTaxAmountFieldSwitch = invoiceItemsSection.getByRole("switch", {
-      name: "Show the 'Pre-tax Amount' Column in the PDF for item 1",
+      name: "Show the 'Gross Amount' Column in the PDF for item 1",
     });
     // Verify all field switches are visible and enabled
     const fieldSwitches = [

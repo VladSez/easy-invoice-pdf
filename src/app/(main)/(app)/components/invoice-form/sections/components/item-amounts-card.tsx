@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The calculated end of an item: what the discount took off, then the net, tax and
- * pre-tax amounts. Read-only text rather than disabled inputs, since nobody types here.
+ * gross amounts (with tax). Read-only text rather than disabled inputs, since nobody types here.
  * A column left out of the PDF keeps its value, greyed.
  */
 export function ItemAmountsCard({
@@ -100,13 +100,13 @@ export function ItemAmountsCard({
     },
     {
       key: "preTax",
-      label: "Pre-tax amount",
+      label: "Gross amount",
       value: preTaxAmount,
       testId: `itemPreTaxAmount${index}`,
       column: "preTaxAmountFieldIsVisible",
       isHidden: hiddenColumns.preTaxAmount,
-      ariaLabel: `Show the 'Pre-tax Amount' Column in the PDF for item ${index + 1}`,
-      tooltip: 'Show the "Pre-tax Amount" Column in the PDF',
+      ariaLabel: `Show the 'Gross Amount' Column in the PDF for item ${index + 1}`,
+      tooltip: 'Show the "Gross Amount" Column in the PDF',
     },
   ] as const satisfies ReadonlyArray<{
     key: string;

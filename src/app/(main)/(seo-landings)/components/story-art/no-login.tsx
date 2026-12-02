@@ -93,7 +93,7 @@ function InvoiceFormHeroScene() {
                   "Net price",
                   "VAT",
                   "VAT amount",
-                  "Pre-tax amount",
+                  "Gross amount",
                 ].map((heading) => {
                   return (
                     <th key={heading} className={PDF_CELL}>
@@ -180,7 +180,7 @@ function LivePreviewArt() {
         <table className="w-full border-collapse text-[8px]">
           <thead>
             <tr className="text-center font-bold">
-              {["No", "Name", "Net price", "VAT", "Pre-tax"].map((heading) => {
+              {["No", "Name", "Net price", "VAT", "Gross"].map((heading) => {
                 return (
                   <th key={heading} className={PDF_CELL}>
                     {heading}

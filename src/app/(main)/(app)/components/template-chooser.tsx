@@ -202,7 +202,7 @@ const TEMPLATE_OPTIONS = [
     previewWidth: 565,
     previewAlt: "Example PDF made with the classic invoice template",
     traits: [
-      "A numbered table with net price, VAT amount and pre-tax amount",
+      "A numbered table with net price, VAT amount and gross amount",
       "A VAT summary by rate",
       "To pay, paid and left to pay, with the amount in words",
       "Signature lines for whoever issues and receives it",

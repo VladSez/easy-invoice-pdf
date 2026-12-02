@@ -430,7 +430,7 @@ export function TemplateTotalsScene({
         <table className="w-full border-collapse text-[9.5px]">
           <thead>
             <tr className="text-center font-bold">
-              {[`${label} rate`, "Net", label, "Pre-tax amount"].map(
+              {[`${label} rate`, "Net", label, "Gross"].map(
                 (heading, index) => {
                   return (
                     // by position: the headings' text changes with the label

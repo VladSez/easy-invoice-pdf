@@ -71,7 +71,7 @@ const invoiceItemsTableTranslationSchema = z
      */
     vatAmount: functionCustomTaxLabelInputSchema,
     /**
-     * You can pass a custom text for the pre-tax amount label. i.e. for i18n
+     * The gross amount label (net + tax; the key keeps its old "preTax" name). You can pass a custom text, i.e. for i18n
      * @example
      * preTaxAmount: ({ customTaxLabel: string }) => {
      *   return `Сумма с ${customTaxLabel || "НДС"}`;
@@ -113,7 +113,7 @@ const vatSummaryTableTranslationSchema = z
     net: functionCustomTaxLabelInputSchema,
     vat: z.string(),
     /**
-     * You can pass a custom text for the pre-tax label. i.e. for i18n
+     * The gross column label (net + tax; the key keeps its old "preTax" name). You can pass a custom text, i.e. for i18n
      * @example
      * preTax: ({ customTaxLabel: string }) => {
      *   return `С ${customTaxLabel || "НДС"}`;
