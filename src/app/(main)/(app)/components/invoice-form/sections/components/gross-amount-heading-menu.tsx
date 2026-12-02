@@ -51,16 +51,23 @@ export function GrossAmountHeadingMenu({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
+        {/* the fill waits a beat before fading in, so sweeping the pointer across
+            the label doesn't flash a half-faded fill; leaving clears it at once.
+            The delay list matches the transition list: colors wait, the press scale doesn't */}
         <button
           type="button"
-          className="-mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950"
+          className="group -mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 [transition:background-color_150ms_ease-out,color_150ms_ease-out,transform_150ms_ease-out] hover:bg-slate-200 hover:text-slate-950 hover:[transition-delay:60ms,60ms,0ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950"
           aria-label={`Rename the '${shownLabel}' column in the PDF`}
           data-testid="grossAmountHeadingButton"
         >
           {/* a tight line box keeps the hover fill clear of the amount below it;
               wraps rather than truncates, as the form column can be narrow */}
           <span className="min-w-0 [overflow-wrap:anywhere]">{shownLabel}</span>
-          <PencilIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          {/* the pencil tilts as if about to write */}
+          <PencilIcon
+            aria-hidden="true"
+            className="size-3.5 shrink-0 transition-transform duration-200 ease-out motion-safe:group-hover:-translate-y-px motion-safe:group-hover:-rotate-12"
+          />
         </button>
       </PopoverTrigger>
 
