@@ -6,7 +6,7 @@ import { type Control, useForm, useWatch } from "react-hook-form";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ITEM_COLUMN_LABEL_FIELDS } from "@/app/(main)/(app)/utils/item-column-labels";
-import { PAYMENT_LABEL_FIELDS } from "@/app/(main)/(app)/utils/payment-labels";
+import { PDF_LABEL_TEXT_FIELDS } from "@/app/(main)/(app)/utils/pdf-labels";
 import { getInitialInvoiceData } from "@/app/constants";
 import type { InvoiceData, SupportedLanguages } from "@/app/schema";
 import "@testing-library/jest-dom/vitest";
@@ -313,6 +313,45 @@ describe("PdfLabelMenu for the total and the due date", () => {
   });
 });
 
+describe("PdfLabelMenu for the seller and buyer headings", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("offers the Stripe template's buyer heading first, then the suggestions", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "buyer", template: "stripe" });
+
+    await user.click(getPencilButton("Buyer", "heading"));
+
+    expect(screen.getByLabelText("Heading in the PDF")).toHaveAttribute(
+      "placeholder",
+      "Bill to",
+    );
+
+    const suggestions = screen.getByRole("group", {
+      name: "Suggested headings",
+    });
+    expect(
+      within(suggestions)
+        .getAllByRole("button")
+        .map((button) => {
+          return button.textContent;
+        }),
+    ).toEqual(["Bill to", "Client", "Customer", "Billed to"]);
+  });
+
+  it("stores a picked seller heading", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "seller" });
+
+    await user.click(getPencilButton("Seller", "heading"));
+    await user.click(screen.getByRole("button", { name: "From" }));
+
+    expect(screen.getByTestId("stored-label")).toHaveTextContent("From");
+  });
+});
+
 describe("PdfLabelMenu on a phone", () => {
   afterEach(() => {
     cleanup();
@@ -410,7 +449,7 @@ function StoredLabel({ control, column }: StoredLabelProps) {
   return <output data-testid="stored-label">{value}</output>;
 }
 
-const STORED_FIELDS = { ...ITEM_COLUMN_LABEL_FIELDS, ...PAYMENT_LABEL_FIELDS };
+const STORED_FIELDS = { ...ITEM_COLUMN_LABEL_FIELDS, ...PDF_LABEL_TEXT_FIELDS };
 
 interface StoredLabelProps {
   control: Control<InvoiceData>;

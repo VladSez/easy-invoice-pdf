@@ -3,6 +3,7 @@ import { type Control, type UseFormSetValue } from "react-hook-form";
 
 import { SavedContactCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/contact-fields";
 import { PartyFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-fields";
+import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { SellerManagement } from "@/app/(main)/(app)/components/invoice-form/sections/components/seller/seller-management";
 import { type InvoiceData, type SellerData } from "@/app/schema";
 import { AccordionContent } from "@/components/ui/accordion";
@@ -52,6 +53,18 @@ export const SellerInformation = memo(function SellerInformation({
         />
       </div>
       <AccordionContent className="">
+        {/* the heading the PDF prints above these details; the Stripe template
+            prints the seller without one */}
+        {invoiceData.template === "default" ? (
+          <div className="mt-5 flex items-center gap-1.5 text-xs text-slate-500">
+            <span>Heading in the PDF</span>
+            <PdfLabelMenu
+              control={control}
+              target="seller"
+              className="text-xs font-medium text-gray-900"
+            />
+          </div>
+        ) : null}
         {isSellerSelected ? (
           <div className="mt-5">
             <SavedContactCard control={control} party="seller" />

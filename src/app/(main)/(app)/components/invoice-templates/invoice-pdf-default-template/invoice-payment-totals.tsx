@@ -1,7 +1,7 @@
 import { View, Text } from "@react-pdf/renderer/lib/react-pdf.browser";
 
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
-import { getPaymentLabel } from "@/app/(main)/(app)/utils/payment-labels";
+import { getPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 import {
   getAmountInWords,
@@ -38,7 +38,7 @@ export function InvoicePaymentTotals({
 
   const currency = invoiceData.currency;
 
-  const amountDueLabel = getPaymentLabel({
+  const amountDueLabel = getPdfLabel({
     invoiceData: { ...invoiceData, template: "default" },
     label: "amountDue",
   });

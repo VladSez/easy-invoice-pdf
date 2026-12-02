@@ -77,6 +77,31 @@ describe("the name, quantity, unit and unit price headings", () => {
   });
 });
 
+describe("the seller and buyer headings", () => {
+  it("prints typed headings in the default template", async () => {
+    const text = await renderText({
+      sellerHeadingLabel: "From",
+      buyerHeadingLabel: "Billed to",
+    });
+
+    expect(text).toContain("From");
+    expect(text).toMatch(/Billed\s+to/);
+    // the mock parties' notes read "Seller notes" and "Buyer notes"
+    expect(text).not.toMatch(/\bSeller\b(?!\s+notes)/);
+    expect(text).not.toMatch(/\bBuyer\b(?!\s+notes)/);
+  });
+
+  it("prints a typed buyer heading in the Stripe template", async () => {
+    const text = await renderText({
+      template: "stripe",
+      buyerHeadingLabel: "Client",
+    });
+
+    expect(text).toContain("Client");
+    expect(text).not.toContain("Bill to");
+  });
+});
+
 describe("the total and due date labels", () => {
   it("prints typed labels in the default template", async () => {
     const text = await renderText({
@@ -110,6 +135,8 @@ async function renderText({ template = "default", ...labels }: ColumnLabels) {
       invoiceData: {
         ...SERVER_PDF_MOCK_INVOICE_DATA,
         template,
+        sellerHeadingLabel: "",
+        buyerHeadingLabel: "",
         amountDueLabel: "",
         dueDateLabel: "",
         nameColumnLabel: "",
@@ -128,6 +155,10 @@ async function renderText({ template = "default", ...labels }: ColumnLabels) {
 interface ColumnLabels {
   /** The template to render, `default` unless a test picks another one. */
   template?: "default" | "stripe";
+  /** A typed seller heading. */
+  sellerHeadingLabel?: string;
+  /** A typed buyer heading. */
+  buyerHeadingLabel?: string;
   /** A typed label for the amount to pay. */
   amountDueLabel?: string;
   /** A typed label for the due date. */

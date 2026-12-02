@@ -119,6 +119,12 @@ const APP_STATES = {
   "editor/seller-deleted": { title: "Seller deleted" },
   "editor/buyer-saved": { title: "Buyer saved and applied" },
   "editor/buyer-deleted": { title: "Buyer deleted" },
+  "editor/seller-heading-menu": {
+    title: "Rename the seller heading in the PDF",
+  },
+  "editor/buyer-heading-menu": {
+    title: "Rename the buyer heading in the PDF",
+  },
   "editor/items": { title: "Invoice items section" },
   "editor/items-two": { title: "Second item added" },
   "editor/item-discount": { title: "Item with a discount" },
@@ -329,11 +335,15 @@ export const FLOWS = [
     title: "Save a new seller",
     area: "parties",
     summary:
-      "Saved sellers live in localStorage. Leaving a dirty dialog asks before throwing the changes away.",
+      "Saved sellers live in localStorage. Leaving a dirty dialog asks before throwing the changes away. The PDF's Seller heading can be renamed.",
     roots: [
       {
         state: "editor/default",
         next: [
+          {
+            state: "editor/seller-heading-menu",
+            via: "Pencil on the Seller heading",
+          },
           {
             state: "seller-dialog/empty",
             via: "New Seller",
@@ -400,11 +410,15 @@ export const FLOWS = [
     title: "Save and delete a buyer",
     area: "parties",
     summary:
-      "Buyers work like sellers, without bank details. Edit, restore and the discard prompt behave the same way.",
+      "Buyers work like sellers, without bank details. Edit, restore and the discard prompt behave the same way. The PDF's Buyer heading can be renamed.",
     roots: [
       {
         state: "editor/default",
         next: [
+          {
+            state: "editor/buyer-heading-menu",
+            via: "Pencil on the Buyer heading",
+          },
           {
             state: "buyer-dialog/empty",
             via: "New Buyer",

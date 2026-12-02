@@ -91,6 +91,8 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   personAuthorizedToIssueName: "7",
   personAuthorizedToIssueFieldIsVisible: "w",
   taxLabelText: "1",
+  sellerHeadingLabel: ":",
+  buyerHeadingLabel: ".",
   amountDueLabel: "}",
   dueDateLabel: ";",
   nameColumnLabel: "[",

@@ -1545,6 +1545,28 @@ export const invoiceObjectSchema = z.object({
     ),
 
   /**
+   * The heading above the seller's details in the default template ("Seller"); the Stripe
+   * template prints the seller without one. Empty prints the PDF language's own heading.
+   */
+  sellerHeadingLabel: z
+    .string()
+    .max(40, "Label must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading above the buyer's details, in both templates ("Buyer" in the default one,
+   * "Bill to" in the Stripe one). Empty prints the template's own heading in the PDF language.
+   */
+  buyerHeadingLabel: z
+    .string()
+    .max(40, "Label must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
    * The label of the amount to pay, in both templates ("To pay" in the default one,
    * "Amount Due" in the Stripe one). Empty prints the template's own label in the PDF
    * language, so it stays translated.

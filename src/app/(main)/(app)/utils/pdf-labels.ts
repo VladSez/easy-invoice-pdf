@@ -1,0 +1,87 @@
+import type { InvoiceData } from "@/app/schema";
+
+import { SOFT_HYPHEN } from "../components/invoice-templates/common/hyphenate-cell-word";
+import { INVOICE_PDF_TRANSLATIONS } from "../pdf-i18n-translations/pdf-translations";
+
+/**
+ * A label the PDF prints outside the items table: the seller's and buyer's headings
+ * ("Seller" / "Buyer", the Stripe template's "Bill to"), the amount to pay ("To pay",
+ * "Amount Due") and the payment due date ("Payment date", "Date due"). It is the user's
+ * typed label, or the template's own in the PDF language, so an untouched invoice stays
+ * translated.
+ */
+export function getPdfLabel({ invoiceData, label }: GetPdfLabelArgs) {
+  const typedLabel = invoiceData[PDF_LABEL_TEXT_FIELDS[label]]?.trim() ?? "";
+
+  if (typedLabel) {
+    return typedLabel;
+  }
+
+  const t = INVOICE_PDF_TRANSLATIONS[invoiceData.language];
+  const isStripe = invoiceData.template === "stripe";
+
+  switch (label) {
+    case "seller": {
+      // the Stripe template prints the seller without a heading
+      return t.seller.name;
+    }
+    case "buyer": {
+      return isStripe ? t.stripe.billTo : t.buyer.name;
+    }
+    case "amountDue": {
+      return isStripe ? t.stripe.amountDue : t.paymentTotals.toPay;
+    }
+    case "dueDate": {
+      return isStripe ? t.stripe.dateDue : t.paymentInfo.paymentDate;
+    }
+  }
+}
+
+/** The label an empty field prints, for the form's placeholder and help line. */
+export function getDefaultPdfLabel({
+  invoiceData,
+  label,
+}: GetDefaultPdfLabelArgs) {
+  const defaultLabel = getPdfLabel({
+    invoiceData: { ...invoiceData, ...NO_TYPED_LABELS },
+    label,
+  });
+
+  // the catalog's break marks only matter in the PDF
+  return defaultLabel.split(SOFT_HYPHEN).join("").replace(/\s+/g, " ").trim();
+}
+
+/** The invoice field that holds each label's typed text. */
+export const PDF_LABEL_TEXT_FIELDS = {
+  seller: "sellerHeadingLabel",
+  buyer: "buyerHeadingLabel",
+  amountDue: "amountDueLabel",
+  dueDate: "dueDateLabel",
+} as const satisfies Record<string, keyof InvoiceData>;
+
+const NO_TYPED_LABELS = {
+  sellerHeadingLabel: "",
+  buyerHeadingLabel: "",
+  amountDueLabel: "",
+  dueDateLabel: "",
+} as const satisfies Record<(typeof PDF_LABEL_TEXT_FIELDS)[PdfLabel], string>;
+
+/** A label outside the items table that the user can rename. */
+export type PdfLabel = keyof typeof PDF_LABEL_TEXT_FIELDS;
+
+interface GetPdfLabelArgs {
+  /** The invoice's language, template and typed labels. */
+  invoiceData: Pick<
+    InvoiceData,
+    "language" | "template" | (typeof PDF_LABEL_TEXT_FIELDS)[PdfLabel]
+  >;
+  /** Which label to resolve. */
+  label: PdfLabel;
+}
+
+interface GetDefaultPdfLabelArgs {
+  /** The invoice's language and template; any typed label is ignored. */
+  invoiceData: Pick<InvoiceData, "language" | "template">;
+  /** Which label's default to describe. */
+  label: PdfLabel;
+}

@@ -511,3 +511,22 @@ test("rename the total and due date labels", async ({ page, atlas }) => {
     await expect(menu).toBeHidden();
   }
 });
+
+test("rename the seller and buyer headings", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  for (const party of ["seller", "buyer"] as const) {
+    const pencil = page.getByTestId(`${party}PdfLabelButton`);
+
+    await pencil.scrollIntoViewIfNeeded();
+    await pencil.click();
+
+    const menu = page.getByTestId(`${party}PdfLabelMenu`);
+
+    await expect(menu).toBeVisible();
+    await atlas.snap(`editor/${party}-heading-menu`);
+
+    await menu.getByRole("button", { name: "Done" }).click();
+    await expect(menu).toBeHidden();
+  }
+});

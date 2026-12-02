@@ -9,10 +9,10 @@ import {
   isAmountColumn,
 } from "@/app/(main)/(app)/utils/item-column-labels";
 import {
-  PAYMENT_LABEL_FIELDS,
-  type PaymentLabel,
-  getDefaultPaymentLabel,
-} from "@/app/(main)/(app)/utils/payment-labels";
+  PDF_LABEL_TEXT_FIELDS,
+  type PdfLabel,
+  getDefaultPdfLabel,
+} from "@/app/(main)/(app)/utils/pdf-labels";
 import type { InvoiceData } from "@/app/schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,8 +78,8 @@ export function PdfLabelMenu({
     name: ["language", "template", PDF_LABEL_FIELDS[target]],
   });
 
-  const defaultLabel = isPaymentLabel(target)
-    ? getDefaultPaymentLabel({
+  const defaultLabel = isPdfLabel(target)
+    ? getDefaultPdfLabel({
         invoiceData: { language, template },
         label: target,
       })
@@ -90,8 +90,7 @@ export function PdfLabelMenu({
 
   const uiLabel = getPdfLabelUiName({ target, taxLabelText });
 
-  // a column has a heading, the total and the due date a label
-  const noun = isPaymentLabel(target) ? "label" : "column";
+  const noun = getNoun(target);
 
   const trimmedLabel = customLabel?.trim() ?? "";
   const shownLabel = trimmedLabel === "" ? uiLabel : trimmedLabel;
@@ -216,8 +215,8 @@ function HeadingFields({
 }: HeadingFieldsProps) {
   const inputId = useId();
 
-  // a column has a heading, the total and the due date a label
-  const fieldName = isPaymentLabel(target) ? "Label" : "Heading";
+  // the total and the due date have a label, a column or a party a heading
+  const fieldName = getNoun(target) === "label" ? "Label" : "Heading";
   const helpId = useId();
 
   return (
@@ -379,6 +378,8 @@ function getEnglishSuggestions({
     net: [`Amount excl. ${taxLabel}`, "Subtotal", "Net"],
     vat: [taxLabel, "Tax amount", "Tax"],
     gross: [`Amount incl. ${taxLabel}`, "Total", "Line total"],
+    seller: ["From", "Supplier", "Contractor", "Issued by"],
+    buyer: ["Bill to", "Client", "Customer", "Billed to"],
     amountDue: ["Amount due", "Total due", "Balance due", "Total"],
     dueDate: ["Due date", "Payment due", "Pay by"],
   } satisfies Record<PdfLabelTarget, string[]>;
@@ -396,6 +397,12 @@ export function getPdfLabelUiName({
   taxLabelText,
 }: GetPdfLabelUiNameArgs) {
   switch (target) {
+    case "seller": {
+      return "Seller";
+    }
+    case "buyer": {
+      return "Buyer";
+    }
     case "amountDue": {
       return "Total";
     }
@@ -428,10 +435,19 @@ export function getPdfLabelUiName({
 
 /** The phone dialog's line under its title: where the PDF prints what is renamed. */
 function getDialogDescription(target: PdfLabelTarget) {
-  if (isPaymentLabel(target)) {
-    return target === "amountDue"
-      ? "Its label beside the amount to pay in the PDF."
-      : "Its label beside the due date in the PDF.";
+  switch (target) {
+    case "seller": {
+      return "The heading above the seller\u2019s details in the PDF.";
+    }
+    case "buyer": {
+      return "The heading above the buyer\u2019s details in the PDF.";
+    }
+    case "amountDue": {
+      return "Its label beside the amount to pay in the PDF.";
+    }
+    case "dueDate": {
+      return "Its label beside the due date in the PDF.";
+    }
   }
 
   return isAmountColumn(target)
@@ -439,18 +455,27 @@ function getDialogDescription(target: PdfLabelTarget) {
     : "Its heading in the PDF\u2019s items table.";
 }
 
-function isPaymentLabel(target: PdfLabelTarget): target is PaymentLabel {
-  return target === "amountDue" || target === "dueDate";
+function isPdfLabel(target: PdfLabelTarget): target is PdfLabel {
+  return target in PDF_LABEL_TEXT_FIELDS;
+}
+
+/** What the dialog and the button call the thing renamed. */
+function getNoun(target: PdfLabelTarget) {
+  if (target === "seller" || target === "buyer") {
+    return "heading";
+  }
+
+  return isPdfLabel(target) ? "label" : "column";
 }
 
 /** The invoice field that holds each renamable label's typed text. */
 const PDF_LABEL_FIELDS = {
   ...ITEM_COLUMN_LABEL_FIELDS,
-  ...PAYMENT_LABEL_FIELDS,
+  ...PDF_LABEL_TEXT_FIELDS,
 } as const;
 
 /** Something the PDF prints whose wording the user can change: a column or a label. */
-export type PdfLabelTarget = ItemColumn | PaymentLabel;
+export type PdfLabelTarget = ItemColumn | PdfLabel;
 
 /** "Gross amount" reads "gross amount" mid-sentence; a tax label like "VAT" keeps its case. */
 function lowerFirstWord(label: string) {

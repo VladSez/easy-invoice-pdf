@@ -1,6 +1,7 @@
 import { Text, View } from "@react-pdf/renderer/lib/react-pdf.browser";
 
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
+import { getPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import type { InvoiceData } from "@/app/schema";
 
 import type { STRIPE_TEMPLATE_STYLES } from ".";
@@ -61,7 +62,10 @@ export function StripeSellerBuyerInfo({
       {/* Buyer info */}
       <View style={{ width: "160px" }}>
         <Text style={[styles.fontSize10, styles.fontBold, styles.mb3]}>
-          {t.stripe.billTo}
+          {getPdfLabel({
+            invoiceData: { ...invoiceData, template: "stripe" },
+            label: "buyer",
+          })}
         </Text>
         <Text style={[styles.fontSize9, styles.mb3]}>
           {invoiceData.buyer.name}

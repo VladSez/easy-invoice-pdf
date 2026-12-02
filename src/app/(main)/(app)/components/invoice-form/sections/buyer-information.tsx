@@ -6,6 +6,7 @@ import { type Control, type UseFormSetValue } from "react-hook-form";
 import { BuyerManagement } from "@/app/(main)/(app)/components/invoice-form/sections/components/buyer/buyer-management";
 import { SavedContactCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/contact-fields";
 import { PartyFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-fields";
+import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { type BuyerData, type InvoiceData } from "@/app/schema";
 import { AccordionContent } from "@/components/ui/accordion";
 
@@ -50,6 +51,15 @@ export const BuyerInformation = memo(function BuyerInformation({
         />
       </div>
       <AccordionContent className="">
+        {/* the heading the PDF prints above these details */}
+        <div className="mt-5 flex items-center gap-1.5 text-xs text-slate-500">
+          <span>Heading in the PDF</span>
+          <PdfLabelMenu
+            control={control}
+            target="buyer"
+            className="text-xs font-medium text-gray-900"
+          />
+        </div>
         {isBuyerSelected ? (
           <div className="mt-5">
             <SavedContactCard control={control} party="buyer" />
