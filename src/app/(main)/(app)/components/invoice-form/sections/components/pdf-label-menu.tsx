@@ -8,6 +8,11 @@ import {
   getDefaultItemColumnLabel,
   isAmountColumn,
 } from "@/app/(main)/(app)/utils/item-column-labels";
+import {
+  PAYMENT_LABEL_FIELDS,
+  type PaymentLabel,
+  getDefaultPaymentLabel,
+} from "@/app/(main)/(app)/utils/payment-labels";
 import type { InvoiceData } from "@/app/schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,10 +41,11 @@ import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 /**
- * A column's label on item 1 (name, quantity, unit, unit price, or one of the amounts in
- * the amounts card), with an always-visible pencil that opens a small menu for that
- * column's heading in the PDF. The "In PDF" switch stays beside it: hiding the column is
- * the common action, renaming the rare one.
+ * A label in the form that names something the PDF prints, with an always-visible pencil
+ * that opens a small menu for its wording in the PDF: an items table column on item 1
+ * (name, quantity, unit, unit price, or one of the amounts in the amounts card), the
+ * total, or the payment due date. Any "In PDF" switch stays beside it: hiding is the
+ * common action, renaming the rare one.
  *
  * On a phone the menu is a centered dialog, like the seller and buyer ones, rather than a
  * popover: the field takes focus as it opens, and a popover pinned under the label sits
@@ -51,12 +57,12 @@ import { cn } from "@/lib/utils";
  * An empty heading prints the invoice language's own, so the menu shows that default as
  * the placeholder and in the help line.
  */
-export function ColumnHeadingMenu({
+export function PdfLabelMenu({
   control,
-  column,
-  taxLabelText,
+  target,
+  taxLabelText = "VAT",
   className,
-}: ColumnHeadingMenuProps) {
+}: PdfLabelMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
@@ -69,15 +75,23 @@ export function ColumnHeadingMenu({
 
   const [language, template, customLabel] = useWatch({
     control,
-    name: ["language", "template", ITEM_COLUMN_LABEL_FIELDS[column]],
+    name: ["language", "template", PDF_LABEL_FIELDS[target]],
   });
 
-  const defaultLabel = getDefaultItemColumnLabel({
-    invoiceData: { language, template, taxLabelText },
-    column,
-  });
+  const defaultLabel = isPaymentLabel(target)
+    ? getDefaultPaymentLabel({
+        invoiceData: { language, template },
+        label: target,
+      })
+    : getDefaultItemColumnLabel({
+        invoiceData: { language, template, taxLabelText },
+        column: target,
+      });
 
-  const uiLabel = getColumnUiLabel({ column, taxLabelText });
+  const uiLabel = getPdfLabelUiName({ target, taxLabelText });
+
+  // a column has a heading, the total and the due date a label
+  const noun = isPaymentLabel(target) ? "label" : "column";
 
   const trimmedLabel = customLabel?.trim() ?? "";
   const shownLabel = trimmedLabel === "" ? uiLabel : trimmedLabel;
@@ -85,7 +99,7 @@ export function ColumnHeadingMenu({
   // suggestions are English words, so only an English invoice gets them
   const suggestions =
     language === "en"
-      ? getEnglishSuggestions({ column, defaultLabel, taxLabelText })
+      ? getEnglishSuggestions({ target, defaultLabel, taxLabelText })
       : [];
 
   const triggerButton = (
@@ -98,8 +112,8 @@ export function ColumnHeadingMenu({
         "-mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 [transition:background-color_150ms_ease-out,color_150ms_ease-out,transform_150ms_ease-out] hover:bg-slate-200 hover:text-slate-950 hover:[transition-delay:60ms,60ms,0ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950",
         className,
       )}
-      aria-label={`Rename the '${shownLabel}' column in the PDF`}
-      data-testid={`${column}ColumnHeadingButton`}
+      aria-label={`Rename the '${shownLabel}' ${noun} in the PDF`}
+      data-testid={`${target}PdfLabelButton`}
     >
       {/* a tight line box keeps the hover fill clear of the amount below it;
           wraps rather than truncates, as the form column can be narrow */}
@@ -111,7 +125,7 @@ export function ColumnHeadingMenu({
   const fields = (
     <HeadingFields
       control={control}
-      column={column}
+      target={target}
       defaultLabel={defaultLabel}
       suggestions={suggestions}
       isDialog={isPhone}
@@ -130,16 +144,14 @@ export function ColumnHeadingMenu({
           // the footer stays put while the field and chips scroll, when the keyboard
           // leaves the dialog little room
           className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 [&>button:last-child]:top-3.5"
-          data-testid={`${column}ColumnHeadingMenu`}
+          data-testid={`${target}PdfLabelMenu`}
         >
           <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left">
             <DialogTitle className="text-base">
-              Rename the {lowerFirstWord(uiLabel)} column
+              Rename the {lowerFirstWord(uiLabel)} {noun}
             </DialogTitle>
             <DialogDescription>
-              {isAmountColumn(column)
-                ? "Its heading in the PDF\u2019s items table and VAT summary."
-                : "Its heading in the PDF\u2019s items table."}
+              {getDialogDescription(target)}
             </DialogDescription>
           </DialogHeader>
 
@@ -182,7 +194,7 @@ export function ColumnHeadingMenu({
       <PopoverContent
         align="start"
         className="flex w-72 flex-col gap-3 p-3"
-        data-testid={`${column}ColumnHeadingMenu`}
+        data-testid={`${target}PdfLabelMenu`}
         onCloseAutoFocus={() => {
           isTooltipSuppressedRef.current = true;
         }}
@@ -196,18 +208,21 @@ export function ColumnHeadingMenu({
 /** The heading field, the suggestions and the menu's footer. */
 function HeadingFields({
   control,
-  column,
+  target,
   defaultLabel,
   suggestions,
   isDialog,
   onDone,
 }: HeadingFieldsProps) {
   const inputId = useId();
+
+  // a column has a heading, the total and the due date a label
+  const fieldName = isPaymentLabel(target) ? "Label" : "Heading";
   const helpId = useId();
 
   return (
     <Controller
-      name={ITEM_COLUMN_LABEL_FIELDS[column]}
+      name={PDF_LABEL_FIELDS[target]}
       control={control}
       render={({ field }) => {
         const value = field.value ?? "";
@@ -226,7 +241,7 @@ function HeadingFields({
           <>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={inputId} className="text-[13px]">
-                Heading in the PDF
+                {fieldName} in the PDF
               </Label>
               <Input
                 {...field}
@@ -253,7 +268,7 @@ function HeadingFields({
             {suggestions.length > 0 ? (
               <div
                 role="group"
-                aria-label="Suggested headings"
+                aria-label={`Suggested ${fieldName.toLowerCase()}s`}
                 className="flex flex-wrap gap-1.5"
               >
                 {suggestions.map((suggestion) => {
@@ -350,7 +365,7 @@ function HeadingFields({
  * field stores as empty so it stays translated if the language changes.
  */
 function getEnglishSuggestions({
-  column,
+  target,
   defaultLabel,
   taxLabelText,
 }: GetEnglishSuggestionsArgs) {
@@ -364,21 +379,29 @@ function getEnglishSuggestions({
     net: [`Amount excl. ${taxLabel}`, "Subtotal", "Net"],
     vat: [taxLabel, "Tax amount", "Tax"],
     gross: [`Amount incl. ${taxLabel}`, "Total", "Line total"],
-  } satisfies Record<ItemColumn, string[]>;
+    amountDue: ["Amount due", "Total due", "Balance due", "Total"],
+    dueDate: ["Due date", "Payment due", "Pay by"],
+  } satisfies Record<PdfLabelTarget, string[]>;
 
   // a tax label of "Tax" would otherwise offer "Tax" twice
-  return [...new Set([defaultLabel, ...others[column]])];
+  return [...new Set([defaultLabel, ...others[target]])];
 }
 
 /**
- * The form's own name for a column, in the editor's language (English), shown until the
- * user types a heading.
+ * The form's own name for a column or label, in the editor's language (English), shown
+ * until the user types one.
  */
-export function getColumnUiLabel({
-  column,
+export function getPdfLabelUiName({
+  target,
   taxLabelText,
-}: GetColumnUiLabelArgs) {
-  switch (column) {
+}: GetPdfLabelUiNameArgs) {
+  switch (target) {
+    case "amountDue": {
+      return "Total";
+    }
+    case "dueDate": {
+      return "Payment due";
+    }
     case "name": {
       return "Name";
     }
@@ -403,6 +426,32 @@ export function getColumnUiLabel({
   }
 }
 
+/** The phone dialog's line under its title: where the PDF prints what is renamed. */
+function getDialogDescription(target: PdfLabelTarget) {
+  if (isPaymentLabel(target)) {
+    return target === "amountDue"
+      ? "Its label beside the amount to pay in the PDF."
+      : "Its label beside the due date in the PDF.";
+  }
+
+  return isAmountColumn(target)
+    ? "Its heading in the PDF\u2019s items table and VAT summary."
+    : "Its heading in the PDF\u2019s items table.";
+}
+
+function isPaymentLabel(target: PdfLabelTarget): target is PaymentLabel {
+  return target === "amountDue" || target === "dueDate";
+}
+
+/** The invoice field that holds each renamable label's typed text. */
+const PDF_LABEL_FIELDS = {
+  ...ITEM_COLUMN_LABEL_FIELDS,
+  ...PAYMENT_LABEL_FIELDS,
+} as const;
+
+/** Something the PDF prints whose wording the user can change: a column or a label. */
+export type PdfLabelTarget = ItemColumn | PaymentLabel;
+
 /** "Gross amount" reads "gross amount" mid-sentence; a tax label like "VAT" keeps its case. */
 function lowerFirstWord(label: string) {
   const [first = "", ...rest] = label.split(" ");
@@ -414,36 +463,39 @@ function lowerFirstWord(label: string) {
 /** Matches the schema's limit on the `*AmountColumnLabel` fields. */
 const AMOUNT_LABEL_MAX_LENGTH = 40;
 
-interface ColumnHeadingMenuProps {
+interface PdfLabelMenuProps {
   control: Control<InvoiceData>;
-  /** Which column's heading the menu renames. */
-  column: ItemColumn;
-  /** The invoice's tax label, for the default heading and the suggestions that name it. */
-  taxLabelText: string;
+  /** Which column or label the menu renames. */
+  target: PdfLabelTarget;
+  /**
+   * The invoice's tax label, for the default heading and the suggestions that name it.
+   * Only the columns use it.
+   */
+  taxLabelText?: string;
   /** Restyles the label button, e.g. to match a form field's label. */
   className?: string;
 }
 
 interface GetEnglishSuggestionsArgs {
-  /** Which column the suggestions are for. */
-  column: ItemColumn;
+  /** Which column or label the suggestions are for. */
+  target: PdfLabelTarget;
   /** The heading an empty field prints, offered first. */
   defaultLabel: string;
   /** The invoice's tax label, for the suggestions that name it. */
   taxLabelText: string;
 }
 
-interface GetColumnUiLabelArgs {
-  /** Which column to name. */
-  column: ItemColumn;
+interface GetPdfLabelUiNameArgs {
+  /** Which column or label to name. */
+  target: PdfLabelTarget;
   /** The invoice's tax label, which names the tax amount. */
   taxLabelText: string;
 }
 
 interface HeadingFieldsProps {
   control: Control<InvoiceData>;
-  /** Which column's heading field to edit. */
-  column: ItemColumn;
+  /** Which column's heading or label to edit. */
+  target: PdfLabelTarget;
   /** The heading an empty field prints, in the invoice's language. */
   defaultLabel: string;
   /** Headings offered as one-tap chips; empty when the invoice isn't in English. */

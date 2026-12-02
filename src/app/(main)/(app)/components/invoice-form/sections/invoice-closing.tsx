@@ -14,6 +14,7 @@ import {
 } from "@/app/(main)/(app)/components/invoice-form/common";
 import { AddPillButton } from "@/app/(main)/(app)/components/invoice-form/sections/components/add-pill-button";
 import { InPdfSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
+import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { SignaturePad } from "@/app/(main)/(app)/components/invoice-form/sections/components/signature-pad";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import type {
@@ -353,8 +354,16 @@ function TotalsCard({
           </dd>
         </div>
         <div className="flex min-h-12 items-center justify-between gap-3 border-t border-slate-200">
-          <dt className="font-semibold">Total</dt>
-          <dd className="text-lg font-bold" data-testid="total">
+          {/* the PDF's "To pay" (or "Amount Due"), renamed from here */}
+          {/* takes the row's free width, so the label doesn't shrink to a letter */}
+          <dt className="min-w-0 flex-1 font-semibold">
+            <PdfLabelMenu
+              control={control}
+              target="amountDue"
+              className="text-sm font-semibold text-slate-950"
+            />
+          </dt>
+          <dd className="shrink-0 text-lg font-bold" data-testid="total">
             {formatMoney(total)}
           </dd>
         </div>

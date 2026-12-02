@@ -5,15 +5,13 @@ import userEvent from "@testing-library/user-event";
 import { type Control, useForm, useWatch } from "react-hook-form";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  ITEM_COLUMN_LABEL_FIELDS,
-  type ItemColumn,
-} from "@/app/(main)/(app)/utils/item-column-labels";
+import { ITEM_COLUMN_LABEL_FIELDS } from "@/app/(main)/(app)/utils/item-column-labels";
+import { PAYMENT_LABEL_FIELDS } from "@/app/(main)/(app)/utils/payment-labels";
 import { getInitialInvoiceData } from "@/app/constants";
 import type { InvoiceData, SupportedLanguages } from "@/app/schema";
 import "@testing-library/jest-dom/vitest";
 
-import { ColumnHeadingMenu } from "../column-heading-menu";
+import { PdfLabelMenu, type PdfLabelTarget } from "../pdf-label-menu";
 
 const viewport = vi.hoisted(() => {
   return { isPhone: false };
@@ -27,7 +25,7 @@ vi.mock("@/hooks/use-media-query", () => {
   };
 });
 
-describe("ColumnHeadingMenu", () => {
+describe("PdfLabelMenu", () => {
   afterEach(() => {
     cleanup();
   });
@@ -127,7 +125,7 @@ describe("ColumnHeadingMenu", () => {
   });
 });
 
-describe("ColumnHeadingMenu for the net and tax amounts", () => {
+describe("PdfLabelMenu for the net and tax amounts", () => {
   afterEach(() => {
     cleanup();
   });
@@ -190,7 +188,7 @@ describe("ColumnHeadingMenu for the net and tax amounts", () => {
   });
 });
 
-describe("ColumnHeadingMenu for an item's own fields", () => {
+describe("PdfLabelMenu for an item's own fields", () => {
   afterEach(() => {
     cleanup();
   });
@@ -253,7 +251,69 @@ describe("ColumnHeadingMenu for an item's own fields", () => {
   });
 });
 
-describe("ColumnHeadingMenu on a phone", () => {
+describe("PdfLabelMenu for the total and the due date", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renames the amount to pay, offering the template's own label first", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "amountDue" });
+
+    await user.click(getPencilButton("Total", "label"));
+
+    expect(screen.getByLabelText("Label in the PDF")).toHaveAttribute(
+      "placeholder",
+      "To pay",
+    );
+
+    const suggestions = screen.getByRole("group", {
+      name: "Suggested labels",
+    });
+    expect(
+      within(suggestions)
+        .getAllByRole("button")
+        .map((button) => {
+          return button.textContent;
+        }),
+    ).toEqual(["To pay", "Amount due", "Total due", "Balance due", "Total"]);
+
+    await user.click(
+      within(suggestions).getByRole("button", { name: "Amount due" }),
+    );
+
+    expect(screen.getByTestId("stored-label")).toHaveTextContent("Amount due");
+  });
+
+  it("follows the Stripe template's due date label", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "dueDate", template: "stripe" });
+
+    await user.click(getPencilButton("Payment due", "label"));
+
+    expect(screen.getByLabelText("Label in the PDF")).toHaveAttribute(
+      "placeholder",
+      "Date due",
+    );
+  });
+
+  it("titles the phone dialog as a label", async () => {
+    viewport.isPhone = true;
+
+    const user = userEvent.setup();
+    renderMenu({ column: "dueDate" });
+
+    await user.click(getPencilButton("Payment due", "label"));
+
+    expect(
+      screen.getByRole("dialog", { name: "Rename the payment due label" }),
+    ).toHaveAccessibleDescription("Its label beside the due date in the PDF.");
+
+    viewport.isPhone = false;
+  });
+});
+
+describe("PdfLabelMenu on a phone", () => {
   afterEach(() => {
     cleanup();
     viewport.isPhone = false;
@@ -306,9 +366,9 @@ function renderMenu(props: MenuHarnessProps) {
   return render(<MenuHarness {...props} />);
 }
 
-function getPencilButton(label: string) {
+function getPencilButton(label: string, noun = "column") {
   return screen.getByRole("button", {
-    name: `Rename the '${label}' column in the PDF`,
+    name: `Rename the '${label}' ${noun} in the PDF`,
   });
 }
 
@@ -333,9 +393,9 @@ function MenuHarness({
 
   return (
     <>
-      <ColumnHeadingMenu
+      <PdfLabelMenu
         control={control as Control<InvoiceData>}
-        column={column}
+        target={column}
         taxLabelText={taxLabelText}
       />
       <StoredLabel control={control} column={column} />
@@ -345,20 +405,22 @@ function MenuHarness({
 
 /** The form's stored heading for the column, so tests read what the PDF would get. */
 function StoredLabel({ control, column }: StoredLabelProps) {
-  const value = useWatch({ control, name: ITEM_COLUMN_LABEL_FIELDS[column] });
+  const value = useWatch({ control, name: STORED_FIELDS[column] });
 
   return <output data-testid="stored-label">{value}</output>;
 }
 
+const STORED_FIELDS = { ...ITEM_COLUMN_LABEL_FIELDS, ...PAYMENT_LABEL_FIELDS };
+
 interface StoredLabelProps {
   control: Control<InvoiceData>;
-  /** Which amount's stored heading to show. */
-  column: ItemColumn;
+  /** Which column's or label's stored text to show. */
+  column: PdfLabelTarget;
 }
 
 interface MenuHarnessProps {
-  /** Which amount the menu renames, `gross` unless a test picks another one. */
-  column?: ItemColumn;
+  /** What the menu renames, `gross` unless a test picks another one. */
+  column?: PdfLabelTarget;
   /** The invoice's language, `en` unless a test picks another one. */
   language?: SupportedLanguages;
   /** The invoice's tax label, `VAT` unless a test picks another one. */

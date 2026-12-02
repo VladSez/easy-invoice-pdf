@@ -1,10 +1,10 @@
 import { type Control, useWatch } from "react-hook-form";
 
-import {
-  ColumnHeadingMenu,
-  getColumnUiLabel,
-} from "@/app/(main)/(app)/components/invoice-form/sections/components/column-heading-menu";
 import { PdfColumnSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
+import {
+  PdfLabelMenu,
+  getPdfLabelUiName,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { formatAmount } from "@/app/(main)/(app)/utils/format-amount";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import type { AmountColumn } from "@/app/(main)/(app)/utils/item-column-labels";
@@ -69,7 +69,7 @@ export function ItemAmountsCard({
 
     return template === "default" && trimmed
       ? trimmed
-      : getColumnUiLabel({ column, taxLabelText });
+      : getPdfLabelUiName({ target: column, taxLabelText });
   };
 
   const formatMoney = (value: number) => {
@@ -179,9 +179,9 @@ export function ItemAmountsCard({
               <dt className="min-w-0 pb-1 text-[13px] text-slate-500">
                 {/* headings are renamed where the switches are: item 1, default template */}
                 {showColumnSwitches ? (
-                  <ColumnHeadingMenu
+                  <PdfLabelMenu
                     control={control}
-                    column={column.key}
+                    target={column.key}
                     taxLabelText={taxLabelText}
                   />
                 ) : (

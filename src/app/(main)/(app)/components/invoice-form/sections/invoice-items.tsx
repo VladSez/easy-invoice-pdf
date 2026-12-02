@@ -19,10 +19,6 @@ import {
   inputErrorClassName,
 } from "@/app/(main)/(app)/components/invoice-form/common";
 import {
-  ColumnHeadingMenu,
-  getColumnUiLabel,
-} from "@/app/(main)/(app)/components/invoice-form/sections/components/column-heading-menu";
-import {
   DeleteInvoiceItemDialog,
   type ItemPendingDeletion,
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/delete-invoice-item-dialog";
@@ -33,6 +29,10 @@ import {
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/item-custom-column-field";
 import { ItemDiscountFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/item-discount-fields";
 import { PdfColumnSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
+import {
+  PdfLabelMenu,
+  getPdfLabelUiName,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { getDefaultTaxLabel } from "@/app/(main)/(app)/utils/default-tax-label";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import type { FieldColumn } from "@/app/(main)/(app)/utils/item-column-labels";
@@ -103,16 +103,17 @@ export const InvoiceItems = memo(function InvoiceItems({
 
   const getFieldLabel = (column: FieldColumn) => {
     return (
-      fieldLabels[column]?.trim() || getColumnUiLabel({ column, taxLabelText })
+      fieldLabels[column]?.trim() ||
+      getPdfLabelUiName({ target: column, taxLabelText })
     );
   };
 
   // item 1 renames the column, where its switch sits
   const getHeadingMenu = ({ column, isFirstItem }: GetHeadingMenuArgs) => {
     return isFirstItem ? (
-      <ColumnHeadingMenu
+      <PdfLabelMenu
         control={control}
-        column={column}
+        target={column}
         taxLabelText={taxLabelText}
         className="text-xs font-medium text-gray-900"
       />

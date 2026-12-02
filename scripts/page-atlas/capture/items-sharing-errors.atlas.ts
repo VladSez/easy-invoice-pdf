@@ -62,12 +62,12 @@ test("rename the gross amount column", async ({ page, atlas }) => {
   await atlas.openEditor();
 
   const section = page.getByTestId("invoice-items-section");
-  const pencil = section.getByTestId("grossColumnHeadingButton");
+  const pencil = section.getByTestId("grossPdfLabelButton");
 
   await pencil.scrollIntoViewIfNeeded();
   await pencil.click();
 
-  const menu = page.getByTestId("grossColumnHeadingMenu");
+  const menu = page.getByTestId("grossPdfLabelMenu");
 
   await expect(menu).toBeVisible();
   await atlas.snap("editor/gross-heading-menu");
@@ -89,12 +89,12 @@ test("rename the name, net and tax amount columns", async ({ page, atlas }) => {
   const section = page.getByTestId("invoice-items-section");
 
   for (const column of ["name", "net", "vat"] as const) {
-    const pencil = section.getByTestId(`${column}ColumnHeadingButton`);
+    const pencil = section.getByTestId(`${column}PdfLabelButton`);
 
     await pencil.scrollIntoViewIfNeeded();
     await pencil.click();
 
-    const menu = page.getByTestId(`${column}ColumnHeadingMenu`);
+    const menu = page.getByTestId(`${column}PdfLabelMenu`);
 
     await expect(menu).toBeVisible();
     await atlas.snap(`editor/${column}-heading-menu`);
@@ -489,3 +489,25 @@ interface DrawSignatureArgs {
   /** The signature pad's canvas. */
   pad: Locator;
 }
+
+test("rename the total and due date labels", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  for (const [target, state] of [
+    ["amountDue", "editor/total-label-menu"],
+    ["dueDate", "editor/due-date-label-menu"],
+  ] as const) {
+    const pencil = page.getByTestId(`${target}PdfLabelButton`);
+
+    await pencil.scrollIntoViewIfNeeded();
+    await pencil.click();
+
+    const menu = page.getByTestId(`${target}PdfLabelMenu`);
+
+    await expect(menu).toBeVisible();
+    await atlas.snap(state);
+
+    await menu.getByRole("button", { name: "Done" }).click();
+    await expect(menu).toBeHidden();
+  }
+});

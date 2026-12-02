@@ -203,6 +203,10 @@ export const INITIAL_INVOICE_DATA = {
 
   taxLabelText: "VAT",
 
+  amountDueLabel: "",
+
+  dueDateLabel: "",
+
   nameColumnLabel: "",
 
   quantityColumnLabel: "",

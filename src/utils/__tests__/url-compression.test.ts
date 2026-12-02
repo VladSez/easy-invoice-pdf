@@ -743,6 +743,20 @@ describe("URL Compression Utilities", () => {
       expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
     });
 
+    it("round trips the renamed total and due date labels", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        amountDueLabel: "Balance due",
+        dueDateLabel: "Due date",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      expect(compressed["}"]).toBe("Balance due");
+      expect(compressed[";"]).toBe("Due date");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
     it("round trips renamed name, quantity, unit and unit price columns", () => {
       const invoiceData = {
         ...MOCK_INVOICE_DATA,

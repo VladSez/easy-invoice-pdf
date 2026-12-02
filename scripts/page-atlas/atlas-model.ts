@@ -157,6 +157,12 @@ const APP_STATES = {
   },
   "editor/closing": { title: "Totals, notes, payment and signatures" },
   "editor/closing-qr": { title: "QR code added" },
+  "editor/total-label-menu": {
+    title: "Rename the PDF's label for the amount to pay",
+  },
+  "editor/due-date-label-menu": {
+    title: "Rename the PDF's label for the due date",
+  },
   "editor/signature-drawn": { title: "Signature drawn" },
   "editor/validation-error": { title: "Seller name missing" },
   "editor/validation-fixed": { title: "Seller name filled in again" },
@@ -541,12 +547,17 @@ export const FLOWS = [
     title: "Below the items",
     area: "items",
     summary:
-      "The totals, the notes, then the PDF's optional footer parts: payment method, QR code and signatures, each behind a pill until added.",
+      "The totals, the notes, then the PDF's optional footer parts: payment method, QR code and signatures, each behind a pill until added. The total's and the due date's PDF labels can be renamed.",
     roots: [
       {
         state: "editor/closing",
         next: [
           { state: "editor/closing-qr", via: "Add QR code" },
+          { state: "editor/total-label-menu", via: "Pencil on Total" },
+          {
+            state: "editor/due-date-label-menu",
+            via: "Pencil on Payment due",
+          },
           {
             state: "editor/signature-drawn",
             via: "Draw an Issued by signature",

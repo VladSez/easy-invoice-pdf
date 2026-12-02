@@ -77,12 +77,41 @@ describe("the name, quantity, unit and unit price headings", () => {
   });
 });
 
+describe("the total and due date labels", () => {
+  it("prints typed labels in the default template", async () => {
+    const text = await renderText({
+      amountDueLabel: "Balance due",
+      dueDateLabel: "Due date",
+    });
+
+    expect(text).toMatch(/Balance\s+due\s*:/);
+    expect(text).toMatch(/Due\s+date\s*:/);
+    expect(text).not.toContain("To pay");
+    expect(text).not.toContain("Payment date");
+  });
+
+  it("prints typed labels in the Stripe template", async () => {
+    const text = await renderText({
+      template: "stripe",
+      amountDueLabel: "Balance due",
+      dueDateLabel: "Due by",
+    });
+
+    expect(text).toMatch(/Balance\s+due/);
+    expect(text).toMatch(/Due\s+by/);
+    expect(text).not.toContain("Amount Due");
+    expect(text).not.toContain("Date due");
+  });
+});
+
 async function renderText({ template = "default", ...labels }: ColumnLabels) {
   return extractPdfText(
     await renderInvoicePdfBuffer({
       invoiceData: {
         ...SERVER_PDF_MOCK_INVOICE_DATA,
         template,
+        amountDueLabel: "",
+        dueDateLabel: "",
         nameColumnLabel: "",
         quantityColumnLabel: "",
         unitColumnLabel: "",
@@ -99,6 +128,10 @@ async function renderText({ template = "default", ...labels }: ColumnLabels) {
 interface ColumnLabels {
   /** The template to render, `default` unless a test picks another one. */
   template?: "default" | "stripe";
+  /** A typed label for the amount to pay. */
+  amountDueLabel?: string;
+  /** A typed label for the due date. */
+  dueDateLabel?: string;
   /** A typed name heading. */
   nameColumnLabel?: string;
   /** A typed quantity heading. */

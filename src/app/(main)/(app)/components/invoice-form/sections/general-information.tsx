@@ -17,6 +17,7 @@ import {
   hiddenInPdfClassName,
   inputErrorClassName,
 } from "@/app/(main)/(app)/components/invoice-form/common";
+import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import {
   getDefaultInvoiceNumberLabel,
   INVOICE_PDF_TRANSLATIONS,
@@ -905,9 +906,18 @@ export const GeneralInformation = memo(function GeneralInformation({
 
             {/* Payment Due */}
             <div className="min-w-0">
-              <Label htmlFor={`paymentDue`} className="mb-1">
+              {/* the button names the field and renames its PDF label ("Payment
+                  date", "Date due"); the label stays for screen readers */}
+              <Label htmlFor={`paymentDue`} className="sr-only">
                 Payment due
               </Label>
+              <div className="mb-1">
+                <PdfLabelMenu
+                  control={control}
+                  target="dueDate"
+                  className="text-xs font-medium text-gray-900"
+                />
+              </div>
               <Controller
                 name="paymentDue"
                 control={control}

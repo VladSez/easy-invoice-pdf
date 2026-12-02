@@ -107,6 +107,8 @@ export const MOCK_INVOICE_DATA = {
   personAuthorizedToIssueFieldIsVisible: true,
   personAuthorizedToIssueSignature: "",
   taxLabelText: "VAT",
+  amountDueLabel: "",
+  dueDateLabel: "",
   nameColumnLabel: "",
   quantityColumnLabel: "",
   unitColumnLabel: "",

@@ -7,6 +7,7 @@ import {
   formatCurrency,
   formatCurrencyChunks,
 } from "@/app/(main)/(app)/utils/format-currency";
+import { getPaymentLabel } from "@/app/(main)/(app)/utils/payment-labels";
 import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 
 /**
@@ -170,7 +171,10 @@ export function StripeVatSummaryTableTotals({
         >
           <View style={styles.vatColLabel}>
             <Text style={[styles.fontSize9, styles.fontBold, styles.textDark]}>
-              {t.stripe.amountDue}
+              {getPaymentLabel({
+                invoiceData: { ...invoiceData, template: "stripe" },
+                label: "amountDue",
+              })}
             </Text>
           </View>
           <View style={[styles.vatColValue]}>

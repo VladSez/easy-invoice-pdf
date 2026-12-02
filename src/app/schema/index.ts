@@ -1545,6 +1545,30 @@ export const invoiceObjectSchema = z.object({
     ),
 
   /**
+   * The label of the amount to pay, in both templates ("To pay" in the default one,
+   * "Amount Due" in the Stripe one). Empty prints the template's own label in the PDF
+   * language, so it stays translated.
+   */
+  amountDueLabel: z
+    .string()
+    .max(40, "Label must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The label of the payment due date, in both templates ("Payment date" in the default
+   * one, "Date due" in the Stripe one). Empty prints the template's own label in the PDF
+   * language, so it stays translated.
+   */
+  dueDateLabel: z
+    .string()
+    .max(40, "Label must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
    * The heading of the items table's name column (each item's `name`), in both templates.
    * Empty prints the template's own heading in the PDF language ("Name of goods/service",
    * "Description", ...), so it stays translated.
