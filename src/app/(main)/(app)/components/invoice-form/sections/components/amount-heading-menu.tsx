@@ -8,10 +8,12 @@ import {
   getDefaultAmountColumnLabel,
 } from "@/app/(main)/(app)/utils/amount-column-labels";
 import type { InvoiceData } from "@/app/schema";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -91,6 +93,7 @@ export function AmountHeadingMenu({
       column={column}
       defaultLabel={defaultLabel}
       suggestions={suggestions}
+      isDialog={isPhone}
       onDone={() => {
         setIsOpen(false);
       }}
@@ -103,10 +106,12 @@ export function AmountHeadingMenu({
         <DialogTrigger asChild>{triggerButton}</DialogTrigger>
 
         <DialogContent
-          className="flex flex-col gap-0 p-0 [&>button:last-child]:top-3.5"
+          // the footer stays put while the field and chips scroll, when the keyboard
+          // leaves the dialog little room
+          className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 [&>button:last-child]:top-3.5"
           data-testid={`${column}AmountHeadingMenu`}
         >
-          <DialogHeader className="border-b border-slate-200 px-5 py-4 text-left">
+          <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left">
             <DialogTitle className="text-base">
               Rename the {lowerFirstWord(uiLabel)} column
             </DialogTitle>
@@ -115,7 +120,7 @@ export function AmountHeadingMenu({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-3 px-5 py-4">{fields}</div>
+          {fields}
         </DialogContent>
       </Dialog>
     );
@@ -142,6 +147,7 @@ function HeadingFields({
   column,
   defaultLabel,
   suggestions,
+  isDialog,
   onDone,
 }: HeadingFieldsProps) {
   const inputId = useId();
@@ -154,7 +160,17 @@ function HeadingFields({
       render={({ field }) => {
         const value = field.value ?? "";
 
-        return (
+        const hasTypedHeading = value.trim() !== "";
+
+        const resetToDefault = () => {
+          field.onChange("");
+
+          // the button goes once the heading is empty, so focus moves
+          // to the field rather than dropping out of the menu
+          document.getElementById(inputId)?.focus();
+        };
+
+        const body = (
           <>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={inputId} className="text-[13px]">
@@ -216,18 +232,45 @@ function HeadingFields({
                 })}
               </div>
             ) : null}
+          </>
+        );
+
+        if (isDialog) {
+          return (
+            <>
+              <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-5 py-4">
+                {body}
+              </div>
+
+              {/* pinned under the scrolling body, side by side */}
+              <DialogFooter className="shrink-0 flex-row gap-2 border-t border-slate-200 px-5 py-3">
+                {hasTypedHeading ? (
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="flex-1 px-4"
+                    onClick={resetToDefault}
+                  >
+                    Reset to default
+                  </Button>
+                ) : null}
+                <Button size="lg" className="flex-1" onClick={onDone}>
+                  Done
+                </Button>
+              </DialogFooter>
+            </>
+          );
+        }
+
+        return (
+          <>
+            {body}
 
             <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-2.5">
-              {value.trim() ? (
+              {hasTypedHeading ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    field.onChange("");
-
-                    // the button goes once the heading is empty, so focus moves
-                    // to the field rather than dropping out of the menu
-                    document.getElementById(inputId)?.focus();
-                  }}
+                  onClick={resetToDefault}
                   className="text-xs text-slate-500 underline underline-offset-2 hover:text-slate-950"
                 >
                   Reset to default
@@ -335,6 +378,8 @@ interface HeadingFieldsProps {
   defaultLabel: string;
   /** Headings offered as one-tap chips; empty when the invoice isn't in English. */
   suggestions: string[];
+  /** In the phone's dialog: the body scrolls under a pinned footer of full-size buttons. */
+  isDialog: boolean;
   /** Closes the menu, from the Done button or Enter in the field. */
   onDone: () => void;
 }
