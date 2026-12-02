@@ -73,15 +73,6 @@ const config: Config = {
           },
           to: { opacity: "1", transform: "none", filter: "none" },
         },
-        // a pencil scribbling a stroke: a small down-left, up-right wiggle with a slight
-        // rock, back to rest. Each track's stops are spread evenly, as motion does
-        "pencil-scribble": {
-          "0%": { transform: "translate(0, 0) rotate(-0.5deg)" },
-          "33%": { transform: "translate(-1px, 1.5px) rotate(0.17deg)" },
-          "50%": { transform: "translate(0.25px, 0.25px) rotate(0.5deg)" },
-          "67%": { transform: "translate(1.5px, -1px) rotate(0.17deg)" },
-          "100%": { transform: "translate(0, 0) rotate(-0.5deg)" },
-        },
         // a text caret: on for half the beat, off for the other half, no fade
         "caret-blink": {
           "0%, 49%": { opacity: "1" },
@@ -165,7 +156,6 @@ const config: Config = {
         },
       },
       animation: {
-        "pencil-scribble": "pencil-scribble 0.8s ease-in-out",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         heartbeat: "heartbeat 3s ease-in-out infinite 5s", // 3s = duration of animation, infinite = repeat forever, 5s = delay before starting animation,

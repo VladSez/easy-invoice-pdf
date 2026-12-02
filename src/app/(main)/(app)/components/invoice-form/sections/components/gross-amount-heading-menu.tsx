@@ -65,18 +65,14 @@ export function GrossAmountHeadingMenu({
     // matches the transition list: colors wait, the press scale doesn't
     <button
       type="button"
-      className="group -mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 [transition:background-color_150ms_ease-out,color_150ms_ease-out,transform_150ms_ease-out] hover:bg-slate-200 hover:text-slate-950 hover:[transition-delay:60ms,60ms,0ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950"
+      className="-mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 [transition:background-color_150ms_ease-out,color_150ms_ease-out,transform_150ms_ease-out] hover:bg-slate-200 hover:text-slate-950 hover:[transition-delay:60ms,60ms,0ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950"
       aria-label={`Rename the '${shownLabel}' column in the PDF`}
       data-testid="grossAmountHeadingButton"
     >
       {/* a tight line box keeps the hover fill clear of the amount below it;
           wraps rather than truncates, as the form column can be narrow */}
       <span className="min-w-0 [overflow-wrap:anywhere]">{shownLabel}</span>
-      {/* the pencil scribbles a stroke once on hover */}
-      <PencilIcon
-        aria-hidden="true"
-        className="size-3.5 shrink-0 motion-safe:group-hover:animate-pencil-scribble"
-      />
+      <PencilIcon aria-hidden="true" className="size-3.5 shrink-0" />
     </button>
   );
 
