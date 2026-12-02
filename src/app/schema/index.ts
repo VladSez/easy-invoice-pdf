@@ -1545,6 +1545,30 @@ export const invoiceObjectSchema = z.object({
     ),
 
   /**
+   * The heading of the net amount column (each item's `netAmount`), printed in the items
+   * table and the VAT summary of the default template. Empty prints the PDF language's own
+   * heading ("Net Amount", "Kwota netto", ...), so it stays translated.
+   */
+  netAmountColumnLabel: z
+    .string()
+    .max(40, "Column heading must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the tax amount column (each item's `vatAmount`), printed in the items
+   * table and the VAT summary of the default template. Empty prints the PDF language's own
+   * heading, built from `taxLabelText` ("VAT Amount", "GST Amount", ...).
+   */
+  vatAmountColumnLabel: z
+    .string()
+    .max(40, "Column heading must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
    * The heading of the gross amount column (each item's `preTaxAmount`, net + tax), printed
    * in the items table and the VAT summary of the default template. Empty prints the PDF
    * language's own heading ("Gross amount", "Kwota brutto", ...), so it stays translated.

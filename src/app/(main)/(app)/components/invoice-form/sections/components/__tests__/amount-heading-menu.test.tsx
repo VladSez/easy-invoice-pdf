@@ -5,11 +5,15 @@ import userEvent from "@testing-library/user-event";
 import { type Control, useForm, useWatch } from "react-hook-form";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+  AMOUNT_COLUMN_LABEL_FIELDS,
+  type AmountColumn,
+} from "@/app/(main)/(app)/utils/amount-column-labels";
 import { getInitialInvoiceData } from "@/app/constants";
 import type { InvoiceData, SupportedLanguages } from "@/app/schema";
 import "@testing-library/jest-dom/vitest";
 
-import { GrossAmountHeadingMenu } from "../gross-amount-heading-menu";
+import { AmountHeadingMenu } from "../amount-heading-menu";
 
 const viewport = vi.hoisted(() => {
   return { isPhone: false };
@@ -23,7 +27,7 @@ vi.mock("@/hooks/use-media-query", () => {
   };
 });
 
-describe("GrossAmountHeadingMenu", () => {
+describe("AmountHeadingMenu", () => {
   afterEach(() => {
     cleanup();
   });
@@ -123,7 +127,70 @@ describe("GrossAmountHeadingMenu", () => {
   });
 });
 
-describe("GrossAmountHeadingMenu on a phone", () => {
+describe("AmountHeadingMenu for the net and tax amounts", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renames the net amount column, with suggestions of its own", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "net" });
+
+    await user.click(getPencilButton("Net amount"));
+
+    expect(screen.getByLabelText("Heading in the PDF")).toHaveAttribute(
+      "placeholder",
+      "Net Amount",
+    );
+
+    const suggestions = within(
+      screen.getByRole("group", { name: "Suggested headings" }),
+    ).getAllByRole("button");
+    expect(
+      suggestions.map((button) => {
+        return button.textContent;
+      }),
+    ).toEqual(["Net Amount", "Amount excl. VAT", "Subtotal", "Net"]);
+
+    await user.click(screen.getByRole("button", { name: "Subtotal" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(screen.getByTestId("stored-label")).toHaveTextContent("Subtotal");
+    expect(getPencilButton("Subtotal")).toHaveFocus();
+  });
+
+  it("names the tax amount by the invoice's tax label", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "vat", taxLabelText: "GST" });
+
+    await user.click(getPencilButton("GST amount"));
+
+    expect(screen.getByLabelText("Heading in the PDF")).toHaveAttribute(
+      "placeholder",
+      "GST Amount",
+    );
+
+    const suggestions = within(
+      screen.getByRole("group", { name: "Suggested headings" }),
+    ).getAllByRole("button");
+    expect(
+      suggestions.map((button) => {
+        return button.textContent;
+      }),
+    ).toEqual(["GST Amount", "GST", "Tax amount", "Tax"]);
+  });
+
+  it("offers a tax label of 'Tax' once", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "vat", taxLabelText: "Tax" });
+
+    await user.click(getPencilButton("Tax amount"));
+
+    expect(screen.getAllByRole("button", { name: "Tax" })).toHaveLength(1);
+  });
+});
+
+describe("AmountHeadingMenu on a phone", () => {
   afterEach(() => {
     cleanup();
     viewport.isPhone = false;
@@ -160,6 +227,18 @@ describe("GrossAmountHeadingMenu on a phone", () => {
     expect(getPencilButton("Total")).toHaveFocus();
   });
 
+  it("titles the sheet after the column, keeping a tax label's case", async () => {
+    viewport.isPhone = true;
+    const user = userEvent.setup();
+    renderMenu({ column: "vat" });
+
+    await user.click(getPencilButton("VAT amount"));
+
+    expect(
+      screen.getByRole("dialog", { name: "Rename the VAT amount column" }),
+    ).toBeVisible();
+  });
+
   it("sits right above the on-screen keyboard", async () => {
     viewport.isPhone = true;
     // a 300px keyboard over an 800px-tall layout viewport
@@ -190,6 +269,7 @@ function getPencilButton(label: string) {
 }
 
 function MenuHarness({
+  column = "gross",
   language = "en",
   taxLabelText = "VAT",
   grossAmountColumnLabel = "",
@@ -205,23 +285,32 @@ function MenuHarness({
 
   return (
     <>
-      <GrossAmountHeadingMenu
+      <AmountHeadingMenu
         control={control as Control<InvoiceData>}
+        column={column}
         taxLabelText={taxLabelText}
       />
-      <StoredLabel control={control} />
+      <StoredLabel control={control} column={column} />
     </>
   );
 }
 
-/** The form's stored heading, so tests read what the PDF would get. */
-function StoredLabel({ control }: { control: Control<InvoiceData> }) {
-  const value = useWatch({ control, name: "grossAmountColumnLabel" });
+/** The form's stored heading for the column, so tests read what the PDF would get. */
+function StoredLabel({ control, column }: StoredLabelProps) {
+  const value = useWatch({ control, name: AMOUNT_COLUMN_LABEL_FIELDS[column] });
 
   return <output data-testid="stored-label">{value}</output>;
 }
 
+interface StoredLabelProps {
+  control: Control<InvoiceData>;
+  /** Which amount's stored heading to show. */
+  column: AmountColumn;
+}
+
 interface MenuHarnessProps {
+  /** Which amount the menu renames, `gross` unless a test picks another one. */
+  column?: AmountColumn;
   /** The invoice's language, `en` unless a test picks another one. */
   language?: SupportedLanguages;
   /** The invoice's tax label, `VAT` unless a test picks another one. */

@@ -1,10 +1,11 @@
 import { type Control, useWatch } from "react-hook-form";
 
 import {
-  GROSS_AMOUNT_UI_LABEL,
-  GrossAmountHeadingMenu,
-} from "@/app/(main)/(app)/components/invoice-form/sections/components/gross-amount-heading-menu";
+  AmountHeadingMenu,
+  getAmountUiLabel,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/amount-heading-menu";
 import { PdfColumnSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
+import type { AmountColumn } from "@/app/(main)/(app)/utils/amount-column-labels";
 import { formatAmount } from "@/app/(main)/(app)/utils/format-amount";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import { getItemAmountBeforeDiscount } from "@/app/(main)/(app)/utils/item-discount";
@@ -53,16 +54,23 @@ export function ItemAmountsCard({
     ],
   });
 
-  const grossAmountColumnLabel = useWatch({
+  const typedLabels = useWatch({
     control,
-    name: "grossAmountColumnLabel",
+    name: [
+      "netAmountColumnLabel",
+      "vatAmountColumnLabel",
+      "grossAmountColumnLabel",
+    ],
   });
 
-  // the heading only prints in the default template, so the card names it only there
-  const preTaxLabel =
-    template === "default" && grossAmountColumnLabel?.trim()
-      ? grossAmountColumnLabel.trim()
-      : GROSS_AMOUNT_UI_LABEL;
+  // a typed heading only prints in the default template, so the card names it only there
+  const getLabel = ({ column, typedLabel }: GetLabelArgs) => {
+    const trimmed = typedLabel?.trim() ?? "";
+
+    return template === "default" && trimmed
+      ? trimmed
+      : getAmountUiLabel({ column, taxLabelText });
+  };
 
   const formatMoney = (value: number) => {
     return formatMoneyForTemplate({
@@ -95,7 +103,7 @@ export function ItemAmountsCard({
   const columns = [
     {
       key: "net",
-      label: "Net amount",
+      label: getLabel({ column: "net", typedLabel: typedLabels[0] }),
       value: netAmount,
       testId: `itemNetAmount${index}`,
       column: "netAmountFieldIsVisible",
@@ -105,7 +113,7 @@ export function ItemAmountsCard({
     },
     {
       key: "vat",
-      label: `${taxLabelText} amount`,
+      label: getLabel({ column: "vat", typedLabel: typedLabels[1] }),
       value: vatAmount,
       testId: `itemVatAmount${index}`,
       column: "vatAmountFieldIsVisible",
@@ -114,8 +122,8 @@ export function ItemAmountsCard({
       tooltip: `Show the "${taxLabelText} Amount" Column in the PDF`,
     },
     {
-      key: "preTax",
-      label: preTaxLabel,
+      key: "gross",
+      label: getLabel({ column: "gross", typedLabel: typedLabels[2] }),
       value: preTaxAmount,
       testId: `itemPreTaxAmount${index}`,
       column: "preTaxAmountFieldIsVisible",
@@ -124,7 +132,7 @@ export function ItemAmountsCard({
       tooltip: 'Show the "Gross Amount" Column in the PDF',
     },
   ] as const satisfies ReadonlyArray<{
-    key: string;
+    key: AmountColumn;
     label: string;
     value: number;
     testId: string;
@@ -169,10 +177,11 @@ export function ItemAmountsCard({
               )}
             >
               <dt className="min-w-0 pb-1 text-[13px] text-slate-500">
-                {/* the heading is renamed where the switches are: item 1, default template */}
-                {column.key === "preTax" && showColumnSwitches ? (
-                  <GrossAmountHeadingMenu
+                {/* headings are renamed where the switches are: item 1, default template */}
+                {showColumnSwitches ? (
+                  <AmountHeadingMenu
                     control={control}
+                    column={column.key}
                     taxLabelText={taxLabelText}
                   />
                 ) : (
@@ -182,7 +191,7 @@ export function ItemAmountsCard({
               <dd
                 className={cn(
                   "col-start-1 break-words text-[15px] transition-colors",
-                  column.key === "preTax" && "font-semibold",
+                  column.key === "gross" && "font-semibold",
                   column.isHidden ? "text-slate-500" : "text-slate-950",
                 )}
                 data-testid={column.testId}
@@ -213,6 +222,13 @@ export function ItemAmountsCard({
       ) : null}
     </div>
   );
+}
+
+interface GetLabelArgs {
+  /** Which amount to name. */
+  column: AmountColumn;
+  /** The heading the user typed for it, if any. */
+  typedLabel: string | undefined;
 }
 
 interface ItemAmountsCardProps {

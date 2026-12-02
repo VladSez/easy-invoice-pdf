@@ -116,6 +116,8 @@ export const SAMPLE_INVOICE_DATA = {
 
   template: "default",
   taxLabelText: "VAT",
+  netAmountColumnLabel: "",
+  vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],

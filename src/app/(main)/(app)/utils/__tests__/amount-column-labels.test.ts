@@ -1,0 +1,148 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  getAmountColumnLabels,
+  getDefaultAmountColumnLabel,
+} from "../amount-column-labels";
+
+const NO_TYPED_HEADINGS = {
+  netAmountColumnLabel: "",
+  vatAmountColumnLabel: "",
+  grossAmountColumnLabel: "",
+};
+
+describe("getAmountColumnLabels", () => {
+  it("prints the language's own headings when none was typed", () => {
+    const invoiceData = {
+      ...NO_TYPED_HEADINGS,
+      language: "en",
+      taxLabelText: "VAT",
+    } as const;
+
+    expect(getAmountColumnLabels({ invoiceData, column: "net" })).toEqual({
+      itemsTable: "Net\n Amount",
+      vatSummary: "Net",
+    });
+    expect(getAmountColumnLabels({ invoiceData, column: "vat" })).toEqual({
+      itemsTable: "VAT Amount",
+      vatSummary: "VAT",
+    });
+    expect(getAmountColumnLabels({ invoiceData, column: "gross" })).toEqual({
+      itemsTable: "Gross amount",
+      vatSummary: "Gross",
+    });
+  });
+
+  it("keeps the translation for another language", () => {
+    const labels = getAmountColumnLabels({
+      invoiceData: { ...NO_TYPED_HEADINGS, language: "fr", taxLabelText: "TVA" },
+      column: "gross",
+    });
+
+    expect(labels).toEqual({ itemsTable: "Total TTC", vatSummary: "TTC" });
+  });
+
+  it("passes the custom tax label to the languages that name it", () => {
+    const labels = getAmountColumnLabels({
+      invoiceData: {
+        ...NO_TYPED_HEADINGS,
+        language: "uk",
+        taxLabelText: "ПДФО",
+      },
+      column: "gross",
+    });
+
+    expect(labels).toEqual({ itemsTable: "Сума з ПДФО", vatSummary: "З ПДФО" });
+  });
+
+  it("names the tax column by the tax label", () => {
+    expect(
+      getAmountColumnLabels({
+        invoiceData: {
+          ...NO_TYPED_HEADINGS,
+          language: "en",
+          taxLabelText: "GST",
+        },
+        column: "vat",
+      }),
+    ).toEqual({ itemsTable: "GST Amount", vatSummary: "GST" });
+  });
+
+  it("uses each column's typed heading for both tables, trimmed", () => {
+    const invoiceData = {
+      language: "pl",
+      taxLabelText: "VAT",
+      netAmountColumnLabel: " Subtotal ",
+      vatAmountColumnLabel: "Tax",
+      grossAmountColumnLabel: "  Amount incl. VAT ",
+    } as const;
+
+    expect(getAmountColumnLabels({ invoiceData, column: "net" })).toEqual({
+      itemsTable: "Subtotal",
+      vatSummary: "Subtotal",
+    });
+    expect(getAmountColumnLabels({ invoiceData, column: "vat" })).toEqual({
+      itemsTable: "Tax",
+      vatSummary: "Tax",
+    });
+    expect(getAmountColumnLabels({ invoiceData, column: "gross" })).toEqual({
+      itemsTable: "Amount incl. VAT",
+      vatSummary: "Amount incl. VAT",
+    });
+  });
+
+  it("leaves the other columns alone when one is renamed", () => {
+    const invoiceData = {
+      ...NO_TYPED_HEADINGS,
+      language: "en",
+      taxLabelText: "VAT",
+      netAmountColumnLabel: "Subtotal",
+    } as const;
+
+    expect(
+      getAmountColumnLabels({ invoiceData, column: "gross" }).itemsTable,
+    ).toBe("Gross amount");
+  });
+
+  it("treats a heading of only spaces as none", () => {
+    expect(
+      getAmountColumnLabels({
+        invoiceData: {
+          ...NO_TYPED_HEADINGS,
+          language: "en",
+          taxLabelText: "VAT",
+          grossAmountColumnLabel: "   ",
+        },
+        column: "gross",
+      }).itemsTable,
+    ).toBe("Gross amount");
+  });
+});
+
+describe("getDefaultAmountColumnLabel", () => {
+  it("drops the PDF's break marks and line breaks", () => {
+    // the Polish headings are `Kwo|ta\n net|to` and `Kwo|ta\n brut|to` in the catalog
+    const invoiceData = { language: "pl", taxLabelText: "VAT" } as const;
+
+    expect(getDefaultAmountColumnLabel({ invoiceData, column: "net" })).toBe(
+      "Kwota netto",
+    );
+    expect(getDefaultAmountColumnLabel({ invoiceData, column: "gross" })).toBe(
+      "Kwota brutto",
+    );
+  });
+
+  it("matches the English headings", () => {
+    const invoiceData = { language: "en", taxLabelText: "VAT" } as const;
+
+    expect(getDefaultAmountColumnLabel({ invoiceData, column: "net" })).toBe(
+      "Net Amount",
+    );
+    expect(getDefaultAmountColumnLabel({ invoiceData, column: "vat" })).toBe(
+      "VAT Amount",
+    );
+    expect(getDefaultAmountColumnLabel({ invoiceData, column: "gross" })).toBe(
+      "Gross amount",
+    );
+  });
+});

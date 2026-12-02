@@ -3,7 +3,11 @@ import { PencilIcon } from "lucide-react";
 import { useId, useState, useSyncExternalStore } from "react";
 import { type Control, Controller, useWatch } from "react-hook-form";
 
-import { getDefaultGrossAmountColumnLabel } from "@/app/(main)/(app)/utils/gross-amount-column-label";
+import {
+  AMOUNT_COLUMN_LABEL_FIELDS,
+  type AmountColumn,
+  getDefaultAmountColumnLabel,
+} from "@/app/(main)/(app)/utils/amount-column-labels";
 import type { InvoiceData } from "@/app/schema";
 import {
   Dialog,
@@ -24,8 +28,8 @@ import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 /**
- * The gross amount label in the item's amounts card, with an always-visible pencil that
- * opens a small menu for the column's heading in the PDF. The "In PDF" switch stays on the
+ * An amount's label in the item's amounts card (net, tax or gross), with an always-visible
+ * pencil that opens a small menu for that column's heading in the PDF. The "In PDF" switch stays on the
  * row beside it: hiding the column is the common action, renaming the rare one.
  *
  * On a phone the menu is a bottom sheet rather than a popover: the field takes focus as it
@@ -34,30 +38,35 @@ import { cn } from "@/lib/utils";
  * An empty heading prints the invoice language's own, so the menu shows that default as
  * the placeholder and in the help line.
  */
-export function GrossAmountHeadingMenu({
+export function AmountHeadingMenu({
   control,
+  column,
   taxLabelText,
-}: GrossAmountHeadingMenuProps) {
+}: AmountHeadingMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const isPhone = useIsPhoneWidth() ?? false;
 
   const [language, customLabel] = useWatch({
     control,
-    name: ["language", "grossAmountColumnLabel"],
+    name: ["language", AMOUNT_COLUMN_LABEL_FIELDS[column]],
   });
 
-  const defaultLabel = getDefaultGrossAmountColumnLabel({
-    language,
-    taxLabelText,
+  const defaultLabel = getDefaultAmountColumnLabel({
+    invoiceData: { language, taxLabelText },
+    column,
   });
+
+  const uiLabel = getAmountUiLabel({ column, taxLabelText });
 
   const trimmedLabel = customLabel?.trim() ?? "";
-  const shownLabel = trimmedLabel === "" ? GROSS_AMOUNT_UI_LABEL : trimmedLabel;
+  const shownLabel = trimmedLabel === "" ? uiLabel : trimmedLabel;
 
   // suggestions are English words, so only an English invoice gets them
   const suggestions =
-    language === "en" ? getEnglishSuggestions({ taxLabelText }) : [];
+    language === "en"
+      ? getEnglishSuggestions({ column, defaultLabel, taxLabelText })
+      : [];
 
   const triggerButton = (
     // the fill waits a beat before fading in, so sweeping the pointer across the label
@@ -67,7 +76,7 @@ export function GrossAmountHeadingMenu({
       type="button"
       className="-mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 [transition:background-color_150ms_ease-out,color_150ms_ease-out,transform_150ms_ease-out] hover:bg-slate-200 hover:text-slate-950 hover:[transition-delay:60ms,60ms,0ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950"
       aria-label={`Rename the '${shownLabel}' column in the PDF`}
-      data-testid="grossAmountHeadingButton"
+      data-testid={`${column}AmountHeadingButton`}
     >
       {/* a tight line box keeps the hover fill clear of the amount below it;
           wraps rather than truncates, as the form column can be narrow */}
@@ -79,6 +88,7 @@ export function GrossAmountHeadingMenu({
   const fields = (
     <HeadingFields
       control={control}
+      column={column}
       defaultLabel={defaultLabel}
       suggestions={suggestions}
       isSheet={isPhone}
@@ -94,7 +104,9 @@ export function GrossAmountHeadingMenu({
         <DialogTrigger asChild>{triggerButton}</DialogTrigger>
         <DialogPortal>
           <DialogOverlay className="bg-black/40" />
-          <HeadingSheet>{fields}</HeadingSheet>
+          <HeadingSheet column={column} uiLabel={uiLabel}>
+            {fields}
+          </HeadingSheet>
         </DialogPortal>
       </Dialog>
     );
@@ -107,7 +119,7 @@ export function GrossAmountHeadingMenu({
       <PopoverContent
         align="start"
         className="flex w-72 flex-col gap-3 p-3"
-        data-testid="grossAmountHeadingMenu"
+        data-testid={`${column}AmountHeadingMenu`}
       >
         {fields}
       </PopoverContent>
@@ -119,7 +131,7 @@ export function GrossAmountHeadingMenu({
  * The phone's sheet: full width, docked to the bottom of what is visible, so it sits
  * right above the keyboard once the field takes focus.
  */
-function HeadingSheet({ children }: { children: React.ReactNode }) {
+function HeadingSheet({ column, uiLabel, children }: HeadingSheetProps) {
   const keyboardInset = useKeyboardInset();
 
   return (
@@ -127,7 +139,7 @@ function HeadingSheet({ children }: { children: React.ReactNode }) {
       // `bottom` follows the keyboard; the sheet itself never scrolls the page
       style={{ bottom: keyboardInset }}
       className="fixed inset-x-0 z-[101] flex max-h-[85svh] flex-col gap-4 overflow-y-auto rounded-t-2xl bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_30px_rgba(15,23,42,0.18)] duration-200 focus:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom"
-      data-testid="grossAmountHeadingMenu"
+      data-testid={`${column}AmountHeadingMenu`}
     >
       <div
         aria-hidden="true"
@@ -135,7 +147,7 @@ function HeadingSheet({ children }: { children: React.ReactNode }) {
       />
       <div className="flex flex-col gap-0.5">
         <DialogTitle className="text-[17px] font-semibold leading-snug">
-          Rename the gross amount column
+          Rename the {lowerFirstWord(uiLabel)} column
         </DialogTitle>
         <DialogDescription className="text-[13px]">
           Its heading in the PDF&apos;s items table and VAT summary.
@@ -149,6 +161,7 @@ function HeadingSheet({ children }: { children: React.ReactNode }) {
 /** The heading field, the suggestions and the menu's footer, shared by popover and sheet. */
 function HeadingFields({
   control,
+  column,
   defaultLabel,
   suggestions,
   isSheet,
@@ -159,7 +172,7 @@ function HeadingFields({
 
   return (
     <Controller
-      name="grossAmountColumnLabel"
+      name={AMOUNT_COLUMN_LABEL_FIELDS[column]}
       control={control}
       render={({ field }) => {
         const value = field.value ?? "";
@@ -175,7 +188,7 @@ function HeadingFields({
                 value={value}
                 id={inputId}
                 placeholder={defaultLabel}
-                maxLength={GROSS_AMOUNT_LABEL_MAX_LENGTH}
+                maxLength={AMOUNT_LABEL_MAX_LENGTH}
                 aria-describedby={helpId}
                 className={cn(
                   "max-md:text-base",
@@ -324,29 +337,92 @@ function getNoKeyboardInset() {
   return 0;
 }
 
-function getEnglishSuggestions({ taxLabelText }: { taxLabelText: string }) {
-  return [
-    GROSS_AMOUNT_UI_LABEL,
-    `Amount incl. ${taxLabelText || "VAT"}`,
-    "Total",
-    "Line total",
-  ];
+/**
+ * One-tap headings for an English invoice. The first is the column's default, which the
+ * field stores as empty so it stays translated if the language changes.
+ */
+function getEnglishSuggestions({
+  column,
+  defaultLabel,
+  taxLabelText,
+}: GetEnglishSuggestionsArgs) {
+  const taxLabel = taxLabelText || "VAT";
+
+  const others = {
+    net: [`Amount excl. ${taxLabel}`, "Subtotal", "Net"],
+    vat: [taxLabel, "Tax amount", "Tax"],
+    gross: [`Amount incl. ${taxLabel}`, "Total", "Line total"],
+  } satisfies Record<AmountColumn, string[]>;
+
+  // a tax label of "Tax" would otherwise offer "Tax" twice
+  return [...new Set([defaultLabel, ...others[column]])];
 }
 
-/** The card's own name for the column, in the editor's language (English). */
-export const GROSS_AMOUNT_UI_LABEL = "Gross amount";
+/**
+ * The card's own name for an amount, in the editor's language (English), shown until the
+ * user types a heading.
+ */
+export function getAmountUiLabel({ column, taxLabelText }: GetAmountUiLabelArgs) {
+  switch (column) {
+    case "net": {
+      return "Net amount";
+    }
+    case "vat": {
+      return `${taxLabelText || "VAT"} amount`;
+    }
+    case "gross": {
+      return "Gross amount";
+    }
+  }
+}
 
-/** Matches the schema's limit on `grossAmountColumnLabel`. */
-const GROSS_AMOUNT_LABEL_MAX_LENGTH = 40;
+/** "Gross amount" reads "gross amount" mid-sentence; a tax label like "VAT" keeps its case. */
+function lowerFirstWord(label: string) {
+  const [first = "", ...rest] = label.split(" ");
+  const lowered = first === first.toUpperCase() ? first : first.toLowerCase();
 
-interface GrossAmountHeadingMenuProps {
+  return [lowered, ...rest].join(" ");
+}
+
+/** Matches the schema's limit on the `*AmountColumnLabel` fields. */
+const AMOUNT_LABEL_MAX_LENGTH = 40;
+
+interface AmountHeadingMenuProps {
   control: Control<InvoiceData>;
-  /** The invoice's tax label, for the default heading and the "Amount incl." suggestion. */
+  /** Which amount's heading the menu renames. */
+  column: AmountColumn;
+  /** The invoice's tax label, for the default heading and the suggestions that name it. */
+  taxLabelText: string;
+}
+
+interface HeadingSheetProps {
+  /** Which amount's heading the sheet renames, for its test id. */
+  column: AmountColumn;
+  /** The column's name in the editor, for the sheet's title. */
+  uiLabel: string;
+  children: React.ReactNode;
+}
+
+interface GetEnglishSuggestionsArgs {
+  /** Which amount the suggestions are for. */
+  column: AmountColumn;
+  /** The heading an empty field prints, offered first. */
+  defaultLabel: string;
+  /** The invoice's tax label, for the suggestions that name it. */
+  taxLabelText: string;
+}
+
+interface GetAmountUiLabelArgs {
+  /** Which amount to name. */
+  column: AmountColumn;
+  /** The invoice's tax label, which names the tax amount. */
   taxLabelText: string;
 }
 
 interface HeadingFieldsProps {
   control: Control<InvoiceData>;
+  /** Which amount's heading field to edit. */
+  column: AmountColumn;
   /** The heading an empty field prints, in the invoice's language. */
   defaultLabel: string;
   /** Headings offered as one-tap chips; empty when the invoice isn't in English. */

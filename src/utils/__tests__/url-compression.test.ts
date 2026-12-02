@@ -729,6 +729,20 @@ describe("URL Compression Utilities", () => {
       expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
     });
 
+    it("round trips renamed net and tax amount columns", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        netAmountColumnLabel: "Subtotal",
+        vatAmountColumnLabel: "Tax",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      expect(compressed).toHaveProperty(">", "Subtotal");
+      expect(compressed).toHaveProperty("?", "Tax");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
     it("gives links made before there could be several custom columns just the first", () => {
       // An invoice without further columns leaves them out of its link, so its link is
       // what links from before there could be several columns hold

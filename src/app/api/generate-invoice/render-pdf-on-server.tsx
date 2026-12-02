@@ -225,6 +225,8 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
 
   template: "default",
   taxLabelText: "VAT",
+  netAmountColumnLabel: "",
+  vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],

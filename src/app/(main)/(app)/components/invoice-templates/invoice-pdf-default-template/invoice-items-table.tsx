@@ -6,7 +6,7 @@ import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
 import { getCustomColumnsInPdf } from "../../../utils/custom-column";
 import { formatAmountChunks } from "../../../utils/format-amount";
-import { getGrossAmountColumnLabels } from "../../../utils/gross-amount-column-label";
+import { getAmountColumnLabels } from "../../../utils/amount-column-labels";
 import {
   formatDiscountPercent,
   hasAnyItemDiscount,
@@ -85,18 +85,23 @@ export function InvoiceItemsTable({
   /**
    * Column labels
    */
-  const vatAmountColumnLabel = t.invoiceItemsTable.vatAmount({
-    customTaxLabel: taxLabelText,
-  });
+  // each amount's heading is the user's own, or the language's
+  const vatAmountColumnLabel = getAmountColumnLabels({
+    invoiceData,
+    column: "vat",
+  }).itemsTable;
   const netPriceColumnLabel = t.invoiceItemsTable.netPrice({
     customTaxLabel: taxLabelText,
   });
-  const netAmountColumnLabel = t.invoiceItemsTable.netAmount({
-    customTaxLabel: taxLabelText,
-  });
-  // the user's own heading, or the language's "Gross amount"
-  const preTaxAmountColumnLabel =
-    getGrossAmountColumnLabels(invoiceData).itemsTable;
+  const netAmountColumnLabel = getAmountColumnLabels({
+    invoiceData,
+    column: "net",
+  }).itemsTable;
+
+  const preTaxAmountColumnLabel = getAmountColumnLabels({
+    invoiceData,
+    column: "gross",
+  }).itemsTable;
 
   return (
     <View style={{ marginTop: 14 }}>
