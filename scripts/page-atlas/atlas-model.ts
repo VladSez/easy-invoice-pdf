@@ -130,6 +130,12 @@ const APP_STATES = {
   "editor/gross-heading-renamed": {
     title: "Gross amount column renamed in the PDF",
   },
+  "editor/net-heading-menu": {
+    title: "Rename the net amount column",
+  },
+  "editor/vat-heading-menu": {
+    title: "Rename the VAT amount column",
+  },
   "editor/custom-column": { title: "Custom column named on item 1" },
   "editor/custom-column-second": {
     title: "Custom column value on item 2",
@@ -435,6 +441,14 @@ export const FLOWS = [
                 via: "Discount value 150",
               },
             ],
+          },
+          {
+            state: "editor/net-heading-menu",
+            via: "Pencil on Net amount",
+          },
+          {
+            state: "editor/vat-heading-menu",
+            via: "Pencil on VAT amount",
           },
           {
             state: "editor/gross-heading-menu",

@@ -83,6 +83,27 @@ test("rename the gross amount column", async ({ page, atlas }) => {
   await atlas.snap("editor/gross-heading-renamed", { scrollTo: pencil });
 });
 
+test("rename the net and tax amount columns", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  const section = page.getByTestId("invoice-items-section");
+
+  for (const column of ["net", "vat"] as const) {
+    const pencil = section.getByTestId(`${column}AmountHeadingButton`);
+
+    await pencil.scrollIntoViewIfNeeded();
+    await pencil.click();
+
+    const menu = page.getByTestId(`${column}AmountHeadingMenu`);
+
+    await expect(menu).toBeVisible();
+    await atlas.snap(`editor/${column}-heading-menu`);
+
+    await menu.getByRole("button", { name: "Done" }).click();
+    await expect(menu).toBeHidden();
+  }
+});
+
 test("custom column", async ({ page, atlas }) => {
   await atlas.openEditor();
 
