@@ -75,6 +75,11 @@ export const useIsDesktop = () => {
   return useMediaQuery("(min-width: 1024px)");
 };
 
+/** Below Tailwind's `md` breakpoint: phone width, where small menus become bottom sheets. */
+export const useIsPhoneWidth = () => {
+  return useMediaQuery("(max-width: 767px)");
+};
+
 /** Tailwind's `xl` breakpoint, where the marketing demos switch from YouTube to MP4. */
 export const useIsXlUp = () => {
   return useMediaQuery("(min-width: 1280px)");

@@ -3,13 +3,25 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Control, useForm, useWatch } from "react-hook-form";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getInitialInvoiceData } from "@/app/constants";
 import type { InvoiceData, SupportedLanguages } from "@/app/schema";
 import "@testing-library/jest-dom/vitest";
 
 import { GrossAmountHeadingMenu } from "../gross-amount-heading-menu";
+
+const viewport = vi.hoisted(() => {
+  return { isPhone: false };
+});
+
+vi.mock("@/hooks/use-media-query", () => {
+  return {
+    useIsPhoneWidth: () => {
+      return viewport.isPhone;
+    },
+  };
+});
 
 describe("GrossAmountHeadingMenu", () => {
   afterEach(() => {
@@ -108,6 +120,62 @@ describe("GrossAmountHeadingMenu", () => {
     expect(
       screen.queryByRole("group", { name: "Suggested headings" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("GrossAmountHeadingMenu on a phone", () => {
+  afterEach(() => {
+    cleanup();
+    viewport.isPhone = false;
+    vi.unstubAllGlobals();
+  });
+
+  it("opens a bottom sheet named after the column, with the field focused", async () => {
+    viewport.isPhone = true;
+    const user = userEvent.setup();
+    renderMenu({});
+
+    await user.click(getPencilButton("Gross amount"));
+
+    const sheet = screen.getByRole("dialog", {
+      name: "Rename the gross amount column",
+    });
+    expect(sheet).toHaveAccessibleDescription(
+      "Its heading in the PDF's items table and VAT summary.",
+    );
+    expect(within(sheet).getByLabelText("Heading in the PDF")).toHaveFocus();
+  });
+
+  it("stores the picked suggestion and closes on Done, focus back on the label", async () => {
+    viewport.isPhone = true;
+    const user = userEvent.setup();
+    renderMenu({});
+
+    await user.click(getPencilButton("Gross amount"));
+    await user.click(screen.getByRole("button", { name: "Total" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(screen.getByTestId("stored-label")).toHaveTextContent("Total");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(getPencilButton("Total")).toHaveFocus();
+  });
+
+  it("sits right above the on-screen keyboard", async () => {
+    viewport.isPhone = true;
+    // a 300px keyboard over an 800px-tall layout viewport
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal(
+      "visualViewport",
+      Object.assign(new EventTarget(), { height: 500, offsetTop: 0 }),
+    );
+    const user = userEvent.setup();
+    renderMenu({});
+
+    await user.click(getPencilButton("Gross amount"));
+
+    expect(screen.getByTestId("grossAmountHeadingMenu")).toHaveStyle({
+      bottom: "300px",
+    });
   });
 });
 
