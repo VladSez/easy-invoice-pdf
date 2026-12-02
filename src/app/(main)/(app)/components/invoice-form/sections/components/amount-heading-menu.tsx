@@ -8,6 +8,14 @@ import {
   getDefaultAmountColumnLabel,
 } from "@/app/(main)/(app)/utils/amount-column-labels";
 import type { InvoiceData } from "@/app/schema";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,12 +23,17 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 /**
  * An amount's label in the item's amounts card (net, tax or gross), with an always-visible
  * pencil that opens a small menu for that column's heading in the PDF. The "In PDF" switch stays on the
  * row beside it: hiding the column is the common action, renaming the rare one.
+ *
+ * On a phone the menu is a centered dialog, like the seller and buyer ones, rather than a
+ * popover: the field takes focus as it opens, and a popover pinned under the label sits
+ * on the sticky bottom bar and ends up behind the keyboard.
  *
  * An empty heading prints the invoice language's own, so the menu shows that default as
  * the placeholder and in the help line.
@@ -31,6 +44,8 @@ export function AmountHeadingMenu({
   taxLabelText,
 }: AmountHeadingMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+
+  const isPhone = useIsPhoneWidth() ?? false;
 
   const [language, customLabel] = useWatch({
     control,
@@ -81,6 +96,30 @@ export function AmountHeadingMenu({
       }}
     />
   );
+
+  if (isPhone) {
+    return (
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogTrigger asChild>{triggerButton}</DialogTrigger>
+
+        <DialogContent
+          className="flex flex-col gap-0 p-0 [&>button:last-child]:top-3.5"
+          data-testid={`${column}AmountHeadingMenu`}
+        >
+          <DialogHeader className="border-b border-slate-200 px-5 py-4 text-left">
+            <DialogTitle className="text-base">
+              Rename the {lowerFirstWord(uiLabel)} column
+            </DialogTitle>
+            <DialogDescription>
+              Its heading in the PDF&apos;s items table and VAT summary.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-3 px-5 py-4">{fields}</div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -251,6 +290,14 @@ export function getAmountUiLabel({
       return "Gross amount";
     }
   }
+}
+
+/** "Gross amount" reads "gross amount" mid-sentence; a tax label like "VAT" keeps its case. */
+function lowerFirstWord(label: string) {
+  const [first = "", ...rest] = label.split(" ");
+  const lowered = first === first.toUpperCase() ? first : first.toLowerCase();
+
+  return [lowered, ...rest].join(" ");
 }
 
 /** Matches the schema's limit on the `*AmountColumnLabel` fields. */
