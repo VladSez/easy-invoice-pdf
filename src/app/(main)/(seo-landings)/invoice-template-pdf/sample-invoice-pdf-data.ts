@@ -116,6 +116,10 @@ export const SAMPLE_INVOICE_PDF_DATA = {
 
   template: "default",
   taxLabelText: "Sales Tax",
+  nameColumnLabel: "",
+  quantityColumnLabel: "",
+  unitColumnLabel: "",
+  unitPriceColumnLabel: "",
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",

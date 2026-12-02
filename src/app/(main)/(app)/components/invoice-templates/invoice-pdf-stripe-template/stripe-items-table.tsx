@@ -16,6 +16,10 @@ import {
 } from "@/app/(main)/(app)/utils/format-currency";
 import { formatServicePeriodRange } from "@/app/(main)/(app)/utils/format-service-period";
 import {
+  type FieldColumn,
+  getFieldColumnLabel,
+} from "@/app/(main)/(app)/utils/item-column-labels";
+import {
   getItemAmountBeforeDiscount,
   hasAnyItemDiscount,
   formatDiscountPercent,
@@ -54,6 +58,14 @@ export function StripeItemsTable({
 
   const unitFieldIsVisible = invoiceData.items[0].unitFieldIsVisible;
 
+  // the user's own headings, or this template's in the PDF language
+  const getHeading = (column: FieldColumn) => {
+    return getFieldColumnLabel({
+      invoiceData: { ...invoiceData, template: "stripe" },
+      column,
+    });
+  };
+
   // The custom columns, once each has a name or a value. The first one's switch is on by
   // default, so without that check every existing Stripe invoice would gain an empty column.
   const customColumns = getCustomColumnsInPdf(invoiceData);
@@ -85,8 +97,16 @@ export function StripeItemsTable({
     <View style={[styles.table, styles.mt24]}>
       {/* Fixed Header — repeats on every page (for better layout on page breaks) */}
       <View style={styles.tableHeader} fixed>
+        {/* a typed heading can be long, so each one wraps inside its cell, see
+            `hyphenateCellWord` */}
         <View style={descriptionColumnStyle}>
-          <Text style={styles.fontSize8}>{t.stripe.description}</Text>
+          <Text
+            style={styles.fontSize8}
+            hyphenationCallback={hyphenateCellWord}
+            hyphenationPenalty={CELL_HYPHENATION_PENALTY}
+          >
+            {getHeading("name")}
+          </Text>
         </View>
 
         {/* named by the user; the first one, unnamed, prints "Type of GTU", which it was
@@ -108,17 +128,35 @@ export function StripeItemsTable({
         })}
 
         <View style={styles.colQty}>
-          <Text style={styles.fontSize8}>{t.stripe.qty}</Text>
+          <Text
+            style={styles.fontSize8}
+            hyphenationCallback={hyphenateCellWord}
+            hyphenationPenalty={CELL_HYPHENATION_PENALTY}
+          >
+            {getHeading("quantity")}
+          </Text>
         </View>
 
         {unitFieldIsVisible ? (
           <View style={styles.colUnit}>
-            <Text style={styles.fontSize8}>{t.stripe.unit}</Text>
+            <Text
+              style={styles.fontSize8}
+              hyphenationCallback={hyphenateCellWord}
+              hyphenationPenalty={CELL_HYPHENATION_PENALTY}
+            >
+              {getHeading("unit")}
+            </Text>
           </View>
         ) : null}
 
         <View style={styles.colUnitPrice}>
-          <Text style={styles.fontSize8}>{t.stripe.unitPrice}</Text>
+          <Text
+            style={styles.fontSize8}
+            hyphenationCallback={hyphenateCellWord}
+            hyphenationPenalty={CELL_HYPHENATION_PENALTY}
+          >
+            {getHeading("unitPrice")}
+          </Text>
         </View>
 
         {vatAmountFieldIsVisible ? (

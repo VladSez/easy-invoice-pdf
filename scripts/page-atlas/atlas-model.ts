@@ -130,6 +130,9 @@ const APP_STATES = {
   "editor/gross-heading-renamed": {
     title: "Gross amount column renamed in the PDF",
   },
+  "editor/name-heading-menu": {
+    title: "Rename the name column",
+  },
   "editor/net-heading-menu": {
     title: "Rename the net amount column",
   },
@@ -430,7 +433,7 @@ export const FLOWS = [
     title: "Items and discounts",
     area: "items",
     summary:
-      "Each item can carry a percentage or fixed discount, applied before tax. The amount columns can be renamed for the PDF, and an edited tax label resets to the invoice language's own. Deleting an item asks first.",
+      "Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, and an edited tax label resets to the invoice language's own. Deleting an item asks first.",
     roots: [
       {
         state: "editor/items",
@@ -448,6 +451,10 @@ export const FLOWS = [
           {
             state: "editor/tax-label-custom",
             via: "Tax label GST",
+          },
+          {
+            state: "editor/name-heading-menu",
+            via: "Pencil on Name",
           },
           {
             state: "editor/net-heading-menu",

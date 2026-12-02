@@ -50,12 +50,43 @@ describe("the amount column headings in the default template", () => {
   });
 });
 
-async function renderText(labels: AmountColumnLabels) {
+describe("the name, quantity, unit and unit price headings", () => {
+  it("prints typed headings in the default template", async () => {
+    const text = await renderText({
+      nameColumnLabel: "Service rendered",
+      quantityColumnLabel: "Hours",
+      unitPriceColumnLabel: "Hourly rate",
+    });
+
+    expect(text).toMatch(/Service\s+rendered/);
+    expect(text).toContain("Hours");
+    expect(text).toMatch(/Hourly\s+rate/);
+    expect(text).not.toMatch(/Name\s+of\s+goods/);
+  });
+
+  it("prints typed headings in the Stripe template", async () => {
+    const text = await renderText({
+      template: "stripe",
+      nameColumnLabel: "Service rendered",
+      quantityColumnLabel: "Hours",
+    });
+
+    expect(text).toMatch(/Service\s+rendered/);
+    expect(text).toContain("Hours");
+    expect(text).not.toContain("Description");
+  });
+});
+
+async function renderText({ template = "default", ...labels }: ColumnLabels) {
   return extractPdfText(
     await renderInvoicePdfBuffer({
       invoiceData: {
         ...SERVER_PDF_MOCK_INVOICE_DATA,
-        template: "default",
+        template,
+        nameColumnLabel: "",
+        quantityColumnLabel: "",
+        unitColumnLabel: "",
+        unitPriceColumnLabel: "",
         netAmountColumnLabel: "",
         vatAmountColumnLabel: "",
         grossAmountColumnLabel: "",
@@ -65,7 +96,17 @@ async function renderText(labels: AmountColumnLabels) {
   );
 }
 
-interface AmountColumnLabels {
+interface ColumnLabels {
+  /** The template to render, `default` unless a test picks another one. */
+  template?: "default" | "stripe";
+  /** A typed name heading. */
+  nameColumnLabel?: string;
+  /** A typed quantity heading. */
+  quantityColumnLabel?: string;
+  /** A typed unit heading. */
+  unitColumnLabel?: string;
+  /** A typed unit price heading. */
+  unitPriceColumnLabel?: string;
   /** A typed net amount heading. */
   netAmountColumnLabel?: string;
   /** A typed tax amount heading. */

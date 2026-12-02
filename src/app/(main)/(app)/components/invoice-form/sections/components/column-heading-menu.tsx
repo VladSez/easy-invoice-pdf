@@ -3,10 +3,11 @@ import { useId, useRef, useState } from "react";
 import { type Control, Controller, useWatch } from "react-hook-form";
 
 import {
-  AMOUNT_COLUMN_LABEL_FIELDS,
-  type AmountColumn,
-  getDefaultAmountColumnLabel,
-} from "@/app/(main)/(app)/utils/amount-column-labels";
+  ITEM_COLUMN_LABEL_FIELDS,
+  type ItemColumn,
+  getDefaultItemColumnLabel,
+  isAmountColumn,
+} from "@/app/(main)/(app)/utils/item-column-labels";
 import type { InvoiceData } from "@/app/schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,9 +36,10 @@ import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 /**
- * An amount's label in the item's amounts card (net, tax or gross), with an always-visible
- * pencil that opens a small menu for that column's heading in the PDF. The "In PDF" switch stays on the
- * row beside it: hiding the column is the common action, renaming the rare one.
+ * A column's label on item 1 (name, quantity, unit, unit price, or one of the amounts in
+ * the amounts card), with an always-visible pencil that opens a small menu for that
+ * column's heading in the PDF. The "In PDF" switch stays beside it: hiding the column is
+ * the common action, renaming the rare one.
  *
  * On a phone the menu is a centered dialog, like the seller and buyer ones, rather than a
  * popover: the field takes focus as it opens, and a popover pinned under the label sits
@@ -49,11 +51,12 @@ import { cn } from "@/lib/utils";
  * An empty heading prints the invoice language's own, so the menu shows that default as
  * the placeholder and in the help line.
  */
-export function AmountHeadingMenu({
+export function ColumnHeadingMenu({
   control,
   column,
   taxLabelText,
-}: AmountHeadingMenuProps) {
+  className,
+}: ColumnHeadingMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
@@ -64,17 +67,17 @@ export function AmountHeadingMenu({
 
   const isPhone = useIsPhoneWidth() ?? false;
 
-  const [language, customLabel] = useWatch({
+  const [language, template, customLabel] = useWatch({
     control,
-    name: ["language", AMOUNT_COLUMN_LABEL_FIELDS[column]],
+    name: ["language", "template", ITEM_COLUMN_LABEL_FIELDS[column]],
   });
 
-  const defaultLabel = getDefaultAmountColumnLabel({
-    invoiceData: { language, taxLabelText },
+  const defaultLabel = getDefaultItemColumnLabel({
+    invoiceData: { language, template, taxLabelText },
     column,
   });
 
-  const uiLabel = getAmountUiLabel({ column, taxLabelText });
+  const uiLabel = getColumnUiLabel({ column, taxLabelText });
 
   const trimmedLabel = customLabel?.trim() ?? "";
   const shownLabel = trimmedLabel === "" ? uiLabel : trimmedLabel;
@@ -91,9 +94,12 @@ export function AmountHeadingMenu({
     // matches the transition list: colors wait, the press scale doesn't
     <button
       type="button"
-      className="-mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 [transition:background-color_150ms_ease-out,color_150ms_ease-out,transform_150ms_ease-out] hover:bg-slate-200 hover:text-slate-950 hover:[transition-delay:60ms,60ms,0ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950"
+      className={cn(
+        "-mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 [transition:background-color_150ms_ease-out,color_150ms_ease-out,transform_150ms_ease-out] hover:bg-slate-200 hover:text-slate-950 hover:[transition-delay:60ms,60ms,0ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950",
+        className,
+      )}
       aria-label={`Rename the '${shownLabel}' column in the PDF`}
-      data-testid={`${column}AmountHeadingButton`}
+      data-testid={`${column}ColumnHeadingButton`}
     >
       {/* a tight line box keeps the hover fill clear of the amount below it;
           wraps rather than truncates, as the form column can be narrow */}
@@ -124,14 +130,16 @@ export function AmountHeadingMenu({
           // the footer stays put while the field and chips scroll, when the keyboard
           // leaves the dialog little room
           className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 [&>button:last-child]:top-3.5"
-          data-testid={`${column}AmountHeadingMenu`}
+          data-testid={`${column}ColumnHeadingMenu`}
         >
           <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left">
             <DialogTitle className="text-base">
               Rename the {lowerFirstWord(uiLabel)} column
             </DialogTitle>
             <DialogDescription>
-              Its heading in the PDF&apos;s items table and VAT summary.
+              {isAmountColumn(column)
+                ? "Its heading in the PDF\u2019s items table and VAT summary."
+                : "Its heading in the PDF\u2019s items table."}
             </DialogDescription>
           </DialogHeader>
 
@@ -174,7 +182,7 @@ export function AmountHeadingMenu({
       <PopoverContent
         align="start"
         className="flex w-72 flex-col gap-3 p-3"
-        data-testid={`${column}AmountHeadingMenu`}
+        data-testid={`${column}ColumnHeadingMenu`}
         onCloseAutoFocus={() => {
           isTooltipSuppressedRef.current = true;
         }}
@@ -199,7 +207,7 @@ function HeadingFields({
 
   return (
     <Controller
-      name={AMOUNT_COLUMN_LABEL_FIELDS[column]}
+      name={ITEM_COLUMN_LABEL_FIELDS[column]}
       control={control}
       render={({ field }) => {
         const value = field.value ?? "";
@@ -349,24 +357,40 @@ function getEnglishSuggestions({
   const taxLabel = taxLabelText || "VAT";
 
   const others = {
+    name: ["Description", "Item", "Service"],
+    quantity: ["Quantity", "Qty", "Hours"],
+    unit: ["Unit", "UoM"],
+    unitPrice: [`Price excl. ${taxLabel}`, "Unit price", "Rate"],
     net: [`Amount excl. ${taxLabel}`, "Subtotal", "Net"],
     vat: [taxLabel, "Tax amount", "Tax"],
     gross: [`Amount incl. ${taxLabel}`, "Total", "Line total"],
-  } satisfies Record<AmountColumn, string[]>;
+  } satisfies Record<ItemColumn, string[]>;
 
   // a tax label of "Tax" would otherwise offer "Tax" twice
   return [...new Set([defaultLabel, ...others[column]])];
 }
 
 /**
- * The card's own name for an amount, in the editor's language (English), shown until the
+ * The form's own name for a column, in the editor's language (English), shown until the
  * user types a heading.
  */
-export function getAmountUiLabel({
+export function getColumnUiLabel({
   column,
   taxLabelText,
-}: GetAmountUiLabelArgs) {
+}: GetColumnUiLabelArgs) {
   switch (column) {
+    case "name": {
+      return "Name";
+    }
+    case "quantity": {
+      return "Qty";
+    }
+    case "unit": {
+      return "Unit";
+    }
+    case "unitPrice": {
+      return "Unit price";
+    }
     case "net": {
       return "Net amount";
     }
@@ -390,34 +414,36 @@ function lowerFirstWord(label: string) {
 /** Matches the schema's limit on the `*AmountColumnLabel` fields. */
 const AMOUNT_LABEL_MAX_LENGTH = 40;
 
-interface AmountHeadingMenuProps {
+interface ColumnHeadingMenuProps {
   control: Control<InvoiceData>;
-  /** Which amount's heading the menu renames. */
-  column: AmountColumn;
+  /** Which column's heading the menu renames. */
+  column: ItemColumn;
   /** The invoice's tax label, for the default heading and the suggestions that name it. */
   taxLabelText: string;
+  /** Restyles the label button, e.g. to match a form field's label. */
+  className?: string;
 }
 
 interface GetEnglishSuggestionsArgs {
-  /** Which amount the suggestions are for. */
-  column: AmountColumn;
+  /** Which column the suggestions are for. */
+  column: ItemColumn;
   /** The heading an empty field prints, offered first. */
   defaultLabel: string;
   /** The invoice's tax label, for the suggestions that name it. */
   taxLabelText: string;
 }
 
-interface GetAmountUiLabelArgs {
-  /** Which amount to name. */
-  column: AmountColumn;
+interface GetColumnUiLabelArgs {
+  /** Which column to name. */
+  column: ItemColumn;
   /** The invoice's tax label, which names the tax amount. */
   taxLabelText: string;
 }
 
 interface HeadingFieldsProps {
   control: Control<InvoiceData>;
-  /** Which amount's heading field to edit. */
-  column: AmountColumn;
+  /** Which column's heading field to edit. */
+  column: ItemColumn;
   /** The heading an empty field prints, in the invoice's language. */
   defaultLabel: string;
   /** Headings offered as one-tap chips; empty when the invoice isn't in English. */

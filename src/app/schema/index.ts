@@ -1545,6 +1545,52 @@ export const invoiceObjectSchema = z.object({
     ),
 
   /**
+   * The heading of the items table's name column (each item's `name`), in both templates.
+   * Empty prints the template's own heading in the PDF language ("Name of goods/service",
+   * "Description", ...), so it stays translated.
+   */
+  nameColumnLabel: z
+    .string()
+    .max(40, "Column heading must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the items table's quantity column (each item's `amount`), in both
+   * templates. Empty prints the template's own heading in the PDF language ("Amount", "Qty").
+   */
+  quantityColumnLabel: z
+    .string()
+    .max(40, "Column heading must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the items table's unit column (each item's `unit`), in both templates.
+   * Empty prints the template's own heading in the PDF language.
+   */
+  unitColumnLabel: z
+    .string()
+    .max(40, "Column heading must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the items table's unit price column (each item's `netPrice`), in both
+   * templates. Empty prints the template's own heading in the PDF language ("Net price",
+   * "Unit Price").
+   */
+  unitPriceColumnLabel: z
+    .string()
+    .max(40, "Column heading must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
    * The heading of the net amount column (each item's `netAmount`), printed in the items
    * table and the VAT summary of the default template. Empty prints the PDF language's own
    * heading ("Net Amount", "Kwota netto", ...), so it stays translated.

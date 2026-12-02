@@ -19,6 +19,10 @@ import {
   inputErrorClassName,
 } from "@/app/(main)/(app)/components/invoice-form/common";
 import {
+  ColumnHeadingMenu,
+  getColumnUiLabel,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/column-heading-menu";
+import {
   DeleteInvoiceItemDialog,
   type ItemPendingDeletion,
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/delete-invoice-item-dialog";
@@ -31,6 +35,7 @@ import { ItemDiscountFields } from "@/app/(main)/(app)/components/invoice-form/s
 import { PdfColumnSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
 import { getDefaultTaxLabel } from "@/app/(main)/(app)/utils/default-tax-label";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
+import type { FieldColumn } from "@/app/(main)/(app)/utils/item-column-labels";
 import {
   type InvoiceData,
   type InvoiceItemData,
@@ -78,6 +83,42 @@ export const InvoiceItems = memo(function InvoiceItems({
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
   const hasReachedItemLimit = fields.length >= MAX_INVOICE_ITEMS;
   const canDeleteItems = fields.length > 1;
+  // the headings typed for the PDF also name the fields, so the form reads like the PDF
+  const typedColumnLabels = useWatch({
+    control,
+    name: [
+      "nameColumnLabel",
+      "quantityColumnLabel",
+      "unitColumnLabel",
+      "unitPriceColumnLabel",
+    ],
+  });
+
+  const fieldLabels = {
+    name: typedColumnLabels[0],
+    quantity: typedColumnLabels[1],
+    unit: typedColumnLabels[2],
+    unitPrice: typedColumnLabels[3],
+  } satisfies Record<FieldColumn, string | undefined>;
+
+  const getFieldLabel = (column: FieldColumn) => {
+    return (
+      fieldLabels[column]?.trim() || getColumnUiLabel({ column, taxLabelText })
+    );
+  };
+
+  // item 1 renames the column, where its switch sits
+  const getHeadingMenu = ({ column, isFirstItem }: GetHeadingMenuArgs) => {
+    return isFirstItem ? (
+      <ColumnHeadingMenu
+        control={control}
+        column={column}
+        taxLabelText={taxLabelText}
+        className="text-xs font-medium text-gray-900"
+      />
+    ) : null;
+  };
+
   const customColumns = useCustomColumns({
     control,
     getValues,
@@ -206,7 +247,8 @@ export const InvoiceItems = memo(function InvoiceItems({
               <div className={hiddenInPdfClassName(isNameHidden)}>
                 <FieldHeader
                   htmlFor={`itemName${index}`}
-                  label="Name"
+                  label={getFieldLabel("name")}
+                  headingMenu={getHeadingMenu({ column: "name", isFirstItem })}
                   columnSwitch={
                     showDefaultTemplateColumnSwitches ? (
                       <PdfColumnSwitch
@@ -241,7 +283,11 @@ export const InvoiceItems = memo(function InvoiceItems({
               <div className={hiddenInPdfClassName(isAmountHidden)}>
                 <FieldHeader
                   htmlFor={`itemAmount${index}`}
-                  label="Qty"
+                  label={getFieldLabel("quantity")}
+                  headingMenu={getHeadingMenu({
+                    column: "quantity",
+                    isFirstItem,
+                  })}
                   columnSwitch={
                     showDefaultTemplateColumnSwitches ? (
                       <PdfColumnSwitch
@@ -268,7 +314,11 @@ export const InvoiceItems = memo(function InvoiceItems({
                 <div className={hiddenInPdfClassName(isUnitHidden)}>
                   <FieldHeader
                     htmlFor={`itemUnit${index}`}
-                    label="Unit"
+                    label={getFieldLabel("unit")}
+                    headingMenu={getHeadingMenu({
+                      column: "unit",
+                      isFirstItem,
+                    })}
                     columnSwitch={
                       showColumnSwitches ? (
                         <PdfColumnSwitch
@@ -315,7 +365,11 @@ export const InvoiceItems = memo(function InvoiceItems({
               <div className={hiddenInPdfClassName(isNetPriceHidden)}>
                 <FieldHeader
                   htmlFor={`itemNetPrice${index}`}
-                  label="Unit price"
+                  label={getFieldLabel("unitPrice")}
+                  headingMenu={getHeadingMenu({
+                    column: "unitPrice",
+                    isFirstItem,
+                  })}
                   columnSwitch={
                     showDefaultTemplateColumnSwitches ? (
                       <PdfColumnSwitch
@@ -568,14 +622,24 @@ export const InvoiceItems = memo(function InvoiceItems({
 });
 
 /** A field's label, with its "In PDF" switch on the right when it has one. */
-function FieldHeader({ htmlFor, label, columnSwitch }: FieldHeaderProps) {
+function FieldHeader({
+  htmlFor,
+  label,
+  headingMenu,
+  columnSwitch,
+}: FieldHeaderProps) {
   return (
     <div className="mb-1.5 flex min-h-5 items-center justify-between gap-2">
       {/* a header that runs out of room truncates rather than wrapping under its
-          switch and pushing the input out of line with its neighbour */}
-      <Label htmlFor={htmlFor} className="min-w-0 truncate">
+          switch and pushing the input out of line with its neighbour. With a heading
+          menu, its button shows the name and the label stays for screen readers */}
+      <Label
+        htmlFor={htmlFor}
+        className={headingMenu ? "sr-only" : "min-w-0 truncate"}
+      >
         {label}
       </Label>
+      {headingMenu}
       {columnSwitch}
     </div>
   );
@@ -1039,6 +1103,8 @@ interface UnitPricePreviewProps {
 interface FieldHeaderProps {
   htmlFor: string;
   label: string;
+  /** The pencil that renames the column in the PDF, on the first item only. */
+  headingMenu?: React.ReactNode;
   /** The field's "In PDF" switch, on the first item only. */
   columnSwitch?: React.ReactNode;
 }
@@ -1089,4 +1155,11 @@ interface PdfOptionRowProps {
   description: string;
   /** Drops the divider under the last row. */
   isLast?: boolean;
+}
+
+interface GetHeadingMenuArgs {
+  /** Which column the menu renames. */
+  column: FieldColumn;
+  /** Only item 1 renames columns. */
+  isFirstItem: boolean;
 }

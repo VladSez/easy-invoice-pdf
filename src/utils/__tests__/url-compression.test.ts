@@ -743,6 +743,25 @@ describe("URL Compression Utilities", () => {
       expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
     });
 
+    it("round trips renamed name, quantity, unit and unit price columns", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        nameColumnLabel: "Description",
+        quantityColumnLabel: "Hours",
+        unitColumnLabel: "UoM",
+        unitPriceColumnLabel: "Rate",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      // read by key: `toHaveProperty` would take "[" and "]" for a path
+      expect(compressed["["]).toBe("Description");
+      expect(compressed["]"]).toBe("Hours");
+      expect(compressed["{"]).toBe("UoM");
+      expect(compressed["|"]).toBe("Rate");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
     it("gives links made before there could be several custom columns just the first", () => {
       // An invoice without further columns leaves them out of its link, so its link is
       // what links from before there could be several columns hold

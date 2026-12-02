@@ -2,10 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import {
   getAmountColumnLabels,
-  getDefaultAmountColumnLabel,
-} from "../amount-column-labels";
+  getDefaultItemColumnLabel,
+  getFieldColumnLabel,
+} from "../item-column-labels";
 
 const NO_TYPED_HEADINGS = {
+  nameColumnLabel: "",
+  quantityColumnLabel: "",
+  unitColumnLabel: "",
+  unitPriceColumnLabel: "",
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
@@ -123,30 +128,99 @@ describe("getAmountColumnLabels", () => {
   });
 });
 
-describe("getDefaultAmountColumnLabel", () => {
+describe("getDefaultItemColumnLabel", () => {
   it("drops the PDF's break marks and line breaks", () => {
     // the Polish headings are `Kwo|ta\n net|to` and `Kwo|ta\n brut|to` in the catalog
-    const invoiceData = { language: "pl", taxLabelText: "VAT" } as const;
+    const invoiceData = {
+      language: "pl",
+      template: "default",
+      taxLabelText: "VAT",
+    } as const;
 
-    expect(getDefaultAmountColumnLabel({ invoiceData, column: "net" })).toBe(
+    expect(getDefaultItemColumnLabel({ invoiceData, column: "net" })).toBe(
       "Kwota netto",
     );
-    expect(getDefaultAmountColumnLabel({ invoiceData, column: "gross" })).toBe(
+    expect(getDefaultItemColumnLabel({ invoiceData, column: "gross" })).toBe(
       "Kwota brutto",
     );
   });
 
   it("matches the English headings", () => {
-    const invoiceData = { language: "en", taxLabelText: "VAT" } as const;
+    const invoiceData = {
+      language: "en",
+      template: "default",
+      taxLabelText: "VAT",
+    } as const;
 
-    expect(getDefaultAmountColumnLabel({ invoiceData, column: "net" })).toBe(
+    expect(getDefaultItemColumnLabel({ invoiceData, column: "net" })).toBe(
       "Net Amount",
     );
-    expect(getDefaultAmountColumnLabel({ invoiceData, column: "vat" })).toBe(
+    expect(getDefaultItemColumnLabel({ invoiceData, column: "vat" })).toBe(
       "VAT Amount",
     );
-    expect(getDefaultAmountColumnLabel({ invoiceData, column: "gross" })).toBe(
+    expect(getDefaultItemColumnLabel({ invoiceData, column: "gross" })).toBe(
       "Gross amount",
     );
+  });
+});
+
+describe("getFieldColumnLabel", () => {
+  it("prints each template's own headings when none was typed", () => {
+    const invoiceData = {
+      ...NO_TYPED_HEADINGS,
+      language: "en",
+      taxLabelText: "VAT",
+    } as const;
+
+    expect(
+      getFieldColumnLabel({
+        invoiceData: { ...invoiceData, template: "default" },
+        column: "quantity",
+      }),
+    ).toBe("Amount");
+    expect(
+      getFieldColumnLabel({
+        invoiceData: { ...invoiceData, template: "stripe" },
+        column: "quantity",
+      }),
+    ).toBe("Qty");
+    expect(
+      getFieldColumnLabel({
+        invoiceData: { ...invoiceData, template: "stripe" },
+        column: "name",
+      }),
+    ).toBe("Description");
+  });
+
+  it("uses a typed heading, trimmed, in either template", () => {
+    for (const template of ["default", "stripe"] as const) {
+      expect(
+        getFieldColumnLabel({
+          invoiceData: {
+            ...NO_TYPED_HEADINGS,
+            language: "de",
+            template,
+            taxLabelText: "MwSt.",
+            unitPriceColumnLabel: "  Rate ",
+          },
+          column: "unitPrice",
+        }),
+      ).toBe("Rate");
+    }
+  });
+});
+
+describe("getDefaultItemColumnLabel for an item's own fields", () => {
+  it("drops the break marks from the default template's name heading", () => {
+    expect(
+      getDefaultItemColumnLabel({
+        invoiceData: {
+          language: "en",
+          template: "default",
+          taxLabelText: "VAT",
+        },
+        column: "name",
+      }),
+    ).toBe("Name of goods/service");
   });
 });

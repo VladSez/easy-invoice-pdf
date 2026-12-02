@@ -62,12 +62,12 @@ test("rename the gross amount column", async ({ page, atlas }) => {
   await atlas.openEditor();
 
   const section = page.getByTestId("invoice-items-section");
-  const pencil = section.getByTestId("grossAmountHeadingButton");
+  const pencil = section.getByTestId("grossColumnHeadingButton");
 
   await pencil.scrollIntoViewIfNeeded();
   await pencil.click();
 
-  const menu = page.getByTestId("grossAmountHeadingMenu");
+  const menu = page.getByTestId("grossColumnHeadingMenu");
 
   await expect(menu).toBeVisible();
   await atlas.snap("editor/gross-heading-menu");
@@ -83,18 +83,18 @@ test("rename the gross amount column", async ({ page, atlas }) => {
   await atlas.snap("editor/gross-heading-renamed", { scrollTo: pencil });
 });
 
-test("rename the net and tax amount columns", async ({ page, atlas }) => {
+test("rename the name, net and tax amount columns", async ({ page, atlas }) => {
   await atlas.openEditor();
 
   const section = page.getByTestId("invoice-items-section");
 
-  for (const column of ["net", "vat"] as const) {
-    const pencil = section.getByTestId(`${column}AmountHeadingButton`);
+  for (const column of ["name", "net", "vat"] as const) {
+    const pencil = section.getByTestId(`${column}ColumnHeadingButton`);
 
     await pencil.scrollIntoViewIfNeeded();
     await pencil.click();
 
-    const menu = page.getByTestId(`${column}AmountHeadingMenu`);
+    const menu = page.getByTestId(`${column}ColumnHeadingMenu`);
 
     await expect(menu).toBeVisible();
     await atlas.snap(`editor/${column}-heading-menu`);

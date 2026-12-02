@@ -6,14 +6,14 @@ import { type Control, useForm, useWatch } from "react-hook-form";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  AMOUNT_COLUMN_LABEL_FIELDS,
-  type AmountColumn,
-} from "@/app/(main)/(app)/utils/amount-column-labels";
+  ITEM_COLUMN_LABEL_FIELDS,
+  type ItemColumn,
+} from "@/app/(main)/(app)/utils/item-column-labels";
 import { getInitialInvoiceData } from "@/app/constants";
 import type { InvoiceData, SupportedLanguages } from "@/app/schema";
 import "@testing-library/jest-dom/vitest";
 
-import { AmountHeadingMenu } from "../amount-heading-menu";
+import { ColumnHeadingMenu } from "../column-heading-menu";
 
 const viewport = vi.hoisted(() => {
   return { isPhone: false };
@@ -27,7 +27,7 @@ vi.mock("@/hooks/use-media-query", () => {
   };
 });
 
-describe("AmountHeadingMenu", () => {
+describe("ColumnHeadingMenu", () => {
   afterEach(() => {
     cleanup();
   });
@@ -127,7 +127,7 @@ describe("AmountHeadingMenu", () => {
   });
 });
 
-describe("AmountHeadingMenu for the net and tax amounts", () => {
+describe("ColumnHeadingMenu for the net and tax amounts", () => {
   afterEach(() => {
     cleanup();
   });
@@ -190,7 +190,70 @@ describe("AmountHeadingMenu for the net and tax amounts", () => {
   });
 });
 
-describe("AmountHeadingMenu on a phone", () => {
+describe("ColumnHeadingMenu for an item's own fields", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("offers the default template's name heading, with suggestions of its own", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "name" });
+
+    await user.click(getPencilButton("Name"));
+
+    expect(screen.getByLabelText("Heading in the PDF")).toHaveAttribute(
+      "placeholder",
+      "Name of goods/service",
+    );
+
+    const suggestions = screen.getByRole("group", {
+      name: "Suggested headings",
+    });
+    await user.click(
+      within(suggestions).getByRole("button", { name: "Description" }),
+    );
+
+    expect(screen.getByTestId("stored-label")).toHaveTextContent("Description");
+  });
+
+  it("follows the Stripe template's own headings", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "unitPrice", template: "stripe" });
+
+    await user.click(getPencilButton("Unit price"));
+
+    expect(screen.getByLabelText("Heading in the PDF")).toHaveAttribute(
+      "placeholder",
+      "Unit Price",
+    );
+  });
+
+  it("names the column by its typed heading", () => {
+    renderMenu({ column: "name", nameColumnLabel: "Service" });
+
+    expect(getPencilButton("Service")).toBeVisible();
+  });
+
+  it("says the heading is only in the items table, on a phone", async () => {
+    viewport.isPhone = true;
+
+    const user = userEvent.setup();
+    renderMenu({ column: "quantity" });
+
+    await user.click(getPencilButton("Qty"));
+
+    const dialog = screen.getByRole("dialog", {
+      name: "Rename the qty column",
+    });
+    expect(dialog).toHaveAccessibleDescription(
+      "Its heading in the PDF’s items table.",
+    );
+
+    viewport.isPhone = false;
+  });
+});
+
+describe("ColumnHeadingMenu on a phone", () => {
   afterEach(() => {
     cleanup();
     viewport.isPhone = false;
@@ -207,7 +270,7 @@ describe("AmountHeadingMenu on a phone", () => {
       name: "Rename the gross amount column",
     });
     expect(dialog).toHaveAccessibleDescription(
-      "Its heading in the PDF's items table and VAT summary.",
+      "Its heading in the PDF’s items table and VAT summary.",
     );
     expect(within(dialog).getByLabelText("Heading in the PDF")).toHaveFocus();
   });
@@ -253,20 +316,24 @@ function MenuHarness({
   column = "gross",
   language = "en",
   taxLabelText = "VAT",
+  template = "default",
   grossAmountColumnLabel = "",
+  nameColumnLabel = "",
 }: MenuHarnessProps) {
   const { control } = useForm<InvoiceData>({
     defaultValues: {
       ...getInitialInvoiceData(),
       language,
       taxLabelText,
+      template,
       grossAmountColumnLabel,
+      nameColumnLabel,
     },
   });
 
   return (
     <>
-      <AmountHeadingMenu
+      <ColumnHeadingMenu
         control={control as Control<InvoiceData>}
         column={column}
         taxLabelText={taxLabelText}
@@ -278,7 +345,7 @@ function MenuHarness({
 
 /** The form's stored heading for the column, so tests read what the PDF would get. */
 function StoredLabel({ control, column }: StoredLabelProps) {
-  const value = useWatch({ control, name: AMOUNT_COLUMN_LABEL_FIELDS[column] });
+  const value = useWatch({ control, name: ITEM_COLUMN_LABEL_FIELDS[column] });
 
   return <output data-testid="stored-label">{value}</output>;
 }
@@ -286,16 +353,20 @@ function StoredLabel({ control, column }: StoredLabelProps) {
 interface StoredLabelProps {
   control: Control<InvoiceData>;
   /** Which amount's stored heading to show. */
-  column: AmountColumn;
+  column: ItemColumn;
 }
 
 interface MenuHarnessProps {
   /** Which amount the menu renames, `gross` unless a test picks another one. */
-  column?: AmountColumn;
+  column?: ItemColumn;
   /** The invoice's language, `en` unless a test picks another one. */
   language?: SupportedLanguages;
   /** The invoice's tax label, `VAT` unless a test picks another one. */
   taxLabelText?: string;
-  /** The stored heading the form starts with. */
+  /** The invoice's template, `default` unless a test picks another one. */
+  template?: InvoiceData["template"];
+  /** The stored gross heading the form starts with. */
   grossAmountColumnLabel?: string;
+  /** The stored name heading the form starts with. */
+  nameColumnLabel?: string;
 }
