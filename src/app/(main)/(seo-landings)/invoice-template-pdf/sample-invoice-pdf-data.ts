@@ -116,6 +116,7 @@ export const SAMPLE_INVOICE_PDF_DATA = {
 
   template: "default",
   taxLabelText: "Sales Tax",
+  grossAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } satisfies InvoiceData;

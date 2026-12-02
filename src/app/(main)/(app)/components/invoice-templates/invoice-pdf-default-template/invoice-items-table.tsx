@@ -6,6 +6,7 @@ import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
 import { getCustomColumnsInPdf } from "../../../utils/custom-column";
 import { formatAmountChunks } from "../../../utils/format-amount";
+import { getGrossAmountColumnLabels } from "../../../utils/gross-amount-column-label";
 import {
   formatDiscountPercent,
   hasAnyItemDiscount,
@@ -93,9 +94,9 @@ export function InvoiceItemsTable({
   const netAmountColumnLabel = t.invoiceItemsTable.netAmount({
     customTaxLabel: taxLabelText,
   });
-  const preTaxAmountColumnLabel = t.invoiceItemsTable.preTaxAmount({
-    customTaxLabel: taxLabelText,
-  });
+  // the user's own heading, or the language's "Gross amount"
+  const preTaxAmountColumnLabel =
+    getGrossAmountColumnLabels(invoiceData).itemsTable;
 
   return (
     <View style={{ marginTop: 14 }}>

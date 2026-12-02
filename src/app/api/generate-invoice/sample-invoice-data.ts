@@ -116,6 +116,7 @@ export const SAMPLE_INVOICE_DATA = {
 
   template: "default",
   taxLabelText: "VAT",
+  grossAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } as const satisfies InvoiceData;

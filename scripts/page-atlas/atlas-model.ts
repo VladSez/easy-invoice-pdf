@@ -124,6 +124,12 @@ const APP_STATES = {
   "editor/item-discount": { title: "Item with a discount" },
   "editor/item-discount-error": { title: "Discount above 100%" },
   "editor/item-deleted": { title: "Item removed" },
+  "editor/gross-heading-menu": {
+    title: "Rename the gross amount column",
+  },
+  "editor/gross-heading-renamed": {
+    title: "Gross amount column renamed in the PDF",
+  },
   "editor/custom-column": { title: "Custom column named on item 1" },
   "editor/custom-column-second": {
     title: "Custom column value on item 2",
@@ -415,7 +421,7 @@ export const FLOWS = [
     title: "Items and discounts",
     area: "items",
     summary:
-      "Each item can carry a percentage or fixed discount, applied before tax. Deleting an item asks first.",
+      "Each item can carry a percentage or fixed discount, applied before tax. The gross amount column can be renamed for the PDF. Deleting an item asks first.",
     roots: [
       {
         state: "editor/items",
@@ -427,6 +433,16 @@ export const FLOWS = [
               {
                 state: "editor/item-discount-error",
                 via: "Discount value 150",
+              },
+            ],
+          },
+          {
+            state: "editor/gross-heading-menu",
+            via: "Pencil on Gross amount",
+            next: [
+              {
+                state: "editor/gross-heading-renamed",
+                via: "Amount incl. VAT, Done",
               },
             ],
           },

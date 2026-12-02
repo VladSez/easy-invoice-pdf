@@ -58,6 +58,31 @@ test("items and discounts", async ({ page, atlas }) => {
   await atlas.snap("editor/item-discount-error", { scrollTo: discountValue });
 });
 
+test("rename the gross amount column", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  const section = page.getByTestId("invoice-items-section");
+  const pencil = section.getByTestId("grossAmountHeadingButton");
+
+  await pencil.scrollIntoViewIfNeeded();
+  await pencil.click();
+
+  const menu = page.getByTestId("grossAmountHeadingMenu");
+
+  await expect(menu).toBeVisible();
+  await atlas.snap("editor/gross-heading-menu");
+
+  await atlas.editAndWait(async () => {
+    await menu.getByRole("button", { name: "Amount incl. VAT" }).click();
+    await menu.getByRole("button", { name: "Done" }).click();
+  });
+  await expect(menu).toBeHidden();
+  await expect(pencil).toHaveAccessibleName(
+    "Rename the 'Amount incl. VAT' column in the PDF",
+  );
+  await atlas.snap("editor/gross-heading-renamed", { scrollTo: pencil });
+});
+
 test("custom column", async ({ page, atlas }) => {
   await atlas.openEditor();
 

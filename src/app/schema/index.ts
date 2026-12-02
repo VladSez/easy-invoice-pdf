@@ -1545,6 +1545,18 @@ export const invoiceObjectSchema = z.object({
     ),
 
   /**
+   * The heading of the gross amount column (each item's `preTaxAmount`, net + tax), printed
+   * in the items table and the VAT summary of the default template. Empty prints the PDF
+   * language's own heading ("Gross amount", "Kwota brutto", ...), so it stays translated.
+   */
+  grossAmountColumnLabel: z
+    .string()
+    .max(40, "Column heading must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
    * The name of the items table's custom column, printed as its header; each item's value
    * is its `typeOfGTU`. Empty prints the PDF language's "Type of GTU", which is what the
    * column was before it could be named, so older invoices keep their header.

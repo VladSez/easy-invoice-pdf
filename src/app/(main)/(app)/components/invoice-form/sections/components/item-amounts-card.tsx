@@ -1,5 +1,9 @@
 import { type Control, useWatch } from "react-hook-form";
 
+import {
+  GROSS_AMOUNT_UI_LABEL,
+  GrossAmountHeadingMenu,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/gross-amount-heading-menu";
 import { PdfColumnSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
 import { formatAmount } from "@/app/(main)/(app)/utils/format-amount";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
@@ -48,6 +52,17 @@ export function ItemAmountsCard({
       `items.${index}.preTaxAmount`,
     ],
   });
+
+  const grossAmountColumnLabel = useWatch({
+    control,
+    name: "grossAmountColumnLabel",
+  });
+
+  // the heading only prints in the default template, so the card names it only there
+  const preTaxLabel =
+    template === "default" && grossAmountColumnLabel?.trim()
+      ? grossAmountColumnLabel.trim()
+      : GROSS_AMOUNT_UI_LABEL;
 
   const formatMoney = (value: number) => {
     return formatMoneyForTemplate({
@@ -100,7 +115,7 @@ export function ItemAmountsCard({
     },
     {
       key: "preTax",
-      label: "Gross amount",
+      label: preTaxLabel,
       value: preTaxAmount,
       testId: `itemPreTaxAmount${index}`,
       column: "preTaxAmountFieldIsVisible",
@@ -153,7 +168,17 @@ export function ItemAmountsCard({
                 columnIndex > 0 && "border-t border-slate-200",
               )}
             >
-              <dt className="text-[13px] text-slate-500">{column.label}</dt>
+              <dt className="min-w-0 text-[13px] text-slate-500">
+                {/* the heading is renamed where the switches are: item 1, default template */}
+                {column.key === "preTax" && showColumnSwitches ? (
+                  <GrossAmountHeadingMenu
+                    control={control}
+                    taxLabelText={taxLabelText}
+                  />
+                ) : (
+                  column.label
+                )}
+              </dt>
               <dd
                 className={cn(
                   "col-start-1 break-words text-[15px] transition-colors",

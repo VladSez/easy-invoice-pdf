@@ -717,6 +717,18 @@ describe("URL Compression Utilities", () => {
       );
     });
 
+    it("round trips a renamed gross amount column", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        grossAmountColumnLabel: "Amount incl. VAT",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      expect(compressed).toHaveProperty("<", "Amount incl. VAT");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
     it("gives links made before there could be several custom columns just the first", () => {
       // An invoice without further columns leaves them out of its link, so its link is
       // what links from before there could be several columns hold

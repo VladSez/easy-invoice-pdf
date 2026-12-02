@@ -5,6 +5,7 @@ import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 
 import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
 import { formatAmountChunks } from "../../../utils/format-amount";
+import { getGrossAmountColumnLabels } from "../../../utils/gross-amount-column-label";
 import {
   CELL_HYPHENATION_PENALTY,
   hyphenateCellWord,
@@ -49,9 +50,8 @@ export function InvoiceVATSummaryTable({
   const netColumnLabel = t.vatSummaryTable.net({
     customTaxLabel: taxLabelText,
   });
-  const preTaxColumnLabel = t.vatSummaryTable.preTax({
-    customTaxLabel: taxLabelText,
-  });
+  // the user's own heading, or the language's short "Gross"
+  const preTaxColumnLabel = getGrossAmountColumnLabels(invoiceData).vatSummary;
 
   const sortedItems = [...(invoiceData?.items ?? [])].sort((a, b) => {
     // Handle cases where either value is a string (NP or OO)
