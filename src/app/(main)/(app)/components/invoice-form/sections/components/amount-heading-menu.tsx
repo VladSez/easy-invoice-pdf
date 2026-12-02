@@ -1,5 +1,5 @@
 import { PencilIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { type Control, Controller, useWatch } from "react-hook-form";
 
 import {
@@ -25,6 +25,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +43,9 @@ import { cn } from "@/lib/utils";
  * popover: the field takes focus as it opens, and a popover pinned under the label sits
  * on the sticky bottom bar and ends up behind the keyboard.
  *
+ * On desktop a short tooltip says what the pencil does, since it could as well read as
+ * "edit the amount". Phones get none: there is no hover, and the dialog's title says it.
+ *
  * An empty heading prints the invoice language's own, so the menu shows that default as
  * the placeholder and in the help line.
  */
@@ -46,6 +55,12 @@ export function AmountHeadingMenu({
   taxLabelText,
 }: AmountHeadingMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+
+  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+
+  // closing the menu hands focus back to the button, which would pop the tooltip up
+  // over the label the user just renamed; it waits until the pointer or focus leaves
+  const isTooltipSuppressedRef = useRef(false);
 
   const isPhone = useIsPhoneWidth() ?? false;
 
@@ -128,12 +143,41 @@ export function AmountHeadingMenu({
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
+      {/* its own provider, for the delay: the app's opens tooltips at once */}
+      <TooltipProvider delayDuration={500}>
+        <Tooltip
+          // never over the open menu
+          open={isTooltipOpen && !isOpen}
+          onOpenChange={(nextOpen) => {
+            if (nextOpen && isTooltipSuppressedRef.current) return;
+
+            setIsTooltipOpen(nextOpen);
+          }}
+        >
+          <TooltipTrigger
+            asChild
+            onPointerLeave={() => {
+              isTooltipSuppressedRef.current = false;
+            }}
+            onBlur={() => {
+              isTooltipSuppressedRef.current = false;
+            }}
+          >
+            <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="px-2 py-1 text-xs">
+            Rename in PDF
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
 
       <PopoverContent
         align="start"
         className="flex w-72 flex-col gap-3 p-3"
         data-testid={`${column}AmountHeadingMenu`}
+        onCloseAutoFocus={() => {
+          isTooltipSuppressedRef.current = true;
+        }}
       >
         {fields}
       </PopoverContent>
