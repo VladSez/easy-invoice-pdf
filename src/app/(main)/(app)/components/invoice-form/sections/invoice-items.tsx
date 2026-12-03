@@ -115,7 +115,6 @@ export const InvoiceItems = memo(function InvoiceItems({
         control={control}
         target={column}
         taxLabelText={taxLabelText}
-        className="text-xs font-medium text-gray-900"
       />
     ) : null;
   };
@@ -743,10 +742,10 @@ function UnitChips({ control, index, setValue, hasError }: UnitChipsProps) {
               });
             }}
             className={cn(
-              "h-[26px] rounded-full border px-2.5 text-xs transition-[border-color,transform] duration-150 ease-out active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
+              "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
               isSelected
-                ? "border-blue-600 bg-blue-50 text-blue-700"
-                : "border-gray-200 bg-white text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:border-slate-400",
+                ? "bg-slate-900 text-white"
+                : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
             )}
           >
             {commonUnit}
@@ -848,10 +847,10 @@ function TaxRateChips({
               });
             }}
             className={cn(
-              "h-[26px] rounded-full border px-2.5 text-xs tabular-nums transition-[border-color,transform] duration-150 ease-out active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
+              "h-[26px] rounded-full px-2.5 text-xs tabular-nums transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
               isSelected
-                ? "border-blue-600 bg-blue-50 text-blue-700"
-                : "border-gray-200 bg-white text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:border-slate-400",
+                ? "bg-slate-900 text-white"
+                : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
             )}
           >
             {commonRate.label}

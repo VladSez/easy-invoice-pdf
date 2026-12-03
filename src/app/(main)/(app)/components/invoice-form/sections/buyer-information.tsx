@@ -54,11 +54,7 @@ export const BuyerInformation = memo(function BuyerInformation({
         {/* the heading the PDF prints above these details */}
         <div className="mt-5 flex items-center gap-1.5 text-xs text-slate-500">
           <span>Heading in the PDF</span>
-          <PdfLabelMenu
-            control={control}
-            target="buyer"
-            className="text-xs font-medium text-gray-900"
-          />
+          <PdfLabelMenu control={control} target="buyer" />
         </div>
         {isBuyerSelected ? (
           <div className="mt-5">

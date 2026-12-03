@@ -360,7 +360,7 @@ function TotalsCard({
             <PdfLabelMenu
               control={control}
               target="amountDue"
-              className="text-sm font-semibold text-slate-950"
+              className="text-[13px] font-medium"
             />
           </dt>
           <dd className="shrink-0 text-lg font-bold" data-testid="total">

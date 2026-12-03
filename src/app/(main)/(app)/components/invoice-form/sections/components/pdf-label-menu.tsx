@@ -93,7 +93,8 @@ export function PdfLabelMenu({
   const noun = getNoun(target);
 
   const trimmedLabel = customLabel?.trim() ?? "";
-  const shownLabel = trimmedLabel === "" ? uiLabel : trimmedLabel;
+  const isRenamed = trimmedLabel !== "";
+  const shownLabel = isRenamed ? trimmedLabel : uiLabel;
 
   // suggestions are English words, so only an English invoice gets them
   const suggestions =
@@ -102,22 +103,27 @@ export function PdfLabelMenu({
       : [];
 
   const triggerButton = (
-    // the fill waits a beat before fading in, so sweeping the pointer across the label
-    // doesn't flash a half-faded fill; leaving clears it at once. The delay list
-    // matches the transition list: colors wait, the press scale doesn't
+    // an outlined chip, so the label reads as a control; a renamed label turns indigo so
+    // it stands out from the ones still printing the template's wording. The hover tint
+    // waits a beat, so sweeping the pointer across a row of chips doesn't flash them;
+    // the press scale doesn't wait
     <button
       type="button"
       className={cn(
-        "-mx-1 inline-flex max-w-full items-center gap-1.5 rounded px-1 py-px text-left text-[13px] leading-4 text-slate-500 [transition:background-color_150ms_ease-out,color_150ms_ease-out,transform_150ms_ease-out] hover:bg-slate-200 hover:text-slate-950 hover:[transition-delay:60ms,60ms,0ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] data-[state=open]:bg-slate-200 data-[state=open]:text-slate-950",
+        "inline-flex max-w-full items-center gap-1.5 rounded-[11px] border px-2.5 py-0.5 text-left text-xs leading-4 [transition:background-color_150ms_ease-out,border-color_150ms_ease-out,color_150ms_ease-out,box-shadow_150ms_ease-out,transform_150ms_ease-out] hover:[transition-delay:60ms,60ms,60ms,0ms,0ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] data-[state=open]:border-indigo-300 data-[state=open]:ring-[3px] data-[state=open]:ring-indigo-100",
+        isRenamed
+          ? "border-indigo-200 bg-indigo-50 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100 hover:text-indigo-800"
+          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 data-[state=open]:text-slate-950",
         className,
       )}
       aria-label={`Rename the '${shownLabel}' ${noun} in the PDF`}
       data-testid={`${target}PdfLabelButton`}
+      data-renamed={isRenamed ? "" : undefined}
     >
-      {/* a tight line box keeps the hover fill clear of the amount below it;
-          wraps rather than truncates, as the form column can be narrow */}
+      {/* wraps rather than truncates, as the form column can be narrow; the 11px radius
+          is a full pill on one line and a soft box once the label wraps */}
       <span className="min-w-0 [overflow-wrap:anywhere]">{shownLabel}</span>
-      <PencilIcon aria-hidden="true" className="size-3.5 shrink-0" />
+      <PencilIcon aria-hidden="true" className="size-3 shrink-0" />
     </button>
   );
 
@@ -286,10 +292,10 @@ function HeadingFields({
                         field.onChange(isDefault ? "" : suggestion);
                       }}
                       className={cn(
-                        "h-7 rounded-full border px-2.5 text-xs transition-[background-color,border-color,transform] active:scale-[0.97]",
+                        "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:text-sm",
                         isPressed
-                          ? "border-slate-900 bg-slate-900 text-white"
-                          : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+                          ? "bg-slate-900 text-white"
+                          : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
                       )}
                     >
                       {suggestion}

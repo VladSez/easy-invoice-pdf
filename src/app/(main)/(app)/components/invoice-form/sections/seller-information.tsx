@@ -58,11 +58,7 @@ export const SellerInformation = memo(function SellerInformation({
         {invoiceData.template === "default" ? (
           <div className="mt-5 flex items-center gap-1.5 text-xs text-slate-500">
             <span>Heading in the PDF</span>
-            <PdfLabelMenu
-              control={control}
-              target="seller"
-              className="text-xs font-medium text-gray-900"
-            />
+            <PdfLabelMenu control={control} target="seller" />
           </div>
         ) : null}
         {isSellerSelected ? (

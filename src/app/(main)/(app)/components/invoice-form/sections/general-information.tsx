@@ -912,11 +912,7 @@ export const GeneralInformation = memo(function GeneralInformation({
                 Payment due
               </Label>
               <div className="mb-1">
-                <PdfLabelMenu
-                  control={control}
-                  target="dueDate"
-                  className="text-xs font-medium text-gray-900"
-                />
+                <PdfLabelMenu control={control} target="dueDate" />
               </div>
               <Controller
                 name="paymentDue"
@@ -976,10 +972,10 @@ export const GeneralInformation = memo(function GeneralInformation({
                       type="button"
                       aria-pressed={isSelected}
                       className={cn(
-                        "h-6 rounded-full border px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1",
+                        "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97]",
                         isSelected
-                          ? "border-zinc-900 bg-zinc-900 text-white"
-                          : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50",
+                          ? "bg-slate-900 text-white"
+                          : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
                       )}
                       onClick={() => {
                         setValue(
