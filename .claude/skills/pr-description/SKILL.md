@@ -49,9 +49,17 @@ EasyInvoicePDF is a Next.js app that renders the invoice PDF in the browser. Mos
    - The alt text written in the Markdown is kept, so a plain `--attach "$MEDIA/after.png"` is enough. Skip the `#alt` suffix and its quoting.
 
 7. **Verify, then clean up.**
-   - Run `gh pr view --json body -q .body | grep -o 'user-attachments' | wc -l`. It should count one URL per attached file. (`grep -c` counts lines, and a before/after table puts two images on one line.)
+   - Count the uploaded files: `gh pr view --json body -q .body | grep -oE 'https://github\.com/user-attachments/assets/[A-Za-z0-9-]+' | sort -u | wc -l`. It should equal the number of files you attached. It matches whole URLs, once each, so a prose mention of the host or an image used twice doesn't skew it; `grep -c` would count lines, and a before/after table puts two images on one line.
    - Also check that no `](./` local paths remain.
-   - Open the PR page and check that the mermaid diagram renders. A parse error shows "Unable to render rich display" in its place; fix the fence (see the diagram rules under [What every body carries](#what-every-body-carries)) and `gh pr edit --body-file` again.
+   - Open the PR page and check that the mermaid diagram renders. A parse error shows "Unable to render rich display" in its place. To fix it, edit the **live** body, never `$MEDIA/body.md`: that file still holds the `./` paths, and sending it without `--attach` swaps the uploaded URLs back to broken local links.
+
+     ```bash
+     gh pr view --json body -q .body > "$MEDIA/live-body.md"
+     # fix the mermaid fence in live-body.md (see the diagram rules under "What every body carries")
+     gh pr edit <number> --body-file "$MEDIA/live-body.md"
+     ```
+
+     Then repeat the attachment count and the `](./` check before cleaning up.
    - Only then run `rm -rf "$MEDIA"`. If any upload failed, keep the folder, say which file failed, and retry with `gh pr edit --attach`.
 8. **Report** the PR URL, and what the reviewer should look at first.
 
