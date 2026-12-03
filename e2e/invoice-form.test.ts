@@ -1557,7 +1557,8 @@ test.describe("Invoice Generator Page", () => {
 
     // Due 1 day after issue: a payment term of its own, which "Update All Dates" keeps
     // without listing it
-    const paymentDueInput = page.getByLabel("Payment Due");
+    // exact, so the pencil that renames the label in the PDF doesn't match too
+    const paymentDueInput = page.getByLabel("Payment due", { exact: true });
     await paymentDueInput.fill("2024-01-16");
 
     // a due date after the issue date gets no fix-it button, only the payment terms,
@@ -1704,7 +1705,9 @@ test.describe("Invoice Generator Page", () => {
         name: /Set date of issue to today/,
       }),
     ).toBeHidden();
-    await expect(page.getByLabel("Payment Due")).toHaveValue("2025-12-15");
+    await expect(page.getByLabel("Payment due", { exact: true })).toHaveValue(
+      "2025-12-15",
+    );
   });
 
   test("allows resetting service period PDF label from the inline helper", async ({
