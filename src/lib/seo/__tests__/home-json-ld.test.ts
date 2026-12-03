@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 
+import { APP_PAGE_FAQ } from "@/app/(main)/(app)/app-page-faq";
 import { buildHomeJsonLdGraph } from "@/app/(main)/(app)/home-json-ld";
 
 import { JSON_LD_IDS } from "../json-ld-ids";
 
 describe("buildHomeJsonLdGraph", () => {
-  it("includes full WebSite, Organization, WebApplication, and WebPage linked by @id", () => {
+  it("includes full WebSite, Organization, WebApplication, WebPage and FAQPage linked by @id", () => {
     const graph = buildHomeJsonLdGraph();
     const serializedGraph = JSON.stringify(graph);
     const parsed = JSON.parse(serializedGraph) as {
       "@graph": Array<Record<string, unknown>>;
     };
 
-    expect(parsed["@graph"]).toHaveLength(4);
+    expect(parsed["@graph"]).toHaveLength(5);
 
     const webSite = parsed["@graph"].find((node) => {
       return node["@type"] === "WebSite";
@@ -54,6 +55,24 @@ describe("buildHomeJsonLdGraph", () => {
       mainEntity: { "@id": JSON_LD_IDS.app },
     });
     expect(webPage).not.toHaveProperty("hasPart");
+
+    const faqPage = parsed["@graph"].find((node) => {
+      return node["@type"] === "FAQPage";
+    });
+
+    expect(faqPage).toMatchObject({
+      "@id": "https://easyinvoicepdf.com/#faq",
+      isPartOf: { "@id": "https://easyinvoicepdf.com/#webpage" },
+    });
+    expect(faqPage?.mainEntity).toEqual(
+      APP_PAGE_FAQ.default.map(({ question, answer }) => {
+        return {
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        };
+      }),
+    );
   });
 
   it("describes the route it is rendered on in its WebPage node", () => {
@@ -61,6 +80,7 @@ describe("buildHomeJsonLdGraph", () => {
       url: "https://easyinvoicepdf.com/stripe-template",
       name: "Stripe Invoice Template - Create Free PDF Invoice",
       description: "Free Stripe invoice template.",
+      faq: APP_PAGE_FAQ.stripe,
     };
 
     const graph = buildHomeJsonLdGraph(stripeTemplatePage) as unknown as {
@@ -81,5 +101,14 @@ describe("buildHomeJsonLdGraph", () => {
         mainEntity: { "@id": JSON_LD_IDS.app },
       }),
     ]);
+
+    const faqPage = graph["@graph"].find((node) => {
+      return node["@type"] === "FAQPage";
+    });
+
+    expect(faqPage).toMatchObject({
+      "@id": "https://easyinvoicepdf.com/stripe-template#faq",
+    });
+    expect(faqPage?.mainEntity).toHaveLength(APP_PAGE_FAQ.stripe.length);
   });
 });

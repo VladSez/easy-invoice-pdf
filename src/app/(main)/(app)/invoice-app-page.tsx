@@ -20,6 +20,7 @@ import {
 } from "@/lib/seo/site-entities";
 import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
 
+import { APP_PAGE_FAQ } from "./app-page-faq";
 import { APP_PAGE_TITLE } from "./app-page-heading";
 import { HomeSeoContent } from "./components/home-seo-content";
 import { StripeTemplateSeoContent } from "./components/stripe-template-seo-content";
@@ -205,5 +206,6 @@ const TEMPLATE_WEB_PAGE = {
     url: `${PROD_WEBSITE_URL}${STRIPE_TEMPLATE_PATHNAME}`,
     name: TEMPLATE_META.stripe.title,
     description: TEMPLATE_META.stripe.description,
+    faq: APP_PAGE_FAQ.stripe,
   },
 } as const satisfies Record<SupportedTemplates, InvoiceAppWebPage>;

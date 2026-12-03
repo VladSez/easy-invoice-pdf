@@ -23,6 +23,6 @@ export const APP_PAGE_HEADING = {
  * other route (see `AppPageClient`, which moves the canonical URL along with it).
  */
 export const APP_PAGE_TITLE = {
-  default: "Free Invoice Generator - Create PDF Invoices Online",
+  default: "Free Invoice Generator - No Sign-Up, PDF in Your Browser",
   stripe: "Stripe Invoice Template - Create Free PDF Invoice",
 } as const satisfies Record<SupportedTemplates, string>;

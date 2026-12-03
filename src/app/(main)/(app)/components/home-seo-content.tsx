@@ -15,6 +15,8 @@ import {
 } from "@/app/schema";
 import { cn } from "@/lib/utils";
 
+import { APP_PAGE_FAQ } from "../app-page-faq";
+
 import {
   SEO_CARD_CLASS_NAME,
   SEO_LINK_CLASS_NAME,
@@ -126,7 +128,7 @@ export function HomeSeoContent() {
       </div>
 
       <SeoContentFaq
-        items={FAQ}
+        items={APP_PAGE_FAQ.default}
         aside={
           <>
             The short answers. For a walkthrough, see{" "}
@@ -294,32 +296,3 @@ const USE_CASE_LINKS = [
   },
 ] as const;
 
-// "no watermark" only with the footer credit next to it: every PDF prints a small
-// "Created with easyinvoicepdf.com" line (`invoice-footer.tsx`, `stripe-footer.tsx`)
-const FAQ = [
-  {
-    question: "Is EasyInvoicePDF really free?",
-    answer:
-      'Yes. There is no paid plan and no limit on how many invoices you make. There is no watermark across the invoice, only a small "Created with easyinvoicepdf.com" line in the footer.',
-  },
-  {
-    question: "Do I need an account?",
-    answer:
-      "No. There is no signup and no email step. Open the page and start typing.",
-  },
-  {
-    question: "Where is my invoice data stored?",
-    answer:
-      "In your own browser's storage. The PDF is generated on your device, so the invoice never reaches a server. Clearing your browser data removes it, so keep the PDFs you need.",
-  },
-  {
-    question: "Can I add my logo?",
-    answer:
-      "Yes. Both templates accept a JPEG, PNG or WebP logo at the top of the invoice.",
-  },
-  {
-    question: "Is this accounting software?",
-    answer:
-      "No. It makes invoice PDFs and does not track payments, file taxes or keep books. Check the invoice against the rules that apply to your business.",
-  },
-] as const;

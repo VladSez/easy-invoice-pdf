@@ -12,6 +12,8 @@ import {
 } from "@/app/schema";
 import { cn } from "@/lib/utils";
 
+import { APP_PAGE_FAQ } from "../app-page-faq";
+
 import {
   SEO_LINK_CLASS_NAME,
   SeoContentFaq,
@@ -119,7 +121,7 @@ export function StripeTemplateSeoContent() {
       </div>
 
       <SeoContentFaq
-        items={FAQ}
+        items={APP_PAGE_FAQ.stripe}
         aside={
           <>
             Comparing it with billing through Stripe itself? See the{" "}
@@ -284,27 +286,3 @@ const HOW_TO_STEPS = [
   "Download the PDF, or copy a link that opens the same invoice",
 ] as const;
 
-// "no watermark" only with the footer credit next to it: every PDF prints a small
-// "Created with easyinvoicepdf.com" line (`invoice-footer.tsx`, `stripe-footer.tsx`)
-const FAQ = [
-  {
-    question: "Do I need a Stripe account to use this template?",
-    answer:
-      "No. The template copies the look of a Stripe invoice, but nothing here connects to Stripe. You type the details and download a PDF.",
-  },
-  {
-    question: "Can my client pay from the invoice?",
-    answer:
-      "Only through a link you add. Paste any payment URL, such as a Stripe Payment Link, PayPal or your bank's page, into Pay online and it becomes a clickable link in the PDF. You can put the same link in the QR code field too.",
-  },
-  {
-    question: "Is the Stripe invoice template free?",
-    answer:
-      'Yes. There is no paid plan and no limit on how many invoices you download. There is no watermark across the invoice, only a small "Created with easyinvoicepdf.com" line in the footer.',
-  },
-  {
-    question: "Can I add my logo?",
-    answer:
-      "Yes. Upload a JPEG, PNG or WebP and it appears at the top of the invoice.",
-  },
-] as const;
