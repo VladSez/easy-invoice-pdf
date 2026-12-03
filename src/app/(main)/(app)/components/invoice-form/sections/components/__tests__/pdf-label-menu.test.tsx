@@ -388,6 +388,25 @@ describe("PdfLabelMenu on a phone", () => {
     expect(getPencilButton("Total")).toHaveFocus();
   });
 
+  it("keeps the field focused through suggestion and reset taps, so the keyboard stays up", async () => {
+    viewport.isPhone = true;
+    const user = userEvent.setup();
+    renderMenu({});
+
+    await user.click(getPencilButton("Gross amount"));
+    const field = screen.getByLabelText("Heading in the PDF");
+
+    await user.click(screen.getByRole("button", { name: "Total" }));
+
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue("Total");
+
+    await user.click(screen.getByRole("button", { name: "Reset to default" }));
+
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue("");
+  });
+
   it("titles the dialog after the column, keeping a tax label's case", async () => {
     viewport.isPhone = true;
     const user = userEvent.setup();
