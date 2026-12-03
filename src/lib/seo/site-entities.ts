@@ -43,7 +43,7 @@ const SITE_DESCRIPTION =
 export const HOME_PAGE_TITLE = APP_PAGE_TITLE.default;
 
 export const HOME_PAGE_DESCRIPTION =
-  "Create professional PDF invoices online for free. Customize invoice templates, add your logo, download instantly, and send invoices without signup.";
+  "Create a PDF invoice online for free. Fill in a short form, check the live preview and download the invoice PDF. No signup, open source, nothing uploaded.";
 
 export const FOUNDER_PAGE_URL = `${PROD_WEBSITE_URL}/founder`;
 

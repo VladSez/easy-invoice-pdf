@@ -17,7 +17,7 @@ const ROUTES = [
     pathname: "/",
     testId: "home-seo-content",
     otherTestId: "stripe-template-seo-content",
-    heading: "A free invoice generator that runs in your browser",
+    heading: "A free PDF invoice generator that runs in your browser",
     // from the end of the block, so the whole of it has to be rendered
     lastFaqQuestion: "Is this accounting software?",
   },
@@ -229,7 +229,7 @@ test.describe("Invoice app SEO content @desktop-only", () => {
     await expect(
       homeSection.getByRole("heading", {
         level: 2,
-        name: "A free invoice generator that runs in your browser",
+        name: "A free PDF invoice generator that runs in your browser",
       }),
     ).toBeVisible();
     await expect(stripeSection).toHaveCount(0);
