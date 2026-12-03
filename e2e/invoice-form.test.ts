@@ -68,13 +68,13 @@ test.describe("Invoice Generator Page", () => {
     // Check other meta tags for Stripe template
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
-      "Free Invoice Generator - No Sign-Up, PDF in Your Browser",
+      "Free PDF Invoice Generator - Create an Invoice PDF Online",
     );
     await expect(
       page.locator('meta[property="og:description"]'),
     ).toHaveAttribute(
       "content",
-      "Create professional PDF invoices online for free. Customize invoice templates, add your logo, download instantly, and send invoices without signup.",
+      "Create a PDF invoice online for free. Fill in a short form, check the live preview and download the invoice PDF. No signup, open source, nothing uploaded.",
     );
     await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
       "content",
@@ -100,7 +100,7 @@ test.describe("Invoice Generator Page", () => {
 
     // Check title and branding
     await expect(page).toHaveTitle(
-      "Free Invoice Generator - No Sign-Up, PDF in Your Browser",
+      "Free PDF Invoice Generator - Create an Invoice PDF Online",
     );
 
     const header = page.getByTestId("header");
@@ -111,7 +111,7 @@ test.describe("Invoice Generator Page", () => {
     ).toBeVisible();
 
     await expect(
-      header.getByText("Free & Open-Source Invoice Generator"),
+      header.getByText("Free & Open-Source PDF Invoice Generator"),
     ).toBeVisible();
 
     // Check main action buttons

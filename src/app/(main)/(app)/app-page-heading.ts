@@ -13,7 +13,7 @@ import type { SupportedTemplates } from "@/app/schema";
  * the strings themselves rather than client references.
  */
 export const APP_PAGE_HEADING = {
-  default: "Free & Open-Source Invoice Generator",
+  default: "Free & Open-Source PDF Invoice Generator",
   stripe: "Free Stripe Invoice Template",
 } as const satisfies Record<SupportedTemplates, string>;
 
@@ -23,6 +23,6 @@ export const APP_PAGE_HEADING = {
  * other route (see `AppPageClient`, which moves the canonical URL along with it).
  */
 export const APP_PAGE_TITLE = {
-  default: "Free Invoice Generator - No Sign-Up, PDF in Your Browser",
+  default: "Free PDF Invoice Generator - Create an Invoice PDF Online",
   stripe: "Stripe Invoice Template - Create Free PDF Invoice",
 } as const satisfies Record<SupportedTemplates, string>;
