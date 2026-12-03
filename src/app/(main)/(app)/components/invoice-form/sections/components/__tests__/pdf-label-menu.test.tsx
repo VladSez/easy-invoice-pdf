@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Control, useForm, useWatch } from "react-hook-form";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,7 +14,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ITEM_COLUMN_LABEL_FIELDS } from "@/app/(main)/(app)/utils/item-column-labels";
 import { PDF_LABEL_TEXT_FIELDS } from "@/app/(main)/(app)/utils/pdf-labels";
 import { getInitialInvoiceData } from "@/app/constants";
-import type { InvoiceData, SupportedLanguages } from "@/app/schema";
+import {
+  type InvoiceData,
+  MAX_PDF_LABEL_LENGTH,
+  type SupportedLanguages,
+} from "@/app/schema";
 import "@testing-library/jest-dom/vitest";
 
 import {
@@ -100,6 +110,46 @@ describe("PdfLabelMenu", () => {
     await user.click(screen.getByRole("button", { name: "Gross amount" }));
 
     expect(screen.getByTestId("stored-label")).toHaveTextContent(/^$/);
+  });
+
+  it("names the desktop menu after what it renames", async () => {
+    const user = userEvent.setup();
+    renderMenu({});
+
+    await user.click(getPencilButton("Gross amount"));
+
+    expect(
+      screen.getByRole("dialog", { name: "Rename the gross amount column" }),
+    ).toBeVisible();
+  });
+
+  it("keeps the menu open on an IME's Enter, which only picks a candidate word", async () => {
+    const user = userEvent.setup();
+    renderMenu({});
+
+    await user.click(getPencilButton("Gross amount"));
+    const field = screen.getByLabelText("Heading in the PDF");
+
+    fireEvent.keyDown(field, { key: "Enter", isComposing: true });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("stores a suggestion built from the longest tax label in full, within the schema's limit", async () => {
+    const user = userEvent.setup();
+    const longTaxLabel = "T".repeat(50);
+    renderMenu({ taxLabelText: longTaxLabel });
+
+    await user.click(getPencilButton("Gross amount"));
+    await user.click(
+      screen.getByRole("button", { name: `Amount incl. ${longTaxLabel}` }),
+    );
+
+    const expected = `Amount incl. ${longTaxLabel}`;
+    expect(screen.getByTestId("stored-label")).toHaveTextContent(expected);
+    expect(expected.length).toBeLessThanOrEqual(MAX_PDF_LABEL_LENGTH);
   });
 
   it("resets to the default and keeps focus in the menu", async () => {

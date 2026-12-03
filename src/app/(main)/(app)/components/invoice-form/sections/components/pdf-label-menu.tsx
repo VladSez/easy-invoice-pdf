@@ -21,7 +21,7 @@ import {
   type PdfLabel,
   getDefaultPdfLabel,
 } from "@/app/(main)/(app)/utils/pdf-labels";
-import type { InvoiceData } from "@/app/schema";
+import { type InvoiceData, MAX_PDF_LABEL_LENGTH } from "@/app/schema";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -289,6 +289,8 @@ function PdfLabelChipMenu({
 
       <PopoverContent
         align="start"
+        // the popover is a dialog; the phone one is named by its title, this one by its label
+        aria-label={`Rename the ${lowerCaseWords(uiLabel)} ${noun}`}
         // above the seller dialog (z-[101]) when the chip sits in it; the popover's own
         // z-50 would put the menu behind it
         className="z-[102] flex w-72 flex-col gap-3 p-3"
@@ -345,12 +347,13 @@ function HeadingFields({
           value={value}
           id={inputId}
           placeholder={defaultLabel}
-          maxLength={AMOUNT_LABEL_MAX_LENGTH}
+          maxLength={MAX_PDF_LABEL_LENGTH}
           aria-describedby={helpId}
           className="h-9 max-md:text-base"
           onKeyDown={(event) => {
-            // Enter confirms, as the Done button does
-            if (event.key !== "Enter") return;
+            // Enter confirms, as the Done button does; an IME's Enter only picks a
+            // candidate word, so it leaves the menu open
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
 
             event.preventDefault();
             onDone();
@@ -635,9 +638,6 @@ function lowerCaseWords(label: string) {
     })
     .join(" ");
 }
-
-/** Matches the schema's limit on the `*AmountColumnLabel` fields. */
-const AMOUNT_LABEL_MAX_LENGTH = 40;
 
 interface PdfLabelMenuProps {
   control: Control<InvoiceData>;

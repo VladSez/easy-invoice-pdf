@@ -1054,6 +1054,13 @@ export function parseDiscountValue(raw: unknown) {
 export const MAX_ITEM_DISCOUNT_LABEL_LENGTH = 100;
 
 /** The largest quantity an item takes; the quantity stepper stops below it too. */
+/**
+ * The longest label the user can type for a PDF heading or label (a column, the seller's
+ * heading, the total, a bank detail). Room for the longest suggestion the rename menu
+ * builds from the tax label: "Amount incl. " plus a 50-character tax label.
+ */
+export const MAX_PDF_LABEL_LENGTH = 70;
+
 export const MAX_ITEM_QUANTITY = 999_999.99;
 
 /**
@@ -1364,7 +1371,10 @@ export const sellerSchema = z.object({
    */
   accountNumberLabelText: z
     .string()
-    .max(40, "Label must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1381,7 +1391,10 @@ export const sellerSchema = z.object({
    */
   swiftBicLabelText: z
     .string()
-    .max(40, "Label must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1570,7 +1583,10 @@ export const invoiceObjectSchema = z.object({
    */
   sellerHeadingLabel: z
     .string()
-    .max(40, "Label must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1581,7 +1597,10 @@ export const invoiceObjectSchema = z.object({
    */
   buyerHeadingLabel: z
     .string()
-    .max(40, "Label must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1593,7 +1612,10 @@ export const invoiceObjectSchema = z.object({
    */
   amountDueLabel: z
     .string()
-    .max(40, "Label must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1605,7 +1627,10 @@ export const invoiceObjectSchema = z.object({
    */
   dueDateLabel: z
     .string()
-    .max(40, "Label must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1617,7 +1642,10 @@ export const invoiceObjectSchema = z.object({
    */
   nameColumnLabel: z
     .string()
-    .max(40, "Column heading must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1628,7 +1656,10 @@ export const invoiceObjectSchema = z.object({
    */
   quantityColumnLabel: z
     .string()
-    .max(40, "Column heading must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1639,7 +1670,10 @@ export const invoiceObjectSchema = z.object({
    */
   unitColumnLabel: z
     .string()
-    .max(40, "Column heading must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1651,7 +1685,10 @@ export const invoiceObjectSchema = z.object({
    */
   unitPriceColumnLabel: z
     .string()
-    .max(40, "Column heading must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1663,7 +1700,10 @@ export const invoiceObjectSchema = z.object({
    */
   netAmountColumnLabel: z
     .string()
-    .max(40, "Column heading must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1675,7 +1715,10 @@ export const invoiceObjectSchema = z.object({
    */
   vatAmountColumnLabel: z
     .string()
-    .max(40, "Column heading must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
@@ -1687,7 +1730,10 @@ export const invoiceObjectSchema = z.object({
    */
   grossAmountColumnLabel: z
     .string()
-    .max(40, "Column heading must not exceed 40 characters")
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
     .trim()
     .optional()
     .default(""),
