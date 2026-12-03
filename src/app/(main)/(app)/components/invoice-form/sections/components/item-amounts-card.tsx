@@ -176,7 +176,10 @@ export function ItemAmountsCard({
                 columnIndex > 0 && "border-t border-slate-200",
               )}
             >
-              <dt className="min-w-0 pb-1 text-[13px] text-slate-500">
+              <dt
+                // a long unbroken heading wraps on every item, as item 1's chip does
+                className="min-w-0 pb-1 text-[13px] text-slate-500 [overflow-wrap:anywhere]"
+              >
                 {/* headings are renamed where the switches are: item 1, default template */}
                 {showColumnSwitches ? (
                   <PdfLabelMenu

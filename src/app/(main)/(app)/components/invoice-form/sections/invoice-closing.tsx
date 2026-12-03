@@ -348,8 +348,11 @@ function TotalsCard({
           </dd>
         </div>
         <div className="flex min-h-9 items-center justify-between gap-3">
-          <dt className="text-slate-500">{taxLabelText}</dt>
-          <dd data-testid="totalVatAmount">
+          {/* wraps, so a long unbroken tax name can't push its amount out */}
+          <dt className="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
+            {taxLabelText}
+          </dt>
+          <dd className="shrink-0" data-testid="totalVatAmount">
             {formatMoney(sumOf("vatAmount"))}
           </dd>
         </div>

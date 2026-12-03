@@ -186,8 +186,10 @@ export const InvoiceItems = memo(function InvoiceItems({
             key={field.id}
             data-item-card={index}
             // a plain block: WebKit (Safari, and Chrome on iOS) lays out a flex fieldset's
-            // legend wrong and breaks the top border around it, so the layout is inside
-            className="mb-4 rounded-xl border px-4 pb-4 pt-1 shadow-sm"
+            // legend wrong and breaks the top border around it, so the layout is inside.
+            // min-w-0, as a fieldset is min-content wide by default: a long unbroken tax
+            // name would otherwise widen the item past the form
+            className="mb-4 min-w-0 rounded-xl border px-4 pb-4 pt-1 shadow-sm"
           >
             <Legend className="px-1 text-base font-semibold text-gray-900">
               Item {itemNumber}
@@ -910,7 +912,11 @@ function PdfOptionRow({
         !isLast && "border-b border-slate-100",
       )}
     >
-      <Label htmlFor={id} className="flex cursor-pointer flex-col gap-0.5">
+      {/* shrinks and wraps, so a long unbroken tax name can't push the switch out */}
+      <Label
+        htmlFor={id}
+        className="flex min-w-0 cursor-pointer flex-col gap-0.5 [overflow-wrap:anywhere]"
+      >
         <span className="font-medium">{label}</span>
         <span className="text-xs font-normal text-slate-500">
           {description}
@@ -924,6 +930,7 @@ function PdfOptionRow({
             <Switch
               {...field}
               id={id}
+              className="shrink-0"
               checked={value}
               onCheckedChange={(checked) => {
                 onChange(checked);
