@@ -152,7 +152,7 @@ export function PdfLabelMenu({
           // keyboard rises, so iOS scrolls the page under the dialog to reveal it and
           // leaves the form shifted once the dialog closes. The enter slide is cut to a
           // short drop, as the centered dialog's -48% would now travel half its height
-          className="top-4 flex max-h-[calc(100dvh-2rem)] translate-y-0 flex-col gap-0 overflow-hidden p-0 data-[state=closed]:![--tw-exit-translate-y:-0.5rem] data-[state=open]:![--tw-enter-translate-y:-0.5rem] [&>button:last-child]:top-3.5"
+          className="top-4 flex max-h-[calc(100dvh-2rem)] translate-y-0 flex-col gap-0 overflow-hidden p-0 data-[state=open]:![--tw-enter-translate-y:-0.5rem] data-[state=closed]:![--tw-exit-translate-y:-0.5rem] [&>button:last-child]:top-3.5"
           data-testid={`${target}PdfLabelMenu`}
         >
           <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left">
