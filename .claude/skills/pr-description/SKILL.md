@@ -60,6 +60,7 @@ EasyInvoicePDF is a Next.js app that renders the invoice PDF in the browser. Mos
      ```
 
      Then repeat the attachment count and the `](./` check before cleaning up.
+
    - Only then run `rm -rf "$MEDIA"`. If any upload failed, keep the folder, say which file failed, and retry with `gh pr edit --attach`.
 8. **Report** the PR URL, and what the reviewer should look at first.
 
