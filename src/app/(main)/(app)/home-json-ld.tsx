@@ -1,11 +1,7 @@
 import type { Graph } from "schema-dts";
 
 import { PROD_WEBSITE_URL } from "@/config";
-import {
-  JSON_LD_IDS,
-  pageFaqId,
-  pageWebPageId,
-} from "@/lib/seo/json-ld-ids";
+import { JSON_LD_IDS, pageFaqId, pageWebPageId } from "@/lib/seo/json-ld-ids";
 import { JsonLdScript } from "@/lib/seo/render-json-ld";
 import {
   buildFullWebSite,

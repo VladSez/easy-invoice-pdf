@@ -13,7 +13,6 @@ import {
 import { cn } from "@/lib/utils";
 
 import { APP_PAGE_FAQ } from "../app-page-faq";
-
 import {
   SEO_LINK_CLASS_NAME,
   SeoContentFaq,
@@ -285,4 +284,3 @@ const HOW_TO_STEPS = [
   "Paste a payment link into Pay online if you want one on the invoice",
   "Download the PDF, or copy a link that opens the same invoice",
 ] as const;
-

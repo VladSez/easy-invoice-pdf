@@ -16,7 +16,6 @@ import {
 import { cn } from "@/lib/utils";
 
 import { APP_PAGE_FAQ } from "../app-page-faq";
-
 import {
   SEO_CARD_CLASS_NAME,
   SEO_LINK_CLASS_NAME,
@@ -295,4 +294,3 @@ const USE_CASE_LINKS = [
     label: "Norwegian invoice generator",
   },
 ] as const;
-
