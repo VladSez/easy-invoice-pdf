@@ -16,12 +16,20 @@ interface SlidingTabsProps {
 
 /**
  * The one tab control every SEO drawing uses: a white row of toggle buttons with a dark
- * pill that slides under the picked one, its text turning white as the pill arrives. Only
- * the pill moves; whatever the tabs control swaps at once.
+ * pill that slides over the picked one. Only the pill moves; whatever the tabs control
+ * swaps at once.
  *
- * The pill moves by `transform` (its width follows the tab), which every browser
- * composites smoothly. A clipped dark copy of the row, tried first, flickered in Safari
- * while its `clip-path` transitioned.
+ * The pill carries a white copy of the labels, cut to its shape, so a label turns white
+ * exactly where the pill's edge crosses it (half dark, half white mid-slide) instead of
+ * fading on its own clock. The pill moves by `transform` and its copy moves the opposite
+ * way by `transform`, so the labels stay put while the pill's rounded, overflow-hidden
+ * box sweeps across them.
+ *
+ * Both are `transform` on purpose. Cutting the copy with a transitioning `clip-path`
+ * flickered: the browser composites the pill's `transform` off the main thread but runs
+ * the `clip-path` on it, so whenever the main thread was busy (the click re-renders the
+ * drawing) the cut fell behind the pill and the labels blinked. Safari flickered on the
+ * `clip-path` transition even when idle.
  */
 export function SlidingTabs({
   label,
@@ -34,12 +42,16 @@ export function SlidingTabs({
 
   const pillRef = useRef<HTMLSpanElement>(null);
 
+  const labelsRef = useRef<HTMLSpanElement>(null);
+
   useLayoutEffect(() => {
     const row = rowRef.current;
 
     const pill = pillRef.current;
 
-    if (!row || !pill) {
+    const labels = labelsRef.current;
+
+    if (!row || !pill || !labels) {
       return;
     }
 
@@ -51,9 +63,16 @@ export function SlidingTabs({
         return;
       }
 
+      // the copy must wrap exactly like the row. At the row's own reported width a row
+      // that fits to the sub-pixel wraps its last label anyway (rounding), so give it a
+      // pixel of slack; the labels are start-aligned, so the spare pixel moves nothing
+      labels.style.width = `calc(${getComputedStyle(row).width} + ${LABELS_WIDTH_SLACK_PX}px)`;
+
       pill.style.width = `${tab.offsetWidth}px`;
 
       pill.style.transform = `translate3d(${tab.offsetLeft}px, ${tab.offsetTop}px, 0)`;
+
+      labels.style.transform = `translate3d(${-tab.offsetLeft}px, ${-tab.offsetTop}px, 0)`;
     };
 
     if (row.dataset.pill === "ready") {
@@ -62,11 +81,15 @@ export function SlidingTabs({
       // the first placement jumps straight there; only later moves slide
       pill.style.transition = "none";
 
+      labels.style.transition = "none";
+
       moveToSelected();
 
       void pill.offsetWidth;
 
       pill.style.transition = "";
+
+      labels.style.transition = "";
 
       row.dataset.pill = "ready";
     }
@@ -90,13 +113,6 @@ export function SlidingTabs({
         className,
       )}
     >
-      {/* the pill, under the tabs; hidden until placed, while the picked tab is dark itself */}
-      <span
-        ref={pillRef}
-        aria-hidden="true"
-        className="pointer-events-none invisible absolute left-0 top-0 h-8 rounded-full bg-neutral-900 transition-[transform,width] duration-300 ease-in-out-strong will-change-transform group-data-[pill=ready]/tabs:visible motion-reduce:transition-none"
-      />
-
       {options.map((option, index) => {
         const isSelected = index === selectedIndex;
 
@@ -110,18 +126,50 @@ export function SlidingTabs({
               onSelect(index);
             }}
             className={cn(
-              "relative inline-flex h-8 items-center justify-center rounded-full px-3.5 text-[13px] font-medium transition-[color,background-color,transform] duration-200 ease-out-strong active:scale-[0.97] motion-reduce:transition-none",
+              TAB_CLASS,
+              "text-stone-700 transition-[background-color,transform] duration-200 ease-out-strong active:scale-[0.97] motion-reduce:transition-none",
               // until the pill is placed, the picked tab carries the dark itself; only the
               // others take the hover wash, so the picked one never turns light
               isSelected
-                ? "bg-neutral-900 text-white group-data-[pill=ready]/tabs:bg-transparent"
-                : "text-stone-700 [@media(hover:hover)]:hover:bg-stone-100",
+                ? "bg-neutral-900 text-white group-data-[pill=ready]/tabs:bg-transparent group-data-[pill=ready]/tabs:text-stone-700"
+                : "[@media(hover:hover)]:hover:bg-stone-100",
             )}
           >
             {option}
           </button>
         );
       })}
+
+      {/*
+        the pill, over the tabs so a fading hover wash never covers it; clicks pass through.
+        Hidden until placed, while the picked tab is dark itself.
+      */}
+      <span
+        ref={pillRef}
+        aria-hidden="true"
+        className="pointer-events-none invisible absolute left-0 top-0 z-[1] h-8 overflow-hidden rounded-full bg-neutral-900 transition-[transform,width] duration-300 ease-in-out-strong will-change-transform group-data-[pill=ready]/tabs:visible motion-reduce:transition-none"
+      >
+        {/* the white copy of the labels, laid out like the row and held still under the pill */}
+        <span
+          ref={labelsRef}
+          className="absolute left-0 top-0 flex flex-wrap gap-1 p-1 transition-transform duration-300 ease-in-out-strong motion-reduce:transition-none"
+        >
+          {options.map((option) => {
+            return (
+              <span key={option} className={cn(TAB_CLASS, "text-white")}>
+                {option}
+              </span>
+            );
+          })}
+        </span>
+      </span>
     </div>
   );
 }
+
+/** What a tab and its white copy share, so the copy lands on the tab pixel for pixel. */
+const TAB_CLASS =
+  "relative inline-flex h-8 items-center justify-center rounded-full px-3.5 text-[13px] font-medium";
+
+/** Extra width for the white copy, so sub-pixel rounding never wraps it sooner than the row. */
+const LABELS_WIDTH_SLACK_PX = 1;
