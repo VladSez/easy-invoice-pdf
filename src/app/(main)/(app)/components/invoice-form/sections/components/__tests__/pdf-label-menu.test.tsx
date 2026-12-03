@@ -11,7 +11,11 @@ import { getInitialInvoiceData } from "@/app/constants";
 import type { InvoiceData, SupportedLanguages } from "@/app/schema";
 import "@testing-library/jest-dom/vitest";
 
-import { PdfLabelMenu, type PdfLabelTarget } from "../pdf-label-menu";
+import {
+  BankDetailLabelMenu,
+  PdfLabelMenu,
+  type PdfLabelTarget,
+} from "../pdf-label-menu";
 
 const viewport = vi.hoisted(() => {
   return { isPhone: false };
@@ -419,6 +423,135 @@ describe("PdfLabelMenu on a phone", () => {
     ).toBeVisible();
   });
 });
+
+describe("BankDetailLabelMenu", () => {
+  afterEach(() => {
+    cleanup();
+    viewport.isPhone = false;
+  });
+
+  it("names the account number until a label is typed, then shows the typed one", async () => {
+    const user = userEvent.setup();
+    render(<BankLabelHarness detail="accountNumber" />);
+
+    await user.click(getPencilButton("Account Number", "label"));
+
+    const field = screen.getByLabelText("Label in the PDF");
+    expect(field).toHaveAttribute("placeholder", "Account Number");
+    // no "Account number" beside the default "Account Number"
+    expect(
+      within(screen.getByRole("group", { name: "Suggested labels" }))
+        .getAllByRole("button")
+        .map((button) => {
+          return button.textContent;
+        }),
+    ).toEqual(["Account Number", "IBAN", "Bank account"]);
+    await user.type(field, "IBAN");
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByTestId("stored-bank-label")).toHaveTextContent("IBAN");
+    expect(getPencilButton("IBAN", "label")).toHaveAttribute(
+      "data-renamed",
+      "",
+    );
+  });
+
+  it("offers the PDF's own SWIFT/BIC label first, stored as empty", async () => {
+    const user = userEvent.setup();
+    render(<BankLabelHarness detail="swiftBic" initialLabel="BIC" />);
+
+    await user.click(getPencilButton("BIC", "label"));
+
+    const suggestions = screen.getByRole("group", {
+      name: "Suggested labels",
+    });
+    expect(
+      within(suggestions)
+        .getAllByRole("button")
+        .map((button) => {
+          return button.textContent;
+        }),
+    ).toEqual([
+      "SWIFT/BIC number",
+      "BIC",
+      "SWIFT code",
+      "Sort code",
+      "Routing number",
+    ]);
+
+    await user.click(
+      within(suggestions).getByRole("button", { name: "SWIFT/BIC number" }),
+    );
+    expect(screen.getByTestId("stored-bank-label")).toBeEmptyDOMElement();
+  });
+
+  it("uses the invoice language's label as the default, without English suggestions", async () => {
+    const user = userEvent.setup();
+    render(<BankLabelHarness detail="accountNumber" language="pl" />);
+
+    await user.click(getPencilButton("Account Number", "label"));
+
+    expect(screen.getByLabelText("Label in the PDF")).toHaveAttribute(
+      "placeholder",
+      "Nr konta",
+    );
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+  });
+
+  it("titles the phone dialog after the bank detail, in lower case", async () => {
+    viewport.isPhone = true;
+    const user = userEvent.setup();
+    render(<BankLabelHarness detail="accountNumber" />);
+
+    await user.click(getPencilButton("Account Number", "label"));
+
+    expect(
+      screen.getByRole("dialog", { name: "Rename the account number label" }),
+    ).toBeVisible();
+  });
+});
+
+/** A bare seller form, as the "New seller" dialog holds one, with one bank label chip. */
+function BankLabelHarness({
+  detail,
+  initialLabel = "",
+  language = "en",
+}: BankLabelHarnessProps) {
+  const name =
+    detail === "accountNumber" ? "accountNumberLabelText" : "swiftBicLabelText";
+  const { control } = useForm<BankLabelForm>({
+    defaultValues: {
+      accountNumberLabelText: "",
+      swiftBicLabelText: "",
+      [name]: initialLabel,
+    },
+  });
+  const stored = useWatch({ control, name });
+
+  return (
+    <>
+      <BankDetailLabelMenu
+        control={control}
+        name={name}
+        detail={detail}
+        language={language}
+        testIdPrefix="sellerDialogBank"
+      />
+      <span data-testid="stored-bank-label">{stored}</span>
+    </>
+  );
+}
+
+interface BankLabelForm {
+  accountNumberLabelText: string;
+  swiftBicLabelText: string;
+}
+
+interface BankLabelHarnessProps {
+  detail: "accountNumber" | "swiftBic";
+  initialLabel?: string;
+  language?: SupportedLanguages;
+}
 
 function renderMenu(props: MenuHarnessProps) {
   return render(<MenuHarness {...props} />);

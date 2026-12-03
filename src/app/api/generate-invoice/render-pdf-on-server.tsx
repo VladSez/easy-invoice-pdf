@@ -161,6 +161,8 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
 
     swiftBic: env.SELLER_SWIFT_BIC,
     swiftBicFieldIsVisible: true,
+    accountNumberLabelText: "",
+    swiftBicLabelText: "",
 
     notesFieldIsVisible: true,
   },

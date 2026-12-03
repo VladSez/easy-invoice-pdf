@@ -50,6 +50,8 @@ export const SAMPLE_INVOICE_DATA = {
 
     swiftBic: "EXAMPLEBIC",
     swiftBicFieldIsVisible: true,
+    accountNumberLabelText: "",
+    swiftBicLabelText: "",
 
     notesFieldIsVisible: true,
   },

@@ -124,6 +124,8 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   accountNumberFieldIsVisible: "G",
   swiftBic: "H",
   swiftBicFieldIsVisible: "I",
+  accountNumberLabelText: "/",
+  swiftBicLabelText: "`",
   vatNoLabelText: "2",
 
   // Invoice item properties

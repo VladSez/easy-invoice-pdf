@@ -227,6 +227,8 @@ const BACKUP_SELLER = {
   emailFieldIsVisible: true,
   accountNumberFieldIsVisible: true,
   swiftBicFieldIsVisible: true,
+  accountNumberLabelText: "",
+  swiftBicLabelText: "",
   notesFieldIsVisible: true,
 } as const satisfies SellerData;
 

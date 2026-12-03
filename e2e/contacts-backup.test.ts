@@ -25,6 +25,8 @@ const SELLER = {
   emailFieldIsVisible: true,
   accountNumberFieldIsVisible: true,
   swiftBicFieldIsVisible: false,
+  accountNumberLabelText: "",
+  swiftBicLabelText: "",
   notesFieldIsVisible: true,
 } as const satisfies SellerData;
 
@@ -116,6 +118,8 @@ test.describe("Sellers & buyers backup", () => {
         accountNumber: SELLER.accountNumber,
         swiftBic: SELLER.swiftBic,
         swiftBicFieldIsVisible: false,
+        accountNumberLabelText: "",
+        swiftBicLabelText: "",
       },
     ]);
     expect(backup.buyers).toStrictEqual([

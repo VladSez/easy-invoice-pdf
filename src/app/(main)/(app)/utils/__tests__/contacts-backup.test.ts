@@ -23,6 +23,8 @@ const SELLER = sellerSchema.parse({
   accountNumber: "PL61 1090 1014 0000 0712 1981 2874",
   swiftBic: "WBKPPLPP",
   swiftBicFieldIsVisible: false,
+  accountNumberLabelText: "",
+  swiftBicLabelText: "",
 });
 
 const BUYER = buyerSchema.parse({
@@ -78,6 +80,8 @@ describe("serializeContactsBackup", () => {
       accountNumber: "PL61 1090 1014 0000 0712 1981 2874",
       swiftBic: "WBKPPLPP",
       swiftBicFieldIsVisible: false,
+      accountNumberLabelText: "",
+      swiftBicLabelText: "",
     });
 
     expect(backup.buyers[0]).toStrictEqual({

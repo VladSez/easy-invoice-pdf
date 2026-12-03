@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { getDefaultPdfLabel, getPdfLabel } from "../pdf-labels";
+import {
+  getBankDetailLabel,
+  getDefaultPdfLabel,
+  getPdfLabel,
+} from "../pdf-labels";
 
 const NO_TYPED_LABELS = {
   sellerHeadingLabel: "",
@@ -102,5 +106,48 @@ describe("getDefaultPdfLabel", () => {
         label: "amountDue",
       }),
     ).toMatchInlineSnapshot(`"Razem do zapłaty"`);
+  });
+});
+
+describe("getBankDetailLabel", () => {
+  it("prints the PDF language's labels when none was typed", () => {
+    const seller = { accountNumberLabelText: "", swiftBicLabelText: "" };
+
+    expect(
+      getBankDetailLabel({ seller, language: "en", detail: "accountNumber" }),
+    ).toBe("Account Number");
+    expect(
+      getBankDetailLabel({ seller, language: "en", detail: "swiftBic" }),
+    ).toBe("SWIFT/BIC number");
+    expect(
+      getBankDetailLabel({ seller, language: "pl", detail: "accountNumber" }),
+    ).toBe("Nr konta");
+  });
+
+  it("uses the seller's typed label, trimmed, in any language", () => {
+    const seller = {
+      accountNumberLabelText: " IBAN ",
+      swiftBicLabelText: "Sort code",
+    };
+
+    expect(
+      getBankDetailLabel({ seller, language: "de", detail: "accountNumber" }),
+    ).toBe("IBAN");
+    expect(
+      getBankDetailLabel({ seller, language: "de", detail: "swiftBic" }),
+    ).toBe("Sort code");
+  });
+
+  it("falls back to the default for a seller saved before the labels existed", () => {
+    expect(
+      getBankDetailLabel({ seller: {}, language: "en", detail: "swiftBic" }),
+    ).toBe("SWIFT/BIC number");
+    expect(
+      getBankDetailLabel({
+        seller: { swiftBicLabelText: "   " },
+        language: "en",
+        detail: "swiftBic",
+      }),
+    ).toBe("SWIFT/BIC number");
   });
 });

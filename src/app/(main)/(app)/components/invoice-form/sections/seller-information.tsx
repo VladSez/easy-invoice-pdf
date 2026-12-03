@@ -36,6 +36,8 @@ export const SellerInformation = memo(function SellerInformation({
     vatNoFieldIsVisible: invoiceData.seller.vatNoFieldIsVisible,
     accountNumberFieldIsVisible: invoiceData.seller.accountNumberFieldIsVisible,
     swiftBicFieldIsVisible: invoiceData.seller.swiftBicFieldIsVisible,
+    accountNumberLabelText: invoiceData.seller.accountNumberLabelText,
+    swiftBicLabelText: invoiceData.seller.swiftBicLabelText,
     notes: invoiceData.seller.notes,
     notesFieldIsVisible: invoiceData.seller.notesFieldIsVisible,
   } satisfies Partial<SellerData>;
@@ -85,10 +87,13 @@ export const SellerInformation = memo(function SellerInformation({
                     "seller.accountNumberFieldIsVisible",
                   swiftBic: "seller.swiftBic",
                   swiftBicFieldIsVisible: "seller.swiftBicFieldIsVisible",
+                  accountNumberLabelText: "seller.accountNumberLabelText",
+                  swiftBicLabelText: "seller.swiftBicLabelText",
                 },
                 notes: "seller.notes",
                 notesFieldIsVisible: "seller.notesFieldIsVisible",
               }}
+              language={invoiceData.language}
             />
           </div>
         )}

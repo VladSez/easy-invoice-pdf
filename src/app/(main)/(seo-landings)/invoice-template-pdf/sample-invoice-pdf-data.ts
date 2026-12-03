@@ -77,6 +77,8 @@ export const SAMPLE_INVOICE_PDF_DATA = {
 
     swiftBic: "",
     swiftBicFieldIsVisible: false,
+    accountNumberLabelText: "",
+    swiftBicLabelText: "",
 
     notesFieldIsVisible: false,
   },

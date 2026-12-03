@@ -163,6 +163,8 @@ describe("URL Compression Utilities", () => {
           vatNoFieldIsVisible: true,
           accountNumberFieldIsVisible: true,
           swiftBicFieldIsVisible: true,
+          accountNumberLabelText: "",
+          swiftBicLabelText: "",
           notesFieldIsVisible: true,
         } as SellerData,
         buyer: {
@@ -754,6 +756,26 @@ describe("URL Compression Utilities", () => {
 
       expect(compressed[":"]).toBe("From");
       expect(compressed["."]).toBe("Bill to");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
+    it("round trips the seller's renamed bank labels", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        seller: {
+          ...MOCK_INVOICE_DATA.seller,
+          accountNumberLabelText: "IBAN",
+          swiftBicLabelText: "Sort code",
+        },
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+      // "k" is the seller
+      const compressedSeller = compressed.k as Record<string, unknown>;
+
+      // read by key: `toHaveProperty` would take "/" for part of a path
+      expect(compressedSeller["/"]).toBe("IBAN");
+      expect(compressedSeller["`"]).toBe("Sort code");
       expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
     });
 

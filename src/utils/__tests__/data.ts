@@ -18,6 +18,8 @@ const MOCK_SELLER_DATA = {
   accountNumberFieldIsVisible: true,
   swiftBic: "ABCDUS33XXX",
   swiftBicFieldIsVisible: true,
+  accountNumberLabelText: "",
+  swiftBicLabelText: "",
   notes: "Seller notes",
   notesFieldIsVisible: true,
   vatNoLabelText: "VAT no",

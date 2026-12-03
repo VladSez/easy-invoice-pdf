@@ -1358,6 +1358,16 @@ export const sellerSchema = z.object({
     .trim()
     .optional(),
   accountNumberFieldIsVisible: z.boolean().default(true),
+  /**
+   * The label printed before the account number ("Account Number", "IBAN", "Bank
+   * account"). Empty prints the PDF language's own label, so it follows a language change.
+   */
+  accountNumberLabelText: z
+    .string()
+    .max(40, "Label must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
 
   swiftBic: z
     .string()
@@ -1365,6 +1375,16 @@ export const sellerSchema = z.object({
     .trim()
     .optional(),
   swiftBicFieldIsVisible: z.boolean().default(true),
+  /**
+   * The label printed before the SWIFT/BIC ("SWIFT/BIC number", "BIC", "Sort code").
+   * Empty prints the PDF language's own label, so it follows a language change.
+   */
+  swiftBicLabelText: z
+    .string()
+    .max(40, "Label must not exceed 40 characters")
+    .trim()
+    .optional()
+    .default(""),
 
   notes: z
     .string()

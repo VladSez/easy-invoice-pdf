@@ -81,6 +81,8 @@ export const DEFAULT_SELLER_DATA = {
 
   swiftBic: "Seller swift bic",
   swiftBicFieldIsVisible: true,
+  accountNumberLabelText: "",
+  swiftBicLabelText: "",
 
   // field for additional notes about the seller (not visible by default)
   notes: "",

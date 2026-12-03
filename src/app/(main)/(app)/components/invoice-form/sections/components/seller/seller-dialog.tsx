@@ -12,6 +12,7 @@ import {
 import {
   SELLERS_LOCAL_STORAGE_KEY,
   sellerSchema,
+  type InvoiceData,
   type SellerData,
 } from "@/app/schema";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,8 @@ const EMPTY_SELLER_FORM_VALUES = {
   vatNoFieldIsVisible: true,
   accountNumberFieldIsVisible: true,
   swiftBicFieldIsVisible: true,
+  accountNumberLabelText: "",
+  swiftBicLabelText: "",
   notes: "",
   notesFieldIsVisible: true,
 } satisfies SellerData;
@@ -63,6 +66,8 @@ interface SellerDialogProps {
   initialData: SellerData | null;
   /** The tax number label a new seller starts with: the invoice language's, as in the form. */
   defaultVatNoLabelText: string;
+  /** The invoice's PDF language, whose bank labels the empty label fields show. */
+  language: InvoiceData["language"];
   isEditMode: boolean;
   formValues?: Partial<SellerData>;
 }
@@ -92,6 +97,7 @@ export function SellerDialog({
   defaultVatNoLabelText,
   isEditMode,
   formValues,
+  language,
 }: SellerDialogProps) {
   const form = useForm<SellerData>({
     resolver: zodResolverForOutput(sellerSchema),
@@ -109,6 +115,8 @@ export function SellerDialog({
       accountNumberFieldIsVisible:
         initialData?.accountNumberFieldIsVisible ?? true,
       swiftBicFieldIsVisible: initialData?.swiftBicFieldIsVisible ?? true,
+      accountNumberLabelText: initialData?.accountNumberLabelText ?? "",
+      swiftBicLabelText: initialData?.swiftBicLabelText ?? "",
       notes: initialData?.notes ?? "",
       notesFieldIsVisible: initialData?.notesFieldIsVisible ?? true,
     },
@@ -399,11 +407,14 @@ export function SellerDialog({
                         "accountNumberFieldIsVisible",
                       swiftBic: "swiftBic",
                       swiftBicFieldIsVisible: "swiftBicFieldIsVisible",
+                      accountNumberLabelText: "accountNumberLabelText",
+                      swiftBicLabelText: "swiftBicLabelText",
                     },
                     notes: "notes",
                     notesFieldIsVisible: "notesFieldIsVisible",
                   }}
                   isPrefilled={isPrefilled}
+                  language={language}
                 />
               </form>
             </Form>

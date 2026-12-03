@@ -1,7 +1,10 @@
 import { Text, View } from "@react-pdf/renderer/lib/react-pdf.browser";
 
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
-import { getPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
+import {
+  getBankDetailLabel,
+  getPdfLabel,
+} from "@/app/(main)/(app)/utils/pdf-labels";
 import type { InvoiceData } from "@/app/schema";
 
 import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
@@ -25,6 +28,18 @@ export function InvoiceSellerBuyerInfo({
   const buyerHeading = getPdfLabel({
     invoiceData: defaultTemplateData,
     label: "buyer",
+  });
+
+  // the seller's own bank labels ("IBAN", "Sort code"), or the PDF language's
+  const accountNumberLabel = getBankDetailLabel({
+    seller: invoiceData.seller,
+    language,
+    detail: "accountNumber",
+  });
+  const swiftBicLabel = getBankDetailLabel({
+    seller: invoiceData.seller,
+    language,
+    detail: "swiftBic",
   });
 
   return (
@@ -71,7 +86,7 @@ export function InvoiceSellerBuyerInfo({
         <View style={{ marginTop: 10 }}>
           {invoiceData.seller.accountNumberFieldIsVisible ? (
             <Text style={styles.fontSize8}>
-              {t.seller.accountNumber} -{" "}
+              {accountNumberLabel} -{" "}
               <Text style={[styles.boldText, styles.fontSize8]}>
                 {invoiceData?.seller.accountNumber}
               </Text>
@@ -79,7 +94,7 @@ export function InvoiceSellerBuyerInfo({
           ) : null}
           {invoiceData.seller.swiftBicFieldIsVisible ? (
             <Text style={styles.fontSize8}>
-              {t.seller.swiftBic}:{" "}
+              {swiftBicLabel}:{" "}
               <Text style={[styles.boldText, styles.fontSize8]}>
                 {invoiceData?.seller.swiftBic}
               </Text>

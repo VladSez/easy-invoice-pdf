@@ -259,6 +259,8 @@ async function expectStoredBankDetails(
     accountNumberFieldIsVisible: false,
     swiftBic: bankDetails.swiftBic,
     swiftBicFieldIsVisible: false,
+    accountNumberLabelText: "",
+    swiftBicLabelText: "",
   });
 }
 
@@ -1241,6 +1243,8 @@ for (const party of PARTIES) {
                   accountNumberFieldIsVisible: true,
                   swiftBic: "",
                   swiftBicFieldIsVisible: true,
+                  accountNumberLabelText: "",
+                  swiftBicLabelText: "",
                 }
               : {}),
           },
@@ -1280,3 +1284,78 @@ for (const party of PARTIES) {
     });
   });
 }
+
+test.describe("Seller bank labels in the New Seller dialog", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page).toHaveURL("/");
+  });
+
+  test("renames the bank labels from the chips and saves them with the seller", async ({
+    page,
+  }) => {
+    await openNewPartyDialog(page, "seller");
+
+    const manageDialog = getManagePartyDialog(page, "seller");
+
+    await manageDialog
+      .getByRole("textbox", { name: "Name" })
+      .fill("Chip Labels Ltd");
+    await manageDialog
+      .getByRole("textbox", { name: "Address" })
+      .fill("1 Test Street");
+
+    // a suggestion; the menu must sit above the dialog, or the click is blocked
+    await manageDialog
+      .getByRole("button", {
+        name: "Rename the 'Account Number' label in the PDF",
+      })
+      .click();
+    const accountMenu = page.getByTestId(
+      "sellerDialogAccountNumberPdfLabelMenu",
+    );
+    await accountMenu.getByRole("button", { name: "IBAN" }).click();
+    await accountMenu.getByRole("button", { name: "Done" }).click();
+    await expect(accountMenu).toBeHidden();
+
+    // typed, confirmed with Enter, which must not submit the seller form
+    await manageDialog
+      .getByRole("button", { name: "Rename the 'SWIFT/BIC' label in the PDF" })
+      .click();
+    const swiftMenu = page.getByTestId("sellerDialogSwiftBicPdfLabelMenu");
+    await swiftMenu
+      .getByRole("textbox", { name: "Label in the PDF" })
+      .fill("Sort code");
+    await swiftMenu
+      .getByRole("textbox", { name: "Label in the PDF" })
+      .press("Enter");
+    await expect(swiftMenu).toBeHidden();
+    await expect(manageDialog).toBeVisible();
+
+    await expect(
+      manageDialog.getByRole("button", {
+        name: "Rename the 'IBAN' label in the PDF",
+      }),
+    ).toBeVisible();
+    await expect(
+      manageDialog.getByRole("button", {
+        name: "Rename the 'Sort code' label in the PDF",
+      }),
+    ).toBeVisible();
+
+    await savePartyDialog(page, "seller");
+    await expect(manageDialog).toBeHidden();
+
+    const [storedSeller] = (await readStoredParties(
+      page,
+      "seller",
+    )) as SellerData[];
+
+    expect(storedSeller).toMatchObject({
+      name: "Chip Labels Ltd",
+      accountNumberLabelText: "IBAN",
+      swiftBicLabelText: "Sort code",
+    });
+  });
+});

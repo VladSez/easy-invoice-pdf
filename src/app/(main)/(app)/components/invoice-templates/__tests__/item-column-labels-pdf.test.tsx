@@ -1,5 +1,8 @@
 // @vitest-environment node
 
+// IMPORTANT: it's fine to use this import directly in a node test
+// eslint-disable-next-line no-restricted-imports
+import { Font, renderToBuffer } from "@react-pdf/renderer";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -7,6 +10,10 @@ import {
   SERVER_PDF_MOCK_INVOICE_DATA,
 } from "@/app/api/generate-invoice/__tests__/pdf-test-utils";
 import { renderInvoicePdfBuffer } from "@/app/api/generate-invoice/render-pdf-on-server";
+import { SERVER_INVOICE_PDF_FONTS } from "@/app/api/generate-invoice/server-invoice-pdf-fonts";
+import type { InvoiceData } from "@/app/schema";
+
+import { StripeInvoicePdfTemplate } from "../invoice-pdf-stripe-template";
 
 // Real PDF rendering (font fetch + @react-pdf layout) takes seconds on a cold worker
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
@@ -17,6 +24,26 @@ vi.mock("@/env", async () => {
     await import("@/app/api/generate-invoice/__tests__/test-env");
 
   return { env: TEST_ENV };
+});
+
+// The Stripe template registers Inter on the browser build of react-pdf; `renderToBuffer`
+// here is the node build, which keeps its own font registry
+Font.register({
+  family: "Inter",
+  fonts: [
+    {
+      src: SERVER_INVOICE_PDF_FONTS.STRIPE_TEMPLATE.INTER_REGULAR,
+      fontWeight: 400,
+    },
+    {
+      src: SERVER_INVOICE_PDF_FONTS.STRIPE_TEMPLATE.INTER_MEDIUM,
+      fontWeight: 500,
+    },
+    {
+      src: SERVER_INVOICE_PDF_FONTS.STRIPE_TEMPLATE.INTER_SEMIBOLD,
+      fontWeight: 600,
+    },
+  ],
 });
 
 describe("the amount column headings in the default template", () => {
@@ -129,27 +156,92 @@ describe("the total and due date labels", () => {
   });
 });
 
+describe("the seller's bank labels", () => {
+  it("prints the language's labels when none was typed", async () => {
+    const text = await renderBankText({ template: "default" });
+
+    expect(text).toMatch(/Account\s+Number\s+-/);
+    expect(text).toMatch(/SWIFT\/BIC\s+number\s*:/);
+  });
+
+  it("prints typed labels in the default template", async () => {
+    const text = await renderBankText({
+      template: "default",
+      accountNumberLabelText: "IBAN",
+      swiftBicLabelText: "BIC",
+    });
+
+    expect(text).toMatch(/IBAN\s+-/);
+    expect(text).toMatch(/BIC\s*:/);
+    expect(text).not.toContain("Account Number");
+    expect(text).not.toContain("SWIFT/BIC");
+  });
+
+  it("prints typed labels in the Stripe template", async () => {
+    const text = await renderBankText({
+      template: "stripe",
+      accountNumberLabelText: "IBAN",
+      swiftBicLabelText: "Sort code",
+    });
+
+    expect(text).toMatch(/IBAN\s*:/);
+    expect(text).toMatch(/Sort\s+code\s*:/);
+    expect(text).not.toContain("Account Number");
+    expect(text).not.toContain("SWIFT/BIC");
+  });
+});
+
+/** The PDF's text with the seller's bank labels set; the bank details are shown. */
+async function renderBankText({
+  template,
+  accountNumberLabelText = "",
+  swiftBicLabelText = "",
+}: BankLabels) {
+  return await renderPdfText({
+    ...SERVER_PDF_MOCK_INVOICE_DATA,
+    template,
+    seller: {
+      ...SERVER_PDF_MOCK_INVOICE_DATA.seller,
+      accountNumberFieldIsVisible: true,
+      swiftBicFieldIsVisible: true,
+      accountNumberLabelText,
+      swiftBicLabelText,
+    },
+  });
+}
+
+/**
+ * The PDF's text, rendered with the invoice's own template. The server renderer only knows
+ * the default template, so the Stripe one is rendered directly.
+ */
+async function renderPdfText(invoiceData: InvoiceData) {
+  const buffer =
+    invoiceData.template === "stripe"
+      ? await renderToBuffer(
+          <StripeInvoicePdfTemplate invoiceData={invoiceData} />,
+        )
+      : await renderInvoicePdfBuffer({ invoiceData });
+
+  return await extractPdfText(buffer);
+}
+
 async function renderText({ template = "default", ...labels }: ColumnLabels) {
-  return extractPdfText(
-    await renderInvoicePdfBuffer({
-      invoiceData: {
-        ...SERVER_PDF_MOCK_INVOICE_DATA,
-        template,
-        sellerHeadingLabel: "",
-        buyerHeadingLabel: "",
-        amountDueLabel: "",
-        dueDateLabel: "",
-        nameColumnLabel: "",
-        quantityColumnLabel: "",
-        unitColumnLabel: "",
-        unitPriceColumnLabel: "",
-        netAmountColumnLabel: "",
-        vatAmountColumnLabel: "",
-        grossAmountColumnLabel: "",
-        ...labels,
-      },
-    }),
-  );
+  return await renderPdfText({
+    ...SERVER_PDF_MOCK_INVOICE_DATA,
+    template,
+    sellerHeadingLabel: "",
+    buyerHeadingLabel: "",
+    amountDueLabel: "",
+    dueDateLabel: "",
+    nameColumnLabel: "",
+    quantityColumnLabel: "",
+    unitColumnLabel: "",
+    unitPriceColumnLabel: "",
+    netAmountColumnLabel: "",
+    vatAmountColumnLabel: "",
+    grossAmountColumnLabel: "",
+    ...labels,
+  });
 }
 
 interface ColumnLabels {
@@ -177,4 +269,13 @@ interface ColumnLabels {
   vatAmountColumnLabel?: string;
   /** A typed gross amount heading. */
   grossAmountColumnLabel?: string;
+}
+
+interface BankLabels {
+  /** The template to render. */
+  template: "default" | "stripe";
+  /** The seller's typed account number label; empty prints the default. */
+  accountNumberLabelText?: string;
+  /** The seller's typed SWIFT/BIC label; empty prints the default. */
+  swiftBicLabelText?: string;
 }

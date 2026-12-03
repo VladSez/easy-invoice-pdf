@@ -1,4 +1,4 @@
-import type { InvoiceData } from "@/app/schema";
+import type { InvoiceData, SellerData } from "@/app/schema";
 
 import { SOFT_HYPHEN } from "../components/invoice-templates/common/hyphenate-cell-word";
 import { INVOICE_PDF_TRANSLATIONS } from "../pdf-i18n-translations/pdf-translations";
@@ -49,6 +49,45 @@ export function getDefaultPdfLabel({
 
   // the catalog's break marks only matter in the PDF
   return defaultLabel.split(SOFT_HYPHEN).join("").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * The label printed before one of the seller's bank details: the seller's own typed label
+ * ("IBAN", "Sort code"), or the PDF language's ("Account Number", "Nr konta"). The label
+ * belongs to the seller, so a saved seller keeps it on every invoice it's used on.
+ */
+export function getBankDetailLabel({
+  seller,
+  language,
+  detail,
+}: GetBankDetailLabelArgs) {
+  const typedLabel = seller[BANK_DETAIL_LABEL_FIELDS[detail]]?.trim() ?? "";
+
+  if (typedLabel) {
+    return typedLabel;
+  }
+
+  return INVOICE_PDF_TRANSLATIONS[language].seller[detail];
+}
+
+/** The seller field that holds each bank detail's typed label. */
+const BANK_DETAIL_LABEL_FIELDS = {
+  accountNumber: "accountNumberLabelText",
+  swiftBic: "swiftBicLabelText",
+} as const satisfies Record<string, keyof SellerData>;
+
+/** One of the seller's bank details whose label can be renamed. */
+type BankDetail = keyof typeof BANK_DETAIL_LABEL_FIELDS;
+
+interface GetBankDetailLabelArgs {
+  /** The seller's typed labels, either of which may be missing on older data. */
+  seller: Partial<
+    Pick<SellerData, (typeof BANK_DETAIL_LABEL_FIELDS)[BankDetail]>
+  >;
+  /** The invoice's PDF language, for the default label. */
+  language: InvoiceData["language"];
+  /** Which bank detail's label to resolve. */
+  detail: BankDetail;
 }
 
 /** The invoice field that holds each label's typed text. */

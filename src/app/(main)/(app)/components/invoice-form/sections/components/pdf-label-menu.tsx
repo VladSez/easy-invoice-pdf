@@ -1,7 +1,15 @@
 import { PencilIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { type Control, Controller, useWatch } from "react-hook-form";
+import {
+  type Control,
+  Controller,
+  type ControllerRenderProps,
+  type FieldValues,
+  type Path,
+  useWatch,
+} from "react-hook-form";
 
+import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
 import {
   ITEM_COLUMN_LABEL_FIELDS,
   type ItemColumn,
@@ -63,19 +71,9 @@ export function PdfLabelMenu({
   taxLabelText = "VAT",
   className,
 }: PdfLabelMenuProps) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
-
-  // closing the menu hands focus back to the button, which would pop the tooltip up
-  // over the label the user just renamed; it waits until the pointer or focus leaves
-  const isTooltipSuppressedRef = useRef(false);
-
-  const isPhone = useIsPhoneWidth() ?? false;
-
-  const [language, template, customLabel] = useWatch({
+  const [language, template] = useWatch({
     control,
-    name: ["language", "template", PDF_LABEL_FIELDS[target]],
+    name: ["language", "template"],
   });
 
   const defaultLabel = isPdfLabel(target)
@@ -88,19 +86,106 @@ export function PdfLabelMenu({
         column: target,
       });
 
-  const uiLabel = getPdfLabelUiName({ target, taxLabelText });
+  return (
+    <Controller
+      name={PDF_LABEL_FIELDS[target]}
+      control={control}
+      render={({ field }) => {
+        return (
+          <PdfLabelChipMenu
+            field={toLabelField(field)}
+            uiLabel={getPdfLabelUiName({ target, taxLabelText })}
+            defaultLabel={defaultLabel}
+            noun={getNoun(target)}
+            dialogDescription={getDialogDescription(target)}
+            // suggestions are English words, so only an English invoice gets them
+            suggestions={
+              language === "en"
+                ? getEnglishSuggestions({ target, defaultLabel, taxLabelText })
+                : []
+            }
+            testIdPrefix={target}
+            className={className}
+          />
+        );
+      }}
+    />
+  );
+}
 
-  const noun = getNoun(target);
+/**
+ * The same chip and menu for the label the PDF prints before one of the seller's bank
+ * details ("Account Number", "SWIFT/BIC number"). The label belongs to the seller, so the
+ * menu is bound to whichever form holds the seller: the invoice form, or the seller
+ * dialog's own. Empty prints the PDF language's label.
+ */
+export function BankDetailLabelMenu<T extends FieldValues>({
+  control,
+  name,
+  detail,
+  language,
+  testIdPrefix,
+}: BankDetailLabelMenuProps<T>) {
+  const defaultLabel = INVOICE_PDF_TRANSLATIONS[language].seller[detail];
 
-  const trimmedLabel = customLabel?.trim() ?? "";
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => {
+        return (
+          <PdfLabelChipMenu
+            field={toLabelField(field)}
+            uiLabel={BANK_DETAIL_UI_NAMES[detail]}
+            defaultLabel={defaultLabel}
+            noun="label"
+            dialogDescription={BANK_DETAIL_DESCRIPTIONS[detail]}
+            // suggestions are English words, so only an English invoice gets them
+            suggestions={
+              language === "en"
+                ? [
+                    ...new Set([
+                      defaultLabel,
+                      ...BANK_DETAIL_SUGGESTIONS[detail],
+                    ]),
+                  ]
+                : []
+            }
+            testIdPrefix={testIdPrefix}
+          />
+        );
+      }}
+    />
+  );
+}
+
+/**
+ * The chip and its menu, bound to one text field: an outlined chip showing the label with
+ * a pencil, opening a popover on desktop and a dialog on a phone.
+ */
+function PdfLabelChipMenu({
+  field,
+  uiLabel,
+  defaultLabel,
+  noun,
+  dialogDescription,
+  suggestions,
+  testIdPrefix,
+  className,
+}: PdfLabelChipMenuProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+
+  // closing the menu hands focus back to the button, which would pop the tooltip up
+  // over the label the user just renamed; it waits until the pointer or focus leaves
+  const isTooltipSuppressedRef = useRef(false);
+
+  const isPhone = useIsPhoneWidth() ?? false;
+
+  const trimmedLabel = field.value.trim();
   const isRenamed = trimmedLabel !== "";
   const shownLabel = isRenamed ? trimmedLabel : uiLabel;
-
-  // suggestions are English words, so only an English invoice gets them
-  const suggestions =
-    language === "en"
-      ? getEnglishSuggestions({ target, defaultLabel, taxLabelText })
-      : [];
 
   const triggerButton = (
     // an outlined chip, so the label reads as a control; a renamed label turns indigo so
@@ -117,7 +202,7 @@ export function PdfLabelMenu({
         className,
       )}
       aria-label={`Rename the '${shownLabel}' ${noun} in the PDF`}
-      data-testid={`${target}PdfLabelButton`}
+      data-testid={`${testIdPrefix}PdfLabelButton`}
       data-renamed={isRenamed ? "" : undefined}
     >
       {/* wraps rather than truncates, as the form column can be narrow; the 11px radius
@@ -129,8 +214,8 @@ export function PdfLabelMenu({
 
   const fields = (
     <HeadingFields
-      control={control}
-      target={target}
+      field={field}
+      noun={noun}
       defaultLabel={defaultLabel}
       suggestions={suggestions}
       isDialog={isPhone}
@@ -153,15 +238,13 @@ export function PdfLabelMenu({
           // leaves the form shifted once the dialog closes. The enter slide is cut to a
           // short drop, as the centered dialog's -48% would now travel half its height
           className="top-4 flex max-h-[calc(100dvh-2rem)] translate-y-0 flex-col gap-0 overflow-hidden p-0 data-[state=open]:![--tw-enter-translate-y:-0.5rem] data-[state=closed]:![--tw-exit-translate-y:-0.5rem] [&>button:last-child]:top-3.5"
-          data-testid={`${target}PdfLabelMenu`}
+          data-testid={`${testIdPrefix}PdfLabelMenu`}
         >
           <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left">
             <DialogTitle className="text-base">
-              Rename the {lowerFirstWord(uiLabel)} {noun}
+              Rename the {lowerCaseWords(uiLabel)} {noun}
             </DialogTitle>
-            <DialogDescription>
-              {getDialogDescription(target)}
-            </DialogDescription>
+            <DialogDescription>{dialogDescription}</DialogDescription>
           </DialogHeader>
 
           {fields}
@@ -194,7 +277,11 @@ export function PdfLabelMenu({
           >
             <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
           </TooltipTrigger>
-          <TooltipContent side="top" className="px-2 py-1 text-xs">
+          <TooltipContent
+            side="top"
+            // above the seller dialog (z-[101]) when the chip sits in it
+            className="z-[102] px-2 py-1 text-xs"
+          >
             Rename in PDF
           </TooltipContent>
         </Tooltip>
@@ -202,8 +289,10 @@ export function PdfLabelMenu({
 
       <PopoverContent
         align="start"
-        className="flex w-72 flex-col gap-3 p-3"
-        data-testid={`${target}PdfLabelMenu`}
+        // above the seller dialog (z-[101]) when the chip sits in it; the popover's own
+        // z-50 would put the menu behind it
+        className="z-[102] flex w-72 flex-col gap-3 p-3"
+        data-testid={`${testIdPrefix}PdfLabelMenu`}
         onCloseAutoFocus={() => {
           isTooltipSuppressedRef.current = true;
         }}
@@ -216,8 +305,8 @@ export function PdfLabelMenu({
 
 /** The heading field, the suggestions and the menu's footer. */
 function HeadingFields({
-  control,
-  target,
+  field,
+  noun,
   defaultLabel,
   suggestions,
   isDialog,
@@ -226,149 +315,144 @@ function HeadingFields({
   const inputId = useId();
 
   // the total and the due date have a label, a column or a party a heading
-  const fieldName = getNoun(target) === "label" ? "Label" : "Heading";
+  const fieldName = noun === "label" ? "Label" : "Heading";
   const helpId = useId();
 
-  return (
-    <Controller
-      name={PDF_LABEL_FIELDS[target]}
-      control={control}
-      render={({ field }) => {
-        const value = field.value ?? "";
+  const { value } = field;
 
-        const hasTypedHeading = value.trim() !== "";
+  const hasTypedHeading = value.trim() !== "";
 
-        const resetToDefault = () => {
-          field.onChange("");
+  const resetToDefault = () => {
+    field.onChange("");
 
-          // the button goes once the heading is empty, so focus moves
-          // to the field rather than dropping out of the menu
-          document.getElementById(inputId)?.focus();
-        };
+    // the button goes once the heading is empty, so focus moves
+    // to the field rather than dropping out of the menu
+    document.getElementById(inputId)?.focus();
+  };
 
-        const body = (
-          <>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={inputId} className="text-[13px]">
-                {fieldName} in the PDF
-              </Label>
-              <Input
-                {...field}
-                value={value}
-                id={inputId}
-                placeholder={defaultLabel}
-                maxLength={AMOUNT_LABEL_MAX_LENGTH}
-                aria-describedby={helpId}
-                className="h-9 max-md:text-base"
-                onKeyDown={(event) => {
-                  // Enter confirms, as the Done button does
-                  if (event.key !== "Enter") return;
+  const body = (
+    <>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={inputId} className="text-[13px]">
+          {fieldName} in the PDF
+        </Label>
+        <Input
+          name={field.name}
+          onBlur={field.onBlur}
+          onChange={(event) => {
+            field.onChange(event.target.value);
+          }}
+          value={value}
+          id={inputId}
+          placeholder={defaultLabel}
+          maxLength={AMOUNT_LABEL_MAX_LENGTH}
+          aria-describedby={helpId}
+          className="h-9 max-md:text-base"
+          onKeyDown={(event) => {
+            // Enter confirms, as the Done button does
+            if (event.key !== "Enter") return;
 
-                  event.preventDefault();
-                  onDone();
-                }}
-              />
-              <p id={helpId} className="text-xs text-slate-500">
-                Leave empty to use “{defaultLabel}” in the invoice&apos;s
-                language.
-              </p>
-            </div>
+            event.preventDefault();
+            onDone();
+          }}
+        />
+        <p id={helpId} className="text-xs text-slate-500">
+          Leave empty to use “{defaultLabel}” in the invoice&apos;s language.
+        </p>
+      </div>
 
-            {suggestions.length > 0 ? (
-              <div
-                role="group"
-                aria-label={`Suggested ${fieldName.toLowerCase()}s`}
-                className="flex flex-wrap gap-1.5"
-              >
-                {suggestions.map((suggestion) => {
-                  // the default is stored as empty, so it stays translated
-                  const isDefault = suggestion === defaultLabel;
-                  const isPressed = isDefault
-                    ? value.trim() === ""
-                    : value.trim() === suggestion;
+      {suggestions.length > 0 ? (
+        <div
+          role="group"
+          aria-label={`Suggested ${fieldName.toLowerCase()}s`}
+          className="flex flex-wrap gap-1.5"
+        >
+          {suggestions.map((suggestion) => {
+            // the default is stored as empty, so it stays translated
+            const isDefault = suggestion === defaultLabel;
+            const isPressed = isDefault
+              ? value.trim() === ""
+              : value.trim() === suggestion;
 
-                  return (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      aria-pressed={isPressed}
-                      onMouseDown={keepFieldFocused}
-                      onClick={() => {
-                        field.onChange(isDefault ? "" : suggestion);
-                      }}
-                      className={cn(
-                        "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:text-sm",
-                        isPressed
-                          ? "bg-slate-900 text-white"
-                          : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
-                      )}
-                    >
-                      {suggestion}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
-          </>
-        );
-
-        if (isDialog) {
-          return (
-            <>
-              <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-5 py-4">
-                {body}
-              </div>
-
-              {/* pinned under the scrolling body, side by side */}
-              <DialogFooter className="shrink-0 flex-row gap-2 border-t border-slate-200 px-5 py-3">
-                {hasTypedHeading ? (
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="flex-1 px-4"
-                    onMouseDown={keepFieldFocused}
-                    onClick={resetToDefault}
-                  >
-                    Reset to default
-                  </Button>
-                ) : null}
-                <Button size="lg" className="flex-1" onClick={onDone}>
-                  Done
-                </Button>
-              </DialogFooter>
-            </>
-          );
-        }
-
-        return (
-          <>
-            {body}
-
-            <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-2.5">
-              {hasTypedHeading ? (
-                <button
-                  type="button"
-                  onMouseDown={keepFieldFocused}
-                  onClick={resetToDefault}
-                  className="text-xs text-slate-500 underline underline-offset-2 hover:text-slate-950"
-                >
-                  Reset to default
-                </button>
-              ) : (
-                <span />
-              )}
+            return (
               <button
+                key={suggestion}
                 type="button"
-                onClick={onDone}
-                className="h-8 rounded-lg bg-slate-900 px-3 text-[13px] font-medium text-white transition-transform hover:bg-slate-800 active:scale-[0.97]"
+                aria-pressed={isPressed}
+                onMouseDown={keepFieldFocused}
+                onClick={() => {
+                  field.onChange(isDefault ? "" : suggestion);
+                }}
+                className={cn(
+                  "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:text-sm",
+                  isPressed
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
+                )}
               >
-                Done
+                {suggestion}
               </button>
-            </div>
-          </>
-        );
-      }}
-    />
+            );
+          })}
+        </div>
+      ) : null}
+    </>
+  );
+
+  if (isDialog) {
+    return (
+      <>
+        <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-5 py-4">
+          {body}
+        </div>
+
+        {/* pinned under the scrolling body, side by side */}
+        <DialogFooter className="shrink-0 flex-row gap-2 border-t border-slate-200 px-5 py-3">
+          {hasTypedHeading ? (
+            <Button
+              variant="outline"
+              size="lg"
+              className="flex-1 px-4"
+              onMouseDown={keepFieldFocused}
+              onClick={resetToDefault}
+            >
+              Reset to default
+            </Button>
+          ) : null}
+          <Button size="lg" className="flex-1" onClick={onDone}>
+            Done
+          </Button>
+        </DialogFooter>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {body}
+
+      <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-2.5">
+        {hasTypedHeading ? (
+          <button
+            type="button"
+            onMouseDown={keepFieldFocused}
+            onClick={resetToDefault}
+            className="text-xs text-slate-500 underline underline-offset-2 hover:text-slate-950"
+          >
+            Reset to default
+          </button>
+        ) : (
+          <span />
+        )}
+        <button
+          type="button"
+          onClick={onDone}
+          className="h-8 rounded-lg bg-slate-900 px-3 text-[13px] font-medium text-white transition-transform hover:bg-slate-800 active:scale-[0.97]"
+        >
+          Done
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -492,6 +576,44 @@ function getNoun(target: PdfLabelTarget) {
   return isPdfLabel(target) ? "label" : "column";
 }
 
+/**
+ * The field a chip edits, with its value read as text: the invoice form's label fields
+ * are strings, but a generic form's field value isn't typed as one.
+ */
+function toLabelField<T extends FieldValues>(
+  field: ControllerRenderProps<T, Path<T>>,
+): LabelField {
+  return {
+    name: field.name,
+    onBlur: field.onBlur,
+    onChange: (value: string) => {
+      field.onChange(value);
+    },
+    value: typeof field.value === "string" ? field.value : "",
+  };
+}
+
+/** The seller's bank details whose PDF label can be renamed. */
+type BankDetail = "accountNumber" | "swiftBic";
+
+/** The form's own name for each bank detail, shown until the user types a label. */
+const BANK_DETAIL_UI_NAMES = {
+  accountNumber: "Account Number",
+  swiftBic: "SWIFT/BIC",
+} as const satisfies Record<BankDetail, string>;
+
+const BANK_DETAIL_DESCRIPTIONS = {
+  accountNumber:
+    "Its label before the seller\u2019s account number in the PDF.",
+  swiftBic: "Its label before the seller\u2019s SWIFT/BIC code in the PDF.",
+} as const satisfies Record<BankDetail, string>;
+
+/** Offered after the PDF language's own label, on an English invoice. */
+const BANK_DETAIL_SUGGESTIONS = {
+  accountNumber: ["IBAN", "Bank account"],
+  swiftBic: ["BIC", "SWIFT code", "Sort code", "Routing number"],
+} as const satisfies Record<BankDetail, readonly string[]>;
+
 /** The invoice field that holds each renamable label's typed text. */
 const PDF_LABEL_FIELDS = {
   ...ITEM_COLUMN_LABEL_FIELDS,
@@ -501,12 +623,17 @@ const PDF_LABEL_FIELDS = {
 /** Something the PDF prints whose wording the user can change: a column or a label. */
 export type PdfLabelTarget = ItemColumn | PdfLabel;
 
-/** "Gross amount" reads "gross amount" mid-sentence; a tax label like "VAT" keeps its case. */
-function lowerFirstWord(label: string) {
-  const [first = "", ...rest] = label.split(" ");
-  const lowered = first === first.toUpperCase() ? first : first.toLowerCase();
-
-  return [lowered, ...rest].join(" ");
+/**
+ * "Gross amount" and "Account Number" read "gross amount" and "account number"
+ * mid-sentence; an acronym like "VAT" or "SWIFT/BIC" keeps its case.
+ */
+function lowerCaseWords(label: string) {
+  return label
+    .split(" ")
+    .map((word) => {
+      return word === word.toUpperCase() ? word : word.toLowerCase();
+    })
+    .join(" ");
 }
 
 /** Matches the schema's limit on the `*AmountColumnLabel` fields. */
@@ -522,6 +649,47 @@ interface PdfLabelMenuProps {
    */
   taxLabelText?: string;
   /** Restyles the label button, e.g. to match a form field's label. */
+  className?: string;
+}
+
+interface BankDetailLabelMenuProps<T extends FieldValues> {
+  /** The form that holds the seller: the invoice form or the seller dialog's. */
+  control: Control<T>;
+  /** The seller's `accountNumberLabelText` or `swiftBicLabelText` field in that form. */
+  name: Path<T>;
+  /** Which bank detail the label sits before. */
+  detail: BankDetail;
+  /** The invoice's PDF language, for the default label and whether to suggest any. */
+  language: InvoiceData["language"];
+  /** Prefixes the chip's and menu's test ids. */
+  testIdPrefix: string;
+}
+
+/** A text field the chip menu reads and writes. */
+interface LabelField {
+  name: string;
+  onBlur: () => void;
+  onChange: (value: string) => void;
+  /** The typed label; empty prints the default. */
+  value: string;
+}
+
+interface PdfLabelChipMenuProps {
+  /** The label's field. */
+  field: LabelField;
+  /** The form's own name for what is renamed, shown on the chip until a label is typed. */
+  uiLabel: string;
+  /** The label an empty field prints, in the invoice's language. */
+  defaultLabel: string;
+  /** What the chip and dialog call the thing renamed. */
+  noun: "heading" | "label" | "column";
+  /** The phone dialog's line under its title. */
+  dialogDescription: string;
+  /** Labels offered as one-tap chips; empty when the invoice isn't in English. */
+  suggestions: string[];
+  /** Prefixes the chip's and menu's test ids. */
+  testIdPrefix: string;
+  /** Restyles the chip. */
   className?: string;
 }
 
@@ -542,9 +710,10 @@ interface GetPdfLabelUiNameArgs {
 }
 
 interface HeadingFieldsProps {
-  control: Control<InvoiceData>;
-  /** Which column's heading or label to edit. */
-  target: PdfLabelTarget;
+  /** The label's field. */
+  field: LabelField;
+  /** A label gets a "Label" field, a column or party a "Heading" one. */
+  noun: PdfLabelChipMenuProps["noun"];
   /** The heading an empty field prints, in the invoice's language. */
   defaultLabel: string;
   /** Headings offered as one-tap chips; empty when the invoice isn't in English. */
