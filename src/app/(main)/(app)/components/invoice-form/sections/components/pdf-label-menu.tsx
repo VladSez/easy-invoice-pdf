@@ -147,8 +147,12 @@ export function PdfLabelMenu({
 
         <DialogContent
           // the footer stays put while the field and chips scroll, when the keyboard
-          // leaves the dialog little room
-          className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 [&>button:last-child]:top-3.5"
+          // leaves the dialog little room. Pinned near the top rather than centered: the
+          // field takes focus as it opens, and a centered field can land where the
+          // keyboard rises, so iOS scrolls the page under the dialog to reveal it and
+          // leaves the form shifted once the dialog closes. The enter slide is cut to a
+          // short drop, as the centered dialog's -48% would now travel half its height
+          className="top-4 flex max-h-[calc(100dvh-2rem)] translate-y-0 flex-col gap-0 overflow-hidden p-0 data-[state=closed]:![--tw-exit-translate-y:-0.5rem] data-[state=open]:![--tw-enter-translate-y:-0.5rem] [&>button:last-child]:top-3.5"
           data-testid={`${target}PdfLabelMenu`}
         >
           <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left">
@@ -288,6 +292,7 @@ function HeadingFields({
                       key={suggestion}
                       type="button"
                       aria-pressed={isPressed}
+                      onMouseDown={keepFieldFocused}
                       onClick={() => {
                         field.onChange(isDefault ? "" : suggestion);
                       }}
@@ -321,6 +326,7 @@ function HeadingFields({
                     variant="outline"
                     size="lg"
                     className="flex-1 px-4"
+                    onMouseDown={keepFieldFocused}
                     onClick={resetToDefault}
                   >
                     Reset to default
@@ -342,6 +348,7 @@ function HeadingFields({
               {hasTypedHeading ? (
                 <button
                   type="button"
+                  onMouseDown={keepFieldFocused}
                   onClick={resetToDefault}
                   className="text-xs text-slate-500 underline underline-offset-2 hover:text-slate-950"
                 >
@@ -363,6 +370,17 @@ function HeadingFields({
       }}
     />
   );
+}
+
+/**
+ * Keeps focus in the heading field when a chip or the reset button is tapped. A tap that
+ * moved focus to the button would close the phone's keyboard, and the dialog would jump
+ * as the screen grew back, then jump again when the field took focus once more. The
+ * button's click still fires; keyboard users never send a mousedown, so their focus
+ * moves as usual.
+ */
+function keepFieldFocused(event: React.MouseEvent) {
+  event.preventDefault();
 }
 
 /**
