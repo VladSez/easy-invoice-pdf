@@ -54,7 +54,7 @@ export function HomeSeoContent() {
     >
       <SeoContentIntro
         headingId="home-seo-content-heading"
-        heading="A free invoice generator that runs in your browser"
+        heading="A free PDF invoice generator that runs in your browser"
         facts={FACTS}
       >
         <p>
