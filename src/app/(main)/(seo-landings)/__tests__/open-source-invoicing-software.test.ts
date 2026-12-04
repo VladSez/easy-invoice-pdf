@@ -69,6 +69,13 @@ describe("open source invoicing guide", () => {
     ).toEqual(new Set(ids));
   });
 
+  it("lists at least four features for every tool, with no repeats", () => {
+    for (const tool of COMPARED_TOOLS) {
+      expect(tool.features.length).toBeGreaterThanOrEqual(4);
+      expect(new Set(tool.features).size).toBe(tool.features.length);
+    }
+  });
+
   it("never claims the PDF has no watermark, since every PDF has a footer credit", () => {
     const copy = JSON.stringify({ COMPARED_TOOLS, OPEN_SOURCE_INVOICING_FAQ });
 

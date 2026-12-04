@@ -6,6 +6,11 @@
  * check it against the tool's own site and repository before changing `CHECKED_ON`.
  */
 
+import {
+  SUPPORTED_CURRENCIES,
+  SUPPORTED_INVOICE_PDF_LANGUAGES,
+} from "@/app/schema";
+
 export const OPEN_SOURCE_INVOICING_SLUG = "open-source-invoicing-software";
 
 /** When the facts below were last checked, shown in the byline and under the table. */
@@ -34,6 +39,8 @@ export interface ComparedTool {
   freeLimits: string;
   /** The cheapest paid plan, or why there is none, for the table. */
   paidFrom: string;
+  /** What it does, for the "Features" row of the facts under its write-up. */
+  features: readonly string[];
   /** The hosted offer, for the facts under its write-up. */
   hosted: string;
   recurring: boolean;
@@ -62,6 +69,15 @@ export interface ComparedTool {
 export const COMPARED_TOOLS = [
   {
     id: "akaunting",
+    features: [
+      "Invoices and bills",
+      "Recurring invoices",
+      "Expenses",
+      "Bank accounts",
+      "Financial reports",
+      "Multi-currency",
+      "Client portal",
+    ],
     screenshotAlt: "Akaunting's homepage",
     name: "Akaunting",
     ours: false,
@@ -92,6 +108,14 @@ export const COMPARED_TOOLS = [
   },
   {
     id: "crater",
+    features: [
+      "Estimates",
+      "Recurring invoices",
+      "Expenses",
+      "Payment records",
+      "Multi-currency",
+      "Customer portal",
+    ],
     screenshotAlt: "Crater's GitHub repository",
     name: "Crater",
     ours: false,
@@ -116,6 +140,15 @@ export const COMPARED_TOOLS = [
   },
   {
     id: "easyinvoicepdf",
+    features: [
+      "Live PDF preview",
+      "Two templates",
+      `Invoices in ${SUPPORTED_INVOICE_PDF_LANGUAGES.length} languages`,
+      `${SUPPORTED_CURRENCIES.length} currencies`,
+      "VAT, GST or sales tax",
+      "Saved sellers and buyers",
+      "Share by link",
+    ],
     screenshotAlt: "The EasyInvoicePDF editor with its live PDF preview",
     name: "EasyInvoicePDF",
     ours: true,
@@ -145,6 +178,15 @@ export const COMPARED_TOOLS = [
   },
   {
     id: "invoice-ninja",
+    features: [
+      "Quotes",
+      "Recurring invoices",
+      "Online payments",
+      "Client portal",
+      "Expenses",
+      "Time tracking",
+      "Projects and tasks",
+    ],
     screenshotAlt: "Invoice Ninja's homepage",
     name: "Invoice Ninja",
     ours: false,
@@ -174,6 +216,14 @@ export const COMPARED_TOOLS = [
   },
   {
     id: "invoiceplane",
+    features: [
+      "Quotes",
+      "Recurring invoices",
+      "Payment records",
+      "Client records",
+      "Custom fields",
+      "Multi-language",
+    ],
     screenshotAlt: "InvoicePlane's homepage",
     name: "InvoicePlane",
     ours: false,
@@ -202,6 +252,14 @@ export const COMPARED_TOOLS = [
   },
   {
     id: "invoiceshelf",
+    features: [
+      "Estimates",
+      "Recurring invoices",
+      "Expenses",
+      "Payment records",
+      "Multi-currency",
+      "Customer portal",
+    ],
     screenshotAlt: "InvoiceShelf's homepage",
     name: "InvoiceShelf",
     ours: false,
@@ -229,6 +287,14 @@ export const COMPARED_TOOLS = [
   },
   {
     id: "invoify",
+    features: [
+      "PDF export",
+      "Templates",
+      "Saved senders and clients",
+      "Signature",
+      "Export to JSON, CSV or XML",
+      "Multi-currency",
+    ],
     screenshotAlt: "The Invoify editor",
     name: "Invoify",
     ours: false,
@@ -253,6 +319,14 @@ export const COMPARED_TOOLS = [
   },
   {
     id: "solidinvoice",
+    features: [
+      "Quotes",
+      "Recurring invoices",
+      "Online payments",
+      "Payment reminders",
+      "Multi-currency",
+      "API",
+    ],
     screenshotAlt: "SolidInvoice's homepage",
     name: "SolidInvoice",
     ours: false,

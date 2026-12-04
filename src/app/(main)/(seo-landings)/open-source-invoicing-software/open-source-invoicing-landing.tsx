@@ -439,6 +439,23 @@ function ToolEntry({ tool, index }: ToolEntryProps) {
             </div>
           );
         })}
+        <div className="col-span-2 bg-neutral-50 px-3.5 py-3 sm:col-span-4">
+          <dt className="text-xs text-neutral-600">Features</dt>
+          <dd className="mt-1.5">
+            <ul className="flex flex-wrap gap-1.5">
+              {tool.features.map((feature) => {
+                return (
+                  <li
+                    key={feature}
+                    className="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[13px] font-medium leading-5 text-neutral-800"
+                  >
+                    {feature}
+                  </li>
+                );
+              })}
+            </ul>
+          </dd>
+        </div>
       </dl>
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <div>

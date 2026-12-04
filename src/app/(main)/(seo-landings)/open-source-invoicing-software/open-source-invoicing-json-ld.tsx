@@ -88,6 +88,7 @@ export function buildOpenSourceInvoicingJsonLd(
           description: tool.lead,
           applicationCategory: "BusinessApplication",
           license: tool.license,
+          featureList: [...tool.features],
           screenshot: `${baseUrl}/${OPEN_SOURCE_INVOICING_SLUG}/${tool.id}.webp`,
           sameAs: [`https://github.com/${tool.repo}`],
         },
