@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   afterAll,
@@ -40,15 +46,21 @@ const STALE_PROPS = {
   isMobile: false,
 };
 
+/**
+ * Renders the banner and, unless `expand` is false, unfolds its list of changes so the
+ * rows can be asked about (a single stale field shows its change inline, with no list).
+ */
 function renderBanner({
   language = "en",
   setValue = vi.fn(),
+  expand = true,
   ...overrides
 }: {
   language?: SupportedLanguages;
   setValue?: ReturnType<typeof vi.fn>;
+  expand?: boolean;
 } & Partial<typeof STALE_PROPS> = {}) {
-  return render(
+  const result = render(
     <StaleDatesBanner
       {...STALE_PROPS}
       {...overrides}
@@ -60,25 +72,34 @@ function renderBanner({
       }
     />,
   );
+
+  const showChanges = within(getBanner()).queryByRole("button", {
+    name: /show changes/i,
+  });
+
+  if (expand && showChanges) {
+    fireEvent.click(showChanges);
+  }
+
+  return result;
 }
 
 function getBanner() {
   return screen.getByTestId("out-of-date-dates-helper");
 }
 
-/** Field labels of the rendered rows, in DOM order. */
+/** Field labels of the listed changes, in DOM order. */
 function getRowLabels() {
   return within(getBanner())
-    .getAllByRole("row")
-    .slice(1) // drop the header row
-    .map((row) => {
-      return within(row).getAllByRole("cell")[0].textContent;
+    .getAllByRole("term")
+    .map((term) => {
+      return term.textContent;
     });
 }
 
 function getRow(label: string) {
-  const cell = within(getBanner()).getByRole("cell", { name: label });
-  const row = cell.closest("tr");
+  const term = within(getBanner()).getByText(label, { selector: "dt" });
+  const row = term.parentElement;
 
   if (!row) {
     throw new Error(`No row found for "${label}"`);
@@ -136,7 +157,27 @@ describe("StaleDatesBanner", () => {
     ]);
   });
 
-  it("only lists the fields that are actually stale", () => {
+  it("folds the list of changes away until asked for", () => {
+    renderBanner({ expand: false });
+
+    const toggle = within(getBanner()).getByRole("button", {
+      name: /show changes/i,
+    });
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(getBanner()).queryAllByRole("term")).toHaveLength(0);
+
+    fireEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle).toHaveAccessibleName(/hide changes/i);
+    expect(getRowLabels()).toHaveLength(5);
+  });
+
+  it("names a single stale field and shows its change inline, with a fix for just that field", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const setValue = vi.fn();
+
     renderBanner({
       dateOfIssue: "2026-09-15",
       dateOfServiceStart: "2026-09-01",
@@ -144,12 +185,54 @@ describe("StaleDatesBanner", () => {
       invoiceNumberValue: "1/08-2026",
       // due 30 days after a current date of issue: a choice, not out of date
       paymentDue: "2026-10-15",
+      setValue,
+    });
+
+    const banner = getBanner();
+
+    expect(
+      within(banner).getByText("Invoice number isn’t for this month"),
+    ).toBeVisible();
+    expect(within(banner).getByText("1/08-2026")).toBeVisible();
+    expect(within(banner).getByText("1/09-2026")).toBeVisible();
+    // nothing to fold away
+    expect(
+      within(banner).queryByRole("button", { name: /show changes/i }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      within(banner).getByRole("button", { name: "Use 1/09-2026" }),
+    );
+
+    expect(setValue.mock.calls).toEqual([
+      ["invoiceNumberObject.value", "1/09-2026"],
+    ]);
+  });
+
+  it("moves the payment due date along when the date of issue is the only stale field", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const setValue = vi.fn();
+
+    renderBanner({
+      dateOfIssue: "2026-09-10",
+      // 7 days after issue: a payment term, kept
+      paymentDue: "2026-09-17",
+      dateOfServiceStart: "2026-09-01",
+      dateOfService: "2026-09-30",
+      invoiceNumberValue: "1/09-2026",
+      setValue,
     });
 
     expect(
-      within(getBanner()).getByText("1 field is out of date"),
+      within(getBanner()).getByText("Date of issue isn’t today"),
     ).toBeVisible();
-    expect(getRowLabels()).toEqual(["Invoice number"]);
+
+    await user.click(screen.getByRole("button", { name: "Use today" }));
+
+    expect(setValue.mock.calls).toEqual([
+      ["dateOfIssue", "2026-09-15"],
+      ["paymentDue", "2026-09-22"],
+    ]);
   });
 
   it("suggests 14 days after issue for a payment due date before the date of issue", () => {
@@ -159,7 +242,6 @@ describe("StaleDatesBanner", () => {
 
     expect(within(row).getByText("June 5, 2026")).toBeVisible();
     expect(within(row).getByText("September 29, 2026")).toBeVisible();
-    expect(within(row).getByText("(date of issue + 14 days)")).toBeVisible();
   });
 
   it("leaves a payment due date after the date of issue out, but keeps its term on update", async () => {
@@ -170,10 +252,10 @@ describe("StaleDatesBanner", () => {
     renderBanner({ paymentDue: "2026-06-20", setValue });
 
     expect(
-      within(getBanner()).queryByRole("cell", { name: "Payment due" }),
+      within(getBanner()).queryByText("Payment due", { selector: "dt" }),
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /update all dates/i }));
+    await user.click(screen.getByRole("button", { name: /update all/i }));
 
     expect(setValue).toHaveBeenCalledWith("paymentDue", "2026-09-25");
   });
@@ -254,7 +336,7 @@ describe("StaleDatesBanner", () => {
 
     renderBanner({ setValue });
 
-    await user.click(screen.getByRole("button", { name: /update all dates/i }));
+    await user.click(screen.getByRole("button", { name: /update all/i }));
 
     const calls = Object.fromEntries(setValue.mock.calls) as Record<
       keyof InvoiceData | "invoiceNumberObject.value",

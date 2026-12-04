@@ -604,7 +604,7 @@ export const FLOWS = [
           {
             state: "editor/stale-dates-one-fixed",
             via: "Set date of issue to today",
-            next: [{ state: "editor/dates-updated", via: "Update All Dates" }],
+            next: [{ state: "editor/dates-updated", via: "Update all" }],
           },
         ],
       },

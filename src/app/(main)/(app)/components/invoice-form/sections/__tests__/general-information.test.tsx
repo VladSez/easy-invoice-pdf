@@ -504,6 +504,11 @@ describe("GeneralInformation date helper texts", () => {
       const banner = screen.getByTestId("out-of-date-dates-helper");
 
       expect(banner).toBeVisible();
+
+      fireEvent.click(
+        within(banner).getByRole("button", { name: /show changes/i }),
+      );
+
       expect(banner).toHaveTextContent("settembre 15, 2026");
     });
 

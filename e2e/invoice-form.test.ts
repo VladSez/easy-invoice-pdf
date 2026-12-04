@@ -1555,7 +1555,7 @@ test.describe("Invoice Generator Page", () => {
       }),
     ).toBeVisible();
 
-    // Due 1 day after issue: a payment term of its own, which "Update All Dates" keeps
+    // Due 1 day after issue: a payment term of its own, which "Update all" keeps
     // without listing it
     const paymentDueInput = page.getByLabel("Payment Due");
     await paymentDueInput.fill("2024-01-16");
@@ -1586,7 +1586,17 @@ test.describe("Invoice Generator Page", () => {
       outOfDateHelper.getByText("4 fields are out of date"),
     ).toBeVisible();
 
-    // Verify each stale field appears as a row in the table
+    // The old -> new list is folded away until asked for
+    const showChangesButton = outOfDateHelper.getByRole("button", {
+      name: "Show changes",
+    });
+    await expect(showChangesButton).toHaveAttribute("aria-expanded", "false");
+    await showChangesButton.click();
+    await expect(
+      outOfDateHelper.getByRole("button", { name: "Hide changes" }),
+    ).toHaveAttribute("aria-expanded", "true");
+
+    // Verify each stale field appears as a row in the list of changes
     await expect(
       outOfDateHelper.getByText("Date of issue", { exact: true }),
     ).toBeVisible();
@@ -1604,40 +1614,40 @@ test.describe("Invoice Generator Page", () => {
       outOfDateHelper.getByText("Payment due", { exact: true }),
     ).toBeHidden();
 
-    // Verify the table shows old → new values per row (avoids strict mode when targets match)
+    // Verify the list shows old → new values per row (avoids strict mode when targets match)
     const dateOfIssueRow = outOfDateHelper
-      .getByRole("row")
+      .locator("dl > div")
       .filter({ hasText: "Date of issue" });
 
     await expect(dateOfIssueRow.getByText("2024-01-15")).toBeVisible();
     await expect(dateOfIssueRow.getByText("2025-12-01")).toBeVisible();
 
     const servicePeriodStartRow = outOfDateHelper
-      .getByRole("row")
+      .locator("dl > div")
       .filter({ hasText: "Service period start" });
 
     await expect(servicePeriodStartRow.getByText("2025-06-14")).toBeVisible();
     await expect(servicePeriodStartRow.getByText("2025-12-01")).toBeVisible();
 
     const servicePeriodEndRow = outOfDateHelper
-      .getByRole("row")
+      .locator("dl > div")
       .filter({ hasText: "Service period end" });
     await expect(servicePeriodEndRow.getByText("2024-01-20")).toBeVisible();
     await expect(servicePeriodEndRow.getByText("2025-12-31")).toBeVisible();
 
     const invoiceNumberRow = outOfDateHelper
-      .getByRole("row")
+      .locator("dl > div")
       .filter({ hasText: "Invoice number" });
     await expect(invoiceNumberRow.getByText("1/01-2024")).toBeVisible();
     await expect(invoiceNumberRow.getByText("1/12-2025")).toBeVisible();
 
-    // Verify the "Update All Dates" button is visible
+    // Verify the "Update all" button is visible
     const updateAllDatesButton = outOfDateHelper.getByRole("button", {
-      name: "Update All Dates",
+      name: "Update all",
     });
     await expect(updateAllDatesButton).toBeVisible();
 
-    // Click the "Update All Dates" button
+    // Click the "Update all" button
     await updateAllDatesButton.click();
 
     // Verify the OutOfDateDatesHelper component disappears
