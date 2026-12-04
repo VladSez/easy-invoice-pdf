@@ -6,8 +6,6 @@ import type { ReactNode } from "react";
 import { Footer } from "@/app/(components)/footer";
 import { Header } from "@/app/(components)/header";
 import { seoCtaClickEvent } from "@/app/(main)/(seo-landings)/components/seo-cta-click-event";
-import { seoHeroCtaMarker } from "@/app/(main)/(seo-landings)/components/seo-cta-marker";
-import { StickySeoCta } from "@/app/(main)/(seo-landings)/components/sticky-seo-cta";
 import { TrackClick } from "@/components/track-click";
 import { FOUNDER_AVATAR_URL } from "@/config";
 import { cn } from "@/lib/utils";
@@ -44,15 +42,14 @@ import {
  * table, each tool A to Z, how to choose, which one to pick, then the FAQ. Our own tool
  * is first in the table, which the line above it says, and its write-up opens with a
  * disclosure.
+ *
+ * Unlike the other landings it has no floating CTA: it would sit on top of the table and
+ * the competitors' write-ups, and follow a reader who came for a fair comparison with an
+ * ad. The page asks in the disclosure, the table and our own write-up instead.
  */
 export function OpenSourceInvoicingLanding() {
   return (
     <>
-      <StickySeoCta
-        href="/"
-        label="Create an invoice"
-        slug={OPEN_SOURCE_INVOICING_SLUG}
-      />
       <OpenSourceInvoicingJsonLd />
 
       <div className="flex min-h-screen flex-col bg-white text-neutral-900">
@@ -99,7 +96,6 @@ export function OpenSourceInvoicingLanding() {
                       <Link
                         href="/"
                         className={cn(INLINE_LINK, "font-semibold")}
-                        {...seoHeroCtaMarker}
                       >
                         Try EasyInvoicePDF
                       </Link>
