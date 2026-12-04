@@ -79,6 +79,62 @@ test.describe("Rename labels in the PDF", () => {
       notes: "Renamed gross column and total label",
     });
   });
+
+  test("saves the issue date and signature captions from their own chips @desktop-only", async ({
+    page,
+  }) => {
+    // the issue date, from a suggestion
+    await page
+      .getByRole("button", {
+        name: "Rename the 'Date of issue' label in the PDF",
+      })
+      .click();
+    const dateMenu = getOpenMenu({ page, fieldName: "Label in the PDF" });
+    await dateMenu.getByRole("button", { name: "Invoice date" }).click();
+    await dateMenu.getByRole("button", { name: "Done" }).click();
+    await expect(dateMenu).toBeHidden();
+
+    // the "received by" caption, typed by hand
+    await page
+      .getByRole("button", {
+        name: "Rename the 'Received by' label in the PDF",
+      })
+      .click();
+    const receiverMenu = getOpenMenu({ page, fieldName: "Label in the PDF" });
+    await receiverMenu
+      .getByRole("textbox", { name: "Label in the PDF" })
+      .fill("Customer signature");
+    await receiverMenu.getByRole("button", { name: "Done" }).click();
+    await expect(receiverMenu).toBeHidden();
+
+    await expect(
+      page.getByRole("button", {
+        name: "Rename the 'Invoice date' label in the PDF",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", {
+        name: "Rename the 'Customer signature' label in the PDF",
+      }),
+    ).toBeVisible();
+    // the other signer's chip is untouched
+    await expect(
+      page.getByRole("button", {
+        name: "Rename the 'Issued by' label in the PDF",
+      }),
+    ).toBeVisible();
+
+    // each chip writes its own field, and only that one
+    await expect
+      .poll(() => {
+        return getStoredInvoice(page);
+      })
+      .toMatchObject({
+        dateOfIssueLabel: "Invoice date",
+        personAuthorizedToReceiveLabel: "Customer signature",
+        personAuthorizedToIssueLabel: "",
+      });
+  });
 });
 
 /** The open rename menu, found by its text field's label. */
