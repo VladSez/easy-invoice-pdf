@@ -85,3 +85,18 @@ export const SEO_FOOTER_SOLUTION_LINKS = [
   slug: SeoLandingSlug;
   label: string;
 }[];
+
+/**
+ * Footer links to pages that are neither app routes nor story landings, after the
+ * landings. The comparison of open source invoicing tools has no `SeoLandingSlug`, so it
+ * cannot sit in the list above.
+ */
+export const OTHER_FOOTER_SOLUTION_LINKS = [
+  {
+    href: "/open-source-invoicing-software",
+    label: "Open Source Invoicing Software Compared",
+  },
+] as const satisfies {
+  href: string;
+  label: string;
+}[];

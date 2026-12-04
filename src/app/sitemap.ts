@@ -1,5 +1,6 @@
 import { type MetadataRoute } from "next";
 
+import { OPEN_SOURCE_INVOICING_SLUG } from "@/app/(main)/(seo-landings)/open-source-invoicing-software/compared-tools";
 import { SEO_LANDING_SLUGS } from "@/app/(main)/(seo-landings)/seo-landing-definitions";
 import { APP_URL } from "@/config";
 import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
@@ -84,6 +85,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 1,
       };
     }),
+    // Comparison of open source invoicing tools
+    {
+      url: `${APP_URL}/${OPEN_SOURCE_INVOICING_SLUG}`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
     // llms.txt
     {
       url: `${APP_URL}/llms.txt`,

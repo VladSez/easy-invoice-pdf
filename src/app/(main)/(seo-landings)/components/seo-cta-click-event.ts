@@ -1,8 +1,9 @@
+import type { OPEN_SOURCE_INVOICING_SLUG } from "../open-source-invoicing-software/compared-tools";
 import type { SeoLandingSlug } from "../seo-landing-definitions";
 
 interface SeoCtaClickEventParams {
-  /** The landing the CTA is on. */
-  slug: SeoLandingSlug;
+  /** The landing the CTA is on: a story landing, or the open source comparison. */
+  slug: SeoLandingSlug | typeof OPEN_SOURCE_INVOICING_SLUG;
   /**
    * Which of the landing's in-page CTAs was pressed. `scene` is the "Open app" link in
    * the card a story landing's hero drawing shows after its drawn buttons are pressed;
