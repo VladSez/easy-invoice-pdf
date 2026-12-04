@@ -1,4 +1,4 @@
-import { ArrowUpRight, Info } from "lucide-react";
+import { ArrowUpRight, Info, Minus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -453,23 +453,27 @@ function ToolEntry({ tool, index }: ToolEntryProps) {
           </dd>
         </div>
       </dl>
-      <div className="mt-6 grid gap-5 sm:grid-cols-2">
-        <div>
-          <h4 className="text-[15px] font-bold text-green-800">Good at</h4>
-          <ul className="mt-1.5 list-disc pl-5 text-base leading-7">
-            {tool.good.map((item) => {
-              return <li key={item}>{item}</li>;
-            })}
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-[15px] font-bold text-orange-800">Leaves out</h4>
-          <ul className="mt-1.5 list-disc pl-5 text-base leading-7">
-            {tool.missing.map((item) => {
-              return <li key={item}>{item}</li>;
-            })}
-          </ul>
-        </div>
+      <div className="mt-4 grid overflow-hidden rounded-xl border border-neutral-200 sm:grid-cols-2">
+        <ProsConsList
+          title="Good at"
+          items={tool.good}
+          icon={
+            <span className="flex size-[22px] items-center justify-center rounded-full bg-green-100 text-green-700">
+              <Plus className="size-3.5" strokeWidth={2.75} />
+            </span>
+          }
+          className="bg-white"
+        />
+        <ProsConsList
+          title="Leaves out"
+          items={tool.missing}
+          icon={
+            <span className="flex size-[22px] items-center justify-center rounded-full bg-orange-100 text-orange-700">
+              <Minus className="size-3.5" strokeWidth={2.75} />
+            </span>
+          }
+          className="border-t border-neutral-200 bg-neutral-50 sm:border-l sm:border-t-0"
+        />
       </div>
       <p className="mt-5">
         <strong className="font-semibold text-neutral-900">Pricing:</strong>{" "}
@@ -493,6 +497,32 @@ function ToolEntry({ tool, index }: ToolEntryProps) {
         </ExternalLink>
       </p>
     </section>
+  );
+}
+
+interface ProsConsListProps {
+  /** The heading over the list, "Good at" or "Leaves out". */
+  title: string;
+  items: readonly string[];
+  /** The round marker beside the heading; decorative, since the heading says it. */
+  icon: ReactNode;
+  className?: string;
+}
+
+/** One half of a tool's pros and cons box. */
+function ProsConsList({ title, items, icon, className }: ProsConsListProps) {
+  return (
+    <div className={cn("px-5 py-4", className)}>
+      <h4 className="flex items-center gap-2 text-[15px] font-bold text-neutral-900">
+        <span aria-hidden="true">{icon}</span>
+        {title}
+      </h4>
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed marker:text-neutral-400">
+        {items.map((item) => {
+          return <li key={item}>{item}</li>;
+        })}
+      </ul>
+    </div>
   );
 }
 
