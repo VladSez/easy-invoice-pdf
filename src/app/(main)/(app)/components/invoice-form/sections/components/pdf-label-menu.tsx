@@ -17,6 +17,10 @@ import {
   isAmountColumn,
 } from "@/app/(main)/(app)/utils/item-column-labels";
 import {
+  PDF_LABEL_EVENTS,
+  getPdfLabelChangeEvent,
+} from "@/app/(main)/(app)/utils/pdf-label-analytics";
+import {
   PDF_LABEL_TEXT_FIELDS,
   type PdfLabel,
   getDefaultPdfLabel,
@@ -46,6 +50,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useIsPhoneWidth } from "@/hooks/use-media-query";
+import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
 /**
@@ -105,6 +110,8 @@ export function PdfLabelMenu({
                 : []
             }
             testIdPrefix={target}
+            analyticsTarget={target}
+            language={language}
             className={className}
           />
         );
@@ -152,6 +159,8 @@ export function BankDetailLabelMenu<T extends FieldValues>({
                 : []
             }
             testIdPrefix={testIdPrefix}
+            analyticsTarget={detail}
+            language={language}
           />
         );
       }}
@@ -171,9 +180,14 @@ function PdfLabelChipMenu({
   dialogDescription,
   suggestions,
   testIdPrefix,
+  analyticsTarget,
+  language,
   className,
 }: PdfLabelChipMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+
+  // the label as the menu found it, so closing reports only a real change
+  const labelAtOpenRef = useRef("");
 
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 
@@ -182,6 +196,40 @@ function PdfLabelChipMenu({
   const isTooltipSuppressedRef = useRef(false);
 
   const isPhone = useIsPhoneWidth() ?? false;
+
+  const setMenuOpen = (nextOpen: boolean) => {
+    if (nextOpen === isOpen) return;
+
+    setIsOpen(nextOpen);
+
+    if (nextOpen) {
+      labelAtOpenRef.current = field.value;
+      trackEvent({
+        event: PDF_LABEL_EVENTS.opened,
+        data: {
+          label_target: analyticsTarget,
+          invoice_language: language,
+          device: isPhone ? "phone" : "desktop",
+          is_renamed: field.value.trim() !== "",
+        },
+      });
+
+      return;
+    }
+
+    // Done, Enter, Escape and a click outside all close the menu, so the change is
+    // reported here rather than on each of them
+    const change = getPdfLabelChangeEvent({
+      target: analyticsTarget,
+      labelAtOpen: labelAtOpenRef.current,
+      labelAtClose: field.value,
+      suggestions,
+      language,
+      isPhone,
+    });
+
+    if (change) trackEvent(change);
+  };
 
   const trimmedLabel = field.value.trim();
   const isRenamed = trimmedLabel !== "";
@@ -220,14 +268,14 @@ function PdfLabelChipMenu({
       suggestions={suggestions}
       isDialog={isPhone}
       onDone={() => {
-        setIsOpen(false);
+        setMenuOpen(false);
       }}
     />
   );
 
   if (isPhone) {
     return (
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog open={isOpen} onOpenChange={setMenuOpen}>
         <DialogTrigger asChild>{triggerButton}</DialogTrigger>
 
         <DialogContent
@@ -254,7 +302,7 @@ function PdfLabelChipMenu({
   }
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
+    <Popover open={isOpen} onOpenChange={setMenuOpen}>
       {/* its own provider, for the delay: the app's opens tooltips at once */}
       <TooltipProvider delayDuration={500}>
         <Tooltip
@@ -722,6 +770,10 @@ interface PdfLabelChipMenuProps {
   suggestions: string[];
   /** Prefixes the chip's and menu's test ids. */
   testIdPrefix: string;
+  /** Names the label in analytics events, e.g. `grossAmount` or `accountNumber`. */
+  analyticsTarget: string;
+  /** The invoice's PDF language, sent with the analytics events. */
+  language: InvoiceData["language"];
   /** Restyles the chip. */
   className?: string;
 }

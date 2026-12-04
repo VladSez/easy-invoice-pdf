@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type Control, useForm, useWatch } from "react-hook-form";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ITEM_COLUMN_LABEL_FIELDS } from "@/app/(main)/(app)/utils/item-column-labels";
 import { PDF_LABEL_TEXT_FIELDS } from "@/app/(main)/(app)/utils/pdf-labels";
@@ -20,6 +20,8 @@ import {
   type SupportedLanguages,
 } from "@/app/schema";
 import "@testing-library/jest-dom/vitest";
+
+import { trackEvent } from "@/lib/analytics/track-event";
 
 import {
   BankDetailLabelMenu,
@@ -37,6 +39,10 @@ vi.mock("@/hooks/use-media-query", () => {
       return viewport.isPhone;
     },
   };
+});
+
+vi.mock("@/lib/analytics/track-event", () => {
+  return { trackEvent: vi.fn() };
 });
 
 describe("PdfLabelMenu", () => {
@@ -176,6 +182,97 @@ describe("PdfLabelMenu", () => {
     expect(
       screen.queryByRole("group", { name: "Suggested headings" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("PdfLabelMenu analytics", () => {
+  beforeEach(() => {
+    vi.mocked(trackEvent).mockClear();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("reports the menu opening, and a picked suggestion by name on close", async () => {
+    const user = userEvent.setup();
+    renderMenu({});
+
+    await user.click(getPencilButton("Gross amount"));
+
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith({
+      event: "pdf_label_menu_opened",
+      data: {
+        label_target: "gross",
+        invoice_language: "en",
+        device: "desktop",
+        is_renamed: false,
+      },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Line total" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(trackEvent).toHaveBeenLastCalledWith({
+      event: "pdf_label_renamed",
+      data: {
+        label_target: "gross",
+        invoice_language: "en",
+        device: "desktop",
+        from_suggestion: true,
+        suggestion: "Line total",
+        label_length: 10,
+        was_renamed_before: false,
+      },
+    });
+  });
+
+  it("never sends typed wording", async () => {
+    const user = userEvent.setup();
+    renderMenu({});
+
+    await user.click(getPencilButton("Gross amount"));
+    await user.type(screen.getByLabelText("Heading in the PDF"), "Acme Ltd");
+    await user.keyboard("{Escape}");
+
+    expect(trackEvent).toHaveBeenLastCalledWith({
+      event: "pdf_label_renamed",
+      data: expect.objectContaining({
+        from_suggestion: false,
+        suggestion: undefined,
+      }) as unknown,
+    });
+    expect(JSON.stringify(vi.mocked(trackEvent).mock.calls)).not.toContain(
+      "Acme",
+    );
+  });
+
+  it("reports a reset to the default", async () => {
+    const user = userEvent.setup();
+    renderMenu({ grossAmountColumnLabel: "Line total" });
+
+    await user.click(getPencilButton("Line total"));
+    await user.click(screen.getByRole("button", { name: "Reset to default" }));
+    await user.keyboard("{Enter}");
+
+    expect(trackEvent).toHaveBeenLastCalledWith({
+      event: "pdf_label_reset_to_default",
+      data: {
+        label_target: "gross",
+        invoice_language: "en",
+        device: "desktop",
+      },
+    });
+  });
+
+  it("reports nothing but the opening when the label is left as it was", async () => {
+    const user = userEvent.setup();
+    renderMenu({});
+
+    await user.click(getPencilButton("Gross amount"));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(trackEvent).toHaveBeenCalledTimes(1);
   });
 });
 
