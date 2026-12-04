@@ -471,9 +471,12 @@ function SignerField({ control, signer, error }: SignerFieldProps) {
       className={cn("min-w-0", hiddenInPdfClassName(!isVisible))}
     >
       <div className="mb-2.5 flex min-h-5 items-center justify-between gap-2">
-        <Label htmlFor={signer.nameField} className="min-w-0 truncate">
+        {/* the button names the line and renames the caption the PDF prints under
+            it; the label stays for screen readers */}
+        <Label htmlFor={signer.nameField} className="sr-only">
           {signer.label}
         </Label>
+        <PdfLabelMenu control={control} target={signer.pdfLabel} />
         <InPdfSwitch
           control={control}
           name={signer.visibilityField}
@@ -602,6 +605,7 @@ const PART_ON_REMOVE: Record<ClosingPart, PartUpdate> = {
 const SIGNERS = [
   {
     label: "Received by",
+    pdfLabel: "personAuthorizedToReceive",
     nameField: "personAuthorizedToReceiveName",
     signatureField: "personAuthorizedToReceiveSignature",
     visibilityField: "personAuthorizedToReceiveFieldIsVisible",
@@ -610,6 +614,7 @@ const SIGNERS = [
   },
   {
     label: "Issued by",
+    pdfLabel: "personAuthorizedToIssue",
     nameField: "personAuthorizedToIssueName",
     signatureField: "personAuthorizedToIssueSignature",
     visibilityField: "personAuthorizedToIssueFieldIsVisible",

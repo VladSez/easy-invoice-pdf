@@ -113,7 +113,9 @@ test("out-of-date dates", async ({ page, atlas }) => {
   const generalSection = page.getByTestId("general-information-section");
 
   await atlas.editAndWait(async () => {
-    await generalSection.getByLabel("Date of Issue").fill("2026-09-15");
+    await generalSection
+      .getByLabel("Date of issue", { exact: true })
+      .fill("2026-09-15");
     await generalSection
       .getByRole("textbox", { name: "Service period start" })
       .fill("2026-09-01");

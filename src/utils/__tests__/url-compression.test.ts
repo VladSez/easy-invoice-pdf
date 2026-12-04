@@ -793,6 +793,22 @@ describe("URL Compression Utilities", () => {
       expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
     });
 
+    it("round trips the renamed issue date and signature captions", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        dateOfIssueLabel: "Invoice date",
+        personAuthorizedToReceiveLabel: "Accepted by",
+        personAuthorizedToIssueLabel: "Authorized signature",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      expect(compressed[","]).toBe("Invoice date");
+      expect(compressed.pr).toBe("Accepted by");
+      expect(compressed.pi).toBe("Authorized signature");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
     it("round trips renamed name, quantity, unit and unit price columns", () => {
       const invoiceData = {
         ...MOCK_INVOICE_DATA,

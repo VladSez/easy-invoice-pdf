@@ -95,6 +95,10 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   buyerHeadingLabel: ".",
   amountDueLabel: "}",
   dueDateLabel: ";",
+  dateOfIssueLabel: ",",
+  // the one-character keys are all taken; any string works as a key
+  personAuthorizedToReceiveLabel: "pr",
+  personAuthorizedToIssueLabel: "pi",
   nameColumnLabel: "[",
   quantityColumnLabel: "]",
   unitColumnLabel: "{",

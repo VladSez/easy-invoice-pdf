@@ -156,6 +156,32 @@ describe("the total and due date labels", () => {
   });
 });
 
+describe("the issue date and signature captions", () => {
+  it("prints typed wording in the default template", async () => {
+    const text = await renderText({
+      dateOfIssueLabel: "Invoice date",
+      personAuthorizedToReceiveLabel: "Accepted by",
+      personAuthorizedToIssueLabel: "Authorized signature",
+    });
+
+    expect(text).toMatch(/Invoice\s+date\s*:/);
+    expect(text).toMatch(/Accepted\s+by/);
+    expect(text).toMatch(/Authorized\s+signature/);
+    expect(text).not.toContain("Date of issue");
+    expect(text).not.toContain("Person authorized");
+  });
+
+  it("prints a typed issue date label in the Stripe template", async () => {
+    const text = await renderText({
+      template: "stripe",
+      dateOfIssueLabel: "Invoice date",
+    });
+
+    expect(text).toMatch(/Invoice\s+date/);
+    expect(text).not.toContain("Date of issue");
+  });
+});
+
 describe("the seller's bank labels", () => {
   it("prints the language's labels when none was typed", async () => {
     const text = await renderBankText({ template: "default" });
@@ -233,6 +259,9 @@ async function renderText({ template = "default", ...labels }: ColumnLabels) {
     buyerHeadingLabel: "",
     amountDueLabel: "",
     dueDateLabel: "",
+    dateOfIssueLabel: "",
+    personAuthorizedToReceiveLabel: "",
+    personAuthorizedToIssueLabel: "",
     nameColumnLabel: "",
     quantityColumnLabel: "",
     unitColumnLabel: "",
@@ -255,6 +284,12 @@ interface ColumnLabels {
   amountDueLabel?: string;
   /** A typed label for the due date. */
   dueDateLabel?: string;
+  /** A typed label for the issue date. */
+  dateOfIssueLabel?: string;
+  /** A typed caption under the "received by" signature line. */
+  personAuthorizedToReceiveLabel?: string;
+  /** A typed caption under the "issued by" signature line. */
+  personAuthorizedToIssueLabel?: string;
   /** A typed name heading. */
   nameColumnLabel?: string;
   /** A typed quantity heading. */

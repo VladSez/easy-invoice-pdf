@@ -212,6 +212,9 @@ export const INITIAL_INVOICE_DATA = {
   amountDueLabel: "",
 
   dueDateLabel: "",
+  dateOfIssueLabel: "",
+  personAuthorizedToReceiveLabel: "",
+  personAuthorizedToIssueLabel: "",
 
   nameColumnLabel: "",
 

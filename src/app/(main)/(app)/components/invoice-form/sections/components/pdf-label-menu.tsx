@@ -493,6 +493,17 @@ function getEnglishSuggestions({
     buyer: ["Bill to", "Client", "Customer", "Billed to"],
     amountDue: ["Amount due", "Total due", "Balance due", "Total"],
     dueDate: ["Due date", "Payment due", "Pay by"],
+    dateOfIssue: ["Invoice date", "Issue date", "Date"],
+    personAuthorizedToReceive: [
+      "Received by",
+      "Customer signature",
+      "Accepted by",
+    ],
+    personAuthorizedToIssue: [
+      "Issued by",
+      "Authorized signature",
+      "Seller signature",
+    ],
   } satisfies Record<PdfLabelTarget, string[]>;
 
   // a tax label of "Tax" would otherwise offer "Tax" twice
@@ -519,6 +530,15 @@ export function getPdfLabelUiName({
     }
     case "dueDate": {
       return "Payment due";
+    }
+    case "dateOfIssue": {
+      return "Date of issue";
+    }
+    case "personAuthorizedToReceive": {
+      return "Received by";
+    }
+    case "personAuthorizedToIssue": {
+      return "Issued by";
     }
     case "name": {
       return "Name";
@@ -559,6 +579,19 @@ function getDialogDescription(target: PdfLabelTarget) {
     case "dueDate": {
       return "Its label beside the due date in the PDF.";
     }
+    case "dateOfIssue": {
+      return "Its label beside the issue date in the PDF.";
+    }
+    case "personAuthorizedToReceive": {
+      return "The caption under the “received by” signature line in the PDF.";
+    }
+    case "personAuthorizedToIssue": {
+      return "The caption under the “issued by” signature line in the PDF.";
+    }
+  }
+
+  if (isPdfLabel(target)) {
+    return "";
   }
 
   return isAmountColumn(target)

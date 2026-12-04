@@ -367,6 +367,57 @@ describe("PdfLabelMenu for the total and the due date", () => {
   });
 });
 
+describe("PdfLabelMenu for the issue date and signature captions", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renames the issue date, offering the template's own label first", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "dateOfIssue" });
+
+    await user.click(getPencilButton("Date of issue", "label"));
+
+    expect(
+      within(screen.getByRole("group", { name: "Suggested labels" }))
+        .getAllByRole("button")
+        .map((button) => {
+          return button.textContent;
+        }),
+    ).toEqual(["Date of issue", "Invoice date", "Issue date", "Date"]);
+
+    await user.click(screen.getByRole("button", { name: "Invoice date" }));
+
+    expect(screen.getByTestId("stored-label")).toHaveTextContent(
+      "Invoice date",
+    );
+  });
+
+  it("names a signature line by the form's title, with the PDF's caption as default", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "personAuthorizedToReceive" });
+
+    await user.click(getPencilButton("Received by", "label"));
+
+    expect(screen.getByLabelText("Label in the PDF")).toHaveAttribute(
+      "placeholder",
+      "Person authorized to receive",
+    );
+    expect(
+      within(screen.getByRole("group", { name: "Suggested labels" }))
+        .getAllByRole("button")
+        .map((button) => {
+          return button.textContent;
+        }),
+    ).toEqual([
+      "Person authorized to receive",
+      "Received by",
+      "Customer signature",
+      "Accepted by",
+    ]);
+  });
+});
+
 describe("PdfLabelMenu for the seller and buyer headings", () => {
   afterEach(() => {
     cleanup();

@@ -6,7 +6,8 @@ import { INVOICE_PDF_TRANSLATIONS } from "../pdf-i18n-translations/pdf-translati
 /**
  * A label the PDF prints outside the items table: the seller's and buyer's headings
  * ("Seller" / "Buyer", the Stripe template's "Bill to"), the amount to pay ("To pay",
- * "Amount Due") and the payment due date ("Payment date", "Date due"). It is the user's
+ * "Amount Due"), the payment due date ("Payment date", "Date due"), the issue date and
+ * the captions under the signature lines. It is the user's
  * typed label, or the template's own in the PDF language, so an untouched invoice stays
  * translated.
  */
@@ -33,6 +34,16 @@ export function getPdfLabel({ invoiceData, label }: GetPdfLabelArgs) {
     }
     case "dueDate": {
       return isStripe ? t.stripe.dateDue : t.paymentInfo.paymentDate;
+    }
+    case "dateOfIssue": {
+      return isStripe ? t.stripe.dateOfIssue : t.dateOfIssue;
+    }
+    // only the default template prints the signature lines
+    case "personAuthorizedToReceive": {
+      return t.personAuthorizedToReceive;
+    }
+    case "personAuthorizedToIssue": {
+      return t.personAuthorizedToIssue;
     }
   }
 }
@@ -96,6 +107,9 @@ export const PDF_LABEL_TEXT_FIELDS = {
   buyer: "buyerHeadingLabel",
   amountDue: "amountDueLabel",
   dueDate: "dueDateLabel",
+  dateOfIssue: "dateOfIssueLabel",
+  personAuthorizedToReceive: "personAuthorizedToReceiveLabel",
+  personAuthorizedToIssue: "personAuthorizedToIssueLabel",
 } as const satisfies Record<string, keyof InvoiceData>;
 
 const NO_TYPED_LABELS = {
@@ -103,6 +117,9 @@ const NO_TYPED_LABELS = {
   buyerHeadingLabel: "",
   amountDueLabel: "",
   dueDateLabel: "",
+  dateOfIssueLabel: "",
+  personAuthorizedToReceiveLabel: "",
+  personAuthorizedToIssueLabel: "",
 } as const satisfies Record<(typeof PDF_LABEL_TEXT_FIELDS)[PdfLabel], string>;
 
 /** A label outside the items table that the user can rename. */

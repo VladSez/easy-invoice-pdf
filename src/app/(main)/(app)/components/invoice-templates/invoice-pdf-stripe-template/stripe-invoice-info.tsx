@@ -58,7 +58,10 @@ export function StripeInvoiceInfo({
           <Text
             style={[styles.fontSize9, styles.fontMedium, { maxWidth: 120 }]}
           >
-            {t.stripe.dateOfIssue}
+            {getPdfLabel({
+              invoiceData: { ...invoiceData, template: "stripe" },
+              label: "dateOfIssue",
+            })}
           </Text>
         </View>
         {/* Date of issue value column */}

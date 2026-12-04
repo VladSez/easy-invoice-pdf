@@ -1508,7 +1508,9 @@ test.describe("Invoice Generator Page", () => {
     const generalInfoSection = page.getByRole("region", {
       name: "General Information",
     });
-    const dateOfIssueInput = generalInfoSection.getByLabel("Date of Issue");
+    const dateOfIssueInput = generalInfoSection.getByLabel("Date of issue", {
+      exact: true,
+    });
     await dateOfIssueInput.fill("2024-01-15");
 
     // Verify the per-field "Not today" warning and its fix
@@ -1685,7 +1687,9 @@ test.describe("Invoice Generator Page", () => {
     const generalInfoSection = page.getByRole("region", {
       name: "General Information",
     });
-    const dateOfIssueInput = generalInfoSection.getByLabel("Date of Issue");
+    const dateOfIssueInput = generalInfoSection.getByLabel("Date of issue", {
+      exact: true,
+    });
 
     await dateOfIssueInput.fill("2024-01-15");
 

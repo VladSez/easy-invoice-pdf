@@ -1621,6 +1621,48 @@ export const invoiceObjectSchema = z.object({
     .default(""),
 
   /**
+   * The label of the issue date, in both templates ("Date of issue"). Empty prints the
+   * template's own label in the PDF language, so it stays translated.
+   */
+  dateOfIssueLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The caption under the "received by" signature line, in the default template ("Person
+   * authorized to receive"). Empty prints the PDF language's own caption.
+   */
+  personAuthorizedToReceiveLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The caption under the "issued by" signature line, in the default template ("Person
+   * authorized to issue"). Empty prints the PDF language's own caption.
+   */
+  personAuthorizedToIssueLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
    * The label of the payment due date, in both templates ("Payment date" in the default
    * one, "Date due" in the Stripe one). Empty prints the template's own label in the PDF
    * language, so it stays translated.

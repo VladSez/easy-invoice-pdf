@@ -11,6 +11,9 @@ const NO_TYPED_LABELS = {
   buyerHeadingLabel: "",
   amountDueLabel: "",
   dueDateLabel: "",
+  dateOfIssueLabel: "",
+  personAuthorizedToReceiveLabel: "",
+  personAuthorizedToIssueLabel: "",
 };
 
 describe("getPdfLabel", () => {
@@ -57,6 +60,52 @@ describe("getPdfLabel", () => {
         }),
       ).toBe("Balance due");
     }
+  });
+});
+
+describe("getPdfLabel for the issue date and signature captions", () => {
+  it("prints each template's own wording when none was typed", () => {
+    const invoiceData = { ...NO_TYPED_LABELS, language: "pl" } as const;
+
+    expect(
+      getPdfLabel({
+        invoiceData: { ...invoiceData, template: "default" },
+        label: "dateOfIssue",
+      }),
+    ).toBe("Data wystawienia");
+    expect(
+      getPdfLabel({
+        invoiceData: { ...invoiceData, template: "default" },
+        label: "personAuthorizedToReceive",
+      }),
+    ).toBe("Osoba upoważniona do odbioru");
+    expect(
+      getPdfLabel({
+        invoiceData: { ...invoiceData, template: "default" },
+        label: "personAuthorizedToIssue",
+      }),
+    ).toBe("Osoba upoważniona do wystawienia");
+  });
+
+  it("uses typed wording, trimmed", () => {
+    const invoiceData = {
+      ...NO_TYPED_LABELS,
+      language: "en",
+      template: "default",
+      dateOfIssueLabel: " Invoice date ",
+      personAuthorizedToReceiveLabel: "Accepted by",
+      personAuthorizedToIssueLabel: "Authorized signature",
+    } as const;
+
+    expect(getPdfLabel({ invoiceData, label: "dateOfIssue" })).toBe(
+      "Invoice date",
+    );
+    expect(
+      getPdfLabel({ invoiceData, label: "personAuthorizedToReceive" }),
+    ).toBe("Accepted by");
+    expect(getPdfLabel({ invoiceData, label: "personAuthorizedToIssue" })).toBe(
+      "Authorized signature",
+    );
   });
 });
 

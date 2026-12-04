@@ -6,6 +6,7 @@ import {
   formatDateOfServiceEnd,
   formatServicePeriodRange,
 } from "@/app/(main)/(app)/utils/format-service-period";
+import { getPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import { type InvoiceData } from "@/app/schema";
 
 import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
@@ -43,7 +44,7 @@ function HeaderDates({
       }}
     >
       <Text style={styles.fontSize7}>
-        {t.dateOfIssue}:{" "}
+        {getPdfLabel({ invoiceData, label: "dateOfIssue" })}:{" "}
         <Text style={[styles.fontBold, styles.fontSize8]}>{dateOfIssue}</Text>
       </Text>
       {showServicePeriod ? (

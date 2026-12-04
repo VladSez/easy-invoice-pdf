@@ -837,9 +837,14 @@ export const GeneralInformation = memo(function GeneralInformation({
           <div className="grid grid-cols-2 gap-3">
             {/* Date of Issue */}
             <div className="min-w-0">
-              <Label htmlFor={`dateOfIssue`} className="mb-1">
+              {/* the button names the field and renames its PDF label, like
+                  payment due beside it; the label stays for screen readers */}
+              <Label htmlFor={`dateOfIssue`} className="sr-only">
                 Date of issue
               </Label>
+              <div className="mb-1">
+                <PdfLabelMenu control={control} target="dateOfIssue" />
+              </div>
               <Controller
                 name="dateOfIssue"
                 control={control}
