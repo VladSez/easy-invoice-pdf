@@ -238,7 +238,7 @@ export function StaleDatesBanner({
             ) : (
               <button
                 type="button"
-                className="relative mt-0.5 inline-flex items-center gap-0.5 text-xs leading-4 text-amber-800 underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-2 hover:text-amber-950"
+                className="relative mt-0.5 inline-flex items-center gap-0.5 text-xs leading-4 text-amber-800 after:absolute after:-inset-x-1 after:-inset-y-2 hover:text-amber-950"
                 aria-expanded={isExpanded}
                 aria-controls={changesId}
                 // see the note on the update button below
