@@ -5,6 +5,7 @@ import { FooterCopyright } from "@/app/(components)/footer-copyright";
 import { FooterLaunchBadges } from "@/app/(components)/footer-launch-badges";
 import {
   APP_FOOTER_SOLUTION_LINKS,
+  OTHER_FOOTER_SOLUTION_LINKS,
   SEO_FOOTER_SOLUTION_LINKS,
 } from "@/app/(main)/(seo-landings)/seo-landing-footer-links";
 import { LANGUAGE_TO_NATIVE_LABEL, SUPPORTED_I18N_LOCALES } from "@/app/schema";
@@ -147,6 +148,18 @@ export function Footer({ links, translations }: FooterProps) {
                       <li key={slug}>
                         <Link
                           href={`/${slug}`}
+                          className="text-sm text-slate-500 hover:text-slate-900"
+                        >
+                          {label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                  {OTHER_FOOTER_SOLUTION_LINKS.map(({ href, label }) => {
+                    return (
+                      <li key={href}>
+                        <Link
+                          href={href}
                           className="text-sm text-slate-500 hover:text-slate-900"
                         >
                           {label}
