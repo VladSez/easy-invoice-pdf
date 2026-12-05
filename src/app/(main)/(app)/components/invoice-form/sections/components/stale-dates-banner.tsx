@@ -37,6 +37,8 @@ interface StaleItem {
   summary: string;
   oldValue: string;
   newValue: string;
+  /** Why the suggested value is what it is ("today", "end of current month"). */
+  hint: string;
   /** The text of the single-field fix button ("Use today", "Use 1/09-2026"). */
   fixLabel: string;
   /** Sets the field (and anything that moves with it) to the suggested value. */
@@ -118,6 +120,7 @@ export function StaleDatesBanner({
       summary: "Invoice number isn’t for this month",
       oldValue: invoiceNumberValue ? invoiceNumberValue : fallbackValue,
       newValue: targetInvoiceNumber,
+      hint: "current month",
       fixLabel: `Use ${targetInvoiceNumber}`,
       apply: () => {
         setValue("invoiceNumberObject.value", targetInvoiceNumber);
@@ -128,6 +131,7 @@ export function StaleDatesBanner({
       summary: "Date of issue isn’t today",
       oldValue: dateOfIssue ? formatDate(dateOfIssue) : fallbackValue,
       newValue: formatDate(today),
+      hint: "today",
       fixLabel: "Use today",
       apply: () => {
         setValue("dateOfIssue", today);
@@ -142,6 +146,7 @@ export function StaleDatesBanner({
         ? formatDate(dateOfServiceStart)
         : fallbackValue,
       newValue: formatDate(startOfMonth),
+      hint: "start of current month",
       fixLabel: `Use ${formatDate(startOfMonth)}`,
       apply: () => {
         setValue("dateOfServiceStart", startOfMonth);
@@ -152,6 +157,7 @@ export function StaleDatesBanner({
       summary: "Service period doesn’t end this month",
       oldValue: dateOfService ? formatDate(dateOfService) : fallbackValue,
       newValue: formatDate(endOfMonth),
+      hint: "end of current month",
       fixLabel: `Use ${formatDate(endOfMonth)}`,
       apply: () => {
         setValue("dateOfService", endOfMonth);
@@ -164,6 +170,7 @@ export function StaleDatesBanner({
         : "Payment due isn’t set",
       oldValue: paymentDue ? formatDate(paymentDue) : fallbackValue,
       newValue: formatDate(newPaymentDue),
+      hint: `date of issue + ${paymentTermDays} ${paymentTermDays === 1 ? "day" : "days"}`,
       fixLabel: `Use ${formatDate(newPaymentDue)}`,
       apply: () => {
         setValue("paymentDue", newPaymentDue);
@@ -275,12 +282,12 @@ export function StaleDatesBanner({
             return (
               <div
                 key={item.label}
-                // stacked on a phone, so every row reads the same way; side by side in
-                // the desktop sidebar, wrapping only for long localised dates
-                className="border-t border-amber-100 py-1.5 text-xs leading-4 first:border-t-0 sm:flex sm:flex-wrap sm:justify-between sm:gap-x-3 sm:gap-y-0.5"
+                // label above its change, so every row reads the same way however long
+                // the dates and the hint are
+                className="border-t border-amber-100 py-1.5 text-xs leading-4 first:border-t-0"
               >
                 <dt className="text-slate-600">{item.label}</dt>
-                <dd className="mt-0.5 tabular-nums text-slate-900 sm:mt-0">
+                <dd className="mt-0.5 text-pretty tabular-nums text-slate-900">
                   <ChangeValues item={item} />
                 </dd>
               </div>
@@ -292,7 +299,7 @@ export function StaleDatesBanner({
   );
 }
 
-/** "old → new": the current value struck through, the suggested one in bold. */
+/** "old → new (hint)": the current value struck through, the suggested one in bold, then why. */
 function ChangeValues({ item }: { item: StaleItem }) {
   return (
     <>
@@ -303,7 +310,8 @@ function ChangeValues({ item }: { item: StaleItem }) {
       <span className="sr-only"> changes to </span>
       <span className="whitespace-nowrap font-semibold text-slate-900">
         {item.newValue}
-      </span>
+      </span>{" "}
+      <span className="whitespace-nowrap text-emerald-700">({item.hint})</span>
     </>
   );
 }

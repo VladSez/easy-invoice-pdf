@@ -226,6 +226,7 @@ describe("StaleDatesBanner", () => {
     expect(
       within(getBanner()).getByText("Date of issue isn’t today"),
     ).toBeVisible();
+    expect(within(getBanner()).getByText("(today)")).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Use today" }));
 
@@ -242,6 +243,7 @@ describe("StaleDatesBanner", () => {
 
     expect(within(row).getByText("June 5, 2026")).toBeVisible();
     expect(within(row).getByText("September 29, 2026")).toBeVisible();
+    expect(within(row).getByText("(date of issue + 14 days)")).toBeVisible();
   });
 
   it("leaves a payment due date after the date of issue out, but keeps its term on update", async () => {
