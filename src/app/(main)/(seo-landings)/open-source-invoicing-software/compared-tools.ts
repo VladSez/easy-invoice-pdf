@@ -367,7 +367,7 @@ export function getTableOrder() {
 
 /** The answer box under the byline: the paragraph an AI answer or a featured snippet lifts. */
 export const SHORT_ANSWER =
-  "Open source invoicing software publishes its code, so you can read it, change it and run it on your own server. For one invoice today with no account, use a browser tool: EasyInvoicePDF or Invoify. For a billing system on your own server, start with InvoiceShelf or InvoicePlane. For a client portal and online payments, Invoice Ninja has the most features, but its license is source-available rather than open source.";
+  "Open source invoicing software publishes its code, so you can read it, change it and self-host it. For one invoice today with no account, use a browser tool: EasyInvoicePDF or Invoify. For a billing system on your own server, start with InvoiceShelf or InvoicePlane. For a client portal and online payments, Invoice Ninja has the most features, but its license is source-available rather than open source.";
 
 export const FINDINGS = [
   "Six of the eight use an OSI-approved open source license. Invoice Ninja (Elastic 2.0) and Akaunting (BSL 1.1) publish their code under licenses that restrict some uses.",
@@ -419,6 +419,16 @@ export const PICK_BY_JOB = [
 ] as const satisfies readonly { job: string; toolId: ComparedToolId }[];
 
 export const LEFT_OUT = [
+  {
+    name: "Invoicerr",
+    reason:
+      "A newer self-hosted app for freelancers under AGPL-3.0, with quotes, invoices, payment tracking and signatures. It started in 2025, so it has a shorter track record than the eight.",
+  },
+  {
+    name: "Invoiso",
+    reason:
+      "An MIT-licensed desktop app for Windows, Linux and macOS that runs offline. It's not a web app, so it sits outside this comparison.",
+  },
   {
     name: "Kill Bill",
     reason:
@@ -499,7 +509,7 @@ export const OPEN_SOURCE_INVOICING_AUTHOR = {
 
 export const OPEN_SOURCE_INVOICING_METADATA = {
   /** The `<title>`; the visible H1 is {@link OPEN_SOURCE_INVOICING_HEADLINE}. */
-  title: "Open Source Invoicing Software: 8 Free Tools Compared (2026)",
+  title: "Open Source Invoicing Software: 8 Free and Self-Hosted Tools (2026)",
   description:
     "Akaunting, Crater, EasyInvoicePDF, Invoice Ninja, InvoicePlane, InvoiceShelf, Invoify and SolidInvoice compared on license, free limits, hosting price and features.",
   keywords:

@@ -188,7 +188,7 @@ export function OpenSourceInvoicingLanding() {
                   Tools we left out
                 </h2>
                 <p className="mt-3">
-                  These come up in the same searches but do a different job:
+                  These come up in the same searches but did not make the eight:
                 </p>
                 <ul className={BULLETS}>
                   {LEFT_OUT.map((item) => {
