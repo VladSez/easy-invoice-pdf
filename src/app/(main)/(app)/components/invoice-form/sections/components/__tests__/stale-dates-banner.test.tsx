@@ -357,6 +357,35 @@ describe("StaleDatesBanner", () => {
     });
   });
 
+  it("keeps the payment term when only the payment due date is fixed after midnight", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const setValue = vi.fn();
+
+    // everything current except the payment due date, which is not set
+    renderBanner({
+      dateOfIssue: "2026-09-15",
+      dateOfServiceStart: "2026-09-01",
+      dateOfService: "2026-09-30",
+      invoiceNumberValue: "1/09-2026",
+      paymentDue: "",
+      setValue,
+    });
+
+    // the editor sat open past midnight, with no re-render
+    vi.setSystemTime(new Date(2026, 8, 16, 0, 5));
+
+    try {
+      await user.click(
+        screen.getByRole("button", { name: "Use September 29, 2026" }),
+      );
+    } finally {
+      vi.setSystemTime(NOW);
+    }
+
+    // 14 days after the date of issue the invoice still has, as the button said
+    expect(setValue.mock.calls).toEqual([["paymentDue", "2026-09-29"]]);
+  });
+
   it("updates every stale date to the current month when clicked", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const setValue = vi.fn();

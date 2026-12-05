@@ -185,7 +185,15 @@ export function StaleDatesBanner({
       hint: `date of issue + ${paymentTermDays} ${paymentTermDays === 1 ? "day" : "days"}`,
       fixLabel: `Use ${formatDate(newPaymentDue)}`,
       apply: () => {
-        setValue("paymentDue", getTargets({ paymentTermDays }).newPaymentDue);
+        // Counted from the date of issue the invoice ends up with: today when that date
+        // is moving too ("Update all"), else the one it already has, so a click after
+        // midnight still lands on the date the button offered and keeps the term.
+        setValue(
+          "paymentDue",
+          isDateOfIssueStale
+            ? getTargets({ paymentTermDays }).newPaymentDue
+            : getPaymentDueForTerm({ dateOfIssue, paymentTermDays }),
+        );
       },
     },
   ];
