@@ -150,12 +150,10 @@ export function BankDetailLabelMenu<T extends FieldValues>({
             // suggestions are English words, so only an English invoice gets them
             suggestions={
               language === "en"
-                ? [
-                    ...new Set([
-                      defaultLabel,
-                      ...BANK_DETAIL_SUGGESTIONS[detail],
-                    ]),
-                  ]
+                ? withoutCaseDuplicates([
+                    defaultLabel,
+                    ...BANK_DETAIL_SUGGESTIONS[detail],
+                  ])
                 : []
             }
             testIdPrefix={testIdPrefix}
@@ -554,8 +552,27 @@ function getEnglishSuggestions({
     ],
   } satisfies Record<PdfLabelTarget, string[]>;
 
-  // a tax label of "Tax" would otherwise offer "Tax" twice
-  return [...new Set([defaultLabel, ...others[target]])];
+  // a tax label of "Tax" would otherwise offer "Tax" twice, and the Stripe template's
+  // "Amount Due" would sit beside "Amount due"
+  return withoutCaseDuplicates([defaultLabel, ...others[target]]);
+}
+
+/**
+ * The labels with any that differ from an earlier one only in letter case left out, so
+ * the default, listed first, wins.
+ */
+function withoutCaseDuplicates(labels: readonly string[]) {
+  const seen = new Set<string>();
+
+  return labels.filter((label) => {
+    const key = label.toLowerCase();
+
+    if (seen.has(key)) return false;
+
+    seen.add(key);
+
+    return true;
+  });
 }
 
 /**

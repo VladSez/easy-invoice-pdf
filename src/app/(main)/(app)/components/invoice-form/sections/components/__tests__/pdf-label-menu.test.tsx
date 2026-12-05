@@ -436,6 +436,24 @@ describe("PdfLabelMenu for the total and the due date", () => {
     expect(screen.getByTestId("stored-label")).toHaveTextContent("Amount due");
   });
 
+  it("offers the Stripe template's 'Amount Due' once, not again as 'Amount due'", async () => {
+    const user = userEvent.setup();
+    renderMenu({ column: "amountDue", template: "stripe" });
+
+    await user.click(getPencilButton("Total", "label"));
+
+    const suggestions = screen.getByRole("group", {
+      name: "Suggested labels",
+    });
+    expect(
+      within(suggestions)
+        .getAllByRole("button")
+        .map((button) => {
+          return button.textContent;
+        }),
+    ).toEqual(["Amount Due", "Total due", "Balance due", "Total"]);
+  });
+
   it("follows the Stripe template's due date label", async () => {
     const user = userEvent.setup();
     renderMenu({ column: "dueDate", template: "stripe" });
