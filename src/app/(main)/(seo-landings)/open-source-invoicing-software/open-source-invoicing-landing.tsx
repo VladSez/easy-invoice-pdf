@@ -1,4 +1,4 @@
-import { ArrowUpRight, Info, Minus, Plus } from "lucide-react";
+import { ArrowUpRight, Minus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -41,11 +41,12 @@ import {
  * The order is the reader's: the short answer, what we found and how we checked, the
  * table, each tool A to Z, how to choose, which one to pick, then the FAQ. Our own tool
  * is first in the table, which the line above it says, and its write-up opens with a
- * disclosure.
+ * disclosure. The byline already names the author as our founder, so there is no
+ * disclosure box above the article.
  *
- * Unlike the other landings it has no floating CTA: it would sit on top of the table and
- * the competitors' write-ups, and follow a reader who came for a fair comparison with an
- * ad. The page asks in the disclosure, the table and our own write-up instead.
+ * The page asks for a click in one place, the button in our own write-up. It has no
+ * floating CTA and no button in the table: both would turn a fair comparison into an
+ * ad, the table being the part search engines and AI answers quote.
  */
 export function OpenSourceInvoicingLanding() {
   return (
@@ -82,30 +83,9 @@ export function OpenSourceInvoicingLanding() {
               <TableOfContents entries={TOC} />
 
               <div className="min-w-0 text-[17px] leading-[1.7] text-neutral-800">
-                <p className="flex items-start gap-3 rounded-xl border border-neutral-200 bg-stone-50 px-4 py-3.5 text-[15px] leading-normal text-neutral-700">
-                  <Info
-                    aria-hidden="true"
-                    className="mt-0.5 size-5 flex-none text-neutral-600"
-                    strokeWidth={1.75}
-                  />
-                  <span>
-                    We make EasyInvoicePDF, one of the eight. It&apos;s first in
-                    the table; the write-ups run A to Z, and each one says where
-                    the other tools do more than ours.{" "}
-                    <TrackClick {...heroCtaEvent}>
-                      <Link
-                        href="/"
-                        className={cn(INLINE_LINK, "font-semibold")}
-                      >
-                        Try EasyInvoicePDF
-                      </Link>
-                    </TrackClick>
-                  </span>
-                </p>
-
                 <section
                   aria-labelledby="short-answer"
-                  className="mt-6 rounded-2xl bg-[#f3f3f1] px-5 py-5 md:px-6"
+                  className="rounded-2xl bg-[#f3f3f1] px-5 py-5 md:px-6"
                 >
                   <h2
                     id="short-answer"
@@ -294,7 +274,7 @@ function ComparisonTable() {
         Open source invoicing software compared
       </h2>
       <p className="mt-3">
-        EasyInvoicePDF is first because it&apos;s ours; the rest are A to Z.
+        We make EasyInvoicePDF, so it&apos;s listed first; the rest run A to Z.
         Prices are for the cheapest paid plan, per month.
       </p>
       <div className="mt-5 overflow-x-auto rounded-2xl border border-neutral-200">
@@ -349,19 +329,7 @@ function ComparisonTable() {
                   </td>
                   <td className={cn(cell, "min-w-[96px]")}>{tool.paidFrom}</td>
                   <td className={cell}>{tool.recurring ? "Yes" : "No"}</td>
-                  <td className={cn(cell, "min-w-[136px]")}>
-                    {tool.bestFor}
-                    {tool.ours ? (
-                      <TrackClick {...tableCtaEvent}>
-                        <Link
-                          href="/"
-                          className="mt-2 flex w-fit items-center rounded-full bg-neutral-950 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-neutral-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
-                        >
-                          Make an invoice, free →
-                        </Link>
-                      </TrackClick>
-                    ) : null}
-                  </td>
+                  <td className={cn(cell, "min-w-[136px]")}>{tool.bestFor}</td>
                 </tr>
               );
             })}
@@ -549,14 +517,6 @@ function ExternalLink({ href, children }: ExternalLinkProps) {
   );
 }
 
-const heroCtaEvent = seoCtaClickEvent({
-  slug: OPEN_SOURCE_INVOICING_SLUG,
-  position: "hero",
-});
-const tableCtaEvent = seoCtaClickEvent({
-  slug: OPEN_SOURCE_INVOICING_SLUG,
-  position: "table",
-});
 const inlineCtaEvent = seoCtaClickEvent({
   slug: OPEN_SOURCE_INVOICING_SLUG,
   position: "inline",
