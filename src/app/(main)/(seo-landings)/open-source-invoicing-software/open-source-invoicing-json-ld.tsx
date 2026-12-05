@@ -15,6 +15,7 @@ import {
   CHECKED_ON_ISO,
   OPEN_SOURCE_INVOICING_AUTHOR,
   COMPARED_TOOLS,
+  getDisplayOrder,
   OPEN_SOURCE_INVOICING_FAQ,
   OPEN_SOURCE_INVOICING_HEADLINE,
   OPEN_SOURCE_INVOICING_METADATA,
@@ -74,9 +75,9 @@ export function buildOpenSourceInvoicingJsonLd(
     "@type": "ItemList" as const,
     "@id": listId,
     name: "Open source invoicing software",
-    itemListOrder: "https://schema.org/ItemListOrderAscending" as const,
+    itemListOrder: "https://schema.org/ItemListUnordered" as const,
     numberOfItems: COMPARED_TOOLS.length,
-    itemListElement: COMPARED_TOOLS.map((tool, index) => {
+    itemListElement: getDisplayOrder().map((tool, index) => {
       return {
         "@type": "ListItem" as const,
         position: index + 1,

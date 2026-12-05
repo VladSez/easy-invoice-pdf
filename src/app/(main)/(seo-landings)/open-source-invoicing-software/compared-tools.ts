@@ -63,8 +63,8 @@ export interface ComparedTool {
 }
 
 /**
- * A to Z, the order of the write-ups. The table puts ours first and says why
- * ({@link getTableOrder}).
+ * Kept A to Z here. The page shows them in {@link getDisplayOrder}: ours first, which the
+ * line above the table says, then A to Z.
  */
 export const COMPARED_TOOLS = [
   {
@@ -358,8 +358,8 @@ export const COMPARED_TOOLS = [
 
 export type ComparedToolId = (typeof COMPARED_TOOLS)[number]["id"];
 
-/** The table's rows: ours first, which the line above the table says, then A to Z. */
-export function getTableOrder() {
+/** The order the page shows the tools in, table and write-ups alike: ours first, then A to Z. */
+export function getDisplayOrder() {
   return [...COMPARED_TOOLS].sort((a, b) => {
     return Number(b.ours) - Number(a.ours);
   });

@@ -4,14 +4,14 @@ import { JSON_LD_IDS } from "@/lib/seo/json-ld-ids";
 
 import {
   COMPARED_TOOLS,
-  getTableOrder,
+  getDisplayOrder,
   OPEN_SOURCE_INVOICING_FAQ,
   PICK_BY_JOB,
 } from "../open-source-invoicing-software/compared-tools";
 import { buildOpenSourceInvoicingJsonLd } from "../open-source-invoicing-software/open-source-invoicing-json-ld";
 
 describe("open source invoicing guide", () => {
-  it("writes the tools up A to Z", () => {
+  it("keeps the tool data A to Z", () => {
     const names = COMPARED_TOOLS.map((tool) => {
       return tool.name;
     });
@@ -23,15 +23,10 @@ describe("open source invoicing guide", () => {
     );
   });
 
-  it("puts our own tool first in the table and keeps the rest A to Z", () => {
-    const [first, ...rest] = getTableOrder();
+  it("shows our own tool first on the page and keeps the rest A to Z", () => {
+    const [first, ...rest] = getDisplayOrder();
 
     expect(first?.name).toBe("EasyInvoicePDF");
-    expect(
-      rest.every((tool) => {
-        return !tool.ours;
-      }),
-    ).toBe(true);
     expect(
       rest.map((tool) => {
         return tool.id;
@@ -118,7 +113,7 @@ describe("open source invoicing guide", () => {
     expect(items).toHaveLength(COMPARED_TOOLS.length);
     expect(items[0]).toMatchObject({
       position: 1,
-      item: { "@type": "SoftwareApplication", name: "Akaunting" },
+      item: { "@type": "SoftwareApplication", name: "EasyInvoicePDF" },
     });
 
     // only our own tool points at the site's app entity

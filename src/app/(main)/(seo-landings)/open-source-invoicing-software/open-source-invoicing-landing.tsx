@@ -15,7 +15,7 @@ import {
   COMPARED_TOOLS,
   FINDINGS,
   getComparedTool,
-  getTableOrder,
+  getDisplayOrder,
   HOW_TO_CHOOSE,
   LEFT_OUT,
   METHOD,
@@ -39,7 +39,7 @@ import {
  * out as an article with a byline, a contents list and a write-up per tool.
  *
  * The order is the reader's: the short answer, what we found and how we checked, the
- * table, each tool A to Z, how to choose, which one to pick, then the FAQ. Our own tool
+ * table, each tool (ours first, then A to Z), how to choose, which one to pick, then the FAQ. Our own tool
  * is first in the table, which the line above it says, and its write-up opens with a
  * disclosure. The byline already names the author as our founder, so there is no
  * disclosure box above the article.
@@ -119,9 +119,9 @@ export function OpenSourceInvoicingLanding() {
                 <ComparisonTable />
 
                 <h2 id="the-tools" className={H2}>
-                  The {COMPARED_TOOLS.length} tools, A to Z
+                  The {COMPARED_TOOLS.length} tools
                 </h2>
-                {COMPARED_TOOLS.map((tool, index) => {
+                {getDisplayOrder().map((tool, index) => {
                   return <ToolEntry key={tool.id} tool={tool} index={index} />;
                 })}
 
@@ -274,8 +274,8 @@ function ComparisonTable() {
         Open source invoicing software compared
       </h2>
       <p className="mt-3">
-        We make EasyInvoicePDF, so it&apos;s listed first; the rest run A to Z.
-        Prices are for the cheapest paid plan, per month.
+        We make EasyInvoicePDF, so it&apos;s listed first here and below; the
+        rest run A to Z. Prices are for the cheapest paid plan, per month.
       </p>
       <div className="mt-5 overflow-x-auto rounded-2xl border border-neutral-200">
         <table className="w-full min-w-[700px] border-collapse text-left text-[15px] leading-[1.45]">
@@ -299,7 +299,7 @@ function ComparisonTable() {
             </tr>
           </thead>
           <tbody>
-            {getTableOrder().map((tool, index) => {
+            {getDisplayOrder().map((tool, index) => {
               const cell = cn(
                 "px-3 py-3.5 align-top first:pl-4 last:pr-4",
                 index > 0 && "border-t border-neutral-100",
@@ -346,7 +346,7 @@ function ComparisonTable() {
 
 interface ToolEntryProps {
   tool: (typeof COMPARED_TOOLS)[number];
-  /** Its place in the A to Z list, for the numbered heading. */
+  /** Its place on the page, for the numbered heading. */
   index: number;
 }
 
@@ -537,7 +537,7 @@ const TOC: TableOfContentsEntry[] = [
   { id: "how-we-checked", label: "How we checked", nested: false },
   { id: "comparison", label: "Comparison table", nested: false },
   { id: "the-tools", label: "The tools", nested: false },
-  ...COMPARED_TOOLS.map((tool, index) => {
+  ...getDisplayOrder().map((tool, index) => {
     return { id: tool.id, label: `${index + 1}. ${tool.name}`, nested: true };
   }),
   { id: "how-to-choose", label: "How to choose", nested: false },
