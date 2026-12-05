@@ -339,7 +339,8 @@ describe("StaleDatesBanner", () => {
     renderBanner({ setValue });
 
     // the editor sat open past midnight into a new month, with no re-render
-    vi.setSystemTime(new Date("2026-10-01T00:05:00+02:00"));
+    // (local time, so the test holds in any timezone CI runs in)
+    vi.setSystemTime(new Date(2026, 9, 1, 0, 5));
 
     try {
       await user.click(screen.getByRole("button", { name: /update all/i }));
