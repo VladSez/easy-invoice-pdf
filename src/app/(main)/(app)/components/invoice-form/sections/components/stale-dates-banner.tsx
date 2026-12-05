@@ -97,14 +97,18 @@ export function StaleDatesBanner({
     !paymentDue || dayjs(paymentDue).isBefore(dayjs(dateOfIssue), "day");
   const paymentTermDays = getPaymentTermDays({ dateOfIssue, paymentDue });
 
-  const today = dayjs().format("YYYY-MM-DD");
-  const startOfMonth = dayjs().startOf("month").format("YYYY-MM-DD");
-  const endOfMonth = dayjs().endOf("month").format("YYYY-MM-DD");
-  const newPaymentDue = getPaymentDueForTerm({
-    dateOfIssue: today,
-    paymentTermDays,
-  });
-  const targetInvoiceNumber = `1/${currentMonthAndYear}`;
+  /**
+   * The suggested values as of this render, for display only. Every fix works its values
+   * out again when clicked, so an editor left open past midnight (or into a new month)
+   * never writes yesterday's date.
+   */
+  const {
+    today,
+    startOfMonth,
+    endOfMonth,
+    newPaymentDue,
+    targetInvoiceNumber,
+  } = getTargets({ paymentTermDays });
 
   const fallbackValue = "(not set)";
 
@@ -123,7 +127,10 @@ export function StaleDatesBanner({
       hint: "current month",
       fixLabel: `Use ${targetInvoiceNumber}`,
       apply: () => {
-        setValue("invoiceNumberObject.value", targetInvoiceNumber);
+        setValue(
+          "invoiceNumberObject.value",
+          getTargets({ paymentTermDays }).targetInvoiceNumber,
+        );
       },
     },
     isDateOfIssueStale && {
@@ -134,9 +141,11 @@ export function StaleDatesBanner({
       hint: "today",
       fixLabel: "Use today",
       apply: () => {
-        setValue("dateOfIssue", today);
+        const targets = getTargets({ paymentTermDays });
+
+        setValue("dateOfIssue", targets.today);
         // the payment due date keeps its term, so it moves with the date of issue
-        setValue("paymentDue", newPaymentDue);
+        setValue("paymentDue", targets.newPaymentDue);
       },
     },
     isDateOfServiceStartStale && {
@@ -149,7 +158,10 @@ export function StaleDatesBanner({
       hint: "start of current month",
       fixLabel: `Use ${formatDate(startOfMonth)}`,
       apply: () => {
-        setValue("dateOfServiceStart", startOfMonth);
+        setValue(
+          "dateOfServiceStart",
+          getTargets({ paymentTermDays }).startOfMonth,
+        );
       },
     },
     isDateOfServiceStale && {
@@ -160,7 +172,7 @@ export function StaleDatesBanner({
       hint: "end of current month",
       fixLabel: `Use ${formatDate(endOfMonth)}`,
       apply: () => {
-        setValue("dateOfService", endOfMonth);
+        setValue("dateOfService", getTargets({ paymentTermDays }).endOfMonth);
       },
     },
     isPaymentDueStale && {
@@ -173,7 +185,7 @@ export function StaleDatesBanner({
       hint: `date of issue + ${paymentTermDays} ${paymentTermDays === 1 ? "day" : "days"}`,
       fixLabel: `Use ${formatDate(newPaymentDue)}`,
       apply: () => {
-        setValue("paymentDue", newPaymentDue);
+        setValue("paymentDue", getTargets({ paymentTermDays }).newPaymentDue);
       },
     },
   ];
@@ -314,4 +326,26 @@ function ChangeValues({ item }: { item: StaleItem }) {
       <span className="whitespace-nowrap text-emerald-700">({item.hint})</span>
     </>
   );
+}
+
+interface GetTargetsArgs {
+  /** Days between the date of issue and the payment due date, kept when both move. */
+  paymentTermDays: number;
+}
+
+/** The values the banner suggests, worked out from the current time on every call. */
+function getTargets({ paymentTermDays }: GetTargetsArgs) {
+  const now = dayjs();
+  const today = now.format("YYYY-MM-DD");
+
+  return {
+    today,
+    startOfMonth: now.startOf("month").format("YYYY-MM-DD"),
+    endOfMonth: now.endOf("month").format("YYYY-MM-DD"),
+    newPaymentDue: getPaymentDueForTerm({
+      dateOfIssue: today,
+      paymentTermDays,
+    }),
+    targetInvoiceNumber: `1/${getCurrentMonthAndYear()}`,
+  };
 }

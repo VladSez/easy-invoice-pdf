@@ -332,6 +332,30 @@ describe("StaleDatesBanner", () => {
     });
   });
 
+  it("works the dates out when clicked, not when the banner was drawn", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const setValue = vi.fn();
+
+    renderBanner({ setValue });
+
+    // the editor sat open past midnight into a new month, with no re-render
+    vi.setSystemTime(new Date("2026-10-01T00:05:00+02:00"));
+
+    try {
+      await user.click(screen.getByRole("button", { name: /update all/i }));
+    } finally {
+      vi.setSystemTime(NOW);
+    }
+
+    expect(Object.fromEntries(setValue.mock.calls)).toEqual({
+      "invoiceNumberObject.value": "1/10-2026",
+      dateOfIssue: "2026-10-01",
+      dateOfServiceStart: "2026-10-01",
+      dateOfService: "2026-10-31",
+      paymentDue: "2026-10-15",
+    });
+  });
+
   it("updates every stale date to the current month when clicked", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const setValue = vi.fn();
