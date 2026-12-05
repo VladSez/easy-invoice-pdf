@@ -140,7 +140,7 @@ test("out-of-date dates", async ({ page, atlas }) => {
   await atlas.snap("editor/stale-dates-one-fixed", { scrollTo: helper });
 
   await atlas.editAndWait(async () => {
-    await helper.getByRole("button", { name: "Update All Dates" }).click();
+    await helper.getByRole("button", { name: "Update all" }).click();
   });
   await expect(page.getByText("All dates updated successfully")).toBeVisible();
   await atlas.snap("editor/dates-updated");
