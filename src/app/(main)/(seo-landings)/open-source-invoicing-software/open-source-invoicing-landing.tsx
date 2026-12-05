@@ -187,16 +187,24 @@ export function OpenSourceInvoicingLanding() {
                 <h2 id="faq" className={H2}>
                   Questions people ask
                 </h2>
-                {OPEN_SOURCE_INVOICING_FAQ.map((item) => {
-                  return (
-                    <div key={item.question}>
-                      <h3 className="mt-7 text-xl font-bold tracking-[-0.015em]">
-                        {item.question}
-                      </h3>
-                      <p className="mt-2 text-pretty">{item.answer}</p>
-                    </div>
-                  );
-                })}
+                {/* the same cards as the FAQ on the other SEO landings */}
+                <div className="mt-6 flex flex-col gap-2">
+                  {OPEN_SOURCE_INVOICING_FAQ.map((item) => {
+                    return (
+                      <div
+                        key={item.question}
+                        className="rounded-[14px] bg-stone-100 px-5 py-[18px]"
+                      >
+                        <h3 className="text-base font-semibold">
+                          {item.question}
+                        </h3>
+                        <p className="mt-2 text-pretty text-[15px] leading-relaxed text-neutral-700">
+                          {item.answer}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
 
                 <h2 className="mt-14 text-2xl font-bold tracking-[-0.025em]">
                   Keep reading
