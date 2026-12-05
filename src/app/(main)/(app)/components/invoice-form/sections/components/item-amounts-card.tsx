@@ -1,8 +1,13 @@
 import { type Control, useWatch } from "react-hook-form";
 
 import { PdfColumnSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
+import {
+  PdfLabelMenu,
+  getPdfLabelUiName,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { formatAmount } from "@/app/(main)/(app)/utils/format-amount";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
+import type { AmountColumn } from "@/app/(main)/(app)/utils/item-column-labels";
 import { getItemAmountBeforeDiscount } from "@/app/(main)/(app)/utils/item-discount";
 import type {
   InvoiceData,
@@ -49,6 +54,24 @@ export function ItemAmountsCard({
     ],
   });
 
+  const typedLabels = useWatch({
+    control,
+    name: [
+      "netAmountColumnLabel",
+      "vatAmountColumnLabel",
+      "grossAmountColumnLabel",
+    ],
+  });
+
+  // a typed heading only prints in the default template, so the card names it only there
+  const getLabel = ({ column, typedLabel }: GetLabelArgs) => {
+    const trimmed = typedLabel?.trim() ?? "";
+
+    return template === "default" && trimmed
+      ? trimmed
+      : getPdfLabelUiName({ target: column, taxLabelText });
+  };
+
   const formatMoney = (value: number) => {
     return formatMoneyForTemplate({
       amount: value,
@@ -80,7 +103,7 @@ export function ItemAmountsCard({
   const columns = [
     {
       key: "net",
-      label: "Net amount",
+      label: getLabel({ column: "net", typedLabel: typedLabels[0] }),
       value: netAmount,
       testId: `itemNetAmount${index}`,
       column: "netAmountFieldIsVisible",
@@ -90,7 +113,7 @@ export function ItemAmountsCard({
     },
     {
       key: "vat",
-      label: `${taxLabelText} amount`,
+      label: getLabel({ column: "vat", typedLabel: typedLabels[1] }),
       value: vatAmount,
       testId: `itemVatAmount${index}`,
       column: "vatAmountFieldIsVisible",
@@ -99,8 +122,8 @@ export function ItemAmountsCard({
       tooltip: `Show the "${taxLabelText} Amount" Column in the PDF`,
     },
     {
-      key: "preTax",
-      label: "Gross amount",
+      key: "gross",
+      label: getLabel({ column: "gross", typedLabel: typedLabels[2] }),
       value: preTaxAmount,
       testId: `itemPreTaxAmount${index}`,
       column: "preTaxAmountFieldIsVisible",
@@ -109,7 +132,7 @@ export function ItemAmountsCard({
       tooltip: 'Show the "Gross Amount" Column in the PDF',
     },
   ] as const satisfies ReadonlyArray<{
-    key: string;
+    key: AmountColumn;
     label: string;
     value: number;
     testId: string;
@@ -153,11 +176,25 @@ export function ItemAmountsCard({
                 columnIndex > 0 && "border-t border-slate-200",
               )}
             >
-              <dt className="text-[13px] text-slate-500">{column.label}</dt>
+              <dt
+                // a long unbroken heading wraps on every item, as item 1's chip does
+                className="min-w-0 pb-1 text-[13px] text-slate-500 [overflow-wrap:anywhere]"
+              >
+                {/* headings are renamed where the switches are: item 1, default template */}
+                {showColumnSwitches ? (
+                  <PdfLabelMenu
+                    control={control}
+                    target={column.key}
+                    taxLabelText={taxLabelText}
+                  />
+                ) : (
+                  column.label
+                )}
+              </dt>
               <dd
                 className={cn(
                   "col-start-1 break-words text-[15px] transition-colors",
-                  column.key === "preTax" && "font-semibold",
+                  column.key === "gross" && "font-semibold",
                   column.isHidden ? "text-slate-500" : "text-slate-950",
                 )}
                 data-testid={column.testId}
@@ -188,6 +225,13 @@ export function ItemAmountsCard({
       ) : null}
     </div>
   );
+}
+
+interface GetLabelArgs {
+  /** Which amount to name. */
+  column: AmountColumn;
+  /** The heading the user typed for it, if any. */
+  typedLabel: string | undefined;
 }
 
 interface ItemAmountsCardProps {

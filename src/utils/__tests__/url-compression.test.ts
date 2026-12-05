@@ -163,6 +163,8 @@ describe("URL Compression Utilities", () => {
           vatNoFieldIsVisible: true,
           accountNumberFieldIsVisible: true,
           swiftBicFieldIsVisible: true,
+          accountNumberLabelText: "",
+          swiftBicLabelText: "",
           notesFieldIsVisible: true,
         } as SellerData,
         buyer: {
@@ -715,6 +717,115 @@ describe("URL Compression Utilities", () => {
       expect(decompressInvoiceData(compressInvoiceData(invoiceData))).toEqual(
         invoiceData,
       );
+    });
+
+    it("round trips a renamed gross amount column", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        grossAmountColumnLabel: "Amount incl. VAT",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      expect(compressed).toHaveProperty("<", "Amount incl. VAT");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
+    it("round trips renamed net and tax amount columns", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        netAmountColumnLabel: "Subtotal",
+        vatAmountColumnLabel: "Tax",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      expect(compressed).toHaveProperty(">", "Subtotal");
+      expect(compressed).toHaveProperty("?", "Tax");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
+    it("round trips the renamed seller and buyer headings", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        sellerHeadingLabel: "From",
+        buyerHeadingLabel: "Bill to",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      expect(compressed[":"]).toBe("From");
+      expect(compressed["."]).toBe("Bill to");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
+    it("round trips the seller's renamed bank labels", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        seller: {
+          ...MOCK_INVOICE_DATA.seller,
+          accountNumberLabelText: "IBAN",
+          swiftBicLabelText: "Sort code",
+        },
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+      // "k" is the seller
+      const compressedSeller = compressed.k as Record<string, unknown>;
+
+      // read by key: `toHaveProperty` would take "/" for part of a path
+      expect(compressedSeller["/"]).toBe("IBAN");
+      expect(compressedSeller["`"]).toBe("Sort code");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
+    it("round trips the renamed total and due date labels", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        amountDueLabel: "Balance due",
+        dueDateLabel: "Due date",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      expect(compressed["}"]).toBe("Balance due");
+      expect(compressed[";"]).toBe("Due date");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
+    it("round trips the renamed issue date and signature captions", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        dateOfIssueLabel: "Invoice date",
+        personAuthorizedToReceiveLabel: "Accepted by",
+        personAuthorizedToIssueLabel: "Authorized signature",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      expect(compressed[","]).toBe("Invoice date");
+      expect(compressed.pr).toBe("Accepted by");
+      expect(compressed.pi).toBe("Authorized signature");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
+    });
+
+    it("round trips renamed name, quantity, unit and unit price columns", () => {
+      const invoiceData = {
+        ...MOCK_INVOICE_DATA,
+        nameColumnLabel: "Description",
+        quantityColumnLabel: "Hours",
+        unitColumnLabel: "UoM",
+        unitPriceColumnLabel: "Rate",
+      } satisfies InvoiceData;
+
+      const compressed = compressInvoiceData(invoiceData);
+
+      // read by key: `toHaveProperty` would take "[" and "]" for a path
+      expect(compressed["["]).toBe("Description");
+      expect(compressed["]"]).toBe("Hours");
+      expect(compressed["{"]).toBe("UoM");
+      expect(compressed["|"]).toBe("Rate");
+      expect(decompressInvoiceData(compressed)).toEqual(invoiceData);
     });
 
     it("gives links made before there could be several custom columns just the first", () => {

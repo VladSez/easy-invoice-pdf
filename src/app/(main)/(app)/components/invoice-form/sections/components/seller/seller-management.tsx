@@ -290,6 +290,7 @@ export function SellerManagement({
         defaultVatNoLabelText={
           INVOICE_PDF_TRANSLATIONS[invoiceData.language].seller.vatNo
         }
+        language={invoiceData.language}
       />
 
       {/* Delete alert seller dialog */}

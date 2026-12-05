@@ -11,6 +11,8 @@ import {
   FADE_WHEN_HIDDEN_IN_PDF_CLASS_NAME,
   inputErrorClassName,
 } from "@/app/(main)/(app)/components/invoice-form/common";
+import { BankDetailLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
+import type { InvoiceData } from "@/app/schema";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -31,6 +33,7 @@ export function PartyFields<T extends FieldValues>({
   control,
   names,
   isPrefilled,
+  language = "en",
 }: PartyFieldsProps<T>) {
   const partyLabel = PARTY_LABEL[party];
   const ids = getPartyFieldIds({ party, placement });
@@ -121,6 +124,15 @@ export function PartyFields<T extends FieldValues>({
               label="Account Number"
               placeholder="Enter account number"
               isMultiline
+              labelChip={
+                <BankDetailLabelMenu
+                  control={control}
+                  name={names.bank.accountNumberLabelText}
+                  detail="accountNumber"
+                  language={language}
+                  testIdPrefix={ids.accountNumber}
+                />
+              }
               toggle={
                 <PdfToggleField
                   control={control}
@@ -141,6 +153,15 @@ export function PartyFields<T extends FieldValues>({
               id={ids.swiftBic}
               label="SWIFT/BIC"
               placeholder="e.g. WBKPPLPP"
+              labelChip={
+                <BankDetailLabelMenu
+                  control={control}
+                  name={names.bank.swiftBicLabelText}
+                  detail="swiftBic"
+                  language={language}
+                  testIdPrefix={ids.swiftBic}
+                />
+              }
               toggle={
                 <PdfToggleField
                   control={control}
@@ -232,6 +253,7 @@ function PartyTextField<T extends FieldValues>({
   isMultiline = false,
   toggle,
   isPrefilled,
+  labelChip,
 }: PartyTextFieldProps<T>) {
   const errorId = `${id}Error`;
 
@@ -273,7 +295,18 @@ function PartyTextField<T extends FieldValues>({
                 isLabelHidden ? "sr-only" : "",
               )}
             >
-              <Label htmlFor={id}>{label}</Label>
+              {labelChip ? (
+                // the chip shows the label the PDF prints and renames it; the field keeps
+                // its own name for screen readers
+                <>
+                  <Label htmlFor={id} className="sr-only">
+                    {label}
+                  </Label>
+                  {labelChip}
+                </>
+              ) : (
+                <Label htmlFor={id}>{label}</Label>
+              )}
               {toggle}
             </div>
             {isMultiline ? (
@@ -380,6 +413,8 @@ interface PartyFieldsProps<T extends FieldValues> {
   names: PartyFieldNames<T>;
   /** The field was copied in from the invoice and not changed since, so it is tinted. */
   isPrefilled?: IsPrefilled<T>;
+  /** The invoice's PDF language, for the bank labels' defaults and suggestions. */
+  language?: InvoiceData["language"];
 }
 
 /** Paths of the party's fields in the form the component is bound to. */
@@ -395,8 +430,12 @@ interface PartyFieldNames<T extends FieldValues> {
   bank?: {
     accountNumber: Path<T>;
     accountNumberFieldIsVisible: Path<T>;
+    /** The label the PDF prints before the account number; empty prints the default. */
+    accountNumberLabelText: Path<T>;
     swiftBic: Path<T>;
     swiftBicFieldIsVisible: Path<T>;
+    /** The label the PDF prints before the SWIFT/BIC; empty prints the default. */
+    swiftBicLabelText: Path<T>;
   };
   notes: Path<T>;
   notesFieldIsVisible: Path<T>;
@@ -432,6 +471,8 @@ interface PartyTextFieldProps<T extends FieldValues> {
   /** The field's own "In PDF" switch, shown on the label's row. */
   toggle?: React.ReactNode;
   isPrefilled?: IsPrefilled<T>;
+  /** A chip in place of the label, for renaming the label the PDF prints with the value. */
+  labelChip?: React.ReactNode;
 }
 
 interface PdfToggleFieldProps<T extends FieldValues> {

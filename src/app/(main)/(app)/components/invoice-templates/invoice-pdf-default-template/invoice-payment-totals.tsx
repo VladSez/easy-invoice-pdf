@@ -1,6 +1,7 @@
 import { View, Text } from "@react-pdf/renderer/lib/react-pdf.browser";
 
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
+import { getPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 import {
   getAmountInWords,
@@ -37,6 +38,11 @@ export function InvoicePaymentTotals({
 
   const currency = invoiceData.currency;
 
+  const amountDueLabel = getPdfLabel({
+    invoiceData: { ...invoiceData, template: "default" },
+    label: "amountDue",
+  });
+
   /**
    * Nothing is ever paid up front, so the paid line is a hardcoded zero -- but it still has
    * to be punctuated like every other number on the invoice, or a Polish invoice reads
@@ -66,7 +72,7 @@ export function InvoicePaymentTotals({
             styles.fontBold,
           ]}
         >
-          {t.paymentTotals.toPay}: {formattedInvoiceTotal} {currency}
+          {amountDueLabel}: {formattedInvoiceTotal} {currency}
         </Text>
       </View>
 

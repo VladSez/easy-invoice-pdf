@@ -7,6 +7,10 @@ import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
 import { getCustomColumnsInPdf } from "../../../utils/custom-column";
 import { formatAmountChunks } from "../../../utils/format-amount";
 import {
+  getAmountColumnLabels,
+  getFieldColumnLabel,
+} from "../../../utils/item-column-labels";
+import {
   formatDiscountPercent,
   hasAnyItemDiscount,
   hasItemDiscount,
@@ -84,18 +88,38 @@ export function InvoiceItemsTable({
   /**
    * Column labels
    */
-  const vatAmountColumnLabel = t.invoiceItemsTable.vatAmount({
-    customTaxLabel: taxLabelText,
+  // each amount's heading is the user's own, or the language's
+  const vatAmountColumnLabel = getAmountColumnLabels({
+    invoiceData,
+    column: "vat",
+  }).itemsTable;
+  // the user's own headings, or this template's in the PDF language
+  const defaultTemplateData = { ...invoiceData, template: "default" } as const;
+  const nameColumnLabel = getFieldColumnLabel({
+    invoiceData: defaultTemplateData,
+    column: "name",
   });
-  const netPriceColumnLabel = t.invoiceItemsTable.netPrice({
-    customTaxLabel: taxLabelText,
+  const quantityColumnLabel = getFieldColumnLabel({
+    invoiceData: defaultTemplateData,
+    column: "quantity",
   });
-  const netAmountColumnLabel = t.invoiceItemsTable.netAmount({
-    customTaxLabel: taxLabelText,
+  const unitColumnLabel = getFieldColumnLabel({
+    invoiceData: defaultTemplateData,
+    column: "unit",
   });
-  const preTaxAmountColumnLabel = t.invoiceItemsTable.preTaxAmount({
-    customTaxLabel: taxLabelText,
+  const netPriceColumnLabel = getFieldColumnLabel({
+    invoiceData: defaultTemplateData,
+    column: "unitPrice",
   });
+  const netAmountColumnLabel = getAmountColumnLabels({
+    invoiceData,
+    column: "net",
+  }).itemsTable;
+
+  const preTaxAmountColumnLabel = getAmountColumnLabels({
+    invoiceData,
+    column: "gross",
+  }).itemsTable;
 
   return (
     <View style={{ marginTop: 14 }}>
@@ -128,7 +152,7 @@ export function InvoiceItemsTable({
                 hyphenationCallback={hyphenateCellWord}
                 hyphenationPenalty={CELL_HYPHENATION_PENALTY}
               >
-                {t.invoiceItemsTable.nameOfGoodsService}
+                {nameColumnLabel}
               </Text>
             </View>
           ) : null}
@@ -168,7 +192,7 @@ export function InvoiceItemsTable({
                 hyphenationCallback={hyphenateCellWord}
                 hyphenationPenalty={CELL_HYPHENATION_PENALTY}
               >
-                {t.invoiceItemsTable.amount}
+                {quantityColumnLabel}
               </Text>
             </View>
           ) : null}
@@ -181,7 +205,7 @@ export function InvoiceItemsTable({
                 hyphenationCallback={hyphenateCellWord}
                 hyphenationPenalty={CELL_HYPHENATION_PENALTY}
               >
-                {t.invoiceItemsTable.unit}
+                {unitColumnLabel}
               </Text>
             </View>
           ) : null}

@@ -19,6 +19,10 @@ const TEST_SELLER_DATA = {
   accountNumber: "1234 seller test account number",
 
   swiftBicFieldIsVisible: true,
+
+  accountNumberLabelText: "",
+
+  swiftBicLabelText: "",
   swiftBic: "seller test swift bic",
 
   notesFieldIsVisible: true,

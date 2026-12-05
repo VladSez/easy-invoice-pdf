@@ -81,6 +81,8 @@ export const DEFAULT_SELLER_DATA = {
 
   swiftBic: "Seller swift bic",
   swiftBicFieldIsVisible: true,
+  accountNumberLabelText: "",
+  swiftBicLabelText: "",
 
   // field for additional notes about the seller (not visible by default)
   notes: "",
@@ -203,6 +205,30 @@ export const INITIAL_INVOICE_DATA = {
 
   taxLabelText: "VAT",
 
+  sellerHeadingLabel: "",
+
+  buyerHeadingLabel: "",
+
+  amountDueLabel: "",
+
+  dueDateLabel: "",
+  dateOfIssueLabel: "",
+  personAuthorizedToReceiveLabel: "",
+  personAuthorizedToIssueLabel: "",
+
+  nameColumnLabel: "",
+
+  quantityColumnLabel: "",
+
+  unitColumnLabel: "",
+
+  unitPriceColumnLabel: "",
+
+  netAmountColumnLabel: "",
+
+  vatAmountColumnLabel: "",
+
+  grossAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } as const satisfies InvoiceData;

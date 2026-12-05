@@ -2,7 +2,7 @@ import { Image, Text, View } from "@react-pdf/renderer/lib/react-pdf.browser";
 import dayjs from "dayjs";
 
 import { InvoiceQRCode } from "@/app/(main)/(app)/components/invoice-templates/common/invoice-qr-code";
-import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
+import { getPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 
 import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
@@ -37,7 +37,6 @@ export const InvoiceBody = ({
   qrCodeDataUrl?: string;
 }) => {
   const language = invoiceData.language;
-  const t = INVOICE_PDF_TRANSLATIONS[language];
 
   if (shouldLocaliseDates) {
     dayjs.locale(language);
@@ -138,7 +137,10 @@ export const InvoiceBody = ({
               ) : null}
               <View style={styles.signatureLine} />
               <Text style={styles.signatureText}>
-                {t.personAuthorizedToReceive}
+                {getPdfLabel({
+                  invoiceData,
+                  label: "personAuthorizedToReceive",
+                })}
               </Text>
             </View>
           ) : null}
@@ -159,7 +161,10 @@ export const InvoiceBody = ({
               ) : null}
               <View style={styles.signatureLine} />
               <Text style={styles.signatureText}>
-                {t.personAuthorizedToIssue}
+                {getPdfLabel({
+                  invoiceData,
+                  label: "personAuthorizedToIssue",
+                })}
               </Text>
             </View>
           ) : null}

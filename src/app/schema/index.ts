@@ -1054,6 +1054,13 @@ export function parseDiscountValue(raw: unknown) {
 export const MAX_ITEM_DISCOUNT_LABEL_LENGTH = 100;
 
 /** The largest quantity an item takes; the quantity stepper stops below it too. */
+/**
+ * The longest label the user can type for a PDF heading or label (a column, the seller's
+ * heading, the total, a bank detail). Room for the longest suggestion the rename menu
+ * builds from the tax label: "Amount incl. " plus a 50-character tax label.
+ */
+export const MAX_PDF_LABEL_LENGTH = 70;
+
 export const MAX_ITEM_QUANTITY = 999_999.99;
 
 /**
@@ -1358,6 +1365,19 @@ export const sellerSchema = z.object({
     .trim()
     .optional(),
   accountNumberFieldIsVisible: z.boolean().default(true),
+  /**
+   * The label printed before the account number ("Account Number", "IBAN", "Bank
+   * account"). Empty prints the PDF language's own label, so it follows a language change.
+   */
+  accountNumberLabelText: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
 
   swiftBic: z
     .string()
@@ -1365,6 +1385,19 @@ export const sellerSchema = z.object({
     .trim()
     .optional(),
   swiftBicFieldIsVisible: z.boolean().default(true),
+  /**
+   * The label printed before the SWIFT/BIC ("SWIFT/BIC number", "BIC", "Sort code").
+   * Empty prints the PDF language's own label, so it follows a language change.
+   */
+  swiftBicLabelText: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
 
   notes: z
     .string()
@@ -1543,6 +1576,209 @@ export const invoiceObjectSchema = z.object({
     .describe(
       "Customizable tax label. Defaults to ‘VAT’, but you can change it to any text (e.g. Sales Tax, GST, IVA, etc.)",
     ),
+
+  /**
+   * The heading above the seller's details in the default template ("Seller"); the Stripe
+   * template prints the seller without one. Empty prints the PDF language's own heading.
+   */
+  sellerHeadingLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading above the buyer's details, in both templates ("Buyer" in the default one,
+   * "Bill to" in the Stripe one). Empty prints the template's own heading in the PDF language.
+   */
+  buyerHeadingLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The label of the amount to pay, in both templates ("To pay" in the default one,
+   * "Amount Due" in the Stripe one). Empty prints the template's own label in the PDF
+   * language, so it stays translated.
+   */
+  amountDueLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The label of the issue date, in both templates ("Date of issue"). Empty prints the
+   * template's own label in the PDF language, so it stays translated.
+   */
+  dateOfIssueLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The caption under the "received by" signature line, in the default template ("Person
+   * authorized to receive"). Empty prints the PDF language's own caption.
+   */
+  personAuthorizedToReceiveLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The caption under the "issued by" signature line, in the default template ("Person
+   * authorized to issue"). Empty prints the PDF language's own caption.
+   */
+  personAuthorizedToIssueLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The label of the payment due date, in both templates ("Payment date" in the default
+   * one, "Date due" in the Stripe one). Empty prints the template's own label in the PDF
+   * language, so it stays translated.
+   */
+  dueDateLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the items table's name column (each item's `name`), in both templates.
+   * Empty prints the template's own heading in the PDF language ("Name of goods/service",
+   * "Description", ...), so it stays translated.
+   */
+  nameColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the items table's quantity column (each item's `amount`), in both
+   * templates. Empty prints the template's own heading in the PDF language ("Amount", "Qty").
+   */
+  quantityColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the items table's unit column (each item's `unit`), in both templates.
+   * Empty prints the template's own heading in the PDF language.
+   */
+  unitColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the items table's unit price column (each item's `netPrice`), in both
+   * templates. Empty prints the template's own heading in the PDF language ("Net price",
+   * "Unit Price").
+   */
+  unitPriceColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the net amount column (each item's `netAmount`), printed in the items
+   * table and the VAT summary of the default template. Empty prints the PDF language's own
+   * heading ("Net Amount", "Kwota netto", ...), so it stays translated.
+   */
+  netAmountColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the tax amount column (each item's `vatAmount`), printed in the items
+   * table and the VAT summary of the default template. Empty prints the PDF language's own
+   * heading, built from `taxLabelText` ("VAT Amount", "GST Amount", ...).
+   */
+  vatAmountColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the gross amount column (each item's `preTaxAmount`, net + tax), printed
+   * in the items table and the VAT summary of the default template. Empty prints the PDF
+   * language's own heading ("Gross amount", "Kwota brutto", ...), so it stays translated.
+   */
+  grossAmountColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
 
   /**
    * The name of the items table's custom column, printed as its header; each item's value

@@ -69,7 +69,7 @@ function getContactFields(contact: SellerData | BuyerData): ContactField[] {
     "accountNumber" in contact
       ? optionalField({
           field: "accountNumber",
-          label: "Account Number",
+          label: contact.accountNumberLabelText?.trim() || "Account Number",
           value: contact.accountNumber,
           isVisible: contact.accountNumberFieldIsVisible,
         })
@@ -77,7 +77,7 @@ function getContactFields(contact: SellerData | BuyerData): ContactField[] {
     "swiftBic" in contact
       ? optionalField({
           field: "swiftBic",
-          label: "SWIFT/BIC",
+          label: contact.swiftBicLabelText?.trim() || "SWIFT/BIC",
           value: contact.swiftBic,
           isVisible: contact.swiftBicFieldIsVisible,
         })

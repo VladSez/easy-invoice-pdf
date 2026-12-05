@@ -50,6 +50,8 @@ export const SAMPLE_INVOICE_DATA = {
 
     swiftBic: "EXAMPLEBIC",
     swiftBicFieldIsVisible: true,
+    accountNumberLabelText: "",
+    swiftBicLabelText: "",
 
     notesFieldIsVisible: true,
   },
@@ -116,6 +118,20 @@ export const SAMPLE_INVOICE_DATA = {
 
   template: "default",
   taxLabelText: "VAT",
+  sellerHeadingLabel: "",
+  buyerHeadingLabel: "",
+  amountDueLabel: "",
+  dueDateLabel: "",
+  dateOfIssueLabel: "",
+  personAuthorizedToReceiveLabel: "",
+  personAuthorizedToIssueLabel: "",
+  nameColumnLabel: "",
+  quantityColumnLabel: "",
+  unitColumnLabel: "",
+  unitPriceColumnLabel: "",
+  netAmountColumnLabel: "",
+  vatAmountColumnLabel: "",
+  grossAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } as const satisfies InvoiceData;

@@ -58,6 +58,74 @@ test("items and discounts", async ({ page, atlas }) => {
   await atlas.snap("editor/item-discount-error", { scrollTo: discountValue });
 });
 
+test("rename the gross amount column", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  const section = page.getByTestId("invoice-items-section");
+  const pencil = section.getByTestId("grossPdfLabelButton");
+
+  await pencil.scrollIntoViewIfNeeded();
+  await pencil.click();
+
+  const menu = page.getByTestId("grossPdfLabelMenu");
+
+  await expect(menu).toBeVisible();
+  await atlas.snap("editor/gross-heading-menu");
+
+  await atlas.editAndWait(async () => {
+    await menu.getByRole("button", { name: "Amount incl. VAT" }).click();
+    await menu.getByRole("button", { name: "Done" }).click();
+  });
+  await expect(menu).toBeHidden();
+  await expect(pencil).toHaveAccessibleName(
+    "Rename the 'Amount incl. VAT' column in the PDF",
+  );
+  await atlas.snap("editor/gross-heading-renamed", { scrollTo: pencil });
+});
+
+test("rename the name, net and tax amount columns", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  const section = page.getByTestId("invoice-items-section");
+
+  for (const column of ["name", "net", "vat"] as const) {
+    const pencil = section.getByTestId(`${column}PdfLabelButton`);
+
+    await pencil.scrollIntoViewIfNeeded();
+    await pencil.click();
+
+    const menu = page.getByTestId(`${column}PdfLabelMenu`);
+
+    await expect(menu).toBeVisible();
+    await atlas.snap(`editor/${column}-heading-menu`);
+
+    await menu.getByRole("button", { name: "Done" }).click();
+    await expect(menu).toBeHidden();
+  }
+});
+
+test("reset the tax label", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  const section = page.getByTestId("invoice-items-section");
+  const taxLabel = section.getByRole("textbox", { name: "Tax label" });
+
+  await atlas.editAndWait(async () => {
+    await taxLabel.fill("GST");
+  });
+
+  const reset = section.getByTestId("resetTaxLabelButton");
+
+  await expect(reset).toHaveText("Reset to “VAT”");
+  await atlas.snap("editor/tax-label-custom", { scrollTo: taxLabel });
+
+  await atlas.editAndWait(async () => {
+    await reset.click();
+  });
+
+  await expect(taxLabel).toHaveValue("VAT");
+});
+
 test("custom column", async ({ page, atlas }) => {
   await atlas.openEditor();
 
@@ -421,3 +489,44 @@ interface DrawSignatureArgs {
   /** The signature pad's canvas. */
   pad: Locator;
 }
+
+test("rename the total and due date labels", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  for (const [target, state] of [
+    ["amountDue", "editor/total-label-menu"],
+    ["dueDate", "editor/due-date-label-menu"],
+  ] as const) {
+    const pencil = page.getByTestId(`${target}PdfLabelButton`);
+
+    await pencil.scrollIntoViewIfNeeded();
+    await pencil.click();
+
+    const menu = page.getByTestId(`${target}PdfLabelMenu`);
+
+    await expect(menu).toBeVisible();
+    await atlas.snap(state);
+
+    await menu.getByRole("button", { name: "Done" }).click();
+    await expect(menu).toBeHidden();
+  }
+});
+
+test("rename the seller and buyer headings", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  for (const party of ["seller", "buyer"] as const) {
+    const pencil = page.getByTestId(`${party}PdfLabelButton`);
+
+    await pencil.scrollIntoViewIfNeeded();
+    await pencil.click();
+
+    const menu = page.getByTestId(`${party}PdfLabelMenu`);
+
+    await expect(menu).toBeVisible();
+    await atlas.snap(`editor/${party}-heading-menu`);
+
+    await menu.getByRole("button", { name: "Done" }).click();
+    await expect(menu).toBeHidden();
+  }
+});

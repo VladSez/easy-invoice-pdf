@@ -14,6 +14,7 @@ import {
 } from "@/app/(main)/(app)/components/invoice-form/common";
 import { AddPillButton } from "@/app/(main)/(app)/components/invoice-form/sections/components/add-pill-button";
 import { InPdfSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
+import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { SignaturePad } from "@/app/(main)/(app)/components/invoice-form/sections/components/signature-pad";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import type {
@@ -347,14 +348,25 @@ function TotalsCard({
           </dd>
         </div>
         <div className="flex min-h-9 items-center justify-between gap-3">
-          <dt className="text-slate-500">{taxLabelText}</dt>
-          <dd data-testid="totalVatAmount">
+          {/* wraps, so a long unbroken tax name can't push its amount out */}
+          <dt className="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
+            {taxLabelText}
+          </dt>
+          <dd className="shrink-0" data-testid="totalVatAmount">
             {formatMoney(sumOf("vatAmount"))}
           </dd>
         </div>
         <div className="flex min-h-12 items-center justify-between gap-3 border-t border-slate-200">
-          <dt className="font-semibold">Total</dt>
-          <dd className="text-lg font-bold" data-testid="total">
+          {/* the PDF's "To pay" (or "Amount Due"), renamed from here */}
+          {/* takes the row's free width, so the label doesn't shrink to a letter */}
+          <dt className="min-w-0 flex-1 font-semibold">
+            <PdfLabelMenu
+              control={control}
+              target="amountDue"
+              className="text-[13px] font-medium"
+            />
+          </dt>
+          <dd className="shrink-0 text-lg font-bold" data-testid="total">
             {formatMoney(total)}
           </dd>
         </div>
@@ -459,9 +471,12 @@ function SignerField({ control, signer, error }: SignerFieldProps) {
       className={cn("min-w-0", hiddenInPdfClassName(!isVisible))}
     >
       <div className="mb-2.5 flex min-h-5 items-center justify-between gap-2">
-        <Label htmlFor={signer.nameField} className="min-w-0 truncate">
+        {/* the button names the line and renames the caption the PDF prints under
+            it; the label stays for screen readers */}
+        <Label htmlFor={signer.nameField} className="sr-only">
           {signer.label}
         </Label>
+        <PdfLabelMenu control={control} target={signer.pdfLabel} />
         <InPdfSwitch
           control={control}
           name={signer.visibilityField}
@@ -590,6 +605,7 @@ const PART_ON_REMOVE: Record<ClosingPart, PartUpdate> = {
 const SIGNERS = [
   {
     label: "Received by",
+    pdfLabel: "personAuthorizedToReceive",
     nameField: "personAuthorizedToReceiveName",
     signatureField: "personAuthorizedToReceiveSignature",
     visibilityField: "personAuthorizedToReceiveFieldIsVisible",
@@ -598,6 +614,7 @@ const SIGNERS = [
   },
   {
     label: "Issued by",
+    pdfLabel: "personAuthorizedToIssue",
     nameField: "personAuthorizedToIssueName",
     signatureField: "personAuthorizedToIssueSignature",
     visibilityField: "personAuthorizedToIssueFieldIsVisible",

@@ -91,6 +91,21 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   personAuthorizedToIssueName: "7",
   personAuthorizedToIssueFieldIsVisible: "w",
   taxLabelText: "1",
+  sellerHeadingLabel: ":",
+  buyerHeadingLabel: ".",
+  amountDueLabel: "}",
+  dueDateLabel: ";",
+  dateOfIssueLabel: ",",
+  // the one-character keys are all taken; any string works as a key
+  personAuthorizedToReceiveLabel: "pr",
+  personAuthorizedToIssueLabel: "pi",
+  nameColumnLabel: "[",
+  quantityColumnLabel: "]",
+  unitColumnLabel: "{",
+  unitPriceColumnLabel: "|",
+  netAmountColumnLabel: ">",
+  vatAmountColumnLabel: "?",
+  grossAmountColumnLabel: "<",
   customColumnLabel: "-",
   extraCustomColumns: "(",
 
@@ -113,6 +128,8 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   accountNumberFieldIsVisible: "G",
   swiftBic: "H",
   swiftBicFieldIsVisible: "I",
+  accountNumberLabelText: "/",
+  swiftBicLabelText: "`",
   vatNoLabelText: "2",
 
   // Invoice item properties

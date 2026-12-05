@@ -1,6 +1,9 @@
 import { Text, View } from "@react-pdf/renderer/lib/react-pdf.browser";
 
-import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
+import {
+  getBankDetailLabel,
+  getPdfLabel,
+} from "@/app/(main)/(app)/utils/pdf-labels";
 import type { InvoiceData } from "@/app/schema";
 
 import type { STRIPE_TEMPLATE_STYLES } from ".";
@@ -13,7 +16,17 @@ export function StripeSellerBuyerInfo({
   styles: typeof STRIPE_TEMPLATE_STYLES;
 }) {
   const language = invoiceData.language;
-  const t = INVOICE_PDF_TRANSLATIONS[language];
+  // the seller's own bank labels ("IBAN", "Sort code"), or the PDF language's
+  const accountNumberLabel = getBankDetailLabel({
+    seller: invoiceData.seller,
+    language,
+    detail: "accountNumber",
+  });
+  const swiftBicLabel = getBankDetailLabel({
+    seller: invoiceData.seller,
+    language,
+    detail: "swiftBic",
+  });
 
   return (
     <View
@@ -42,12 +55,12 @@ export function StripeSellerBuyerInfo({
         ) : null}
         {invoiceData.seller.accountNumberFieldIsVisible ? (
           <Text style={[styles.fontSize9, styles.mb3]}>
-            {t.seller.accountNumber}: {invoiceData.seller.accountNumber}
+            {accountNumberLabel}: {invoiceData.seller.accountNumber}
           </Text>
         ) : null}
         {invoiceData.seller.swiftBicFieldIsVisible ? (
           <Text style={[styles.fontSize9, styles.mb3]}>
-            {t.seller.swiftBic}: {invoiceData.seller.swiftBic}
+            {swiftBicLabel}: {invoiceData.seller.swiftBic}
           </Text>
         ) : null}
 
@@ -61,7 +74,10 @@ export function StripeSellerBuyerInfo({
       {/* Buyer info */}
       <View style={{ width: "160px" }}>
         <Text style={[styles.fontSize10, styles.fontBold, styles.mb3]}>
-          {t.stripe.billTo}
+          {getPdfLabel({
+            invoiceData: { ...invoiceData, template: "stripe" },
+            label: "buyer",
+          })}
         </Text>
         <Text style={[styles.fontSize9, styles.mb3]}>
           {invoiceData.buyer.name}

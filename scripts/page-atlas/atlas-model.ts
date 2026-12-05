@@ -119,11 +119,35 @@ const APP_STATES = {
   "editor/seller-deleted": { title: "Seller deleted" },
   "editor/buyer-saved": { title: "Buyer saved and applied" },
   "editor/buyer-deleted": { title: "Buyer deleted" },
+  "editor/seller-heading-menu": {
+    title: "Rename the seller heading in the PDF",
+  },
+  "editor/buyer-heading-menu": {
+    title: "Rename the buyer heading in the PDF",
+  },
   "editor/items": { title: "Invoice items section" },
   "editor/items-two": { title: "Second item added" },
   "editor/item-discount": { title: "Item with a discount" },
   "editor/item-discount-error": { title: "Discount above 100%" },
   "editor/item-deleted": { title: "Item removed" },
+  "editor/gross-heading-menu": {
+    title: "Rename the gross amount column",
+  },
+  "editor/gross-heading-renamed": {
+    title: "Gross amount column renamed in the PDF",
+  },
+  "editor/name-heading-menu": {
+    title: "Rename the name column",
+  },
+  "editor/net-heading-menu": {
+    title: "Rename the net amount column",
+  },
+  "editor/vat-heading-menu": {
+    title: "Rename the VAT amount column",
+  },
+  "editor/tax-label-custom": {
+    title: "Tax label edited, with a reset to the language's default",
+  },
   "editor/custom-column": { title: "Custom column named on item 1" },
   "editor/custom-column-second": {
     title: "Custom column value on item 2",
@@ -139,6 +163,12 @@ const APP_STATES = {
   },
   "editor/closing": { title: "Totals, notes, payment and signatures" },
   "editor/closing-qr": { title: "QR code added" },
+  "editor/total-label-menu": {
+    title: "Rename the PDF's label for the amount to pay",
+  },
+  "editor/due-date-label-menu": {
+    title: "Rename the PDF's label for the due date",
+  },
   "editor/signature-drawn": { title: "Signature drawn" },
   "editor/validation-error": { title: "Seller name missing" },
   "editor/validation-fixed": { title: "Seller name filled in again" },
@@ -305,11 +335,15 @@ export const FLOWS = [
     title: "Save a new seller",
     area: "parties",
     summary:
-      "Saved sellers live in localStorage. Leaving a dirty dialog asks before throwing the changes away.",
+      "Saved sellers live in localStorage. Leaving a dirty dialog asks before throwing the changes away. The PDF's Seller heading can be renamed.",
     roots: [
       {
         state: "editor/default",
         next: [
+          {
+            state: "editor/seller-heading-menu",
+            via: "Pencil on the Seller heading",
+          },
           {
             state: "seller-dialog/empty",
             via: "New Seller",
@@ -376,11 +410,15 @@ export const FLOWS = [
     title: "Save and delete a buyer",
     area: "parties",
     summary:
-      "Buyers work like sellers, without bank details. Edit, restore and the discard prompt behave the same way.",
+      "Buyers work like sellers, without bank details. Edit, restore and the discard prompt behave the same way. The PDF's Buyer heading can be renamed.",
     roots: [
       {
         state: "editor/default",
         next: [
+          {
+            state: "editor/buyer-heading-menu",
+            via: "Pencil on the Buyer heading",
+          },
           {
             state: "buyer-dialog/empty",
             via: "New Buyer",
@@ -415,7 +453,7 @@ export const FLOWS = [
     title: "Items and discounts",
     area: "items",
     summary:
-      "Each item can carry a percentage or fixed discount, applied before tax. Deleting an item asks first.",
+      "Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, and an edited tax label resets to the invoice language's own. Deleting an item asks first.",
     roots: [
       {
         state: "editor/items",
@@ -427,6 +465,32 @@ export const FLOWS = [
               {
                 state: "editor/item-discount-error",
                 via: "Discount value 150",
+              },
+            ],
+          },
+          {
+            state: "editor/tax-label-custom",
+            via: "Tax label GST",
+          },
+          {
+            state: "editor/name-heading-menu",
+            via: "Pencil on Name",
+          },
+          {
+            state: "editor/net-heading-menu",
+            via: "Pencil on Net amount",
+          },
+          {
+            state: "editor/vat-heading-menu",
+            via: "Pencil on VAT amount",
+          },
+          {
+            state: "editor/gross-heading-menu",
+            via: "Pencil on Gross amount",
+            next: [
+              {
+                state: "editor/gross-heading-renamed",
+                via: "Amount incl. VAT, Done",
               },
             ],
           },
@@ -497,12 +561,17 @@ export const FLOWS = [
     title: "Below the items",
     area: "items",
     summary:
-      "The totals, the notes, then the PDF's optional footer parts: payment method, QR code and signatures, each behind a pill until added.",
+      "The totals, the notes, then the PDF's optional footer parts: payment method, QR code and signatures, each behind a pill until added. The total's and the due date's PDF labels can be renamed.",
     roots: [
       {
         state: "editor/closing",
         next: [
           { state: "editor/closing-qr", via: "Add QR code" },
+          { state: "editor/total-label-menu", via: "Pencil on Total" },
+          {
+            state: "editor/due-date-label-menu",
+            via: "Pencil on Payment due",
+          },
           {
             state: "editor/signature-drawn",
             via: "Draw an Issued by signature",

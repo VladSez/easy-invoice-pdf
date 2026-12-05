@@ -77,6 +77,8 @@ export const SAMPLE_INVOICE_PDF_DATA = {
 
     swiftBic: "",
     swiftBicFieldIsVisible: false,
+    accountNumberLabelText: "",
+    swiftBicLabelText: "",
 
     notesFieldIsVisible: false,
   },
@@ -116,6 +118,20 @@ export const SAMPLE_INVOICE_PDF_DATA = {
 
   template: "default",
   taxLabelText: "Sales Tax",
+  sellerHeadingLabel: "",
+  buyerHeadingLabel: "",
+  amountDueLabel: "",
+  dueDateLabel: "",
+  dateOfIssueLabel: "",
+  personAuthorizedToReceiveLabel: "",
+  personAuthorizedToIssueLabel: "",
+  nameColumnLabel: "",
+  quantityColumnLabel: "",
+  unitColumnLabel: "",
+  unitPriceColumnLabel: "",
+  netAmountColumnLabel: "",
+  vatAmountColumnLabel: "",
+  grossAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } satisfies InvoiceData;

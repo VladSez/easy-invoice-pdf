@@ -29,7 +29,13 @@ import {
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/item-custom-column-field";
 import { ItemDiscountFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/item-discount-fields";
 import { PdfColumnSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
+import {
+  PdfLabelMenu,
+  getPdfLabelUiName,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
+import { getDefaultTaxLabel } from "@/app/(main)/(app)/utils/default-tax-label";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
+import type { FieldColumn } from "@/app/(main)/(app)/utils/item-column-labels";
 import {
   type InvoiceData,
   type InvoiceItemData,
@@ -77,6 +83,42 @@ export const InvoiceItems = memo(function InvoiceItems({
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
   const hasReachedItemLimit = fields.length >= MAX_INVOICE_ITEMS;
   const canDeleteItems = fields.length > 1;
+  // the headings typed for the PDF also name the fields, so the form reads like the PDF
+  const typedColumnLabels = useWatch({
+    control,
+    name: [
+      "nameColumnLabel",
+      "quantityColumnLabel",
+      "unitColumnLabel",
+      "unitPriceColumnLabel",
+    ],
+  });
+
+  const fieldLabels = {
+    name: typedColumnLabels[0],
+    quantity: typedColumnLabels[1],
+    unit: typedColumnLabels[2],
+    unitPrice: typedColumnLabels[3],
+  } satisfies Record<FieldColumn, string | undefined>;
+
+  const getFieldLabel = (column: FieldColumn) => {
+    return (
+      fieldLabels[column]?.trim() ||
+      getPdfLabelUiName({ target: column, taxLabelText })
+    );
+  };
+
+  // item 1 renames the column, where its switch sits
+  const getHeadingMenu = ({ column, isFirstItem }: GetHeadingMenuArgs) => {
+    return isFirstItem ? (
+      <PdfLabelMenu
+        control={control}
+        target={column}
+        taxLabelText={taxLabelText}
+      />
+    ) : null;
+  };
+
   const customColumns = useCustomColumns({
     control,
     getValues,
@@ -144,8 +186,10 @@ export const InvoiceItems = memo(function InvoiceItems({
             key={field.id}
             data-item-card={index}
             // a plain block: WebKit (Safari, and Chrome on iOS) lays out a flex fieldset's
-            // legend wrong and breaks the top border around it, so the layout is inside
-            className="mb-4 rounded-xl border px-4 pb-4 pt-1 shadow-sm"
+            // legend wrong and breaks the top border around it, so the layout is inside.
+            // min-w-0, as a fieldset is min-content wide by default: a long unbroken tax
+            // name would otherwise widen the item past the form
+            className="mb-4 min-w-0 rounded-xl border px-4 pb-4 pt-1 shadow-sm"
           >
             <Legend className="px-1 text-base font-semibold text-gray-900">
               Item {itemNumber}
@@ -205,7 +249,8 @@ export const InvoiceItems = memo(function InvoiceItems({
               <div className={hiddenInPdfClassName(isNameHidden)}>
                 <FieldHeader
                   htmlFor={`itemName${index}`}
-                  label="Name"
+                  label={getFieldLabel("name")}
+                  headingMenu={getHeadingMenu({ column: "name", isFirstItem })}
                   columnSwitch={
                     showDefaultTemplateColumnSwitches ? (
                       <PdfColumnSwitch
@@ -240,7 +285,11 @@ export const InvoiceItems = memo(function InvoiceItems({
               <div className={hiddenInPdfClassName(isAmountHidden)}>
                 <FieldHeader
                   htmlFor={`itemAmount${index}`}
-                  label="Qty"
+                  label={getFieldLabel("quantity")}
+                  headingMenu={getHeadingMenu({
+                    column: "quantity",
+                    isFirstItem,
+                  })}
                   columnSwitch={
                     showDefaultTemplateColumnSwitches ? (
                       <PdfColumnSwitch
@@ -267,7 +316,11 @@ export const InvoiceItems = memo(function InvoiceItems({
                 <div className={hiddenInPdfClassName(isUnitHidden)}>
                   <FieldHeader
                     htmlFor={`itemUnit${index}`}
-                    label="Unit"
+                    label={getFieldLabel("unit")}
+                    headingMenu={getHeadingMenu({
+                      column: "unit",
+                      isFirstItem,
+                    })}
                     columnSwitch={
                       showColumnSwitches ? (
                         <PdfColumnSwitch
@@ -314,7 +367,11 @@ export const InvoiceItems = memo(function InvoiceItems({
               <div className={hiddenInPdfClassName(isNetPriceHidden)}>
                 <FieldHeader
                   htmlFor={`itemNetPrice${index}`}
-                  label="Unit price"
+                  label={getFieldLabel("unitPrice")}
+                  headingMenu={getHeadingMenu({
+                    column: "unitPrice",
+                    isFirstItem,
+                  })}
                   columnSwitch={
                     showDefaultTemplateColumnSwitches ? (
                       <PdfColumnSwitch
@@ -379,15 +436,39 @@ export const InvoiceItems = memo(function InvoiceItems({
                 </span>
 
                 {isFirstItem ? (
-                  <div>
-                    <Label htmlFor="taxLabelText" className="mb-1.5 block">
-                      Label
-                    </Label>
-                    <Controller
-                      name="taxLabelText"
-                      control={control}
-                      render={({ field }) => {
-                        return (
+                  <Controller
+                    name="taxLabelText"
+                    control={control}
+                    render={({ field }) => {
+                      // the language's own name for the tax, which a language change
+                      // also sets: "VAT", "MwSt.", "TVA", ...
+                      const defaultTaxLabel = getDefaultTaxLabel(language);
+                      const isDefault =
+                        (field.value ?? "").trim() === defaultTaxLabel;
+
+                      return (
+                        <div>
+                          <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <Label htmlFor="taxLabelText">Label</Label>
+                            {isDefault ? null : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  field.onChange(defaultTaxLabel);
+
+                                  // the button goes once the label is back to the
+                                  // default, so focus moves to the field
+                                  document
+                                    .getElementById("taxLabelText")
+                                    ?.focus();
+                                }}
+                                className="rounded text-xs text-slate-500 underline underline-offset-2 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+                                data-testid="resetTaxLabelButton"
+                              >
+                                Reset to “{defaultTaxLabel}”
+                              </button>
+                            )}
+                          </div>
                           <Input
                             {...field}
                             type="text"
@@ -400,13 +481,15 @@ export const InvoiceItems = memo(function InvoiceItems({
                               inputErrorClassName(!!errors.taxLabelText),
                             )}
                           />
-                        );
-                      }}
-                    />
-                    {errors.taxLabelText ? (
-                      <ErrorMessage>{errors.taxLabelText.message}</ErrorMessage>
-                    ) : null}
-                  </div>
+                          {errors.taxLabelText ? (
+                            <ErrorMessage>
+                              {errors.taxLabelText.message}
+                            </ErrorMessage>
+                          ) : null}
+                        </div>
+                      );
+                    }}
+                  />
                 ) : null}
 
                 <div
@@ -541,14 +624,24 @@ export const InvoiceItems = memo(function InvoiceItems({
 });
 
 /** A field's label, with its "In PDF" switch on the right when it has one. */
-function FieldHeader({ htmlFor, label, columnSwitch }: FieldHeaderProps) {
+function FieldHeader({
+  htmlFor,
+  label,
+  headingMenu,
+  columnSwitch,
+}: FieldHeaderProps) {
   return (
     <div className="mb-1.5 flex min-h-5 items-center justify-between gap-2">
       {/* a header that runs out of room truncates rather than wrapping under its
-          switch and pushing the input out of line with its neighbour */}
-      <Label htmlFor={htmlFor} className="min-w-0 truncate">
+          switch and pushing the input out of line with its neighbour. With a heading
+          menu, its button shows the name and the label stays for screen readers */}
+      <Label
+        htmlFor={htmlFor}
+        className={headingMenu ? "sr-only" : "min-w-0 truncate"}
+      >
         {label}
       </Label>
+      {headingMenu}
       {columnSwitch}
     </div>
   );
@@ -651,10 +744,10 @@ function UnitChips({ control, index, setValue, hasError }: UnitChipsProps) {
               });
             }}
             className={cn(
-              "h-[26px] rounded-full border px-2.5 text-xs transition-[border-color,transform] duration-150 ease-out active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
+              "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
               isSelected
-                ? "border-blue-600 bg-blue-50 text-blue-700"
-                : "border-gray-200 bg-white text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:border-slate-400",
+                ? "bg-slate-900 text-white"
+                : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
             )}
           >
             {commonUnit}
@@ -756,10 +849,10 @@ function TaxRateChips({
               });
             }}
             className={cn(
-              "h-[26px] rounded-full border px-2.5 text-xs tabular-nums transition-[border-color,transform] duration-150 ease-out active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
+              "h-[26px] rounded-full px-2.5 text-xs tabular-nums transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
               isSelected
-                ? "border-blue-600 bg-blue-50 text-blue-700"
-                : "border-gray-200 bg-white text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:border-slate-400",
+                ? "bg-slate-900 text-white"
+                : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
             )}
           >
             {commonRate.label}
@@ -819,7 +912,11 @@ function PdfOptionRow({
         !isLast && "border-b border-slate-100",
       )}
     >
-      <Label htmlFor={id} className="flex cursor-pointer flex-col gap-0.5">
+      {/* shrinks and wraps, so a long unbroken tax name can't push the switch out */}
+      <Label
+        htmlFor={id}
+        className="flex min-w-0 cursor-pointer flex-col gap-0.5 [overflow-wrap:anywhere]"
+      >
         <span className="font-medium">{label}</span>
         <span className="text-xs font-normal text-slate-500">
           {description}
@@ -833,6 +930,7 @@ function PdfOptionRow({
             <Switch
               {...field}
               id={id}
+              className="shrink-0"
               checked={value}
               onCheckedChange={(checked) => {
                 onChange(checked);
@@ -1012,6 +1110,8 @@ interface UnitPricePreviewProps {
 interface FieldHeaderProps {
   htmlFor: string;
   label: string;
+  /** The pencil that renames the column in the PDF, on the first item only. */
+  headingMenu?: React.ReactNode;
   /** The field's "In PDF" switch, on the first item only. */
   columnSwitch?: React.ReactNode;
 }
@@ -1062,4 +1162,11 @@ interface PdfOptionRowProps {
   description: string;
   /** Drops the divider under the last row. */
   isLast?: boolean;
+}
+
+interface GetHeadingMenuArgs {
+  /** Which column the menu renames. */
+  column: FieldColumn;
+  /** Only item 1 renames columns. */
+  isFirstItem: boolean;
 }

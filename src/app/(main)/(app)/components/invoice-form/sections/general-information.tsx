@@ -17,10 +17,12 @@ import {
   hiddenInPdfClassName,
   inputErrorClassName,
 } from "@/app/(main)/(app)/components/invoice-form/common";
+import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import {
   getDefaultInvoiceNumberLabel,
   INVOICE_PDF_TRANSLATIONS,
 } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
+import { getDefaultTaxLabel } from "@/app/(main)/(app)/utils/default-tax-label";
 import {
   formatDateWithLocale,
   formatTodayWithLocale,
@@ -457,14 +459,10 @@ export const GeneralInformation = memo(function GeneralInformation({
                         INVOICE_PDF_TRANSLATIONS[newLanguage].buyer.vatNo,
                       );
 
-                      const newTranslation =
-                        INVOICE_PDF_TRANSLATIONS[newLanguage].invoiceItemsTable
-                          .vat;
-
                       // Update TAX LABEL TEXT (VAT/GST/etc.) when language changes
                       // This ensures the tax column header in the invoice items table
                       // displays the correct translation for the selected language
-                      setValue("taxLabelText", newTranslation);
+                      setValue("taxLabelText", getDefaultTaxLabel(newLanguage));
 
                       // Update DATE FORMAT when language changes, so the spelled-out month
                       // the Stripe template prints reads the way the language writes it
@@ -839,9 +837,14 @@ export const GeneralInformation = memo(function GeneralInformation({
           <div className="grid grid-cols-2 gap-3">
             {/* Date of Issue */}
             <div className="min-w-0">
-              <Label htmlFor={`dateOfIssue`} className="mb-1">
+              {/* the button names the field and renames its PDF label, like
+                  payment due beside it; the label stays for screen readers */}
+              <Label htmlFor={`dateOfIssue`} className="sr-only">
                 Date of issue
               </Label>
+              <div className="mb-1">
+                <PdfLabelMenu control={control} target="dateOfIssue" />
+              </div>
               <Controller
                 name="dateOfIssue"
                 control={control}
@@ -908,9 +911,14 @@ export const GeneralInformation = memo(function GeneralInformation({
 
             {/* Payment Due */}
             <div className="min-w-0">
-              <Label htmlFor={`paymentDue`} className="mb-1">
+              {/* the button names the field and renames its PDF label ("Payment
+                  date", "Date due"); the label stays for screen readers */}
+              <Label htmlFor={`paymentDue`} className="sr-only">
                 Payment due
               </Label>
+              <div className="mb-1">
+                <PdfLabelMenu control={control} target="dueDate" />
+              </div>
               <Controller
                 name="paymentDue"
                 control={control}
@@ -969,10 +977,10 @@ export const GeneralInformation = memo(function GeneralInformation({
                       type="button"
                       aria-pressed={isSelected}
                       className={cn(
-                        "h-6 rounded-full border px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1",
+                        "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97]",
                         isSelected
-                          ? "border-zinc-900 bg-zinc-900 text-white"
-                          : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50",
+                          ? "bg-slate-900 text-white"
+                          : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
                       )}
                       onClick={() => {
                         setValue(

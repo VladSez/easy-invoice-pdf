@@ -5,6 +5,7 @@ import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 
 import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
 import { formatAmountChunks } from "../../../utils/format-amount";
+import { getAmountColumnLabels } from "../../../utils/item-column-labels";
 import {
   CELL_HYPHENATION_PENALTY,
   hyphenateCellWord,
@@ -46,12 +47,21 @@ export function InvoiceVATSummaryTable({
   const vatRateColumnLabel = t.vatSummaryTable.vatRate({
     customTaxLabel: taxLabelText,
   });
-  const netColumnLabel = t.vatSummaryTable.net({
-    customTaxLabel: taxLabelText,
-  });
-  const preTaxColumnLabel = t.vatSummaryTable.preTax({
-    customTaxLabel: taxLabelText,
-  });
+  // each amount's heading is the user's own, or the language's short one ("Net", "Gross")
+  const netColumnLabel = getAmountColumnLabels({
+    invoiceData,
+    column: "net",
+  }).vatSummary;
+
+  const vatColumnLabel = getAmountColumnLabels({
+    invoiceData,
+    column: "vat",
+  }).vatSummary;
+
+  const preTaxColumnLabel = getAmountColumnLabels({
+    invoiceData,
+    column: "gross",
+  }).vatSummary;
 
   const sortedItems = [...(invoiceData?.items ?? [])].sort((a, b) => {
     // Handle cases where either value is a string (NP or OO)
@@ -120,7 +130,7 @@ export function InvoiceVATSummaryTable({
             hyphenationCallback={hyphenateCellWord}
             hyphenationPenalty={CELL_HYPHENATION_PENALTY}
           >
-            {taxLabelText}
+            {vatColumnLabel}
           </Text>
         </View>
         <View style={[styles.tableCol, VAT_AMOUNT_COLUMN_WIDTH]}>

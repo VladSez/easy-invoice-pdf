@@ -161,6 +161,8 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
 
     swiftBic: env.SELLER_SWIFT_BIC,
     swiftBicFieldIsVisible: true,
+    accountNumberLabelText: "",
+    swiftBicLabelText: "",
 
     notesFieldIsVisible: true,
   },
@@ -225,6 +227,20 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
 
   template: "default",
   taxLabelText: "VAT",
+  sellerHeadingLabel: "",
+  buyerHeadingLabel: "",
+  amountDueLabel: "",
+  dueDateLabel: "",
+  dateOfIssueLabel: "",
+  personAuthorizedToReceiveLabel: "",
+  personAuthorizedToIssueLabel: "",
+  nameColumnLabel: "",
+  quantityColumnLabel: "",
+  unitColumnLabel: "",
+  unitPriceColumnLabel: "",
+  netAmountColumnLabel: "",
+  vatAmountColumnLabel: "",
+  grossAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } satisfies Omit<
