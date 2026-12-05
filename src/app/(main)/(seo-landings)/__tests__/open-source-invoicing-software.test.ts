@@ -94,10 +94,30 @@ describe("open source invoicing guide", () => {
       return node["@type"];
     });
 
-    expect(types).toEqual(["Article", "ItemList", "FAQPage", "BreadcrumbList"]);
+    expect(types).toEqual([
+      "WebPage",
+      "Article",
+      "ItemList",
+      "FAQPage",
+      "BreadcrumbList",
+    ]);
+    // the breadcrumb hangs off the WebPage, the only type schema.org defines it on
     expect(nodes[0]).toMatchObject({
       "@id":
         "https://easyinvoicepdf.com/open-source-invoicing-software#webpage",
+      breadcrumb: {
+        "@id":
+          "https://easyinvoicepdf.com/open-source-invoicing-software#breadcrumb",
+      },
+      mainEntity: {
+        "@id":
+          "https://easyinvoicepdf.com/open-source-invoicing-software#article",
+      },
+    });
+    expect(nodes[1]).not.toHaveProperty("breadcrumb");
+    expect(nodes[1]).toMatchObject({
+      "@id":
+        "https://easyinvoicepdf.com/open-source-invoicing-software#article",
       author: { "@id": JSON_LD_IDS.person, name: "Vlad Sazonau" },
       about: {
         "@id":
@@ -105,7 +125,7 @@ describe("open source invoicing guide", () => {
       },
     });
 
-    const items = nodes[1]?.itemListElement as Array<{
+    const items = nodes[2]?.itemListElement as Array<{
       position: number;
       item: Record<string, unknown>;
     }>;

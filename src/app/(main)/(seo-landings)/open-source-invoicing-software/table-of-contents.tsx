@@ -17,7 +17,8 @@ interface TableOfContentsProps {
 }
 
 /**
- * The contents list, sticky beside the article on wide screens and hidden below them.
+ * The contents list, sticky beside the article on wide screens and hidden below them. In a
+ * window too short for the whole list it scrolls on its own, so the last entries stay reachable.
  *
  * The entry for the section being read is marked as you scroll: the last section whose
  * top has passed {@link ACTIVE_OFFSET_PX} below the top of the window. A tool's entry also
@@ -47,7 +48,7 @@ export function TableOfContents({ entries }: TableOfContentsProps) {
   return (
     <nav
       aria-label="On this page"
-      className="hidden lg:sticky lg:top-24 lg:block lg:self-start"
+      className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain"
     >
       <p className="text-xs font-bold uppercase tracking-[0.06em] text-neutral-500">
         On this page

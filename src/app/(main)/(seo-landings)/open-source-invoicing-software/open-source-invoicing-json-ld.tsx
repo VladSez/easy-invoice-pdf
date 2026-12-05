@@ -33,8 +33,9 @@ export function OpenSourceInvoicingJsonLd() {
 }
 
 /**
- * The page as an `Article` written by the founder, whose `about` is an `ItemList` of the
- * eight tools, plus the FAQ and the breadcrumb.
+ * The page as a `WebPage` holding the breadcrumb, whose main entity is an `Article` written
+ * by the founder. The article's `about` is an `ItemList` of the eight tools; the FAQ follows.
+ * The breadcrumb sits on the `WebPage` because schema.org defines it only there.
  *
  * The author points at the site-wide `Person` (described in full on `/founder`), so the
  * byline on the page and the one in the markup are the same person. Each list item is a
@@ -47,11 +48,25 @@ export function buildOpenSourceInvoicingJsonLd(
   const pageUrl = `${baseUrl}/${OPEN_SOURCE_INVOICING_SLUG}`;
   const listId = `${pageUrl}#tools`;
 
+  const webPageId = pageWebPageId(pageUrl);
+  const articleId = `${pageUrl}#article`;
+
+  const webPage = {
+    "@type": "WebPage" as const,
+    "@id": webPageId,
+    url: pageUrl,
+    name: OPEN_SOURCE_INVOICING_METADATA.title,
+    inLanguage: "en",
+    isPartOf: { "@id": JSON_LD_IDS.website },
+    breadcrumb: { "@id": pageBreadcrumbId(pageUrl) },
+    mainEntity: { "@id": articleId },
+  };
+
   const article = {
     "@type": "Article" as const,
-    "@id": pageWebPageId(pageUrl),
+    "@id": articleId,
     url: pageUrl,
-    mainEntityOfPage: pageUrl,
+    mainEntityOfPage: { "@id": webPageId },
     headline: OPEN_SOURCE_INVOICING_HEADLINE,
     name: OPEN_SOURCE_INVOICING_METADATA.title,
     description: OPEN_SOURCE_INVOICING_METADATA.description,
@@ -67,7 +82,6 @@ export function buildOpenSourceInvoicingJsonLd(
     },
     publisher: { "@id": JSON_LD_IDS.organization },
     isPartOf: { "@id": JSON_LD_IDS.website },
-    breadcrumb: { "@id": pageBreadcrumbId(pageUrl) },
     about: { "@id": listId },
   };
 
@@ -119,6 +133,6 @@ export function buildOpenSourceInvoicingJsonLd(
 
   return {
     "@context": "https://schema.org",
-    "@graph": [article, itemList, faqPage, breadcrumb],
+    "@graph": [webPage, article, itemList, faqPage, breadcrumb],
   };
 }

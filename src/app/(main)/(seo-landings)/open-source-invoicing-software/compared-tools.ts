@@ -274,7 +274,7 @@ export const COMPARED_TOOLS = [
     lastRelease: "2.4.8, Nov 2026",
     site: "invoiceshelf.com",
     repo: "InvoiceShelf/InvoiceShelf",
-    lead: "InvoiceShelf started as a fork of Crater and kept going after Crater stopped. It's a self-hosted app under AGPL-3.0 with estimates, expenses, payments and recurring invoices, and it ships regular releases.",
+    lead: "InvoiceShelf started as a fork of Crater and kept going after Crater stopped. It's a self-hosted app under AGPL-3.0 with estimates, expenses, payment tracking and recurring invoices, and it ships regular releases.",
     good: [
       "Everything Crater does, still maintained",
       "Recent release: 2.4.8 in November 2026",
@@ -402,7 +402,7 @@ export const HOW_TO_CHOOSE = [
   {
     question: "Do you need reminders and online payments?",
     answer:
-      "Then you need a billing system, not a PDF maker. Invoice Ninja does the most; SolidInvoice and InvoiceShelf cover recurring invoices and payments. EasyInvoicePDF and Invoify only make the PDF.",
+      "Then you need a billing system, not a PDF maker. Invoice Ninja does the most, and SolidInvoice also takes payments online. InvoiceShelf sends recurring invoices and tracks payments, but customers can't pay through it. EasyInvoicePDF and Invoify only make the PDF.",
   },
 ] as const;
 
