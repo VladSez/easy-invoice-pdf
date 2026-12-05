@@ -29,6 +29,7 @@ import {
   SHORT_ANSWER,
 } from "./compared-tools";
 import { OpenSourceInvoicingJsonLd } from "./open-source-invoicing-json-ld";
+import { SummarizeWithAi } from "./summarize-with-ai";
 import {
   TableOfContents,
   type TableOfContentsEntry,
@@ -77,6 +78,7 @@ export function OpenSourceInvoicingLanding() {
                 {OPEN_SOURCE_INVOICING_DEK}
               </p>
               <Byline />
+              <SummarizeWithAi />
             </header>
 
             <div className="mt-10 grid gap-14 md:mt-14 lg:grid-cols-[200px_minmax(0,740px)] lg:justify-center lg:gap-16">
