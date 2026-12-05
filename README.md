@@ -26,6 +26,8 @@ EasyInvoicePDF is an invoice editor with a live PDF preview. You fill in a form,
 
 Everything happens in your browser. Invoices are saved to your browser's local storage, and PDFs are generated on your device, so there is no server holding your clients' details.
 
+Need a billing system you run on your own server instead? We compared [eight open source invoicing tools](https://easyinvoicepdf.com/open-source-invoicing-software?ref=github), this one included, by license, free limits and latest release.
+
 <!-- source: .github/demos/easy-invoice-github-demo.gif -->
 <img src="https://github.com/user-attachments/assets/450fcdc8-32fc-4f41-bc4b-54d6ac96e03c" width="1440" alt="EasyInvoicePDF demo">
 
