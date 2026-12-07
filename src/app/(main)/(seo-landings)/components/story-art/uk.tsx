@@ -51,7 +51,9 @@ function UkHeroScene() {
       <div className="overflow-hidden rounded-lg bg-slate-100 px-3.5 pt-3.5">
         <div className="bg-white px-[22px] pb-[30px] pt-[22px] text-[8.5px] leading-[1.45] text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,.12)]">
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
-            <div className="text-[15px] font-bold">Invoice No. of: 2026-031</div>
+            <div className="text-[15px] font-bold">
+              Invoice No. of: 2026-031
+            </div>
             <div className="ml-auto text-right text-[7.5px]">
               Date of issue: <b>20/03/2026</b>
               <br />

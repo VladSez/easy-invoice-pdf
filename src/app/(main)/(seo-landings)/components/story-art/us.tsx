@@ -102,8 +102,7 @@ function UsSalesTaxArt() {
       <MockField label="Tax label" value="Sales Tax" isFocused />
       <MockField label="Sales Tax" value="0" />
       <div className="text-xs text-slate-600">
-        The label is printed on the PDF too, in the tax columns and the
-        summary.
+        The label is printed on the PDF too, in the tax columns and the summary.
       </div>
     </div>
   );
