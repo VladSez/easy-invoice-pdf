@@ -2186,7 +2186,7 @@ export const SEO_LANDING_DEFINITIONS = {
           {
             label: "USD and US dates",
             title: "Dollars and dates a US client reads",
-            body: "The default template prints amounts as 1,234.56 USD; the Stripe-style one prints $1,234.56 and writes the date as March 20, 2026. On the default template, pick MM/DD/YYYY.",
+            body: "Pick MM/DD/YYYY, or MMMM D, YYYY to write March 20, 2026. The default template prints amounts as 1,234.56 USD; the Stripe-style one prints $1,234.56.",
             art: "contractor-usd-dates",
           },
           {
