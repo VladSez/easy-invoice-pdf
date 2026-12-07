@@ -26,7 +26,8 @@ import {
   OPEN_SOURCE_INVOICING_RELATED,
   OPEN_SOURCE_INVOICING_SLUG,
   PICK_BY_JOB,
-  SHORT_ANSWER,
+  SHORT_ANSWER_INTRO,
+  SHORT_ANSWER_PICKS,
 } from "./compared-tools";
 import { OpenSourceInvoicingJsonLd } from "./open-source-invoicing-json-ld";
 import { SummarizeWithAi } from "./summarize-with-ai";
@@ -85,20 +86,7 @@ export function OpenSourceInvoicingLanding() {
               <TableOfContents entries={TOC} />
 
               <div className="min-w-0 text-[17px] leading-[1.7] text-neutral-800">
-                <section
-                  aria-labelledby="short-answer"
-                  className="rounded-2xl bg-[#f3f3f1] px-5 py-5 md:px-6"
-                >
-                  <h2
-                    id="short-answer"
-                    className="text-[13px] font-bold uppercase tracking-[0.05em] text-neutral-600"
-                  >
-                    The short answer
-                  </h2>
-                  <p className="mt-2 text-pretty text-neutral-900">
-                    {SHORT_ANSWER}
-                  </p>
-                </section>
+                <ShortAnswer />
 
                 <h2 id="what-we-found" className={H2}>
                   What we found
@@ -354,6 +342,57 @@ function ComparisonTable() {
   );
 }
 
+/**
+ * The answer box under the byline: what open source means here, then one row per job
+ * with the tools to start with. Each tool links to its write-up further down.
+ */
+function ShortAnswer() {
+  return (
+    <section
+      aria-labelledby="short-answer"
+      className="rounded-2xl bg-[#f3f3f1] px-5 pb-2.5 pt-5 md:px-7 md:pt-6"
+    >
+      <h2
+        id="short-answer"
+        className="text-[13px] font-bold uppercase tracking-[0.05em] text-neutral-600"
+      >
+        The short answer
+      </h2>
+      <p className="mt-2 text-pretty text-neutral-900">{SHORT_ANSWER_INTRO}</p>
+      <dl className="mt-3.5">
+        {SHORT_ANSWER_PICKS.map((pick) => {
+          return (
+            <div
+              key={pick.need}
+              className="grid gap-2 border-t border-neutral-200 py-3.5 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-4"
+            >
+              <dt className="text-[15px] font-semibold leading-6 text-neutral-900">
+                {pick.need}
+              </dt>
+              <dd className="flex flex-col gap-1">
+                <span className="flex flex-wrap gap-1.5">
+                  {pick.toolIds.map((toolId) => {
+                    return (
+                      <a key={toolId} href={`#${toolId}`} className={TOOL_CHIP}>
+                        {getComparedTool(toolId).name}
+                      </a>
+                    );
+                  })}
+                </span>
+                {pick.note ? (
+                  <span className="text-[13px] leading-5 text-neutral-600">
+                    {pick.note}
+                  </span>
+                ) : null}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
 interface ToolEntryProps {
   tool: (typeof COMPARED_TOOLS)[number];
   /** Its place on the page, for the numbered heading. */
@@ -385,8 +424,13 @@ function ToolEntry({ tool, index }: ToolEntryProps) {
       >
         {index + 1}. {tool.name}
       </h3>
-      <p className="mt-1 text-[15px] text-neutral-600">
-        Best for: {tool.bestFor.toLowerCase()}
+      <p className="mt-2.5 flex w-fit max-w-full overflow-hidden rounded-full text-[13px] leading-5">
+        <span className="shrink-0 border-r border-neutral-300 bg-neutral-900 py-1 pl-3 pr-2.5 font-semibold text-white">
+          Best for<span className="sr-only">:</span>
+        </span>
+        <span className="bg-neutral-200 py-1 pl-2.5 pr-3 font-medium text-neutral-900">
+          {tool.bestFor}
+        </span>
       </p>
       <p className="mt-4 text-pretty">{tool.lead}</p>
       <figure className="mt-6">
@@ -526,6 +570,18 @@ function ExternalLink({ href, children }: ExternalLinkProps) {
     </a>
   );
 }
+
+/**
+ * A tool chip in the short answer. On a mouse its border darkens a little; it doesn't
+ * move or change fill. Pressing it shrinks it slightly, like the site's buttons.
+ */
+const TOOL_CHIP = cn(
+  "inline-flex rounded-full bg-white px-2.5 py-0.5 text-sm font-semibold leading-[22px] text-neutral-900 ring-1 ring-inset ring-neutral-300",
+  "transition-[box-shadow,transform] duration-150 ease-out",
+  "[@media(hover:hover)_and_(pointer:fine)]:hover:ring-neutral-500",
+  "active:scale-[98%]",
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900",
+);
 
 const inlineCtaEvent = seoCtaClickEvent({
   slug: OPEN_SOURCE_INVOICING_SLUG,
