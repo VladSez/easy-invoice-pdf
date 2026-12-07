@@ -385,8 +385,15 @@ function ToolEntry({ tool, index }: ToolEntryProps) {
       >
         {index + 1}. {tool.name}
       </h3>
-      <p className="mt-1 text-[15px] text-neutral-600">
-        Best for: {tool.bestFor.toLowerCase()}
+      <p className="mt-2.5 flex w-fit max-w-full items-center gap-2 rounded-full bg-neutral-100 py-1 pl-2.5 pr-3 text-[13px] font-medium leading-5 text-neutral-900 ring-1 ring-inset ring-neutral-200">
+        <span className="shrink-0 text-neutral-600">
+          Best for<span className="sr-only">:</span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="h-3 w-px shrink-0 bg-neutral-600/35"
+        />
+        <span>{tool.bestFor}</span>
       </p>
       <p className="mt-4 text-pretty">{tool.lead}</p>
       <figure className="mt-6">
