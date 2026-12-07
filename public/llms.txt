@@ -110,6 +110,8 @@ The source code is licensed under GNU AGPL-3.0. A commercial license is availabl
 - [Contractor invoice template](https://easyinvoicepdf.com/contractor-invoice-template): bill hours or a flat fee in US dollars.
 - [Freelance invoice template](https://easyinvoicepdf.com/freelance-invoice-template): bill projects, retainers or hours, with details saved in the browser.
 - [Proforma invoice template](https://easyinvoicepdf.com/proforma-invoice-generator): an estimate of the cost before the work starts or the goods ship.
+- [UK invoice template](https://easyinvoicepdf.com/uk-invoice-template): bill in pounds with UK dates, VAT at 20% or none, and what HMRC expects on an invoice.
+- [US invoice template](https://easyinvoicepdf.com/us-invoice-template): bill a US client in dollars with US dates and optional sales tax, from the US or abroad.
 - [Export invoice format (India)](https://easyinvoicepdf.com/export-invoice-format): bill a client abroad in their currency, with the LUT declaration and GSTIN.
 
 ## Documentation and source

@@ -11,6 +11,8 @@ import { PROFORMA_STORY_ART } from "./proforma";
 import { SPANISH_STORY_ART } from "./spanish";
 import { STRIPE_ALTERNATIVE_STORY_ART } from "./stripe-alternative";
 import { SWEDISH_STORY_ART } from "./swedish";
+import { UK_STORY_ART } from "./uk";
+import { US_STORY_ART } from "./us";
 
 /**
  * Every story landing's art module. A new story landing adds its module here once;
@@ -30,6 +32,8 @@ export const STORY_ART_MODULES = [
   SWEDISH_STORY_ART,
   NORWEGIAN_STORY_ART,
   STRIPE_ALTERNATIVE_STORY_ART,
+  UK_STORY_ART,
+  US_STORY_ART,
 ] as const;
 
 export const STORY_STEP_ART = {
@@ -46,6 +50,8 @@ export const STORY_STEP_ART = {
   ...SWEDISH_STORY_ART.steps,
   ...NORWEGIAN_STORY_ART.steps,
   ...STRIPE_ALTERNATIVE_STORY_ART.steps,
+  ...UK_STORY_ART.steps,
+  ...US_STORY_ART.steps,
 } as const;
 
 export const STORY_HERO_SCENES = {
@@ -62,6 +68,8 @@ export const STORY_HERO_SCENES = {
   ...SWEDISH_STORY_ART.heroScenes,
   ...NORWEGIAN_STORY_ART.heroScenes,
   ...STRIPE_ALTERNATIVE_STORY_ART.heroScenes,
+  ...UK_STORY_ART.heroScenes,
+  ...US_STORY_ART.heroScenes,
 } as const;
 
 export const STORY_FEATURE_ART = {
@@ -78,6 +86,8 @@ export const STORY_FEATURE_ART = {
   ...SWEDISH_STORY_ART.features,
   ...NORWEGIAN_STORY_ART.features,
   ...STRIPE_ALTERNATIVE_STORY_ART.features,
+  ...UK_STORY_ART.features,
+  ...US_STORY_ART.features,
 } as const;
 
 /** The drawing beside a step, named in a story landing's definition. */
