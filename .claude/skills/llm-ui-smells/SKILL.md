@@ -121,7 +121,7 @@ The agent that built the UI is the worst judge of it: it already decided each ch
 
 1. **Capture the changed screens first** whenever the change is visual (layout, colour, containers, icons, motion), at desktop and phone width, from this checkout's dev server. Some smells (gradients, card nesting, density) show only when rendered. A copy-only change can go without.
 2. Spawn one `general-purpose` agent with the `Agent` tool. Give it:
-   - the base to diff against (`origin/main`), the list of UI files the change touched, and the instruction to read **untracked files** (`git status --short`, lines starting `??`) directly, since a new component that isn't committed yet is missing from any diff;
+   - the list of UI files the change touched, and how to see the whole change, committed or not: `git diff origin/main` (the working tree against the base, so uncommitted edits to tracked files are included; `origin/main...HEAD` would miss them), plus **untracked files** (`git status --short`, lines starting `??`) read directly, since a new file is in no diff;
    - the path to this skill, with the instruction to read it and judge the change against [The smells](#the-smells) and the [checklist](#checklist);
    - the screenshot paths from step 1;
    - **not** the task's reasoning or the user's brief. Leaving them out is the point: a reviewer that knows why each choice was made will excuse it.
