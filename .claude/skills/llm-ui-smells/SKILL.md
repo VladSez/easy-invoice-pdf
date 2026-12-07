@@ -63,7 +63,7 @@ Green radar dots, `LIVE`, `SYNCED`, `ACTIVE`, `VERIFIED`, `SYSTEM READY` on thin
 
 Unprompted `#6366f1`/`#8b5cf6` primary buttons, 135° gradients, blurry gradient blobs behind content.
 
-**Fix:** stay on the project's tokens in `src/app/globals.css`: high-contrast neutrals plus the existing accent. Never use a gradient where a flat solid colour does the job.
+**Fix:** stay on the palette the app already uses, Tailwind's defaults: `slate` for neutrals (by far the most used; `gray`/`neutral` appear in older code), `blue-600` as the one accent, `red`/`amber`/`emerald` only for error, warning and success states. There are no colour tokens in `src/app/globals.css`, so match neighbouring components rather than inventing hex values. Never use a gradient where a flat solid colour does the job.
 
 ### 5. Fingernail cards and card inception
 
@@ -113,7 +113,7 @@ Run this over every screen and string the change touches.
 | **Voice**      | Plain nouns and verbs.                                                       | Elevate, unleash, supercharge, seamless, intuitive, empower.         |
 | **Containers** | Spacing and type do the structuring.                                         | Grid of identical bordered cards; cards in cards.                    |
 | **Icons**      | `lucide-react`, one weight, functional.                                      | Emoji in headings, buttons or nav.                                   |
-| **Palette**    | Project tokens, flat colour.                                                 | Indigo/violet gradient, aurora blobs, or cream + serif + terracotta. |
+| **Palette**    | Slate neutrals, blue-600 accent, flat colour.                                | Indigo/violet gradient, aurora blobs, or cream + serif + terracotta. |
 
 ## Fresh-eyes review
 
