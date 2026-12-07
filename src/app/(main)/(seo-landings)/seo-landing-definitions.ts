@@ -2766,11 +2766,11 @@ export const SEO_LANDING_DEFINITIONS = {
     },
     hero: {
       h1: "Free UK invoice template",
-      // blue-200
+      // blue-500
       h1Mark: {
-        phrase: "UK",
-        type: "highlight",
-        color: "rgb(191 219 254)",
+        phrase: "UK invoice template",
+        type: "underline",
+        color: "rgb(59 130 246)",
       },
       subheading:
         "EasyInvoicePDF is a free UK invoice template: bill a client in pounds, with VAT or without it, dated the British way, on an A4 PDF. For sole traders, freelancers and anyone invoicing a UK client. No account, and nothing you type leaves your browser.",
@@ -2939,11 +2939,11 @@ export const SEO_LANDING_DEFINITIONS = {
     },
     hero: {
       h1: "Free US invoice template",
-      // orange-500
+      // red-500
       h1Mark: {
-        phrase: "US",
-        type: "circle",
-        color: "rgb(249 115 22)",
+        phrase: "US invoice template",
+        type: "underline",
+        color: "rgb(239 68 68)",
       },
       subheading:
         "EasyInvoicePDF is a free US invoice template: bill an American client in dollars, with US dates and sales tax only where it applies, whether you work in the US or abroad. No account, and nothing you type leaves your browser.",
