@@ -386,10 +386,10 @@ function ToolEntry({ tool, index }: ToolEntryProps) {
         {index + 1}. {tool.name}
       </h3>
       <p className="mt-2.5 flex w-fit max-w-full overflow-hidden rounded-full text-[13px] leading-5">
-        <span className="shrink-0 border-r border-neutral-300 bg-neutral-700 py-1 pl-3 pr-2.5 font-semibold text-white">
+        <span className="shrink-0 border-r border-neutral-300 bg-neutral-900 py-1 pl-3 pr-2.5 font-semibold text-white">
           Best for<span className="sr-only">:</span>
         </span>
-        <span className="bg-neutral-100 py-1 pl-2.5 pr-3 font-medium text-neutral-900">
+        <span className="bg-neutral-200 py-1 pl-2.5 pr-3 font-medium text-neutral-900">
           {tool.bestFor}
         </span>
       </p>
