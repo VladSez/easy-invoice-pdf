@@ -29,6 +29,8 @@ export const SEO_LANDING_SLUGS = [
   "freelance-invoice-template",
   "proforma-invoice-generator",
   "export-invoice-format",
+  "uk-invoice-template",
+  "us-invoice-template",
 ] as const;
 
 export type SeoLandingSlug = (typeof SEO_LANDING_SLUGS)[number];
@@ -49,6 +51,11 @@ export interface SeoLandingDefinition {
     title: string;
     description: string;
     keywords: string;
+    /**
+     * The Open Graph locale, e.g. `en_GB` for a page written for UK readers. Defaults to
+     * `en_US`.
+     */
+    ogLocale?: string;
   };
   hero: SeoLandingHero;
   story: SeoLandingStory;
@@ -542,6 +549,56 @@ const PROFORMA_RELATED_CARDS = [
     eyebrow: "Template",
     title: "Stripe-style invoice",
     description: "A layout your clients already know.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/uk-invoice-template`, as cards. Its `relatedSlugs` are read
+ * off this list, so the two cannot disagree.
+ */
+const UK_RELATED_CARDS = [
+  {
+    slug: "us-invoice-template",
+    eyebrow: "United States",
+    title: "US invoice template",
+    description: "Dollars, US dates and sales tax.",
+  },
+  {
+    slug: "freelance-invoice-template",
+    eyebrow: "Freelancers",
+    title: "Freelance invoice template",
+    description: "Projects, retainers and hours.",
+  },
+  {
+    slug: "invoice-template-pdf",
+    eyebrow: "Download",
+    title: "Blank invoice template PDF",
+    description: "A4 or Letter, to print and fill in.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/us-invoice-template`, as cards. Its `relatedSlugs` are read
+ * off this list, so the two cannot disagree.
+ */
+const US_RELATED_CARDS = [
+  {
+    slug: "uk-invoice-template",
+    eyebrow: "United Kingdom",
+    title: "UK invoice template",
+    description: "Pounds, UK dates and VAT.",
+  },
+  {
+    slug: "contractor-invoice-template",
+    eyebrow: "Contractors",
+    title: "Contractor invoice template",
+    description: "Hours × rate, and the 1099 question.",
+  },
+  {
+    slug: "export-invoice-format",
+    eyebrow: "India",
+    title: "Export invoice format",
+    description: "Bill a client abroad with an LUT.",
   },
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
@@ -2129,7 +2186,7 @@ export const SEO_LANDING_DEFINITIONS = {
           {
             label: "USD and US dates",
             title: "Dollars and dates a US client reads",
-            body: "The default template prints amounts as 1,234.56 USD; the Stripe-style one prints $1,234.56 and writes the date as March 20, 2026. On the default template, pick MM/DD/YYYY.",
+            body: "Pick MM/DD/YYYY, or MMMM D, YYYY to write March 20, 2026. The default template prints amounts as 1,234.56 USD; the Stripe-style one prints $1,234.56.",
             art: "contractor-usd-dates",
           },
           {
@@ -2700,6 +2757,362 @@ export const SEO_LANDING_DEFINITIONS = {
         question: "Is this accounting software?",
         answer:
           "No. It makes invoice PDFs. It doesn't file, track or reconcile anything, and makes no compliance guarantees.",
+      },
+    ],
+  },
+  "uk-invoice-template": {
+    slug: "uk-invoice-template",
+    metadata: {
+      title: "Free UK Invoice Template & Generator - GBP, VAT, PDF",
+      description:
+        "A free UK invoice template for sole traders, freelancers and anyone billing a UK client. Pounds, UK dates, VAT at 20% or none, and an A4 PDF. No sign up.",
+      keywords:
+        "invoice template uk, uk invoice template, free invoice template uk, invoice generator uk, free invoice generator uk, self employed invoice template uk, sole trader invoice template, vat invoice template, freelance invoice template uk, uk invoice requirements, gbp invoice, reverse charge invoice",
+      ogLocale: "en_GB",
+    },
+    hero: {
+      h1: "Free UK invoice template",
+      // blue-500
+      h1Mark: {
+        phrase: "UK invoice template",
+        type: "underline",
+        color: "rgb(59 130 246)",
+      },
+      subheading:
+        "EasyInvoicePDF is a free UK invoice template: bill a client in pounds, with VAT or without it, dated the British way, on an A4 PDF. For sole traders, freelancers and anyone invoicing a UK client. No account, and nothing you type leaves your browser.",
+      ctaLabel: "Create a UK invoice",
+      ctaHref: APP_HREF,
+      scene: "uk-vat-pdf",
+      downloads: [
+        {
+          label: "Prefer a blank PDF to fill in or print?",
+          files: [
+            { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
+            {
+              label: "Download US Letter",
+              href: BLANK_INVOICE_PDF_HREFS.letter,
+            },
+          ],
+        },
+      ],
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
+    },
+    story: {
+      secondaryCtaLabel: "See how it works",
+      proofPoints: [
+        "GBP and UK dates",
+        "VAT at 20%, 5% or none",
+        "VAT number field",
+        "A4 PDF",
+        "No account",
+      ],
+      steps: {
+        heading: "A UK invoice in four steps",
+        // blue-500
+        headingMark: {
+          phrase: "four steps",
+          type: "underline",
+          color: "rgb(59 130 246)",
+        },
+        lead: "Pounds in, a PDF out that a UK accounts team pays without a query.",
+        items: [
+          {
+            label: "£ and DD/MM/YYYY",
+            title: "Pounds, and dates a UK client reads",
+            body: "Pick GBP and DD/MM/YYYY, so 03/04/2026 reads as 3 April, or D MMMM YYYY to write 20 March 2026. The default template prints 2,160.00 GBP; the Stripe-style one prints £2,160.00.",
+            art: "uk-gbp-dates",
+          },
+          {
+            label: "VAT",
+            title: "VAT only if you're registered",
+            body: "VAT-registered? Set the rate to 20% (or 5%) and fill in your VAT number; the PDF shows the rate, the VAT on each line and the total. Not registered? Set the rate to 0 and hide the VAT number.",
+            art: "uk-vat",
+          },
+          {
+            label: "Billing from abroad",
+            title: "Invoicing a UK company from outside the UK",
+            body: "For most business services the UK client accounts for the VAT under the reverse charge, so you charge none. Set the rate to 0, rename the tax number label to your own tax ID, and add the reverse-charge line in the notes.",
+            art: "uk-reverse-charge",
+          },
+          {
+            label: "Getting paid",
+            title: "Sort code, account number, 30 days",
+            body: "Put your sort code and account number (or IBAN from abroad) in the account number field, and set the payment due date. Your details stay in this browser, so next month starts filled in.",
+            art: "uk-get-paid",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Send this month's invoice today",
+        // blue-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "today",
+          type: "underline",
+          color: "rgb(59 130 246)",
+        },
+        lead: "Free, no account, and the same layout every month.",
+      },
+      feature: {
+        heading: "What HMRC expects on an invoice",
+        lead: "Each line is a field in the form. A VAT-registered business adds the second list.",
+        art: "uk-hmrc-checklist",
+      },
+      video: {
+        heading: "Full demo: an invoice in pounds",
+        lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
+      },
+      related: {
+        heading: "More for invoicing across borders",
+        cards: UK_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about UK invoices",
+        // blue-200
+        headingMark: {
+          phrase: "UK invoices",
+          type: "highlight",
+          color: "rgb(191 219 254)",
+        },
+        lead: "VAT, sole traders and clients abroad.",
+      },
+      closing: {
+        heading: "Invoice in pounds now",
+        // blue-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(191 219 254)",
+        },
+        lead: "GBP, UK dates and VAT if you need it. Free and open source.",
+      },
+    },
+    relatedSlugs: UK_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
+    faq: [
+      {
+        question: "What should a UK invoice include?",
+        answer:
+          "A unique invoice number, your name or business name and address, the client's name and address, the date of issue, the date you supplied the goods or service, what you supplied with the amount for each line, and the total due. If you're VAT-registered, also your VAT number, the net price and VAT rate of each line, and the total VAT in pounds.",
+      },
+      {
+        question: "How do I make an invoice in the UK for free?",
+        answer:
+          "Open the invoice generator, pick GBP and the DD/MM/YYYY date format, fill in your details, your client's and each line of work, and download the PDF. It's free, with no account, and nothing you type is uploaded.",
+      },
+      {
+        question: "Do I have to add VAT to my invoices?",
+        answer:
+          "Only if you're VAT-registered, which includes registering voluntarily below the threshold. If you're not registered, you can't charge VAT: set the rate to 0 and hide the VAT number field. Hiding the tax columns only changes the layout; the total still includes any tax.",
+      },
+      {
+        question: "Is this a sole trader or self-employed invoice template?",
+        answer:
+          "Yes. Put your own name and address as the seller, and your trading name too if you use one; your own name still has to appear. A sole trader has no company number to add. A limited company adds its registered name, company number and registered office.",
+      },
+      {
+        question: "I'm outside the UK. Do I charge UK VAT?",
+        answer:
+          "For most services sold to a UK business, no: the client accounts for the VAT under the reverse charge. Set the rate to 0 and say so in the notes. Selling to consumers, or selling goods, has its own rules.",
+      },
+      {
+        question: "Can it show 5% VAT, or different rates on different lines?",
+        answer:
+          "Yes. The rate is set per line, so one invoice can mix 20%, 5% and 0%. The PDF adds up the VAT for each rate.",
+      },
+      {
+        question: "Is there a Word or Excel version?",
+        answer:
+          "No. The template is filled in online and downloads as a PDF, which looks the same for every client and can't be edited by mistake. If you'd rather fill it in by hand, download the blank A4 PDF at the top of the page.",
+      },
+      {
+        question: "Is there a blank UK invoice template PDF?",
+        answer:
+          "Yes. Download a blank, fillable A4 invoice from the links at the top of the page, then type into it in any PDF reader or print it. It doesn't add up VAT for you; the online template does.",
+      },
+      {
+        question: "Do I need an account?",
+        answer:
+          "No. There is no signup and no email step. Your details are saved in your own browser so the next invoice starts filled in.",
+      },
+      {
+        question: "Is this accounting software?",
+        answer:
+          "No. It produces invoice PDFs and does not file VAT returns, track payments or connect to HMRC, and it makes no tax guarantees. Check the result against your own requirements.",
+      },
+    ],
+  },
+  "us-invoice-template": {
+    slug: "us-invoice-template",
+    metadata: {
+      title: "Free US Invoice Template (USA) - Bill Clients in USD",
+      description:
+        "A free US invoice template for anyone billing an American client, from the US or abroad. Dollars, MM/DD/YYYY dates, sales tax only if you charge it. No sign up.",
+      keywords:
+        "us invoice template, invoice template usa, american invoice template, invoice template united states, invoice for us client, invoice us client from abroad, how to invoice a us client, usd invoice template, invoice in usd, us letter invoice template, sales tax invoice template, w-8ben invoice",
+    },
+    hero: {
+      h1: "Free US invoice template",
+      // red-500
+      h1Mark: {
+        phrase: "US invoice template",
+        type: "underline",
+        color: "rgb(239 68 68)",
+      },
+      subheading:
+        "EasyInvoicePDF is a free US invoice template: bill an American client in dollars, with US dates and sales tax only where it applies, whether you work in the US or abroad. No account, and nothing you type leaves your browser.",
+      ctaLabel: "Create a US invoice",
+      ctaHref: APP_HREF,
+      scene: "us-usd-pdf",
+      downloads: [
+        {
+          label: "Prefer a blank PDF to fill in or print?",
+          files: [
+            {
+              label: "Download US Letter",
+              href: BLANK_INVOICE_PDF_HREFS.letter,
+            },
+            { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
+          ],
+        },
+      ],
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
+    },
+    story: {
+      secondaryCtaLabel: "See how it works",
+      proofPoints: [
+        "USD and US dates",
+        "Sales tax optional",
+        "Blank PDF in US Letter",
+        "No account",
+      ],
+      steps: {
+        heading: "A US invoice in four steps",
+        // orange-500
+        headingMark: {
+          phrase: "four steps",
+          type: "underline",
+          color: "rgb(249 115 22)",
+        },
+        lead: "Set it up once the way a US client reads it, then reuse it every month.",
+        items: [
+          {
+            label: "$ and MM/DD/YYYY",
+            title: "Dollars, and dates the US way round",
+            body: "Pick USD and MM/DD/YYYY, so 04/03/2026 reads as April 3, or MMMM D, YYYY to write March 20, 2026. The default template prints 4,800.00 USD; the Stripe-style one prints $4,800.00.",
+            art: "us-usd-dates",
+          },
+          {
+            label: "Sales tax",
+            title: "Sales tax, not VAT",
+            body: "The US has no VAT. Rename the tax label to Sales Tax and set your rate if you collect it; many services aren't taxed, so 0 is common. Rules vary by state.",
+            art: "us-sales-tax",
+          },
+          {
+            label: "Billing from abroad",
+            title: "Invoicing a US company from another country",
+            body: "Bill in USD and show your own country's tax ID. Your W-8BEN (W-8BEN-E for a company) goes to the client, not on every invoice, and is renewed every three years. Most freelancers abroad add no US sales tax, but some states tax certain services, such as custom software, from remote sellers.",
+            art: "us-from-abroad",
+          },
+          {
+            label: "Getting paid",
+            title: "ACH, wire and Net 30",
+            body: "US clients usually pay by ACH or wire. Put your routing and account numbers, or your SWIFT code from abroad, in the account fields, and set a due date 30 days out.",
+            art: "us-get-paid",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Get paid in dollars",
+        // orange-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "dollars",
+          type: "underline",
+          color: "rgb(249 115 22)",
+        },
+        lead: "Your details stay in this browser, so next month starts filled in.",
+      },
+      feature: {
+        heading: "US invoice vs UK invoice",
+        lead: "The same invoice, set up for each side of the Atlantic. Every row is a setting in the form.",
+        art: "us-uk-comparison",
+      },
+      video: {
+        heading: "Full demo: an invoice in dollars",
+        lead: "A whole invoice, filled in and downloaded as a PDF, with no account.",
+      },
+      related: {
+        heading: "More for invoicing across borders",
+        cards: US_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about US invoices",
+        // orange-200
+        headingMark: {
+          phrase: "US invoices",
+          type: "highlight",
+          color: "rgb(254 215 170)",
+        },
+        lead: "Sales tax, tax forms and getting paid from abroad.",
+      },
+      closing: {
+        heading: "Bill your US client now",
+        // orange-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(254 215 170)",
+        },
+        lead: "USD, US dates, no Word file. Free and open source.",
+      },
+    },
+    relatedSlugs: US_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
+    faq: [
+      {
+        question: "Do I have to charge sales tax?",
+        answer:
+          "Only if your state taxes what you sell and you're registered to collect it. Many services aren't taxed. Rename the tax label to Sales Tax and set the rate, or set it to 0 for plain amounts.",
+      },
+      {
+        question: "How do I invoice a US client from another country?",
+        answer:
+          "Bill in USD and show your own country's tax ID as the seller. Send the client a W-8BEN if you're an individual, or a W-8BEN-E for a company, so they know you're not a US taxpayer; it stays valid until the end of the third calendar year after you sign it. Most services billed from abroad carry no US sales tax, but it depends on the client's state, what you sell and how much you sell there, so check that state's rules.",
+      },
+      {
+        question: "Do I need to put my SSN or EIN on the invoice?",
+        answer:
+          "No. A US contractor gives the client a tax ID on a W-9, not on the invoice. If you want an EIN shown, rename the tax number label to EIN and fill it in.",
+      },
+      {
+        question: "Is there a US Letter invoice template?",
+        answer:
+          "Yes. Download a blank, fillable US Letter invoice from the links at the top of the page, then type into it in any PDF reader or print it. It doesn't add up totals for you; the online template does.",
+      },
+      {
+        question: "Do I need an account?",
+        answer:
+          "No. There is no signup and no email step. Your details are saved in your own browser so the next invoice starts filled in.",
+      },
+      {
+        question: "Is this accounting software?",
+        answer:
+          "No. It produces invoice PDFs and does not file, track or reconcile anything, and it makes no tax or compliance guarantees. Check the result against your own requirements.",
       },
     ],
   },

@@ -81,6 +81,14 @@ export const SEO_FOOTER_SOLUTION_LINKS = [
     slug: "export-invoice-format",
     label: "Export Invoice Format for Services from India",
   },
+  {
+    slug: "uk-invoice-template",
+    label: "Free UK Invoice Template - GBP and VAT",
+  },
+  {
+    slug: "us-invoice-template",
+    label: "Free US Invoice Template for US Clients",
+  },
 ] as const satisfies {
   slug: SeoLandingSlug;
   label: string;
