@@ -178,7 +178,8 @@ If you're over, cut in this order: a fact that appears twice, then sub-bullets, 
   4. Layout on phone and tablet widths, in the editor and the mobile PDF viewer.
   5. Accessibility: focus, labels, reduced motion.
   6. Privacy: does any invoice data now leave the browser (analytics properties, a new request)?
-- Six bullets at most. Skip an area the PR can't touch.
+- When the PR changes UI, add a **UI smells** line with the result of the `llm-ui-smells` fresh-eyes review: what it removed, what it flagged that was kept and why, or "none found". If the review hasn't run yet, run it before writing the body. Like the other lines, it's skipped for a PR nobody can see.
+- Seven bullets at most. Skip an area the PR can't touch.
 
 **Technical overview**, inside the block, last.
 

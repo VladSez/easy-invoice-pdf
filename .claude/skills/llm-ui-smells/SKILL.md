@@ -17,8 +17,10 @@ The one-line test for every element you add:
 ## When to run it
 
 - **While building** any change to what a person sees: layout, components, copy, empty and error states, toasts, dialogs, landing pages.
-- **Before finishing**, as a pass over the diff: run the [checklist](#checklist) on every screen and every string the change touched. Fix what fails, then say in the summary which smells you removed (if any).
+- **Before finishing**, as a [fresh-eyes review](#fresh-eyes-review) of the diff by a separate agent. Fix what it confirms, then [report](#reporting) it.
 - **On request**: "does this look AI-made", "de-slop this", "review the copy".
+
+Skip it for changes nobody can see: types, tests, server-only code, tooling.
 
 It sits alongside the other UI skills, not in place of them: `better-ui`, `make-interfaces-feel-better` and `emil-design-eng` say how to do a detail well; this skill says whether the detail should exist at all. For prose (docs, changelog, PR bodies) `unslop` and `writing-guidelines` cover the same ground for writing.
 
@@ -113,6 +115,21 @@ Run this over every screen and string the change touches.
 | **Icons**      | `lucide-react`, one weight, functional.                                      | Emoji in headings, buttons or nav.                                   |
 | **Palette**    | Project tokens, flat colour.                                                 | Indigo/violet gradient, aurora blobs, or cream + serif + terracotta. |
 
+## Fresh-eyes review
+
+The agent that built the UI is the worst judge of it: it already decided each choice looked right, and the habits this skill targets feel normal from the inside. So the final check runs in a separate agent that sees the change and this checklist, not the conversation that produced it.
+
+1. Spawn one `general-purpose` agent with the `Agent` tool. Give it:
+   - the base to diff against (`origin/main`) and the list of UI files the change touched;
+   - the path to this skill, with the instruction to read it and judge the diff against [The smells](#the-smells) and the [checklist](#checklist);
+   - screenshots of the changed screens, if you captured any (paths), since some smells (gradients, card nesting, density) show only when rendered;
+   - **not** the task's reasoning or the user's brief. Leaving them out is the point: a reviewer that knows why each choice was made will excuse it.
+2. Ask it to return a list of findings, each with: the file and line (or the string), the smell number, what a person sees, and the fix. Ask it to report only smells introduced or touched by the change, plus a separate short list of ones it noticed in untouched code nearby. An empty list is a valid answer.
+3. Judge each finding yourself. Fix the real ones. Reject the ones the [project notes](#2-context-leakage-in-copy) allow (the privacy line on landing and about pages), with a one-line reason.
+4. If the fixes changed the UI noticeably, recapture the affected screenshots before using them anywhere.
+
 ## Reporting
 
-When the pass changes something, mention it in the plain-language summary at the end of the task ("removed the pulsing 'Saved' badge — saving is constant, so it said nothing"). When it finds a smell outside the change's scope, name it as a follow-up instead of fixing it silently.
+- **In the PR:** the `pr-description` skill puts a `UI smells` line in the reviewer block's Risks: what the review removed, what it flagged that you kept and why, or "none found".
+- **In chat:** mention it only when you removed something the user would notice ("dropped the pulsing 'Saved' badge — saving never stops, so it said nothing"). Don't report a clean pass.
+- **Outside the change:** name smells in untouched code as a follow-up instead of fixing them silently.
