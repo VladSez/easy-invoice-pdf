@@ -119,14 +119,16 @@ Run this over every screen and string the change touches.
 
 The agent that built the UI is the worst judge of it: it already decided each choice looked right, and the habits this skill targets feel normal from the inside. So the final check runs in a separate agent that sees the change and this checklist, not the conversation that produced it.
 
-1. Spawn one `general-purpose` agent with the `Agent` tool. Give it:
-   - the base to diff against (`origin/main`) and the list of UI files the change touched;
-   - the path to this skill, with the instruction to read it and judge the diff against [The smells](#the-smells) and the [checklist](#checklist);
-   - screenshots of the changed screens, if you captured any (paths), since some smells (gradients, card nesting, density) show only when rendered;
+1. **Capture the changed screens first** whenever the change is visual (layout, colour, containers, icons, motion), at desktop and phone width, from this checkout's dev server. Some smells (gradients, card nesting, density) show only when rendered. A copy-only change can go without.
+2. Spawn one `general-purpose` agent with the `Agent` tool. Give it:
+   - the base to diff against (`origin/main`), the list of UI files the change touched, and the instruction to read **untracked files** (`git status --short`, lines starting `??`) directly, since a new component that isn't committed yet is missing from any diff;
+   - the path to this skill, with the instruction to read it and judge the change against [The smells](#the-smells) and the [checklist](#checklist);
+   - the screenshot paths from step 1;
    - **not** the task's reasoning or the user's brief. Leaving them out is the point: a reviewer that knows why each choice was made will excuse it.
-2. Ask it to return a list of findings, each with: the file and line (or the string), the smell number, what a person sees, and the fix. Ask it to report only smells introduced or touched by the change, plus a separate short list of ones it noticed in untouched code nearby. An empty list is a valid answer.
-3. Judge each finding yourself. Fix the real ones. Reject the ones the [project notes](#2-context-leakage-in-copy) allow (the privacy line on landing and about pages), with a one-line reason.
-4. If the fixes changed the UI noticeably, recapture the affected screenshots before using them anywhere.
+3. Ask it to return a list of findings, each with: the file and line (or the string), the smell number, what a person sees, and the fix. Ask it to report only smells introduced or touched by the change, plus a separate short list of ones it noticed in untouched code nearby. An empty list is a valid answer.
+4. Judge each finding yourself. Fix the real ones. Reject the ones the [project notes](#2-context-leakage-in-copy) allow (the privacy line on landing and about pages), with a one-line reason.
+5. If the fixes changed the UI noticeably, recapture the affected screenshots before using them anywhere.
+6. Run the review **before** committing the work, or commit its fixes before anything is pushed. A PR must never report a fix that isn't in the pushed branch.
 
 ## Reporting
 
