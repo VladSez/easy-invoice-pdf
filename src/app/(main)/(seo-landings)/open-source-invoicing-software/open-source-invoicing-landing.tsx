@@ -385,15 +385,13 @@ function ToolEntry({ tool, index }: ToolEntryProps) {
       >
         {index + 1}. {tool.name}
       </h3>
-      <p className="mt-2.5 flex w-fit max-w-full items-center gap-2 rounded-full bg-neutral-100 py-1 pl-2.5 pr-3 text-[13px] font-medium leading-5 text-neutral-900 ring-1 ring-inset ring-neutral-200">
-        <span className="shrink-0 text-neutral-600">
+      <p className="mt-2.5 flex w-fit max-w-full overflow-hidden rounded-full text-[13px] leading-5">
+        <span className="shrink-0 border-r border-neutral-300 bg-neutral-700 py-1 pl-3 pr-2.5 font-semibold text-white">
           Best for<span className="sr-only">:</span>
         </span>
-        <span
-          aria-hidden="true"
-          className="h-3 w-px shrink-0 bg-neutral-600/35"
-        />
-        <span>{tool.bestFor}</span>
+        <span className="bg-neutral-100 py-1 pl-2.5 pr-3 font-medium text-neutral-900">
+          {tool.bestFor}
+        </span>
       </p>
       <p className="mt-4 text-pretty">{tool.lead}</p>
       <figure className="mt-6">
