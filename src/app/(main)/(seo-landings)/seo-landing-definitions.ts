@@ -2826,7 +2826,7 @@ export const SEO_LANDING_DEFINITIONS = {
           {
             label: "£ and DD/MM/YYYY",
             title: "Pounds, and dates a UK client reads",
-            body: "Pick GBP and DD/MM/YYYY, so 03/04/2026 reads as 3 April. The default template prints 2,160.00 GBP; the Stripe-style one prints £2,160.00 and writes the date as 20 March 2026.",
+            body: "Pick GBP and DD/MM/YYYY, so 03/04/2026 reads as 3 April, or D MMMM YYYY to write 20 March 2026. The default template prints 2,160.00 GBP; the Stripe-style one prints £2,160.00.",
             art: "uk-gbp-dates",
           },
           {
@@ -2900,7 +2900,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "What should a UK invoice include?",
         answer:
-          "A unique invoice number, your name or business name and address, the client's name and address, the date of issue, what you supplied with the amount for each line, and the total due. If you're VAT-registered, also your VAT number, the time of supply if it differs from the issue date, the net price and VAT rate of each line, and the total VAT in pounds.",
+          "A unique invoice number, your name or business name and address, the client's name and address, the date of issue, the date you supplied the goods or service, what you supplied with the amount for each line, and the total due. If you're VAT-registered, also your VAT number, the net price and VAT rate of each line, and the total VAT in pounds.",
       },
       {
         question: "How do I make an invoice in the UK for free?",
@@ -2910,12 +2910,12 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Do I have to add VAT to my invoices?",
         answer:
-          "Only if you're VAT-registered. Below the registration threshold you can't charge VAT, so set the rate to 0 and hide the VAT number field. Hiding the tax columns only changes the layout; the total still includes any tax.",
+          "Only if you're VAT-registered, which includes registering voluntarily below the threshold. If you're not registered, you can't charge VAT: set the rate to 0 and hide the VAT number field. Hiding the tax columns only changes the layout; the total still includes any tax.",
       },
       {
         question: "Is this a sole trader or self-employed invoice template?",
         answer:
-          "Yes. Put your own name, or your trading name, as the seller. A sole trader has no company number to add. A limited company adds its registered name, company number and registered office.",
+          "Yes. Put your own name and address as the seller, and your trading name too if you use one; your own name still has to appear. A sole trader has no company number to add. A limited company adds its registered name, company number and registered office.",
       },
       {
         question: "I'm outside the UK. Do I charge UK VAT?",
@@ -3013,7 +3013,7 @@ export const SEO_LANDING_DEFINITIONS = {
           {
             label: "$ and MM/DD/YYYY",
             title: "Dollars, and dates the US way round",
-            body: "Pick USD and MM/DD/YYYY, so 04/03/2026 reads as April 3. The default template prints 4,800.00 USD; the Stripe-style one prints $4,800.00 and writes the date as March 20, 2026.",
+            body: "Pick USD and MM/DD/YYYY, so 04/03/2026 reads as April 3, or MMMM D, YYYY to write March 20, 2026. The default template prints 4,800.00 USD; the Stripe-style one prints $4,800.00.",
             art: "us-usd-dates",
           },
           {
@@ -3025,7 +3025,7 @@ export const SEO_LANDING_DEFINITIONS = {
           {
             label: "Billing from abroad",
             title: "Invoicing a US company from another country",
-            body: "Bill in USD and show your own country's tax ID. Your W-8BEN goes to the client once, not on every invoice, and there is no US sales tax to add for services you do abroad.",
+            body: "Bill in USD and show your own country's tax ID. Your W-8BEN (W-8BEN-E for a company) goes to the client, not on every invoice, and is renewed every three years. Most freelancers abroad add no US sales tax, but some states tax certain services, such as custom software, from remote sellers.",
             art: "us-from-abroad",
           },
           {
@@ -3092,7 +3092,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "How do I invoice a US client from another country?",
         answer:
-          "Bill in USD, show your own country's tax ID as the seller, and send the client a W-8BEN once so they know you're not a US taxpayer. You add no US sales tax for services you do abroad.",
+          "Bill in USD and show your own country's tax ID as the seller. Send the client a W-8BEN if you're an individual, or a W-8BEN-E for a company, so they know you're not a US taxpayer; it stays valid until the end of the third calendar year after you sign it. Most services billed from abroad carry no US sales tax, but it depends on the client's state, what you sell and how much you sell there, so check that state's rules.",
       },
       {
         question: "Do I need to put my SSN or EIN on the invoice?",

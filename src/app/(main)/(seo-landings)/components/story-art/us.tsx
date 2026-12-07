@@ -78,7 +78,7 @@ function UsHeroScene() {
   );
 }
 
-/** The currency and date format pickers, and how each template prints the date. */
+/** The currency and date format pickers, and two of the date formats a US client reads. */
 function UsUsdDatesArt() {
   return (
     <div className="grid w-full max-w-[520px] gap-4 sm:grid-cols-2 sm:items-center">
@@ -87,8 +87,8 @@ function UsUsdDatesArt() {
         <MockField label="Date Format" value="MM/DD/YYYY" isSelect isFocused />
       </div>
       <div className="flex flex-col gap-2">
-        <Sample caption="Default template" value="03/20/2026" />
-        <Sample caption="Stripe-style" value="March 20, 2026" />
+        <Sample caption="MM/DD/YYYY" value="03/20/2026" />
+        <Sample caption="MMMM D, YYYY" value="March 20, 2026" />
       </div>
     </div>
   );
@@ -121,7 +121,10 @@ function UsFromAbroadArt() {
       </div>
       <div className="flex flex-col gap-2 text-sm">
         <PaperNote title="Invoice" body="Work, total in USD, how to pay" />
-        <PaperNote title="W-8BEN, sent once" body="Your foreign status" />
+        <PaperNote
+          title="W-8BEN, every 3 years"
+          body="Your foreign status, not on the invoice"
+        />
       </div>
     </div>
   );

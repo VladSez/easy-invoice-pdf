@@ -149,7 +149,7 @@ function UkParty({ heading, name, address, vatNo }: UkPartyProps) {
   );
 }
 
-/** The currency and date format pickers, and how each template prints the date. */
+/** The currency and date format pickers, and two of the date formats a UK client reads. */
 function UkGbpDatesArt() {
   return (
     <div className="grid w-full max-w-[520px] gap-4 sm:grid-cols-2 sm:items-center">
@@ -158,8 +158,8 @@ function UkGbpDatesArt() {
         <MockField label="Date Format" value="DD/MM/YYYY" isSelect isFocused />
       </div>
       <div className="flex flex-col gap-2">
-        <Sample caption="Default template" value="20/03/2026" />
-        <Sample caption="Stripe-style" value="20 March 2026" />
+        <Sample caption="DD/MM/YYYY" value="20/03/2026" />
+        <Sample caption="D MMMM YYYY" value="20 March 2026" />
       </div>
     </div>
   );
@@ -324,13 +324,13 @@ const EVERY_INVOICE = [
   "Your name or business name and address",
   "The client's name and address",
   "The date of issue",
+  "The date you supplied the goods or service",
   "What you supplied, line by line, with the amount",
   "The total amount due",
 ] as const;
 
 const VAT_INVOICE = [
   "Your VAT registration number",
-  "The time of supply, if it differs from the issue date",
   "The net price and VAT rate of each line",
   "The VAT charged, in pounds",
 ] as const;
