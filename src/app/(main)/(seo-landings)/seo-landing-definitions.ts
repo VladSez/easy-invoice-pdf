@@ -51,6 +51,11 @@ export interface SeoLandingDefinition {
     title: string;
     description: string;
     keywords: string;
+    /**
+     * The Open Graph locale, e.g. `en_GB` for a page written for UK readers. Defaults to
+     * `en_US`.
+     */
+    ogLocale?: string;
   };
   hero: SeoLandingHero;
   story: SeoLandingStory;
@@ -2758,11 +2763,12 @@ export const SEO_LANDING_DEFINITIONS = {
   "uk-invoice-template": {
     slug: "uk-invoice-template",
     metadata: {
-      title: "Free UK Invoice Template - PDF in GBP, With or Without VAT",
+      title: "Free UK Invoice Template & Generator - GBP, VAT, PDF",
       description:
         "A free UK invoice template for sole traders, freelancers and anyone billing a UK client. Pounds, UK dates, VAT at 20% or none, and an A4 PDF. No sign up.",
       keywords:
         "invoice template uk, uk invoice template, free invoice template uk, invoice generator uk, free invoice generator uk, self employed invoice template uk, sole trader invoice template, vat invoice template, freelance invoice template uk, uk invoice requirements, gbp invoice, reverse charge invoice",
+      ogLocale: "en_GB",
     },
     hero: {
       h1: "Free UK invoice template",
@@ -2892,6 +2898,16 @@ export const SEO_LANDING_DEFINITIONS = {
     }),
     faq: [
       {
+        question: "What should a UK invoice include?",
+        answer:
+          "A unique invoice number, your name or business name and address, the client's name and address, the date of issue, what you supplied with the amount for each line, and the total due. If you're VAT-registered, also your VAT number, the time of supply if it differs from the issue date, the net price and VAT rate of each line, and the total VAT in pounds.",
+      },
+      {
+        question: "How do I make an invoice in the UK for free?",
+        answer:
+          "Open the invoice generator, pick GBP and the DD/MM/YYYY date format, fill in your details, your client's and each line of work, and download the PDF. It's free, with no account, and nothing you type is uploaded.",
+      },
+      {
         question: "Do I have to add VAT to my invoices?",
         answer:
           "Only if you're VAT-registered. Below the registration threshold you can't charge VAT, so set the rate to 0 and hide the VAT number field. Hiding the tax columns only changes the layout; the total still includes any tax.",
@@ -2910,6 +2926,11 @@ export const SEO_LANDING_DEFINITIONS = {
         question: "Can it show 5% VAT, or different rates on different lines?",
         answer:
           "Yes. The rate is set per line, so one invoice can mix 20%, 5% and 0%. The PDF adds up the VAT for each rate.",
+      },
+      {
+        question: "Is there a Word or Excel version?",
+        answer:
+          "No. The template is filled in online and downloads as a PDF, which looks the same for every client and can't be edited by mistake. If you'd rather fill it in by hand, download the blank A4 PDF at the top of the page.",
       },
       {
         question: "Is there a blank UK invoice template PDF?",
@@ -2931,7 +2952,7 @@ export const SEO_LANDING_DEFINITIONS = {
   "us-invoice-template": {
     slug: "us-invoice-template",
     metadata: {
-      title: "Free US Invoice Template - Bill US Clients in USD",
+      title: "Free US Invoice Template (USA) - Bill Clients in USD",
       description:
         "A free US invoice template for anyone billing an American client, from the US or abroad. Dollars, MM/DD/YYYY dates, sales tax only if you charge it. No sign up.",
       keywords:

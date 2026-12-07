@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SeoStoryLanding } from "@/app/(main)/(seo-landings)/components/seo-story-landing";
 import {
   SEO_LANDING_DEFINITIONS,
+  type SeoLandingDefinition,
   type SeoLandingSlug,
 } from "@/app/(main)/(seo-landings)/seo-landing-definitions";
 import { APP_URL, TWITTER_CREATOR } from "@/config";
@@ -19,6 +20,10 @@ export function buildSeoLandingMetadata(slug: SeoLandingSlug): Metadata {
 
   const pageUrl = `${APP_URL}/${definition.slug}`;
 
+  // widened from the page's literal type, which has no `ogLocale` when the page sets none
+  const { ogLocale = "en_US" }: SeoLandingDefinition["metadata"] =
+    definition.metadata;
+
   const ogImage = OG_IMAGE_URL;
 
   return {
@@ -32,7 +37,7 @@ export function buildSeoLandingMetadata(slug: SeoLandingSlug): Metadata {
       title: definition.metadata.title,
       description: definition.metadata.description,
       siteName: "EasyInvoicePDF.com | Free Invoice Generator",
-      locale: "en_US",
+      locale: ogLocale,
       type: "website",
       url: pageUrl,
       images: [
