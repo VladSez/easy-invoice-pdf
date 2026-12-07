@@ -21,6 +21,8 @@ import {
 import type { InvoiceData, SupportedLanguages } from "@/app/schema";
 import "@testing-library/jest-dom/vitest";
 
+import { trackEvent } from "@/lib/analytics/track-event";
+
 vi.mock("sonner", () => {
   return {
     toast: {
@@ -29,7 +31,20 @@ vi.mock("sonner", () => {
   };
 });
 
+vi.mock("@/lib/analytics/track-event", () => {
+  return { trackEvent: vi.fn() };
+});
+
 import { StaleDatesBanner } from "../stale-dates-banner";
+
+/** What both banner events carry when every field in {@link STALE_PROPS} is stale. */
+const ALL_STALE_EVENT_DATA = {
+  stale_fields:
+    "invoiceNumber,dateOfIssue,dateOfServiceStart,dateOfService,paymentDue",
+  stale_fields_count: 5,
+  invoice_language: "en",
+  device: "desktop",
+};
 
 /** Frozen "now" for the whole suite: 15 September 2026, mid-month. */
 const NOW = new Date("2026-09-15T10:00:00.000Z");
@@ -174,6 +189,25 @@ describe("StaleDatesBanner", () => {
     expect(getRowLabels()).toHaveLength(5);
   });
 
+  it("tracks opening the list of changes, but not folding it away", () => {
+    renderBanner({ expand: false });
+
+    const toggle = within(getBanner()).getByRole("button", {
+      name: /show changes/i,
+    });
+
+    fireEvent.click(toggle);
+
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith({
+      event: "stale_dates_show_changes_clicked",
+      data: ALL_STALE_EVENT_DATA,
+    });
+
+    fireEvent.click(toggle);
+
+    expect(trackEvent).toHaveBeenCalledOnce();
+  });
+
   it("names a single stale field and shows its change inline, with a fix for just that field", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const setValue = vi.fn();
@@ -207,6 +241,14 @@ describe("StaleDatesBanner", () => {
     expect(setValue.mock.calls).toEqual([
       ["invoiceNumberObject.value", "1/09-2026"],
     ]);
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith({
+      event: "stale_dates_single_fix_clicked",
+      data: {
+        stale_fields: "invoiceNumber",
+        invoice_language: "en",
+        device: "desktop",
+      },
+    });
   });
 
   it("moves the payment due date along when the date of issue is the only stale field", async () => {
@@ -390,7 +432,7 @@ describe("StaleDatesBanner", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const setValue = vi.fn();
 
-    renderBanner({ setValue });
+    renderBanner({ setValue, expand: false });
 
     await user.click(screen.getByRole("button", { name: /update all/i }));
 
@@ -405,6 +447,10 @@ describe("StaleDatesBanner", () => {
       dateOfIssue: "2026-09-15",
       "invoiceNumberObject.value": "1/09-2026",
       paymentDue: "2026-09-29",
+    });
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith({
+      event: "stale_dates_update_all_clicked",
+      data: ALL_STALE_EVENT_DATA,
     });
   });
 });

@@ -15,6 +15,7 @@ import {
 } from "@/app/(main)/(app)/utils/payment-terms";
 import type { InvoiceData, SupportedLanguages } from "@/app/schema";
 import { Button } from "@/components/ui/button";
+import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
 interface StaleDatesBannerProps {
@@ -31,6 +32,8 @@ interface StaleDatesBannerProps {
 }
 
 interface StaleItem {
+  /** Stable id of the field, sent with the analytics events (`invoiceNumber`, `paymentDue`). */
+  field: string;
   /** The field's name, as its label in the form reads. */
   label: string;
   /** What is off, as a sentence, used as the banner's title when it is the only stale field. */
@@ -120,6 +123,7 @@ export function StaleDatesBanner({
    */
   const ITEMS: (false | StaleItem)[] = [
     isInvoiceNumberStale && {
+      field: "invoiceNumber",
       label: "Invoice number",
       summary: "Invoice number isn’t for this month",
       oldValue: invoiceNumberValue ? invoiceNumberValue : fallbackValue,
@@ -134,6 +138,7 @@ export function StaleDatesBanner({
       },
     },
     isDateOfIssueStale && {
+      field: "dateOfIssue",
       label: "Date of issue",
       summary: "Date of issue isn’t today",
       oldValue: dateOfIssue ? formatDate(dateOfIssue) : fallbackValue,
@@ -149,6 +154,7 @@ export function StaleDatesBanner({
       },
     },
     isDateOfServiceStartStale && {
+      field: "dateOfServiceStart",
       label: "Service period start",
       summary: "Service period doesn’t start this month",
       oldValue: dateOfServiceStart
@@ -165,6 +171,7 @@ export function StaleDatesBanner({
       },
     },
     isDateOfServiceStale && {
+      field: "dateOfService",
       label: "Service period end",
       summary: "Service period doesn’t end this month",
       oldValue: dateOfService ? formatDate(dateOfService) : fallbackValue,
@@ -176,6 +183,7 @@ export function StaleDatesBanner({
       },
     },
     isPaymentDueStale && {
+      field: "paymentDue",
       label: "Payment due",
       summary: paymentDue
         ? "Payment due is before the date of issue"
@@ -206,6 +214,26 @@ export function StaleDatesBanner({
   const isSingle = staleItems.length === 1;
 
   const toastPosition = isMobile ? "top-center" : "bottom-right";
+
+  /** What every banner event carries: which fields were stale, and where. */
+  const analyticsData = {
+    stale_fields: staleItems
+      .map((item) => {
+        return item.field;
+      })
+      .join(","),
+    invoice_language: language,
+    device: isMobile ? "mobile" : "desktop",
+  };
+
+  /**
+   * The multi-field events also say how many fields were stale. The single-fix event leaves
+   * the count out, as it is always 1 there.
+   */
+  const multiFieldAnalyticsData = {
+    ...analyticsData,
+    stale_fields_count: staleItems.length,
+  };
 
   return (
     <div
@@ -246,9 +274,14 @@ export function StaleDatesBanner({
                   event.preventDefault();
                 }}
                 onClick={() => {
-                  setIsExpanded((expanded) => {
-                    return !expanded;
-                  });
+                  if (!isExpanded) {
+                    trackEvent({
+                      event: "stale_dates_show_changes_clicked",
+                      data: multiFieldAnalyticsData,
+                    });
+                  }
+
+                  setIsExpanded(!isExpanded);
                 }}
               >
                 {isExpanded ? "Hide changes" : "Show changes"}
@@ -277,6 +310,18 @@ export function StaleDatesBanner({
             event.preventDefault();
           }}
           onClick={() => {
+            trackEvent(
+              isSingle
+                ? {
+                    event: "stale_dates_single_fix_clicked",
+                    data: analyticsData,
+                  }
+                : {
+                    event: "stale_dates_update_all_clicked",
+                    data: multiFieldAnalyticsData,
+                  },
+            );
+
             for (const item of staleItems) {
               item.apply();
             }
