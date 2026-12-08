@@ -14,6 +14,7 @@ const TEST_SELLER_DATA = {
 
   email: "seller@test.com",
   emailFieldIsVisible: true,
+  emailLabelText: "",
 
   accountNumberFieldIsVisible: true,
   accountNumber: "1234 seller test account number",
@@ -35,6 +36,7 @@ const TEST_BUYER_DATA = {
 
   email: "buyer@test.com",
   emailFieldIsVisible: true,
+  emailLabelText: "",
 
   vatNoFieldIsVisible: true,
   vatNo: "1234 buyer test tax number",

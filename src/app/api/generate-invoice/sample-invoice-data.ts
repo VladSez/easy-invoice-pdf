@@ -44,6 +44,7 @@ export const SAMPLE_INVOICE_DATA = {
 
     email: "seller@example.com",
     emailFieldIsVisible: true,
+    emailLabelText: "",
 
     accountNumber: "PL00 0000 0000 0000 0000 0000 0000",
     accountNumberFieldIsVisible: true,
@@ -65,6 +66,7 @@ export const SAMPLE_INVOICE_DATA = {
 
     email: "buyer@example.com",
     emailFieldIsVisible: true,
+    emailLabelText: "",
     notesFieldIsVisible: true,
   },
 
@@ -125,6 +127,7 @@ export const SAMPLE_INVOICE_DATA = {
   dateOfIssueLabel: "",
   personAuthorizedToReceiveLabel: "",
   personAuthorizedToIssueLabel: "",
+  invoiceNumberLabel: "",
   nameColumnLabel: "",
   quantityColumnLabel: "",
   unitColumnLabel: "",
@@ -132,6 +135,7 @@ export const SAMPLE_INVOICE_DATA = {
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
+  stripeAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } as const satisfies InvoiceData;

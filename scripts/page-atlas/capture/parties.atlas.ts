@@ -225,6 +225,7 @@ const BACKUP_SELLER = {
   swiftBic: SELLER.swiftBic,
   vatNoFieldIsVisible: true,
   emailFieldIsVisible: true,
+  emailLabelText: "",
   accountNumberFieldIsVisible: true,
   swiftBicFieldIsVisible: true,
   accountNumberLabelText: "",
@@ -239,6 +240,7 @@ const BACKUP_BUYER = {
   vatNoLabelText: "Org. nr.",
   vatNoFieldIsVisible: true,
   emailFieldIsVisible: true,
+  emailLabelText: "",
   notesFieldIsVisible: true,
 } as const satisfies BuyerData;
 

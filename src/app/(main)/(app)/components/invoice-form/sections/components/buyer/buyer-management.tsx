@@ -290,6 +290,8 @@ export function BuyerManagement({
         defaultVatNoLabelText={
           INVOICE_PDF_TRANSLATIONS[invoiceData.language].buyer.vatNo
         }
+        language={invoiceData.language}
+        template={invoiceData.template}
       />
 
       {/* Delete alert buyer dialog */}

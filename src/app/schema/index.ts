@@ -1358,6 +1358,19 @@ export const sellerSchema = z.object({
     )
     .optional(),
   emailFieldIsVisible: z.boolean().default(true),
+  /**
+   * The label the default template prints before the email ("Email", "Contact"). Empty
+   * prints the PDF language's own label, so it follows a language change.
+   */
+  emailLabelText: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
 
   accountNumber: z
     .string()
@@ -1453,6 +1466,19 @@ export const buyerSchema = z.object({
     )
     .optional(),
   emailFieldIsVisible: z.boolean().default(true),
+  /**
+   * The label the default template prints before the email ("Email", "Contact"). Empty
+   * prints the PDF language's own label, so it follows a language change.
+   */
+  emailLabelText: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
 
   notes: z
     .string()
@@ -1621,6 +1647,21 @@ export const invoiceObjectSchema = z.object({
     .default(""),
 
   /**
+   * The label before the invoice number in the Stripe template ("Invoice number"). Empty
+   * prints the PDF language's own label, so it stays translated. The default template
+   * prints `invoiceNumberObject.label` there instead.
+   */
+  invoiceNumberLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
    * The label of the issue date, in both templates ("Date of issue"). Empty prints the
    * template's own label in the PDF language, so it stays translated.
    */
@@ -1775,6 +1816,21 @@ export const invoiceObjectSchema = z.object({
     .max(
       MAX_PDF_LABEL_LENGTH,
       `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the Stripe template's "Amount" column, each item's quantity times its
+   * unit price, before tax and discount. Only the Stripe template prints it. Empty prints
+   * the PDF language's own heading ("Amount", "Kwota", ...), so it stays translated.
+   */
+  stripeAmountColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
     )
     .trim()
     .optional()

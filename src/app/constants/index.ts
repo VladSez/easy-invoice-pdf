@@ -75,6 +75,7 @@ export const DEFAULT_SELLER_DATA = {
 
   email: "seller@email.com",
   emailFieldIsVisible: true,
+  emailLabelText: "",
 
   accountNumber: "Seller account number",
   accountNumberFieldIsVisible: true,
@@ -104,6 +105,7 @@ export const DEFAULT_BUYER_DATA = {
 
   email: "buyer@email.com",
   emailFieldIsVisible: true,
+  emailLabelText: "",
 
   // field for additional notes about the buyer (not visible by default)
   notes: "",
@@ -215,6 +217,7 @@ export const INITIAL_INVOICE_DATA = {
   dateOfIssueLabel: "",
   personAuthorizedToReceiveLabel: "",
   personAuthorizedToIssueLabel: "",
+  invoiceNumberLabel: "",
 
   nameColumnLabel: "",
 
@@ -229,6 +232,8 @@ export const INITIAL_INVOICE_DATA = {
   vatAmountColumnLabel: "",
 
   grossAmountColumnLabel: "",
+
+  stripeAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } as const satisfies InvoiceData;

@@ -99,9 +99,9 @@ export const InvoiceItems = memo(function InvoiceItems({
     quantity: typedColumnLabels[1],
     unit: typedColumnLabels[2],
     unitPrice: typedColumnLabels[3],
-  } satisfies Record<FieldColumn, string | undefined>;
+  } satisfies Record<ItemFieldColumn, string | undefined>;
 
-  const getFieldLabel = (column: FieldColumn) => {
+  const getFieldLabel = (column: ItemFieldColumn) => {
     return (
       fieldLabels[column]?.trim() ||
       getPdfLabelUiName({ target: column, taxLabelText })
@@ -574,6 +574,14 @@ export const InvoiceItems = memo(function InvoiceItems({
                 hiddenColumns={hiddenAmountColumns}
                 isDiscountValueInvalid={!!itemErrors?.discountValue}
               />
+              {/* the Stripe template heads quantity times unit price "Amount", a column
+                  the card above has no row for */}
+              {isFirstItem && !isDefaultTemplate ? (
+                <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500">
+                  <span className="shrink-0">Amount column in the PDF</span>
+                  <PdfLabelMenu control={control} target="stripeAmount" />
+                </div>
+              ) : null}
             </div>
           </fieldset>
         );
@@ -1170,3 +1178,6 @@ interface GetHeadingMenuArgs {
   /** Only item 1 renames columns. */
   isFirstItem: boolean;
 }
+
+/** The columns an item's own form fields fill; the Stripe "Amount" has no field. */
+type ItemFieldColumn = Exclude<FieldColumn, "stripeAmount">;

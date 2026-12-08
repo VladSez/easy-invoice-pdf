@@ -11,7 +11,7 @@ import {
   FADE_WHEN_HIDDEN_IN_PDF_CLASS_NAME,
   inputErrorClassName,
 } from "@/app/(main)/(app)/components/invoice-form/common";
-import { BankDetailLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
+import { ContactDetailLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import type { InvoiceData } from "@/app/schema";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +34,7 @@ export function PartyFields<T extends FieldValues>({
   names,
   isPrefilled,
   language = "en",
+  template = "default",
 }: PartyFieldsProps<T>) {
   const partyLabel = PARTY_LABEL[party];
   const ids = getPartyFieldIds({ party, placement });
@@ -105,6 +106,19 @@ export function PartyFields<T extends FieldValues>({
           label="Email"
           type="email"
           placeholder={`${party}@email.com`}
+          // only the default template prints a label before the email
+          labelChip={
+            template === "default" ? (
+              <ContactDetailLabelMenu
+                control={control}
+                name={names.emailLabelText}
+                party={party}
+                detail="email"
+                language={language}
+                testIdPrefix={ids.email}
+              />
+            ) : undefined
+          }
           toggle={
             <PdfToggleField
               control={control}
@@ -125,7 +139,8 @@ export function PartyFields<T extends FieldValues>({
               placeholder="Enter account number"
               isMultiline
               labelChip={
-                <BankDetailLabelMenu
+                <ContactDetailLabelMenu
+                  party="seller"
                   control={control}
                   name={names.bank.accountNumberLabelText}
                   detail="accountNumber"
@@ -154,7 +169,8 @@ export function PartyFields<T extends FieldValues>({
               label="SWIFT/BIC"
               placeholder="e.g. WBKPPLPP"
               labelChip={
-                <BankDetailLabelMenu
+                <ContactDetailLabelMenu
+                  party="seller"
                   control={control}
                   name={names.bank.swiftBicLabelText}
                   detail="swiftBic"
@@ -413,8 +429,10 @@ interface PartyFieldsProps<T extends FieldValues> {
   names: PartyFieldNames<T>;
   /** The field was copied in from the invoice and not changed since, so it is tinted. */
   isPrefilled?: IsPrefilled<T>;
-  /** The invoice's PDF language, for the bank labels' defaults and suggestions. */
+  /** The invoice's PDF language, for the email and bank labels' defaults and suggestions. */
   language?: InvoiceData["language"];
+  /** The invoice's template, which decides whether the email's label can be renamed. */
+  template?: InvoiceData["template"];
 }
 
 /** Paths of the party's fields in the form the component is bound to. */
@@ -426,6 +444,8 @@ interface PartyFieldNames<T extends FieldValues> {
   vatNoFieldIsVisible: Path<T>;
   email: Path<T>;
   emailFieldIsVisible: Path<T>;
+  /** The label the PDF prints before the email; empty prints the default. */
+  emailLabelText: Path<T>;
   /** The seller's bank details; the buyer has none. */
   bank?: {
     accountNumber: Path<T>;

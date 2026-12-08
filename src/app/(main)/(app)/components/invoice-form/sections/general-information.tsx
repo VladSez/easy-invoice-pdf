@@ -788,7 +788,20 @@ export const GeneralInformation = memo(function GeneralInformation({
               ) : null}
             </div>
             <div className="min-w-0">
-              <Label htmlFor="invoiceNumberValue">Invoice number</Label>
+              {/* the Stripe template prints its own label beside the number, which the
+                  button renames; the default template prints the label field's text */}
+              {template === "stripe" ? (
+                <>
+                  <Label htmlFor="invoiceNumberValue" className="sr-only">
+                    Invoice number
+                  </Label>
+                  <div className="mb-1">
+                    <PdfLabelMenu control={control} target="invoiceNumber" />
+                  </div>
+                </>
+              ) : (
+                <Label htmlFor="invoiceNumberValue">Invoice number</Label>
+              )}
               <Controller
                 name="invoiceNumberObject.value"
                 control={control}

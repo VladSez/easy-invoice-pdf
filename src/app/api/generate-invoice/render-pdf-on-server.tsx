@@ -156,6 +156,7 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
 
     email: env.SELLER_EMAIL,
     emailFieldIsVisible: true,
+    emailLabelText: "",
     accountNumber: env.SELLER_ACCOUNT_NUMBER,
     accountNumberFieldIsVisible: true,
 
@@ -176,6 +177,7 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
 
     email: env.BUYER_EMAIL,
     emailFieldIsVisible: true,
+    emailLabelText: "",
     notesFieldIsVisible: true,
   },
   items: [
@@ -234,6 +236,7 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
   dateOfIssueLabel: "",
   personAuthorizedToReceiveLabel: "",
   personAuthorizedToIssueLabel: "",
+  invoiceNumberLabel: "",
   nameColumnLabel: "",
   quantityColumnLabel: "",
   unitColumnLabel: "",
@@ -241,6 +244,7 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
+  stripeAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } satisfies Omit<
