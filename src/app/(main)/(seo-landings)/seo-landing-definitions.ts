@@ -755,7 +755,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // yellow-300, which also reads on the card's near-black
         headingMark: {
           phrase: "Your turn.",
-          type: "underline",
+          type: "box",
           color: "rgb(253 224 71)",
         },
         lead: "No sign up, no login. Your invoice stays in your browser.",
@@ -775,18 +775,18 @@ export const SEO_LANDING_DEFINITIONS = {
         // emerald-500
         headingMark: {
           phrase: "More",
-          type: "underline",
+          type: "circle",
           color: "rgb(16 185 129)",
         },
         cards: NO_LOGIN_RELATED_CARDS,
       },
       faq: {
         heading: "Questions about invoicing without an account",
-        // yellow-300
+        // blue-500
         headingMark: {
           phrase: "without an account",
-          type: "highlight",
-          color: "rgb(253 224 71)",
+          type: "bracket",
+          color: "rgb(59 130 246)",
         },
         lead: "What's free, where your data goes, and what it doesn't do.",
       },
@@ -951,7 +951,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // emerald-500, which also reads on the card's near-black
         headingMark: {
           phrase: "first",
-          type: "underline",
+          type: "box",
           color: "rgb(16 185 129)",
         },
         lead: "Same code as your own would run. No account, nothing uploaded.",
@@ -963,11 +963,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       video: {
         heading: "Live PDF preview",
-        // emerald-200
+        // emerald-500
         headingMark: {
           phrase: "Live PDF preview",
-          type: "highlight",
-          color: "rgb(167 243 208)",
+          type: "underline",
+          color: "rgb(16 185 129)",
         },
         lead: "The preview redrawing as the form is filled in, all in the browser.",
       },
@@ -976,18 +976,18 @@ export const SEO_LANDING_DEFINITIONS = {
         // emerald-500
         headingMark: {
           phrase: "More",
-          type: "underline",
+          type: "circle",
           color: "rgb(16 185 129)",
         },
         cards: OPEN_SOURCE_RELATED_CARDS,
       },
       faq: {
         heading: "Questions about the open-source version",
-        // emerald-200
+        // emerald-500
         headingMark: {
           phrase: "open-source",
-          type: "highlight",
-          color: "rgb(167 243 208)",
+          type: "bracket",
+          color: "rgb(16 185 129)",
         },
         lead: "The license, self-hosting, and what it's built with.",
       },
@@ -1079,11 +1079,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "The invoice, without the payments stack",
-        // violet, as in the h1
+        // violet-200
         headingMark: {
           phrase: "without the payments stack",
-          type: "underline",
-          color: "rgb(99 91 255)",
+          type: "highlight",
+          color: "rgb(221 214 254)",
         },
         lead: "For a document your client will pay by bank transfer anyway.",
         items: [
@@ -1118,7 +1118,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // violet-400, which reads on the card's near-black
         headingMark: {
           phrase: "a minute away",
-          type: "underline",
+          type: "box",
           color: "rgb(167 139 250)",
         },
         lead: "Upload your logo, fill in the form, download. No Stripe account.",
@@ -1138,21 +1138,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about the Stripe-style invoice",
-        // violet-200
+        // violet, as in the h1
         headingMark: {
           phrase: "Stripe-style invoice",
-          type: "highlight",
-          color: "rgb(221 214 254)",
+          type: "bracket",
+          color: "rgb(99 91 255)",
         },
         lead: "Stripe, logos and what the PDF is not.",
       },
       closing: {
         heading: "Make your Stripe-style invoice now",
-        // violet-200
+        // violet, as in the h1
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(221 214 254)",
+          type: "circle",
+          color: "rgb(99 91 255)",
         },
         lead: "The Stripe-style layout. Free, open source, no account.",
       },
@@ -1266,7 +1266,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // rose-500
         headingMark: {
           phrase: "four steps",
-          type: "underline",
+          type: "circle",
           color: "rgb(244 63 94)",
         },
         lead: "The layout is fixed and only the content is yours, so there is nothing to break.",
@@ -1302,7 +1302,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // rose-500, which also reads on the card's near-black
         headingMark: {
           phrase: "invoice PDF",
-          type: "underline",
+          type: "box",
           color: "rgb(244 63 94)",
         },
         lead: "Fill in the form, check the preview, download. No account.",
@@ -1322,11 +1322,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about the PDF template",
-        // rose-200
+        // rose-500
         headingMark: {
           phrase: "PDF template",
-          type: "highlight",
-          color: "rgb(254 205 211)",
+          type: "bracket",
+          color: "rgb(244 63 94)",
         },
         lead: "The blank PDF, the format, and what it doesn't do.",
       },
@@ -1428,7 +1428,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // sky-600
         headingMark: {
           phrase: "whole invoice",
-          type: "underline",
+          type: "box",
           color: "rgb(2 132 199)",
         },
         lead: "Not only the word for invoice. This is everything the language setting rewrites on the PDF.",
@@ -1464,7 +1464,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // sky-200, which also reads on the card's near-black
         headingMark: {
           phrase: "Pick a language",
-          type: "underline",
+          type: "circle",
           color: "rgb(186 230 253)",
         },
         lead: "No signup. The preview redraws as soon as you switch.",
@@ -1476,31 +1476,31 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       video: {
         heading: "Watch it switch",
-        // sky-200
+        // sky-600
         headingMark: {
           phrase: "Watch it switch",
-          type: "highlight",
-          color: "rgb(186 230 253)",
+          type: "underline",
+          color: "rgb(2 132 199)",
         },
         lead: "Picking an invoice language and currency, and the PDF changing with them.",
       },
       related: {
         heading: "One language in depth",
-        // sky-600
+        // sky-200
         headingMark: {
           phrase: "in depth",
-          type: "underline",
-          color: "rgb(2 132 199)",
+          type: "highlight",
+          color: "rgb(186 230 253)",
         },
         cards: MULTI_LANGUAGE_RELATED_CARDS,
       },
       faq: {
         heading: "Questions about invoices in other languages",
-        // sky-200
+        // sky-600
         headingMark: {
           phrase: "other languages",
-          type: "highlight",
-          color: "rgb(186 230 253)",
+          type: "bracket",
+          color: "rgb(2 132 199)",
         },
         lead: "Which languages, what changes, and what stays yours.",
       },
@@ -1588,11 +1588,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "Pick Swedish, and the faktura reads Swedish",
-        // blue-600
+        // blue-200
         headingMark: {
           phrase: "reads Swedish",
-          type: "underline",
-          color: "rgb(37 99 235)",
+          type: "highlight",
+          color: "rgb(191 219 254)",
         },
         lead: "Every label, the krona format, the total in words and the dates.",
         items: [
@@ -1627,7 +1627,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // blue-400, which reads on the card's near-black
         headingMark: {
           phrase: "faktura",
-          type: "underline",
+          type: "circle",
           color: "rgb(96 165 250)",
         },
         lead: "Set the language to Swedish, fill in the form, download. No account.",
@@ -1647,21 +1647,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about Swedish invoices",
-        // blue-200
+        // blue-600
         headingMark: {
           phrase: "Swedish invoices",
-          type: "highlight",
-          color: "rgb(191 219 254)",
+          type: "bracket",
+          color: "rgb(37 99 235)",
         },
         lead: "The words, the currency and what the PDF is not.",
       },
       closing: {
         heading: "Make your Swedish faktura now",
-        // blue-200
+        // blue-600
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(191 219 254)",
+          type: "box",
+          color: "rgb(37 99 235)",
         },
         lead: "Swedish or English. Free, open source, no account.",
       },
@@ -1763,7 +1763,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // red-600
         headingMark: {
           phrase: "small things",
-          type: "underline",
+          type: "box",
           color: "rgb(220 38 38)",
         },
         lead: "The labels, and the details translations tend to lose: og in the total, the point after the day, today's Bokmål spelling.",
@@ -1799,7 +1799,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // red-400, which reads on the card's near-black
         headingMark: {
           phrase: "faktura",
-          type: "underline",
+          type: "circle",
           color: "rgb(248 113 113)",
         },
         lead: "Set the language to Norwegian, pick NOK, fill in the form, download. No account.",
@@ -1819,11 +1819,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about Norwegian invoices",
-        // red-200
+        // red-600
         headingMark: {
           phrase: "Norwegian invoices",
-          type: "highlight",
-          color: "rgb(254 202 202)",
+          type: "bracket",
+          color: "rgb(220 38 38)",
         },
         lead: "The words, the currency and what the PDF is not.",
       },
@@ -1930,7 +1930,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-400
         headingMark: {
           phrase: "Spanish throughout",
-          type: "underline",
+          type: "circle",
           color: "rgb(251 146 60)",
         },
         lead: "Not a Spanish title on an English invoice. Every printed word comes from the Spanish translation.",
@@ -1966,7 +1966,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-400, which also reads on the card's near-black
         headingMark: {
           phrase: "factura",
-          type: "underline",
+          type: "box",
           color: "rgb(251 146 60)",
         },
         lead: "Set the language to Spanish, fill in the form, download. No account.",
@@ -1986,11 +1986,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about Spanish invoices",
-        // orange-200
+        // orange-400
         headingMark: {
           phrase: "Spanish invoices",
-          type: "highlight",
-          color: "rgb(254 215 170)",
+          type: "bracket",
+          color: "rgb(251 146 60)",
         },
         lead: "The words, the tax and what the PDF is not.",
       },
@@ -2083,11 +2083,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "A Rechnung in four steps",
-        // amber-500
+        // amber-200
         headingMark: {
           phrase: "four steps",
-          type: "underline",
-          color: "rgb(245 158 11)",
+          type: "highlight",
+          color: "rgb(253 230 138)",
         },
         lead: "Pick German once. The labels, the tax wording, the dates and the total follow.",
         items: [
@@ -2122,7 +2122,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // amber-500, which also reads on the card's near-black
         headingMark: {
           phrase: "Rechnung",
-          type: "underline",
+          type: "box",
           color: "rgb(245 158 11)",
         },
         lead: "Set the language to German, fill in the form, download. No account.",
@@ -2142,21 +2142,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about German invoices",
-        // amber-200
+        // amber-500
         headingMark: {
           phrase: "German invoices",
-          type: "highlight",
-          color: "rgb(253 230 138)",
+          type: "bracket",
+          color: "rgb(245 158 11)",
         },
         lead: "The words, the tax and what the PDF is not.",
       },
       closing: {
         heading: "Make your German Rechnung now",
-        // amber-200
+        // amber-500
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(253 230 138)",
+          type: "circle",
+          color: "rgb(245 158 11)",
         },
         lead: "German or English. Free, open source, no account.",
       },
@@ -2253,7 +2253,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // teal-500
         headingMark: {
           phrase: "four steps",
-          type: "underline",
+          type: "box",
           color: "rgb(20 184 166)",
         },
         lead: "Hours in, a clean PDF out, set up the way a US client reads it.",
@@ -2289,7 +2289,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // teal-500, which also reads on the card's near-black
         headingMark: {
           phrase: "hours",
-          type: "underline",
+          type: "circle",
           color: "rgb(20 184 166)",
         },
         lead: "Your details stay in this browser, so next month starts filled in.",
@@ -2309,11 +2309,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about contractor invoices",
-        // teal-200
+        // teal-500
         headingMark: {
           phrase: "contractor invoices",
-          type: "highlight",
-          color: "rgb(153 246 228)",
+          type: "bracket",
+          color: "rgb(20 184 166)",
         },
         lead: "Hours, tax and the 1099 question.",
       },
@@ -2420,7 +2420,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // violet-500
         headingMark: {
           phrase: "next",
-          type: "underline",
+          type: "circle",
           color: "rgb(139 92 246)",
         },
         lead: "A freelancer rarely sends one invoice. The tool keeps what stays the same between them.",
@@ -2456,7 +2456,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // violet-500, which also reads on the card's near-black
         headingMark: {
           phrase: "once",
-          type: "underline",
+          type: "box",
           color: "rgb(139 92 246)",
         },
         lead: "Fill in your details today. Every invoice after that takes a minute.",
@@ -2476,11 +2476,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about freelance invoices",
-        // violet-200
+        // violet-500
         headingMark: {
           phrase: "freelance invoices",
-          type: "highlight",
-          color: "rgb(221 214 254)",
+          type: "bracket",
+          color: "rgb(139 92 246)",
         },
         lead: "What's free, where it's stored and what it doesn't do.",
       },
@@ -2572,11 +2572,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "A proforma in four steps",
-        // pink-500
+        // pink-200
         headingMark: {
           phrase: "four steps",
-          type: "underline",
-          color: "rgb(236 72 153)",
+          type: "highlight",
+          color: "rgb(251 207 232)",
         },
         lead: "There is no separate proforma mode. Two fields do the job, and the numbers carry over to the final invoice.",
         items: [
@@ -2611,7 +2611,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // pink-500, which also reads on the card's near-black
         headingMark: {
           phrase: "before",
-          type: "underline",
+          type: "circle",
           color: "rgb(236 72 153)",
         },
         lead: "Rename the title, fill in the lines, download. No account.",
@@ -2631,21 +2631,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about proforma invoices",
-        // pink-200
+        // pink-500
         headingMark: {
           phrase: "proforma invoices",
-          type: "highlight",
-          color: "rgb(251 207 232)",
+          type: "bracket",
+          color: "rgb(236 72 153)",
         },
         lead: "What it is, what it isn't, and the file format.",
       },
       closing: {
         heading: "Send the quote now",
-        // pink-200
+        // pink-500
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(251 207 232)",
+          type: "box",
+          color: "rgb(236 72 153)",
         },
         lead: "Proforma today, invoice later. Free, open source, no account.",
       },
@@ -2730,7 +2730,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-500
         headingMark: {
           phrase: "four fields",
-          type: "underline",
+          type: "circle",
           color: "rgb(249 115 22)",
         },
         lead: "The generator has no India-specific fields, but every label is yours to rename. These four are what a foreign client and your CA look for.",
@@ -2766,7 +2766,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-500, which also reads on the card's near-black
         headingMark: {
           phrase: "Your turn.",
-          type: "underline",
+          type: "box",
           color: "rgb(249 115 22)",
         },
         lead: "No account, no fee. Nothing you type leaves your browser.",
@@ -2786,11 +2786,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about export invoices",
-        // orange-200
+        // orange-500
         headingMark: {
           phrase: "export invoices",
-          type: "highlight",
-          color: "rgb(254 215 170)",
+          type: "bracket",
+          color: "rgb(249 115 22)",
         },
         lead: "Currency, GST and what the tool leaves to your CA.",
       },
