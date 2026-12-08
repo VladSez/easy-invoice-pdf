@@ -1,4 +1,5 @@
 import dayjs, { type Dayjs } from "dayjs";
+import utc from "dayjs/plugin/utc";
 import { DownloadIcon, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -27,6 +28,8 @@ import { useCTAToast } from "../contexts/cta-toast-context";
 import { getAppStorageItem } from "../utils/app-local-storage";
 import { getAppMetadata, updateAppMetadata } from "../utils/get-app-metadata";
 import { CTA_TOAST_TIMEOUT, showCTAToast } from "./cta-toasts";
+
+dayjs.extend(utc);
 
 const LOADING_BUTTON_TIMEOUT = 400;
 export const LOADING_BUTTON_TEXT = "Generating Document...";
@@ -340,11 +343,9 @@ function getUsageEventData({
     days_since_first_use: metadataBeforeDownload
       ? downloadedAt.diff(metadataBeforeDownload.invoiceCreatedAt, "day")
       : undefined,
-    // the UTC calendar day of first use, as YYYY-MM-DD
+    // when this browser first used the app, in UTC, e.g. "28-11-2026-09:00 UTC"
     first_use_date: metadataBeforeDownload
-      ? dayjs(metadataBeforeDownload.invoiceCreatedAt)
-          .toISOString()
-          .slice(0, "YYYY-MM-DD".length)
+      ? `${dayjs.utc(metadataBeforeDownload.invoiceCreatedAt).format("DD-MM-YYYY-HH:mm")} UTC`
       : undefined,
     // absent on the first download, and for anyone whose last download predates this field
     days_since_last_download: lastDownloadedAt

@@ -311,7 +311,7 @@ describe("InvoicePDFDownloadLink", () => {
         total_invoices_generated: 4,
         total_invoices_shared: 1,
         days_since_first_use: 10,
-        first_use_date: "2026-11-28",
+        first_use_date: "28-11-2026-09:00 UTC",
         days_since_last_download: 1,
         saved_sellers_count: 2,
         saved_buyers_count: 0,
@@ -430,7 +430,7 @@ describe("InvoicePDFDownloadLink", () => {
     });
   });
 
-  it("should report the first use date as the UTC day", () => {
+  it("should report the first use date in UTC", () => {
     vi.mocked(getAppMetadata).mockReturnValue({
       ...DEFAULT_METADATA,
       // already 29 November in Europe/Warsaw, still the 28th in UTC
@@ -442,7 +442,7 @@ describe("InvoicePDFDownloadLink", () => {
     fireEvent.click(getDownloadLink());
 
     expect(vi.mocked(trackEvent).mock.lastCall?.[0].data).toMatchObject({
-      first_use_date: "2026-11-28",
+      first_use_date: "28-11-2026-23:30 UTC",
     });
   });
 
