@@ -442,9 +442,11 @@ function StripeTotalsCard({
   const rowVisibility = hasTaxRate
     ? [isSubtotalVisible, isTotalExcludingTaxVisible, areVatRowsVisible]
     : [isSubtotalVisible];
-  const hiddenRowCount = [...rowVisibility, isTotalVisible].filter((isVisible) => {
-    return !isVisible;
-  }).length;
+  const hiddenRowCount = [...rowVisibility, isTotalVisible].filter(
+    (isVisible) => {
+      return !isVisible;
+    },
+  ).length;
 
   return (
     <div>
