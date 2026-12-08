@@ -309,9 +309,9 @@ describe("InvoicePDFDownloadLink", () => {
     );
     expect(updateAppMetadata).toHaveBeenCalledTimes(1);
     // the count is read after it is incremented, so the event includes this download
-    expect(vi.mocked(updateAppMetadata).mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(getAppMetadata).mock.invocationCallOrder[0],
-    );
+    expect(
+      vi.mocked(updateAppMetadata).mock.invocationCallOrder[0],
+    ).toBeLessThan(vi.mocked(getAppMetadata).mock.invocationCallOrder[0]);
     expect(toast.dismiss).toHaveBeenCalledTimes(1);
 
     await vi.advanceTimersByTimeAsync(CTA_TOAST_TIMEOUT);
