@@ -106,7 +106,7 @@ function ContractorHoursArt() {
   );
 }
 
-/** The currency and date format pickers, and how each template prints the date. */
+/** The currency and date format pickers, and two of the date formats a US client reads. */
 function ContractorUsdDatesArt() {
   return (
     <div className="grid w-full max-w-[520px] gap-4 sm:grid-cols-2 sm:items-center">
@@ -115,8 +115,8 @@ function ContractorUsdDatesArt() {
         <MockField label="Date Format" value="MM/DD/YYYY" isSelect />
       </div>
       <div className="flex flex-col gap-2">
-        <DateSample template="Default template" date="03/20/2026" />
-        <DateSample template="Stripe-style" date="March 20, 2026" />
+        <DateSample format="MM/DD/YYYY" date="03/20/2026" />
+        <DateSample format="MMMM D, YYYY" date="March 20, 2026" />
       </div>
     </div>
   );
@@ -194,15 +194,16 @@ function ContractorChecklistArt() {
 }
 
 interface DateSampleProps {
-  template: string;
+  /** The date format picked in the form, e.g. `MM/DD/YYYY`. */
+  format: string;
   date: string;
 }
 
-/** One template's way of printing the date. */
-function DateSample({ template, date }: DateSampleProps) {
+/** One date format, and how the PDF prints a date in it. */
+function DateSample({ format, date }: DateSampleProps) {
   return (
     <div className="rounded-[10px] bg-white px-4 py-3.5 text-[13px] text-slate-600 shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]">
-      {template}
+      {format}
       <div className="mt-1 text-lg font-bold tabular-nums text-slate-900">
         {date}
       </div>

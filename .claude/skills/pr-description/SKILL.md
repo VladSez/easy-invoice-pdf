@@ -29,6 +29,7 @@ EasyInvoicePDF is a Next.js app that renders the invoice PDF in the browser. Mos
    - Not on `main`. If you are, branch first: `git switch -c <short-kebab-name>`.
    - The pre-commit gate passes: `pnpm type-check:fast`, `pnpm lint`, `pnpm knip` and `pnpm vitest --run`. Run the e2e tests the change touches, narrowed as `CLAUDE.md` describes, not the whole suite.
    - A change to what `/`, `/stripe-template` or `/[locale]/about` shows has had the `update-screen-atlas` skill run.
+   - A UI change has had the `llm-ui-smells` fresh-eyes review, and its fixes are committed before the push. Keep its result for the **UI smells** line in Risks.
    - Uncommitted work is either committed or deliberately left out; ask if unclear. Follow `CLAUDE.md`'s working agreements: stage only the files the change touched (never `git add -A`), write a Conventional Commit message, and let the pre-commit hook run (never `--no-verify`). Leave staging you didn't cause alone.
    - Agent tooling under `.claude/` (skills, `launch.json`) is not part of an app change. Point it out if it's in the diff, and suggest its own PR or its own 🛠️ section.
 3. **Capture media.** Follow [Capturing media](#capturing-media): before/after PNGs always, and one MP4 + GIF only when [a video earns its place](#when-a-video-earns-its-place).
@@ -178,7 +179,8 @@ If you're over, cut in this order: a fact that appears twice, then sub-bullets, 
   4. Layout on phone and tablet widths, in the editor and the mobile PDF viewer.
   5. Accessibility: focus, labels, reduced motion.
   6. Privacy: does any invoice data now leave the browser (analytics properties, a new request)?
-- Six bullets at most. Skip an area the PR can't touch.
+- When the PR changes UI, add a **UI smells** line with the result of the `llm-ui-smells` fresh-eyes review: what it removed, what it flagged that was kept and why, or "none found". The review runs in step 2, so its fixes are already in the pushed branch; report only what is. Like the other lines, it's skipped for a PR nobody can see.
+- Seven bullets at most. Skip an area the PR can't touch.
 
 **Technical overview**, inside the block, last.
 

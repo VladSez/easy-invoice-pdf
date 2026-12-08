@@ -365,9 +365,36 @@ export function getDisplayOrder() {
   });
 }
 
-/** The answer box under the byline: the paragraph an AI answer or a featured snippet lifts. */
-export const SHORT_ANSWER =
-  "Open source invoicing software publishes its code, so you can read it, change it and self-host it. For one invoice today with no account, use a browser tool: EasyInvoicePDF or Invoify. For a billing system on your own server, start with InvoiceShelf or InvoicePlane. For a client portal and online payments, Invoice Ninja has the most features, but its license is source-available rather than open source.";
+/** The answer box under the byline: one sentence on what open source means here, then {@link SHORT_ANSWER_PICKS}. */
+export const SHORT_ANSWER_INTRO =
+  "Open source invoicing software publishes its code, so you can read it, change it and self-host it. Pick by the job:";
+
+/**
+ * The answer box's pick-by-job rows: what a reader needs, the tools to start with, and a
+ * note where the pick has a catch. AI answers and featured snippets lift these, so each
+ * row has to stand on its own.
+ */
+export const SHORT_ANSWER_PICKS = [
+  {
+    need: "One invoice today, no account",
+    toolIds: ["easyinvoicepdf", "invoify"],
+    note: "Browser tools, nothing to install",
+  },
+  {
+    need: "Billing on your own server",
+    toolIds: ["invoiceshelf", "invoiceplane"],
+    note: null,
+  },
+  {
+    need: "Client portal and online payments",
+    toolIds: ["invoice-ninja"],
+    note: "Most features, but source-available rather than open source",
+  },
+] as const satisfies readonly {
+  need: string;
+  toolIds: readonly ComparedToolId[];
+  note: string | null;
+}[];
 
 export const FINDINGS = [
   "Six of the eight use an OSI-approved open source license. Invoice Ninja (Elastic 2.0) and Akaunting (BSL 1.1) publish their code under licenses that restrict some uses.",
