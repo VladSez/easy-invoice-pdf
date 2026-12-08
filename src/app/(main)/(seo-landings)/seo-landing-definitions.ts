@@ -5,10 +5,12 @@ import {
   VIDEO_MULTI_LANGUAGE_YOUTUBE_URL,
   VIDEO_NORDIC_INVOICE_YOUTUBE_URL,
 } from "@/config";
+import { OFFICE_INVOICE_TEMPLATE_HREFS } from "@/lib/office-invoice-templates/office-invoice-template-variants";
 import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
 
 import type {
   SeoStoryFeatureArt,
+  SeoStoryHeroFileArt,
   SeoStoryHeroScene,
   SeoStoryStepArt,
 } from "./components/story-art/story-art-registry";
@@ -31,6 +33,8 @@ export const SEO_LANDING_SLUGS = [
   "export-invoice-format",
   "uk-invoice-template",
   "us-invoice-template",
+  "invoice-template-excel",
+  "invoice-template-word",
 ] as const;
 
 export type SeoLandingSlug = (typeof SEO_LANDING_SLUGS)[number];
@@ -81,6 +85,18 @@ export interface SeoLandingHeroDownloads {
 }
 
 /**
+ * A file offered as a card in the hero, ahead of the CTA, on a landing whose searchers
+ * came for the file ("invoice template excel").
+ */
+export interface SeoLandingHeroFileCard {
+  /** e.g. "Download UK version" */
+  label: string;
+  /** What's in it, e.g. ".xlsx · VAT · £ · A4" */
+  detail: string;
+  href: string;
+}
+
+/**
  * A landing's hero. Its art is a drawn scene of the app rather than an image, and the
  * demo clip plays further down, under the steps.
  */
@@ -99,6 +115,18 @@ interface SeoLandingHero {
   scene?: SeoStoryHeroScene;
   /** Files to download under the CTAs, one line each (e.g. blank PDFs, then a sample). */
   downloads?: SeoLandingHeroDownloads[];
+  /**
+   * Files as cards above the CTA, which then becomes the alternative to them. For pages
+   * that rank for a file format rather than the tool.
+   */
+  fileCards?: SeoLandingHeroFileCard[];
+  /** A line under the CTA pointing to a sibling landing, e.g. the other file format. */
+  crossLink?: { lead: string; label: string; href: `/${string}` };
+  /**
+   * A drawing of a file, from the page's art module, shown instead of the app window.
+   * Overrides `scene`.
+   */
+  fileArt?: SeoStoryHeroFileArt;
   heroVideo: SeoLandingHeroVideo;
 }
 
@@ -113,7 +141,10 @@ interface SeoStoryMark {
    * (`seo-landing-h1-marks.test.ts` checks both).
    */
   phrase: string;
-  type: Extract<RoughAnnotationType, "circle" | "highlight" | "underline">;
+  type: Extract<
+    RoughAnnotationType,
+    "box" | "bracket" | "circle" | "highlight" | "underline"
+  >;
   /** Any CSS colour; highlights sit behind the text, so keep them light. */
   color: string;
 }
@@ -602,6 +633,56 @@ const US_RELATED_CARDS = [
   },
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
+/**
+ * The related landings on `/invoice-template-excel`, as cards. Its `relatedSlugs` are
+ * read off this list, so the two cannot disagree.
+ */
+const EXCEL_RELATED_CARDS = [
+  {
+    slug: "invoice-template-word",
+    eyebrow: ".docx",
+    title: "Invoice template for Word",
+    description: "A .docx to type into and print.",
+  },
+  {
+    slug: "uk-invoice-template",
+    eyebrow: "United Kingdom",
+    title: "UK invoice template",
+    description: "Pounds, UK dates and VAT.",
+  },
+  {
+    slug: "invoice-template-pdf",
+    eyebrow: "PDF",
+    title: "Blank invoice template PDF",
+    description: "A4 or Letter, to print and fill in.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/invoice-template-word`, as cards. Its `relatedSlugs` are
+ * read off this list, so the two cannot disagree.
+ */
+const WORD_RELATED_CARDS = [
+  {
+    slug: "invoice-template-excel",
+    eyebrow: ".xlsx",
+    title: "Invoice template for Excel",
+    description: "A spreadsheet that adds up the tax.",
+  },
+  {
+    slug: "us-invoice-template",
+    eyebrow: "United States",
+    title: "US invoice template",
+    description: "Dollars, US dates and sales tax.",
+  },
+  {
+    slug: "invoice-template-pdf",
+    eyebrow: "PDF",
+    title: "Blank invoice template PDF",
+    description: "A4 or Letter, to print and fill in.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
 export const SEO_LANDING_DEFINITIONS = {
   "invoice-generator-no-login": {
     slug: "invoice-generator-no-login",
@@ -674,7 +755,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // yellow-300, which also reads on the card's near-black
         headingMark: {
           phrase: "Your turn.",
-          type: "underline",
+          type: "box",
           color: "rgb(253 224 71)",
         },
         lead: "No sign up, no login. Your invoice stays in your browser.",
@@ -694,18 +775,18 @@ export const SEO_LANDING_DEFINITIONS = {
         // emerald-500
         headingMark: {
           phrase: "More",
-          type: "underline",
+          type: "circle",
           color: "rgb(16 185 129)",
         },
         cards: NO_LOGIN_RELATED_CARDS,
       },
       faq: {
         heading: "Questions about invoicing without an account",
-        // yellow-300
+        // blue-500
         headingMark: {
           phrase: "without an account",
-          type: "highlight",
-          color: "rgb(253 224 71)",
+          type: "bracket",
+          color: "rgb(59 130 246)",
         },
         lead: "What's free, where your data goes, and what it doesn't do.",
       },
@@ -870,7 +951,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // emerald-500, which also reads on the card's near-black
         headingMark: {
           phrase: "first",
-          type: "underline",
+          type: "box",
           color: "rgb(16 185 129)",
         },
         lead: "Same code as your own would run. No account, nothing uploaded.",
@@ -882,11 +963,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       video: {
         heading: "Live PDF preview",
-        // emerald-200
+        // emerald-500
         headingMark: {
           phrase: "Live PDF preview",
-          type: "highlight",
-          color: "rgb(167 243 208)",
+          type: "underline",
+          color: "rgb(16 185 129)",
         },
         lead: "The preview redrawing as the form is filled in, all in the browser.",
       },
@@ -895,18 +976,18 @@ export const SEO_LANDING_DEFINITIONS = {
         // emerald-500
         headingMark: {
           phrase: "More",
-          type: "underline",
+          type: "circle",
           color: "rgb(16 185 129)",
         },
         cards: OPEN_SOURCE_RELATED_CARDS,
       },
       faq: {
         heading: "Questions about the open-source version",
-        // emerald-200
+        // emerald-500
         headingMark: {
           phrase: "open-source",
-          type: "highlight",
-          color: "rgb(167 243 208)",
+          type: "bracket",
+          color: "rgb(16 185 129)",
         },
         lead: "The license, self-hosting, and what it's built with.",
       },
@@ -998,11 +1079,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "The invoice, without the payments stack",
-        // violet, as in the h1
+        // violet-200
         headingMark: {
           phrase: "without the payments stack",
-          type: "underline",
-          color: "rgb(99 91 255)",
+          type: "highlight",
+          color: "rgb(221 214 254)",
         },
         lead: "For a document your client will pay by bank transfer anyway.",
         items: [
@@ -1037,7 +1118,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // violet-400, which reads on the card's near-black
         headingMark: {
           phrase: "a minute away",
-          type: "underline",
+          type: "box",
           color: "rgb(167 139 250)",
         },
         lead: "Upload your logo, fill in the form, download. No Stripe account.",
@@ -1057,21 +1138,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about the Stripe-style invoice",
-        // violet-200
+        // violet, as in the h1
         headingMark: {
           phrase: "Stripe-style invoice",
-          type: "highlight",
-          color: "rgb(221 214 254)",
+          type: "bracket",
+          color: "rgb(99 91 255)",
         },
         lead: "Stripe, logos and what the PDF is not.",
       },
       closing: {
         heading: "Make your Stripe-style invoice now",
-        // violet-200
+        // violet, as in the h1
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(221 214 254)",
+          type: "circle",
+          color: "rgb(99 91 255)",
         },
         lead: "The Stripe-style layout. Free, open source, no account.",
       },
@@ -1129,7 +1210,7 @@ export const SEO_LANDING_DEFINITIONS = {
       description:
         "A free invoice template PDF: download a blank, fillable invoice or a filled-in sample in A4 or US Letter, or fill one in online with the totals done. No signup.",
       keywords:
-        "invoice pdf, invoice pdf format, blank invoice pdf, free pdf invoice generator, free invoice template PDF, blank invoice template pdf, fillable invoice template pdf, printable invoice template pdf, invoice template word, invoice format word, word document invoice template, invoice template google docs, bill template google docs, billing template google docs, invoice template canva, small business invoice template, bill template, billing template free, free sample invoice, free invoice example, printable invoice template, invoice PDF download",
+        "invoice pdf, invoice pdf format, blank invoice pdf, free pdf invoice generator, free invoice template PDF, blank invoice template pdf, fillable invoice template pdf, printable invoice template pdf, invoice template google docs, bill template google docs, billing template google docs, invoice template canva, small business invoice template, bill template, billing template free, free sample invoice, free invoice example, printable invoice template, invoice PDF download",
     },
     hero: {
       h1: "Free invoice template PDF you fill in online",
@@ -1185,7 +1266,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // rose-500
         headingMark: {
           phrase: "four steps",
-          type: "underline",
+          type: "circle",
           color: "rgb(244 63 94)",
         },
         lead: "The layout is fixed and only the content is yours, so there is nothing to break.",
@@ -1221,7 +1302,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // rose-500, which also reads on the card's near-black
         headingMark: {
           phrase: "invoice PDF",
-          type: "underline",
+          type: "box",
           color: "rgb(244 63 94)",
         },
         lead: "Fill in the form, check the preview, download. No account.",
@@ -1241,11 +1322,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about the PDF template",
-        // rose-200
+        // rose-500
         headingMark: {
           phrase: "PDF template",
-          type: "highlight",
-          color: "rgb(254 205 211)",
+          type: "bracket",
+          color: "rgb(244 63 94)",
         },
         lead: "The blank PDF, the format, and what it doesn't do.",
       },
@@ -1287,7 +1368,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Can I get the invoice as a Word or Excel file?",
         answer:
-          "No. The output is a PDF, which is what clients and accounts teams expect and what renders the same everywhere. If your workflow needs an editable file, this is the wrong tool.",
+          "The online template downloads a PDF, which is what clients and accounts teams expect and what renders the same everywhere. If you'd rather work in a file, there are free Word and Excel invoice templates too, in UK and US versions; the Excel one adds up the totals.",
       },
       {
         question: "Can I reuse it next month?",
@@ -1347,7 +1428,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // sky-600
         headingMark: {
           phrase: "whole invoice",
-          type: "underline",
+          type: "box",
           color: "rgb(2 132 199)",
         },
         lead: "Not only the word for invoice. This is everything the language setting rewrites on the PDF.",
@@ -1383,7 +1464,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // sky-200, which also reads on the card's near-black
         headingMark: {
           phrase: "Pick a language",
-          type: "underline",
+          type: "circle",
           color: "rgb(186 230 253)",
         },
         lead: "No signup. The preview redraws as soon as you switch.",
@@ -1395,31 +1476,31 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       video: {
         heading: "Watch it switch",
-        // sky-200
+        // sky-600
         headingMark: {
           phrase: "Watch it switch",
-          type: "highlight",
-          color: "rgb(186 230 253)",
+          type: "underline",
+          color: "rgb(2 132 199)",
         },
         lead: "Picking an invoice language and currency, and the PDF changing with them.",
       },
       related: {
         heading: "One language in depth",
-        // sky-600
+        // sky-200
         headingMark: {
           phrase: "in depth",
-          type: "underline",
-          color: "rgb(2 132 199)",
+          type: "highlight",
+          color: "rgb(186 230 253)",
         },
         cards: MULTI_LANGUAGE_RELATED_CARDS,
       },
       faq: {
         heading: "Questions about invoices in other languages",
-        // sky-200
+        // sky-600
         headingMark: {
           phrase: "other languages",
-          type: "highlight",
-          color: "rgb(186 230 253)",
+          type: "bracket",
+          color: "rgb(2 132 199)",
         },
         lead: "Which languages, what changes, and what stays yours.",
       },
@@ -1507,11 +1588,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "Pick Swedish, and the faktura reads Swedish",
-        // blue-600
+        // blue-200
         headingMark: {
           phrase: "reads Swedish",
-          type: "underline",
-          color: "rgb(37 99 235)",
+          type: "highlight",
+          color: "rgb(191 219 254)",
         },
         lead: "Every label, the krona format, the total in words and the dates.",
         items: [
@@ -1546,7 +1627,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // blue-400, which reads on the card's near-black
         headingMark: {
           phrase: "faktura",
-          type: "underline",
+          type: "circle",
           color: "rgb(96 165 250)",
         },
         lead: "Set the language to Swedish, fill in the form, download. No account.",
@@ -1566,21 +1647,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about Swedish invoices",
-        // blue-200
+        // blue-600
         headingMark: {
           phrase: "Swedish invoices",
-          type: "highlight",
-          color: "rgb(191 219 254)",
+          type: "bracket",
+          color: "rgb(37 99 235)",
         },
         lead: "The words, the currency and what the PDF is not.",
       },
       closing: {
         heading: "Make your Swedish faktura now",
-        // blue-200
+        // blue-600
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(191 219 254)",
+          type: "box",
+          color: "rgb(37 99 235)",
         },
         lead: "Swedish or English. Free, open source, no account.",
       },
@@ -1682,7 +1763,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // red-600
         headingMark: {
           phrase: "small things",
-          type: "underline",
+          type: "box",
           color: "rgb(220 38 38)",
         },
         lead: "The labels, and the details translations tend to lose: og in the total, the point after the day, today's Bokmål spelling.",
@@ -1718,7 +1799,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // red-400, which reads on the card's near-black
         headingMark: {
           phrase: "faktura",
-          type: "underline",
+          type: "circle",
           color: "rgb(248 113 113)",
         },
         lead: "Set the language to Norwegian, pick NOK, fill in the form, download. No account.",
@@ -1738,11 +1819,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about Norwegian invoices",
-        // red-200
+        // red-600
         headingMark: {
           phrase: "Norwegian invoices",
-          type: "highlight",
-          color: "rgb(254 202 202)",
+          type: "bracket",
+          color: "rgb(220 38 38)",
         },
         lead: "The words, the currency and what the PDF is not.",
       },
@@ -1849,7 +1930,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-400
         headingMark: {
           phrase: "Spanish throughout",
-          type: "underline",
+          type: "circle",
           color: "rgb(251 146 60)",
         },
         lead: "Not a Spanish title on an English invoice. Every printed word comes from the Spanish translation.",
@@ -1885,7 +1966,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-400, which also reads on the card's near-black
         headingMark: {
           phrase: "factura",
-          type: "underline",
+          type: "box",
           color: "rgb(251 146 60)",
         },
         lead: "Set the language to Spanish, fill in the form, download. No account.",
@@ -1905,11 +1986,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about Spanish invoices",
-        // orange-200
+        // orange-400
         headingMark: {
           phrase: "Spanish invoices",
-          type: "highlight",
-          color: "rgb(254 215 170)",
+          type: "bracket",
+          color: "rgb(251 146 60)",
         },
         lead: "The words, the tax and what the PDF is not.",
       },
@@ -2002,11 +2083,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "A Rechnung in four steps",
-        // amber-500
+        // amber-200
         headingMark: {
           phrase: "four steps",
-          type: "underline",
-          color: "rgb(245 158 11)",
+          type: "highlight",
+          color: "rgb(253 230 138)",
         },
         lead: "Pick German once. The labels, the tax wording, the dates and the total follow.",
         items: [
@@ -2041,7 +2122,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // amber-500, which also reads on the card's near-black
         headingMark: {
           phrase: "Rechnung",
-          type: "underline",
+          type: "box",
           color: "rgb(245 158 11)",
         },
         lead: "Set the language to German, fill in the form, download. No account.",
@@ -2061,21 +2142,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about German invoices",
-        // amber-200
+        // amber-500
         headingMark: {
           phrase: "German invoices",
-          type: "highlight",
-          color: "rgb(253 230 138)",
+          type: "bracket",
+          color: "rgb(245 158 11)",
         },
         lead: "The words, the tax and what the PDF is not.",
       },
       closing: {
         heading: "Make your German Rechnung now",
-        // amber-200
+        // amber-500
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(253 230 138)",
+          type: "circle",
+          color: "rgb(245 158 11)",
         },
         lead: "German or English. Free, open source, no account.",
       },
@@ -2121,7 +2202,7 @@ export const SEO_LANDING_DEFINITIONS = {
     metadata: {
       title: "Free Contractor Invoice Template - PDF in USD",
       description:
-        "A free independent contractor invoice template. Bill hours or a flat fee in US dollars, date it MM/DD/YYYY, and download the PDF. No signup, no Word file.",
+        "A free independent contractor invoice template. Bill hours or a flat fee in US dollars, date it MM/DD/YYYY, and download the PDF. No signup.",
       keywords:
         "contractor invoice template, independent contractor invoice template, invoice template for contractors, contractor invoice, independent contractor invoice, 1099 invoice template, 1099 contractor invoice template, hourly invoice template, contractor invoice pdf, blank contractor invoice pdf, printable contractor invoice, free contractor invoice",
     },
@@ -2172,7 +2253,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // teal-500
         headingMark: {
           phrase: "four steps",
-          type: "underline",
+          type: "box",
           color: "rgb(20 184 166)",
         },
         lead: "Hours in, a clean PDF out, set up the way a US client reads it.",
@@ -2208,7 +2289,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // teal-500, which also reads on the card's near-black
         headingMark: {
           phrase: "hours",
-          type: "underline",
+          type: "circle",
           color: "rgb(20 184 166)",
         },
         lead: "Your details stay in this browser, so next month starts filled in.",
@@ -2228,11 +2309,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about contractor invoices",
-        // teal-200
+        // teal-500
         headingMark: {
           phrase: "contractor invoices",
-          type: "highlight",
-          color: "rgb(153 246 228)",
+          type: "bracket",
+          color: "rgb(20 184 166)",
         },
         lead: "Hours, tax and the 1099 question.",
       },
@@ -2244,7 +2325,7 @@ export const SEO_LANDING_DEFINITIONS = {
           type: "highlight",
           color: "rgb(153 246 228)",
         },
-        lead: "USD, US dates, no Word file. Free and open source.",
+        lead: "USD, US dates, totals added for you. Free and open source.",
       },
     },
     relatedSlugs: CONTRACTOR_RELATED_CARDS.map(({ slug }) => {
@@ -2339,7 +2420,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // violet-500
         headingMark: {
           phrase: "next",
-          type: "underline",
+          type: "circle",
           color: "rgb(139 92 246)",
         },
         lead: "A freelancer rarely sends one invoice. The tool keeps what stays the same between them.",
@@ -2375,7 +2456,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // violet-500, which also reads on the card's near-black
         headingMark: {
           phrase: "once",
-          type: "underline",
+          type: "box",
           color: "rgb(139 92 246)",
         },
         lead: "Fill in your details today. Every invoice after that takes a minute.",
@@ -2395,11 +2476,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about freelance invoices",
-        // violet-200
+        // violet-500
         headingMark: {
           phrase: "freelance invoices",
-          type: "highlight",
-          color: "rgb(221 214 254)",
+          type: "bracket",
+          color: "rgb(139 92 246)",
         },
         lead: "What's free, where it's stored and what it doesn't do.",
       },
@@ -2491,11 +2572,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "A proforma in four steps",
-        // pink-500
+        // pink-200
         headingMark: {
           phrase: "four steps",
-          type: "underline",
-          color: "rgb(236 72 153)",
+          type: "highlight",
+          color: "rgb(251 207 232)",
         },
         lead: "There is no separate proforma mode. Two fields do the job, and the numbers carry over to the final invoice.",
         items: [
@@ -2530,7 +2611,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // pink-500, which also reads on the card's near-black
         headingMark: {
           phrase: "before",
-          type: "underline",
+          type: "circle",
           color: "rgb(236 72 153)",
         },
         lead: "Rename the title, fill in the lines, download. No account.",
@@ -2550,21 +2631,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about proforma invoices",
-        // pink-200
+        // pink-500
         headingMark: {
           phrase: "proforma invoices",
-          type: "highlight",
-          color: "rgb(251 207 232)",
+          type: "bracket",
+          color: "rgb(236 72 153)",
         },
         lead: "What it is, what it isn't, and the file format.",
       },
       closing: {
         heading: "Send the quote now",
-        // pink-200
+        // pink-500
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(251 207 232)",
+          type: "box",
+          color: "rgb(236 72 153)",
         },
         lead: "Proforma today, invoice later. Free, open source, no account.",
       },
@@ -2649,7 +2730,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-500
         headingMark: {
           phrase: "four fields",
-          type: "underline",
+          type: "circle",
           color: "rgb(249 115 22)",
         },
         lead: "The generator has no India-specific fields, but every label is yours to rename. These four are what a foreign client and your CA look for.",
@@ -2685,7 +2766,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-500, which also reads on the card's near-black
         headingMark: {
           phrase: "Your turn.",
-          type: "underline",
+          type: "box",
           color: "rgb(249 115 22)",
         },
         lead: "No account, no fee. Nothing you type leaves your browser.",
@@ -2705,11 +2786,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about export invoices",
-        // orange-200
+        // orange-500
         headingMark: {
           phrase: "export invoices",
-          type: "highlight",
-          color: "rgb(254 215 170)",
+          type: "bracket",
+          color: "rgb(249 115 22)",
         },
         lead: "Currency, GST and what the tool leaves to your CA.",
       },
@@ -2785,6 +2866,24 @@ export const SEO_LANDING_DEFINITIONS = {
       scene: "uk-vat-pdf",
       downloads: [
         {
+          label: "Prefer a spreadsheet that adds up VAT?",
+          files: [
+            {
+              label: "Download Excel (.xlsx)",
+              href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.uk,
+            },
+          ],
+        },
+        {
+          label: "Prefer a Word document?",
+          files: [
+            {
+              label: "Download Word (.docx)",
+              href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.uk,
+            },
+          ],
+        },
+        {
           label: "Prefer a blank PDF to fill in or print?",
           files: [
             { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
@@ -2815,11 +2914,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "A UK invoice in four steps",
-        // blue-500
+        // blue-200
         headingMark: {
           phrase: "four steps",
-          type: "underline",
-          color: "rgb(59 130 246)",
+          type: "highlight",
+          color: "rgb(191 219 254)",
         },
         lead: "Pounds in, a PDF out that a UK accounts team pays without a query.",
         items: [
@@ -2854,7 +2953,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // blue-500, which also reads on the card's near-black
         headingMark: {
           phrase: "today",
-          type: "underline",
+          type: "circle",
           color: "rgb(59 130 246)",
         },
         lead: "Free, no account, and the same layout every month.",
@@ -2874,21 +2973,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about UK invoices",
-        // blue-200
+        // blue-500
         headingMark: {
           phrase: "UK invoices",
-          type: "highlight",
-          color: "rgb(191 219 254)",
+          type: "bracket",
+          color: "rgb(59 130 246)",
         },
         lead: "VAT, sole traders and clients abroad.",
       },
       closing: {
         heading: "Invoice in pounds now",
-        // blue-200
+        // blue-500
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(191 219 254)",
+          type: "box",
+          color: "rgb(59 130 246)",
         },
         lead: "GBP, UK dates and VAT if you need it. Free and open source.",
       },
@@ -2930,7 +3029,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Is there a Word or Excel version?",
         answer:
-          "No. The template is filled in online and downloads as a PDF, which looks the same for every client and can't be edited by mistake. If you'd rather fill it in by hand, download the blank A4 PDF at the top of the page.",
+          "Yes. Download the UK Excel file, which adds up the VAT on each line and the total for you, or the Word file, from the links at the top of the page. Both are A4; save the invoice as a PDF before you send it.",
       },
       {
         question: "Is there a blank UK invoice template PDF?",
@@ -2973,6 +3072,24 @@ export const SEO_LANDING_DEFINITIONS = {
       scene: "us-usd-pdf",
       downloads: [
         {
+          label: "Prefer a spreadsheet that adds up sales tax?",
+          files: [
+            {
+              label: "Download Excel (.xlsx)",
+              href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.us,
+            },
+          ],
+        },
+        {
+          label: "Prefer a Word document?",
+          files: [
+            {
+              label: "Download Word (.docx)",
+              href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.us,
+            },
+          ],
+        },
+        {
           label: "Prefer a blank PDF to fill in or print?",
           files: [
             {
@@ -3005,7 +3122,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-500
         headingMark: {
           phrase: "four steps",
-          type: "underline",
+          type: "circle",
           color: "rgb(249 115 22)",
         },
         lead: "Set it up once the way a US client reads it, then reuse it every month.",
@@ -3041,7 +3158,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-500, which also reads on the card's near-black
         headingMark: {
           phrase: "dollars",
-          type: "underline",
+          type: "box",
           color: "rgb(249 115 22)",
         },
         lead: "Your details stay in this browser, so next month starts filled in.",
@@ -3061,11 +3178,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about US invoices",
-        // orange-200
+        // orange-500
         headingMark: {
           phrase: "US invoices",
-          type: "highlight",
-          color: "rgb(254 215 170)",
+          type: "bracket",
+          color: "rgb(249 115 22)",
         },
         lead: "Sales tax, tax forms and getting paid from abroad.",
       },
@@ -3077,7 +3194,7 @@ export const SEO_LANDING_DEFINITIONS = {
           type: "highlight",
           color: "rgb(254 215 170)",
         },
-        lead: "USD, US dates, no Word file. Free and open source.",
+        lead: "USD, US dates, totals added for you. Free and open source.",
       },
     },
     relatedSlugs: US_RELATED_CARDS.map(({ slug }) => {
@@ -3105,6 +3222,11 @@ export const SEO_LANDING_DEFINITIONS = {
           "Yes. Download a blank, fillable US Letter invoice from the links at the top of the page, then type into it in any PDF reader or print it. It doesn't add up totals for you; the online template does.",
       },
       {
+        question: "Is there a Word or Excel version?",
+        answer:
+          "Yes. Download the US Excel file, which adds up each line, the sales tax and the total for you, or the Word file, from the links at the top of the page. Both are US Letter; save the invoice as a PDF before you send it.",
+      },
+      {
         question: "Do I need an account?",
         answer:
           "No. There is no signup and no email step. Your details are saved in your own browser so the next invoice starts filled in.",
@@ -3113,6 +3235,372 @@ export const SEO_LANDING_DEFINITIONS = {
         question: "Is this accounting software?",
         answer:
           "No. It produces invoice PDFs and does not file, track or reconcile anything, and it makes no tax or compliance guarantees. Check the result against your own requirements.",
+      },
+    ],
+  },
+  "invoice-template-excel": {
+    slug: "invoice-template-excel",
+    metadata: {
+      title: "Free Excel Invoice Template That Calculates Totals - UK & US",
+      description:
+        "Download a free Excel invoice template that calculates the totals for you: quantity × price, VAT or sales tax, and the amount due. UK (A4) and US (Letter) versions. No sign up.",
+      keywords:
+        "invoice template excel, excel invoice template, free invoice template excel, invoice template xlsx, invoice format in excel, excel invoice template uk, vat invoice template excel, invoice template excel free download, simple invoice template excel, invoice spreadsheet template, invoice template google sheets, sales tax invoice template excel",
+    },
+    hero: {
+      h1: "Free invoice template for Excel",
+      // green-600
+      h1Mark: {
+        phrase: "Excel",
+        type: "underline",
+        color: "rgb(22 163 74)",
+      },
+      subheading:
+        "A spreadsheet invoice that calculates the totals for you: quantity × price on each line, VAT or sales tax, and the total. Pick the UK version (VAT, A4) or the US one (sales tax, Letter). It opens in Excel, Google Sheets, Numbers and LibreOffice.",
+      fileCards: [
+        {
+          label: "Download UK version",
+          detail: ".xlsx · VAT · £ · A4",
+          href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.uk,
+        },
+        {
+          label: "Download US version",
+          detail: ".xlsx · Sales tax · $ · Letter",
+          href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.us,
+        },
+      ],
+      ctaLabel: "Fill it in online instead",
+      ctaHref: APP_HREF,
+      crossLink: {
+        lead: "Want a Word document?",
+        label: "Invoice template for Word",
+        href: "/invoice-template-word",
+      },
+      fileArt: "excel-sheet",
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
+    },
+    story: {
+      secondaryCtaLabel: "How to use it",
+      proofPoints: [
+        "Formulas built in",
+        "VAT or sales tax",
+        "Excel, Sheets, Numbers",
+        "No macros",
+        "No sign up",
+      ],
+      steps: {
+        heading: "An Excel invoice in four steps",
+        // green-200
+        headingMark: {
+          phrase: "four steps",
+          type: "highlight",
+          color: "rgb(187 247 208)",
+        },
+        lead: "Type into the yellow cells. Everything else adds itself up.",
+        items: [
+          {
+            label: "UK or US",
+            title: "Download your country's version",
+            body: "The UK file has a VAT rate and amount on every line, pounds and A4 print settings. The US file has one sales tax rate on the subtotal, dollars and Letter.",
+            art: "office-files-xlsx",
+          },
+          {
+            label: "Formulas",
+            title: "Fill in the lines",
+            body: "Type the quantity and price; each line's tax, the tax total and the amount due follow. There are 12 rows, and a row inserted inside the table is counted in the totals.",
+            art: "excel-formulas",
+          },
+          {
+            label: "Next month",
+            title: "Copy the sheet, change the number",
+            body: "Duplicate the tab for each invoice so your details carry over, then update the invoice number, the date and the lines. The due date sets itself 30 days out.",
+            art: "excel-copy-sheet",
+          },
+          {
+            label: "Sending",
+            title: "Save it as a PDF",
+            body: "File › Save As › PDF in Excel, or File › Download › PDF in Google Sheets. The print area is set to one page. Send the PDF, not the spreadsheet.",
+            art: "office-save-pdf",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Rather skip the spreadsheet?",
+        // green-600, which also reads on the card's near-black
+        headingMark: {
+          phrase: "skip",
+          type: "box",
+          color: "rgb(22 163 74)",
+        },
+        lead: "The online generator does the same maths and remembers your details. Free, no account.",
+      },
+      feature: {
+        heading: "Excel file or the online generator",
+        lead: "Both are free and both add up. Pick by how you like to work.",
+        art: "excel-vs-online",
+      },
+      video: {
+        heading: "The online version in one clip",
+        lead: "A whole invoice filled in and downloaded as a PDF, for comparison.",
+      },
+      related: {
+        heading: "More invoice templates",
+        cards: EXCEL_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about the Excel template",
+        // green-600
+        headingMark: {
+          phrase: "Excel template",
+          type: "bracket",
+          color: "rgb(22 163 74)",
+        },
+        lead: "Sheets, PDFs, rows and tax rates.",
+      },
+      closing: {
+        heading: "Or invoice online now",
+        // green-600
+        headingMark: {
+          phrase: "now",
+          type: "circle",
+          color: "rgb(22 163 74)",
+        },
+        lead: "A spreadsheet that adds up, or a PDF in a minute. Free and open source.",
+      },
+    },
+    relatedSlugs: EXCEL_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
+    faq: [
+      {
+        question: "How do I create an invoice in Excel?",
+        answer:
+          "Download the UK or US version above and open it in Excel. Type your details, the client's and the lines into the yellow cells; the tax and the total work themselves out. Then use File › Save As › PDF and send the PDF.",
+      },
+      {
+        question: "Does it work in Google Sheets?",
+        answer:
+          "Yes. Upload the file to Google Drive and open it with Google Sheets; the formulas carry over. It also opens in Numbers and LibreOffice Calc.",
+      },
+      {
+        question: "How do I turn it into a PDF?",
+        answer:
+          "In Excel, File › Save As and pick PDF. In Google Sheets, File › Download › PDF. The print area is already set to the invoice, so you get one page.",
+      },
+      {
+        question: "Can I add more lines?",
+        answer:
+          "Yes. Insert a row inside the table and copy the formulas down from the row above; the totals include it.",
+      },
+      {
+        question: "I'm not VAT-registered. What do I change?",
+        answer:
+          "Set the VAT rate on each line to 0%, and delete the VAT number line. Or use the US version, which has one tax rate you can leave at 0%.",
+      },
+      {
+        question: "How is the VAT worked out?",
+        answer:
+          "Per line: quantity × net price × rate, rounded to the penny. The VAT total adds up the lines, and the total due is the net total plus the VAT.",
+      },
+      {
+        question: "Does it have macros?",
+        answer:
+          "No. It's a plain .xlsx with ordinary formulas, so it opens without a security prompt.",
+      },
+      {
+        question: "Is it free?",
+        answer:
+          'Yes. No email, no account. The sheet carries a small "Made with easyinvoicepdf.com" line at the bottom, which you can delete.',
+      },
+      {
+        question: "Is there a Word version?",
+        answer:
+          "Yes, on the Word invoice template page, in the same UK and US versions. Word doesn't add up a table, so you work out the totals yourself.",
+      },
+    ],
+  },
+  "invoice-template-word": {
+    slug: "invoice-template-word",
+    metadata: {
+      title:
+        "Free Invoice Template for Microsoft Word (.docx) - Blank, UK & US",
+      description:
+        "Download a simple, blank invoice template for Microsoft Word: your details, the client's, a table of work and payment details. UK (VAT, A4) and US (sales tax, Letter) versions. No sign up.",
+      keywords:
+        "invoice template word, word invoice template, free invoice template word, invoice format word, invoice format in word, word document invoice template, invoice template docx, simple invoice template word, invoice template word uk, invoice template microsoft word, blank invoice template word, invoice template google docs",
+    },
+    hero: {
+      h1: "Free invoice template for Word",
+      // blue-700
+      h1Mark: {
+        phrase: "Word",
+        type: "underline",
+        color: "rgb(29 78 216)",
+      },
+      subheading:
+        "A simple, blank invoice for Microsoft Word: your details, the client's, a table of work and payment details. UK version with VAT on A4, US version with sales tax on Letter. It opens in Word, Google Docs, Pages and LibreOffice.",
+      fileCards: [
+        {
+          label: "Download UK version",
+          detail: ".docx · VAT · £ · A4",
+          href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.uk,
+        },
+        {
+          label: "Download US version",
+          detail: ".docx · Sales tax · $ · Letter",
+          href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.us,
+        },
+      ],
+      ctaLabel: "Fill it in online instead",
+      ctaHref: APP_HREF,
+      crossLink: {
+        lead: "Want the totals worked out in a file?",
+        label: "Invoice template for Excel",
+        href: "/invoice-template-excel",
+      },
+      fileArt: "word-document",
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
+    },
+    story: {
+      secondaryCtaLabel: "How to use it",
+      proofPoints: [
+        ".docx for Word, Docs and Pages",
+        "UK and US versions",
+        "Editable layout",
+        "No sign up",
+      ],
+      steps: {
+        heading: "A Word invoice in four steps",
+        // blue-700
+        headingMark: {
+          phrase: "four steps",
+          type: "box",
+          color: "rgb(29 78 216)",
+        },
+        lead: "Type over the text in square brackets, then save a PDF.",
+        items: [
+          {
+            label: "UK or US",
+            title: "Download your country's version",
+            body: "UK: VAT column, VAT number, sort code, A4. US: one sales tax line, routing number, Letter.",
+            art: "office-files-docx",
+          },
+          {
+            label: "Your details",
+            title: "Type over the brackets",
+            body: "Replace each [bracketed] line with your own details and the client's. Add your logo with Insert › Pictures, and keep one filled-in copy to start from next time.",
+            art: "word-brackets",
+          },
+          {
+            label: "Totals",
+            title: "Work out the totals",
+            body: "Word doesn't add up a table, so check each amount and the total yourself. The Excel version does it for you.",
+            art: "word-totals",
+          },
+          {
+            label: "Sending",
+            title: "Save it as a PDF",
+            body: "File › Save As › PDF, so the client can't edit it and it looks the same on their screen as on yours.",
+            art: "office-save-pdf",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Prefer to fill it in online?",
+        // blue-700, which also reads on the card's near-black
+        headingMark: {
+          phrase: "online?",
+          type: "circle",
+          color: "rgb(29 78 216)",
+        },
+        lead: "Type the same invoice in your browser, see the totals worked out and download the PDF. Free, no account.",
+      },
+      feature: {
+        heading: "Word or Excel template",
+        lead: "Both are free, in UK and US versions. The difference is who does the maths.",
+        art: "word-vs-excel",
+      },
+      video: {
+        heading: "The online version in one clip",
+        lead: "A whole invoice filled in and downloaded as a PDF, with the totals done for you.",
+      },
+      related: {
+        heading: "More invoice templates",
+        cards: WORD_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about the Word template",
+        // blue-700
+        headingMark: {
+          phrase: "Word template",
+          type: "bracket",
+          color: "rgb(29 78 216)",
+        },
+        lead: "Google Docs, totals and logos.",
+      },
+      closing: {
+        heading: "Or invoice online now",
+        // blue-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(191 219 254)",
+        },
+        lead: "A Word file to fill in, or a PDF in a minute. Free and open source.",
+      },
+    },
+    relatedSlugs: WORD_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
+    faq: [
+      {
+        question: "Is there an invoice template in Word?",
+        answer:
+          'Word has a few in File › New (search for "invoice"). This one is a blank .docx ready to fill in, in a UK version with VAT and a US version with sales tax, and it needs no Microsoft account.',
+      },
+      {
+        question: "Can I open it in Google Docs?",
+        answer:
+          "Yes. Upload the .docx to Google Drive and open it with Google Docs. It also opens in Pages and LibreOffice Writer.",
+      },
+      {
+        question: "Does it calculate the total?",
+        answer:
+          "No. Word tables don't recalculate as you type, so the amounts and totals are left for you to fill in. The Excel version and the online generator add them up for you.",
+      },
+      {
+        question: "Can I add my logo?",
+        answer:
+          "Yes. Click at the top of the page and use Insert › Pictures, then drag the picture where you want it.",
+      },
+      {
+        question: "Can I add more lines?",
+        answer:
+          "Yes. Click in the last row of the table and press Tab, or right-click and insert a row below.",
+      },
+      {
+        question: "Should I send the Word file?",
+        answer:
+          "Send a PDF. A .docx can look different on the client's computer and can be changed by mistake.",
+      },
+      {
+        question: "Is it free?",
+        answer:
+          'Yes. No email, no account. The document carries a small "Made with easyinvoicepdf.com" line at the bottom, which you can delete.',
       },
     ],
   },

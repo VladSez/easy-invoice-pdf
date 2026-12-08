@@ -6,6 +6,7 @@ import { INVOICE_TEMPLATE_PDF_STORY_ART } from "./invoice-template-pdf";
 import { MULTI_LANGUAGE_STORY_ART } from "./multi-language";
 import { NO_LOGIN_STORY_ART } from "./no-login";
 import { NORWEGIAN_STORY_ART } from "./norwegian";
+import { OFFICE_TEMPLATES_STORY_ART } from "./office-templates";
 import { OPEN_SOURCE_STORY_ART } from "./open-source";
 import { PROFORMA_STORY_ART } from "./proforma";
 import { SPANISH_STORY_ART } from "./spanish";
@@ -34,6 +35,7 @@ export const STORY_ART_MODULES = [
   STRIPE_ALTERNATIVE_STORY_ART,
   UK_STORY_ART,
   US_STORY_ART,
+  OFFICE_TEMPLATES_STORY_ART,
 ] as const;
 
 export const STORY_STEP_ART = {
@@ -52,6 +54,7 @@ export const STORY_STEP_ART = {
   ...STRIPE_ALTERNATIVE_STORY_ART.steps,
   ...UK_STORY_ART.steps,
   ...US_STORY_ART.steps,
+  ...OFFICE_TEMPLATES_STORY_ART.steps,
 } as const;
 
 export const STORY_HERO_SCENES = {
@@ -70,6 +73,12 @@ export const STORY_HERO_SCENES = {
   ...STRIPE_ALTERNATIVE_STORY_ART.heroScenes,
   ...UK_STORY_ART.heroScenes,
   ...US_STORY_ART.heroScenes,
+  ...OFFICE_TEMPLATES_STORY_ART.heroScenes,
+} as const;
+
+/** Only the Word and Excel landings draw a file instead of the app in their hero. */
+export const STORY_HERO_FILE_ART = {
+  ...OFFICE_TEMPLATES_STORY_ART.heroFiles,
 } as const;
 
 export const STORY_FEATURE_ART = {
@@ -88,6 +97,7 @@ export const STORY_FEATURE_ART = {
   ...STRIPE_ALTERNATIVE_STORY_ART.features,
   ...UK_STORY_ART.features,
   ...US_STORY_ART.features,
+  ...OFFICE_TEMPLATES_STORY_ART.features,
 } as const;
 
 /** The drawing beside a step, named in a story landing's definition. */
@@ -95,6 +105,9 @@ export type SeoStoryStepArt = keyof typeof STORY_STEP_ART;
 
 /** What fills the hero's app window. */
 export type SeoStoryHeroScene = keyof typeof STORY_HERO_SCENES;
+
+/** A hero's drawing of a file, in place of the app window. */
+export type SeoStoryHeroFileArt = keyof typeof STORY_HERO_FILE_ART;
 
 /** The body of a story landing's own section after the steps. */
 export type SeoStoryFeatureArt = keyof typeof STORY_FEATURE_ART;

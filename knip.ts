@@ -19,7 +19,6 @@ const config: KnipConfig = {
     "shadcn",
     "@radix-ui/react-separator",
     "file-saver",
-    "jszip",
     "@types/file-saver",
     // knip's react-email plugin assumes `email dev` needs this package on react-email
     // < 6, but 4.x bundles its preview server and has no @react-email/* dependency.

@@ -2,8 +2,10 @@ import type { ComponentType } from "react";
 
 import {
   STORY_FEATURE_ART,
+  STORY_HERO_FILE_ART,
   STORY_STEP_ART,
   type SeoStoryFeatureArt,
+  type SeoStoryHeroFileArt,
   type SeoStoryStepArt,
 } from "./story-art-registry";
 
@@ -21,6 +23,24 @@ export function StoryStepArt({ art }: { art: SeoStoryStepArt }) {
     >
       <Art />
     </div>
+  );
+}
+
+/**
+ * A hero's drawing of a downloadable file, on the same grey panel as the app window it
+ * replaces. Sample data, so kept out of search snippets like the other drawings.
+ */
+export function StoryHeroFileArt({ art }: { art: SeoStoryHeroFileArt }) {
+  const Art = STORY_HERO_FILE_ART[art];
+
+  return (
+    <figure
+      aria-hidden="true"
+      data-nosnippet
+      className="m-0 flex justify-center rounded-2xl bg-[#eeeeec] px-3 py-7 shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)] md:px-12 md:py-14"
+    >
+      <Art />
+    </figure>
   );
 }
 
