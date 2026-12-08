@@ -25,6 +25,8 @@ Each state is captured by exactly one test, so don't `snap()` a state a second t
 
 ## 3. Capture
 
+**Ask the user first.** Never start a capture, full or partial, without a yes in chat: say which tests you would run (or that it is the full capture, about 3 minutes) and wait. Without a yes, stop after step 1 and say the atlas still needs recapturing.
+
 Capture as little as the change needs. `pnpm atlas --list` prints the test names.
 
 - **A change confined to one flow** (one dialog, one section): capture only that test.
