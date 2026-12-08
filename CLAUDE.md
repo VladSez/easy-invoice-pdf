@@ -109,6 +109,10 @@ There are **two root layouts**, both rendering the shared `<html>`/`<body>` shel
 - `src/app/[locale]/` — root layout for the localized `/about` page and catch-all. Because nothing sits above it, `locale` is a **root param**: `src/i18n/request.ts` reads it with `next/root-params`, so components use `useLocale()`/`getLocale()` and never `setRequestLocale()` or `params.locale`. Unknown locales fall back to the default in `request.ts`; `about/layout.tsx` turns them into a 404. The about page is prerendered per locale: `generateStaticParams` in the `[locale]` layout plus `dynamic = "force-static"` in `about/layout.tsx`, which is what lets the root document's `headers()`-based device detection run at build time (the same pattern as `/changelog`, `/tos`, ...).
 - `src/app/api/generate-invoice/` — Bearer-token + Upstash rate-limited route that renders a PDF server-side, emails it (Resend) and uploads it to Google Drive. Scheduled by the Trigger.dev task in `src/trigger/monthly-recurring-invoice.ts`.
 
+### Layering of overlays
+
+Dialogs sit at `z-[101]`, alert dialogs at `z-[200]` and tooltips at `z-[300]` (`src/components/ui/`). When you put a tooltip, popover or dropdown inside a dialog, or a dialog inside another overlay, open it in the browser and check that it shows above the dialog, not under its backdrop. Popovers and dropdowns default to `z-50`, so inside a dialog they need a higher `z-` class (see `pdf-label-menu.tsx`). Fix the layer in the shared component when every use of it is affected, rather than overriding it at each call site.
+
 ## Testing
 
 - Unit tests (vitest) live in `__tests__/` folders next to the code, `dir: ./src`. Node is the default environment; DOM tests opt in with a `// @vitest-environment happy-dom` first line.

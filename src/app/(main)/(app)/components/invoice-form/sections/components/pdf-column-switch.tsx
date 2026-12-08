@@ -37,8 +37,10 @@ export function InPdfSwitch({
   ariaLabel,
   tooltip,
   testId,
+  id: idFromProps,
 }: InPdfSwitchProps) {
-  const id = useId();
+  const generatedId = useId();
+  const id = idFromProps ?? generatedId;
 
   return (
     <div className="inline-flex shrink-0 items-center gap-1.5">
@@ -94,4 +96,6 @@ interface InPdfSwitchProps {
   /** Explains what the switch shows or hides. */
   tooltip: string;
   testId?: string;
+  /** The switch's id, for a label elsewhere (such as a row's name) that toggles it too. */
+  id?: string;
 }

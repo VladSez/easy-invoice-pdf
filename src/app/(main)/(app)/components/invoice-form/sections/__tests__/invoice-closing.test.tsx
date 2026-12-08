@@ -218,6 +218,21 @@ describe("InvoiceClosing", () => {
     expect(screen.getByTestId("total")).toHaveTextContent("494.46");
   });
 
+  it("toggles a row's switch from its name in the dialog", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness template="stripe" />);
+
+    const dialog = await openRowsDialog(user);
+
+    await user.click(within(dialog).getByText("Subtotal"));
+
+    expect(
+      within(dialog).getByRole("switch", { name: "Show Subtotal in PDF" }),
+    ).not.toBeChecked();
+    expect(readForm().stripeSubtotalRowIsVisible).toBe(false);
+  });
+
   it("names each row in the dialog as the PDF prints it, and explains its switch", async () => {
     const user = userEvent.setup();
 

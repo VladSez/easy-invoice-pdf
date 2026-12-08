@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from "lucide-react";
-import { Fragment, memo, useState } from "react";
+import { Fragment, memo, useId, useState } from "react";
 import {
   type Control,
   Controller,
@@ -618,10 +618,19 @@ function StripeTotalsRowSwitch({
   name,
   tooltip,
 }: StripeTotalsRowSwitchProps) {
+  const switchId = useId();
+
   return (
     <li className="flex min-h-12 items-center justify-between gap-3">
-      <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
+      {/* the row's name toggles its switch too, a far bigger target than the switch */}
+      <Label
+        htmlFor={switchId}
+        className="min-h-12 min-w-0 flex-1 cursor-pointer content-center text-sm font-normal [overflow-wrap:anywhere]"
+      >
+        {name}
+      </Label>
       <InPdfSwitch
+        id={switchId}
         control={control}
         name={field}
         ariaLabel={`Show ${name} in PDF`}
