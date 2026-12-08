@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 import { githubStarCountFormatter } from "@/utils/number-formatter";
 
 import type { SeoLandingDefinition } from "../seo-landing-definitions";
-import { SeoHeroDownloads, SeoHeroFileCards } from "./seo-hero-downloads";
+import { SeoHeroDownloads, SeoHeroFileButtons } from "./seo-hero-downloads";
 import { SeoLandingJsonLd } from "./seo-landing-json-ld";
 
 interface SeoStoryLandingProps {
@@ -82,9 +82,9 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
             <p className="mt-6 max-w-[540px] text-pretty text-lg leading-relaxed text-neutral-700 md:text-[19px]">
               {hero.subheading}
             </p>
-            {hero.fileCards ? (
-              <SeoHeroFileCards
-                files={hero.fileCards}
+            {hero.fileButtons ? (
+              <SeoHeroFileButtons
+                fileButtons={hero.fileButtons}
                 slug={definition.slug}
                 className="mt-7"
               />
@@ -92,7 +92,7 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
             <div
               className={cn(
                 "flex flex-col gap-2 sm:flex-row",
-                hero.fileCards ? "mt-4" : "mt-7",
+                hero.fileButtons ? "mt-4" : "mt-7",
               )}
               {...seoHeroCtaMarker}
             >
