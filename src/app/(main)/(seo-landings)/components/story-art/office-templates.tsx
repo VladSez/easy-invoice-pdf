@@ -556,24 +556,38 @@ const EXCEL_VS_ONLINE_ROWS = [
     feature: "Adds up tax and totals",
     first: "Yes, with formulas",
     second: "Yes, as you type",
+    better: "both",
   },
   {
     feature: "What the client gets",
     first: "The PDF you save from it",
     second: "A PDF, ready to send",
+    better: "second",
   },
   {
     feature: "Change the layout",
     first: "Any way you like",
     second: "Two templates, any label renamed",
+    better: "first",
   },
-  { feature: "Languages", first: "English", second: "13, total in words too" },
+  {
+    feature: "Languages",
+    first: "English",
+    second: "13, total in words too",
+    better: "second",
+  },
   {
     feature: "Your details next month",
     first: "Copy the sheet",
     second: "Saved in your browser",
+    better: "second",
   },
-  { feature: "Needs", first: "A spreadsheet app", second: "A browser" },
+  {
+    feature: "Needs",
+    first: "A spreadsheet app",
+    second: "A browser",
+    better: "second",
+  },
 ] as const;
 
 const WORD_VS_EXCEL_ROWS = [

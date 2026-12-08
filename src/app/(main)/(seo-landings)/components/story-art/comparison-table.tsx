@@ -15,9 +15,9 @@ interface StoryComparisonTableProps {
    * `versus` sets this page's answer against an alternative: its column turns dark, a
    * check marks the better answer on each row, and the column ends in a link to the app.
    * `peer` compares two equals (a proforma and a tax invoice), with neither side marked.
-   * `lifted` compares two equals too, with no side marked, but sets the second column on
-   * the same near-black panel and ends each column in its own way in: the files under
-   * the first, the app under the second. For a page that offers a download and the app
+   * `lifted` sets the second column on the same near-black panel, marks the better
+   * answer on each row (both, when they tie) and ends each column in its own way in: the
+   * files under the first, the app under the second. For a page that offers a download and the app
    * side by side.
    */
   variant: "versus" | "peer" | "lifted";
@@ -51,6 +51,7 @@ export function StoryComparisonTable({
 }: StoryComparisonTableProps) {
   const isVersus = variant === "versus";
   const isLifted = variant === "lifted";
+  const isPeer = variant === "peer";
 
   return (
     <div className={cn("relative", isVersus || isLifted ? "my-3" : null)}>
@@ -104,13 +105,13 @@ export function StoryComparisonTable({
               <AnswerCell
                 feature={row.feature}
                 answer={row.first}
-                mark={isVersus ? markFor({ row, side: "first" }) : null}
+                mark={isPeer ? null : markFor({ row, side: "first" })}
                 tone={isVersus ? "dark" : "plain"}
               />
               <AnswerCell
                 feature={row.feature}
                 answer={row.second}
-                mark={isVersus ? markFor({ row, side: "second" }) : null}
+                mark={isPeer ? null : markFor({ row, side: "second" })}
                 tone={isVersus ? "muted" : isLifted ? "dark" : "plain"}
                 isLastColumn
               />
@@ -276,19 +277,23 @@ function AnswerCell({
       </span>
       <span className="flex items-start gap-2 md:items-center md:gap-2.5">
         {mark === "better" ? (
-          <Check
+          <span
             aria-hidden="true"
             className={cn(
-              "mt-0.5 size-4 flex-none md:mt-0",
-              tone === "dark" ? "text-green-400" : "text-emerald-600",
+              "mt-px flex size-[18px] flex-none items-center justify-center rounded-full md:mt-0 md:size-5",
+              tone === "dark" ? "bg-green-500" : "bg-green-600",
             )}
-            strokeWidth={2.8}
-          />
+          >
+            <Check
+              className="size-3 text-white md:size-[13px]"
+              strokeWidth={3.5}
+            />
+          </span>
         ) : mark === "worse" && tone === "dark" ? (
           // the page's own loss is marked too, so its column never looks unanswered
           <Minus
             aria-hidden="true"
-            className="mt-0.5 size-4 flex-none text-neutral-500 md:mt-0"
+            className="mt-px size-[18px] flex-none text-neutral-500 md:mt-0 md:size-5"
             strokeWidth={2.8}
           />
         ) : null}
@@ -310,7 +315,7 @@ function markFor({ row, side }: MarkForArgs) {
     return null;
   }
 
-  return row.better === side ? "better" : "worse";
+  return row.better === side || row.better === "both" ? "better" : "worse";
 }
 
 /** A file offered under the first column of the `lifted` variant. */
@@ -332,8 +337,8 @@ interface ComparisonRow {
   feature: string;
   first: string;
   second: string;
-  /** Which answer is better for the reader. Leave it out when neither is. */
-  better?: "first" | "second";
+  /** Which answer is better for the reader: `both` when they tie. Leave it out when neither is. */
+  better?: "first" | "second" | "both";
 }
 
 /** Two answers side by side on a phone; the label column joins them from `md` up. */
