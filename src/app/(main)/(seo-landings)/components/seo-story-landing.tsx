@@ -490,10 +490,14 @@ function MarkedText({ text, mark, delayMs }: MarkedTextProps) {
 }
 
 /**
- * How each mark is drawn. Highlights and underlines keep a small padding because the
- * headings' lines sit close together, and a wider one would reach into the next line.
+ * How each mark is drawn. Highlights, underlines and boxes keep a small padding because
+ * the headings' lines sit close together, and a wider one would reach into the next line.
+ * A page gives each heading its own kind of mark, so the same stroke isn't drawn five
+ * times down one page.
  */
 const MARK_STYLES = {
+  box: { animationDuration: 800, strokeWidth: 2.5, padding: 3 },
+  bracket: { animationDuration: 700, strokeWidth: 2.5, padding: 6 },
   circle: { animationDuration: 900, strokeWidth: 2.5, padding: 10 },
   highlight: { animationDuration: 800, strokeWidth: undefined, padding: 2 },
   underline: { animationDuration: 800, strokeWidth: 3, padding: 2 },

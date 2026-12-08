@@ -141,7 +141,10 @@ interface SeoStoryMark {
    * (`seo-landing-h1-marks.test.ts` checks both).
    */
   phrase: string;
-  type: Extract<RoughAnnotationType, "circle" | "highlight" | "underline">;
+  type: Extract<
+    RoughAnnotationType,
+    "box" | "bracket" | "circle" | "highlight" | "underline"
+  >;
   /** Any CSS colour; highlights sit behind the text, so keep them light. */
   color: string;
 }
@@ -2911,11 +2914,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "A UK invoice in four steps",
-        // blue-500
+        // blue-200
         headingMark: {
           phrase: "four steps",
-          type: "underline",
-          color: "rgb(59 130 246)",
+          type: "highlight",
+          color: "rgb(191 219 254)",
         },
         lead: "Pounds in, a PDF out that a UK accounts team pays without a query.",
         items: [
@@ -2950,7 +2953,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // blue-500, which also reads on the card's near-black
         headingMark: {
           phrase: "today",
-          type: "underline",
+          type: "circle",
           color: "rgb(59 130 246)",
         },
         lead: "Free, no account, and the same layout every month.",
@@ -2970,21 +2973,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about UK invoices",
-        // blue-200
+        // blue-500
         headingMark: {
           phrase: "UK invoices",
-          type: "highlight",
-          color: "rgb(191 219 254)",
+          type: "bracket",
+          color: "rgb(59 130 246)",
         },
         lead: "VAT, sole traders and clients abroad.",
       },
       closing: {
         heading: "Invoice in pounds now",
-        // blue-200
+        // blue-500
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(191 219 254)",
+          type: "box",
+          color: "rgb(59 130 246)",
         },
         lead: "GBP, UK dates and VAT if you need it. Free and open source.",
       },
@@ -3119,7 +3122,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-500
         headingMark: {
           phrase: "four steps",
-          type: "underline",
+          type: "circle",
           color: "rgb(249 115 22)",
         },
         lead: "Set it up once the way a US client reads it, then reuse it every month.",
@@ -3155,7 +3158,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // orange-500, which also reads on the card's near-black
         headingMark: {
           phrase: "dollars",
-          type: "underline",
+          type: "box",
           color: "rgb(249 115 22)",
         },
         lead: "Your details stay in this browser, so next month starts filled in.",
@@ -3175,11 +3178,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about US invoices",
-        // orange-200
+        // orange-500
         headingMark: {
           phrase: "US invoices",
-          type: "highlight",
-          color: "rgb(254 215 170)",
+          type: "bracket",
+          color: "rgb(249 115 22)",
         },
         lead: "Sales tax, tax forms and getting paid from abroad.",
       },
@@ -3294,11 +3297,11 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       steps: {
         heading: "An Excel invoice in four steps",
-        // green-600
+        // green-200
         headingMark: {
           phrase: "four steps",
-          type: "underline",
-          color: "rgb(22 163 74)",
+          type: "highlight",
+          color: "rgb(187 247 208)",
         },
         lead: "Type into the yellow cells. Everything else adds itself up.",
         items: [
@@ -3333,7 +3336,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // green-600, which also reads on the card's near-black
         headingMark: {
           phrase: "skip",
-          type: "underline",
+          type: "box",
           color: "rgb(22 163 74)",
         },
         lead: "The online generator does the same maths and remembers your details. Free, no account.",
@@ -3353,21 +3356,21 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about the Excel template",
-        // green-200
+        // green-600
         headingMark: {
           phrase: "Excel template",
-          type: "highlight",
-          color: "rgb(187 247 208)",
+          type: "bracket",
+          color: "rgb(22 163 74)",
         },
         lead: "Sheets, PDFs, rows and tax rates.",
       },
       closing: {
         heading: "Or invoice online now",
-        // green-200
+        // green-600
         headingMark: {
           phrase: "now",
-          type: "highlight",
-          color: "rgb(187 247 208)",
+          type: "circle",
+          color: "rgb(22 163 74)",
         },
         lead: "A spreadsheet that adds up, or a PDF in a minute. Free and open source.",
       },
@@ -3479,7 +3482,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // blue-700
         headingMark: {
           phrase: "four steps",
-          type: "underline",
+          type: "box",
           color: "rgb(29 78 216)",
         },
         lead: "Type over the text in square brackets, then save a PDF.",
@@ -3515,7 +3518,7 @@ export const SEO_LANDING_DEFINITIONS = {
         // blue-700, which also reads on the card's near-black
         headingMark: {
           phrase: "online?",
-          type: "underline",
+          type: "circle",
           color: "rgb(29 78 216)",
         },
         lead: "Type the same invoice in your browser, see the totals worked out and download the PDF. Free, no account.",
@@ -3535,11 +3538,11 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       faq: {
         heading: "Questions about the Word template",
-        // blue-200
+        // blue-700
         headingMark: {
           phrase: "Word template",
-          type: "highlight",
-          color: "rgb(191 219 254)",
+          type: "bracket",
+          color: "rgb(29 78 216)",
         },
         lead: "Google Docs, totals and logos.",
       },
