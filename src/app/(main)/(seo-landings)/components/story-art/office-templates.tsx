@@ -145,13 +145,10 @@ function OfficeFiles({ format }: OfficeFilesProps) {
   ];
 
   return (
-    <div className="flex w-full max-w-[460px] flex-col gap-3">
+    <div className="flex w-full max-w-[460px] flex-col divide-y divide-neutral-200">
       {files.map((file) => {
         return (
-          <div
-            key={file.name}
-            className={cn(CARD, "flex items-center gap-4 px-4 py-3.5")}
-          >
+          <div key={file.name} className="flex items-center gap-4 py-3.5">
             <Icon
               className={cn(
                 "size-9 flex-none",

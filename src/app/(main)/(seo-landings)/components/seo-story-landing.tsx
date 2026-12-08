@@ -117,13 +117,8 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
                 <a href={`#${STEPS_ID}`}>{story.secondaryCtaLabel}</a>
               </Button>
             </div>
-            {hero.ctaNote ? (
-              <p className="mt-3 max-w-[540px] text-pretty text-sm text-neutral-600">
-                {hero.ctaNote}
-              </p>
-            ) : null}
             {hero.crossLink ? (
-              <p className="mt-1.5 text-sm text-neutral-600">
+              <p className="mt-3 text-sm text-neutral-600">
                 {hero.crossLink.lead}{" "}
                 <Link
                   href={hero.crossLink.href}

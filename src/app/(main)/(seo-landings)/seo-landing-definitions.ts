@@ -120,8 +120,6 @@ interface SeoLandingHero {
    * that rank for a file format rather than the tool.
    */
   fileCards?: SeoLandingHeroFileCard[];
-  /** A short line beside the CTA saying why someone might pick it over the files. */
-  ctaNote?: string;
   /** A line under the CTA pointing to a sibling landing, e.g. the other file format. */
   crossLink?: { lead: string; label: string; href: `/${string}` };
   /**
@@ -639,7 +637,7 @@ const US_RELATED_CARDS = [
 const EXCEL_RELATED_CARDS = [
   {
     slug: "invoice-template-word",
-    eyebrow: "Word",
+    eyebrow: ".docx",
     title: "Invoice template for Word",
     description: "A .docx to type into and print.",
   },
@@ -651,7 +649,7 @@ const EXCEL_RELATED_CARDS = [
   },
   {
     slug: "invoice-template-pdf",
-    eyebrow: "Download",
+    eyebrow: "PDF",
     title: "Blank invoice template PDF",
     description: "A4 or Letter, to print and fill in.",
   },
@@ -664,7 +662,7 @@ const EXCEL_RELATED_CARDS = [
 const WORD_RELATED_CARDS = [
   {
     slug: "invoice-template-excel",
-    eyebrow: "Excel",
+    eyebrow: ".xlsx",
     title: "Invoice template for Excel",
     description: "A spreadsheet that adds up the tax.",
   },
@@ -676,7 +674,7 @@ const WORD_RELATED_CARDS = [
   },
   {
     slug: "invoice-template-pdf",
-    eyebrow: "Download",
+    eyebrow: "PDF",
     title: "Blank invoice template PDF",
     description: "A4 or Letter, to print and fill in.",
   },
@@ -3270,8 +3268,6 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       ctaLabel: "Fill it in online instead",
       ctaHref: APP_HREF,
-      ctaNote:
-        "The online generator does the same maths and gives every client the same PDF, with no file to keep.",
       crossLink: {
         lead: "Want a Word document?",
         label: "Invoice template for Word",
@@ -3455,8 +3451,6 @@ export const SEO_LANDING_DEFINITIONS = {
       ],
       ctaLabel: "Fill it in online instead",
       ctaHref: APP_HREF,
-      ctaNote:
-        "Word won't add up your lines. The online generator does, and every client sees the same PDF.",
       crossLink: {
         lead: "Want the totals worked out in a file?",
         label: "Invoice template for Excel",
@@ -3517,14 +3511,14 @@ export const SEO_LANDING_DEFINITIONS = {
         ],
       },
       stepsCta: {
-        heading: "Let the totals add themselves up",
+        heading: "Or fill it in online",
         // blue-700, which also reads on the card's near-black
         headingMark: {
-          phrase: "add themselves up",
+          phrase: "online",
           type: "underline",
           color: "rgb(29 78 216)",
         },
-        lead: "Fill in the same invoice online and download the PDF. Free, no account.",
+        lead: "Type the same invoice in your browser, see the totals worked out and download the PDF. Free, no account.",
       },
       feature: {
         heading: "Word or Excel template",
