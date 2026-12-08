@@ -15,14 +15,15 @@ interface StoryComparisonTableProps {
    * `versus` sets this page's answer against an alternative: its column turns dark, a
    * check marks the better answer on each row, and the column ends in a link to the app.
    * `peer` compares two equals (a proforma and a tax invoice), with neither side marked.
-   * `lifted` compares two equals too, but raises the second column on a white panel and
-   * ends each column in its own way in: the files under the first, the app under the
-   * second. For a page that offers a download and the app side by side.
+   * `lifted` compares two equals too, with no side marked, but sets the second column on
+   * the same near-black panel and ends each column in its own way in: the files under
+   * the first, the app under the second. For a page that offers a download and the app
+   * side by side.
    */
   variant: "versus" | "peer" | "lifted";
   /**
-   * Where the app button goes (under the dark column in `versus`, the white one in
-   * `lifted`), and which landing its click and any file download are counted for.
+   * Where the app button under the dark column goes, and which landing its click and
+   * any file download are counted for.
    */
   cta?: { href: string; label: string; slug: SeoLandingSlug };
   /** `lifted` only: the downloads under the first column. */
@@ -52,7 +53,7 @@ export function StoryComparisonTable({
   const isLifted = variant === "lifted";
 
   return (
-    <div className={cn("relative", isVersus ? "my-3" : null)}>
+    <div className={cn("relative", isVersus || isLifted ? "my-3" : null)}>
       <div
         aria-hidden="true"
         className="absolute inset-0 rounded-[20px] bg-stone-100"
@@ -66,7 +67,7 @@ export function StoryComparisonTable({
       {isLifted ? (
         <div
           aria-hidden="true"
-          className="absolute -inset-y-1.5 right-1.5 w-[calc(50%-6px)] rounded-[16px] bg-white shadow-[0_1px_2px_rgba(0,0,0,.06),0_12px_32px_-12px_rgba(0,0,0,.18)] md:right-2 md:w-[calc((100%_-_16px)_*_0.33)]"
+          className="absolute -inset-y-3 right-1.5 w-[calc(50%-6px)] rounded-[18px] bg-neutral-950 shadow-[0_28px_56px_-24px_rgba(0,0,0,.45)] md:right-2 md:w-[calc((100%_-_16px)_*_0.33)]"
         />
       ) : null}
 
@@ -80,7 +81,11 @@ export function StoryComparisonTable({
             <span className="sr-only">Compared on</span>
           </span>
           <ColumnHeader column={columns[0]} isDark={isVersus} />
-          <ColumnHeader column={columns[1]} isMuted={isVersus} />
+          <ColumnHeader
+            column={columns[1]}
+            isDark={isLifted}
+            isMuted={isVersus}
+          />
         </div>
 
         {rows.map((row) => {
@@ -106,7 +111,7 @@ export function StoryComparisonTable({
                 feature={row.feature}
                 answer={row.second}
                 mark={isVersus ? markFor({ row, side: "second" }) : null}
-                tone={isVersus ? "muted" : isLifted ? "lifted" : "plain"}
+                tone={isVersus ? "muted" : isLifted ? "dark" : "plain"}
                 isLastColumn
               />
             </div>
@@ -174,7 +179,7 @@ export function StoryComparisonTable({
               >
                 <Link
                   href={cta.href}
-                  className="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] bg-neutral-950 px-3 text-[13px] font-semibold text-white transition-colors hover:bg-neutral-800 md:inline-flex md:w-auto md:px-3.5 md:text-[13.5px]"
+                  className="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] bg-white px-3 text-[13px] font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 md:inline-flex md:w-auto md:px-3.5 md:text-[13.5px]"
                 >
                   {cta.label}
                   <ArrowRight
@@ -233,11 +238,8 @@ interface AnswerCellProps {
   answer: string;
   /** Whether this side is the better one on the row; `null` marks nothing. */
   mark: "better" | "worse" | null;
-  /**
-   * `dark` on the page's column, `muted` for the alternative, `plain` for peers,
-   * `lifted` on the white column of the `lifted` variant.
-   */
-  tone: "dark" | "muted" | "plain" | "lifted";
+  /** `dark` on the near-black column, `muted` for the alternative, `plain` for peers. */
+  tone: "dark" | "muted" | "plain";
   /** Rounds the row's hover tint at the table's right edge. */
   isLastColumn?: boolean;
 }
@@ -257,9 +259,7 @@ function AnswerCell({
         "flex flex-col gap-1 border-t md:px-7",
         tone === "dark"
           ? "border-white/10 font-semibold text-white group-hover:bg-white/5"
-          : tone === "lifted"
-            ? "border-stone-100 group-hover:bg-stone-50"
-            : "border-stone-200 group-hover:bg-stone-200/50",
+          : "border-stone-200 group-hover:bg-stone-200/50",
         tone === "muted" ? "text-stone-600" : null,
         isLastColumn ? "md:rounded-r-[10px]" : null,
       )}
