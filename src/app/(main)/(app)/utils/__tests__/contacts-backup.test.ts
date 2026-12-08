@@ -77,6 +77,7 @@ describe("serializeContactsBackup", () => {
       vatNo: "PL1234567890",
       vatNoLabelText: "VAT no",
       email: "billing@acme.test",
+      emailLabelText: "",
       accountNumber: "PL61 1090 1014 0000 0712 1981 2874",
       swiftBic: "WBKPPLPP",
       swiftBicFieldIsVisible: false,
@@ -88,6 +89,7 @@ describe("serializeContactsBackup", () => {
       id: "1700000000001",
       name: "Globex",
       address: "2 Side Road",
+      emailLabelText: "",
       vatNoLabelText: "Tax ID",
       notesFieldIsVisible: false,
     });

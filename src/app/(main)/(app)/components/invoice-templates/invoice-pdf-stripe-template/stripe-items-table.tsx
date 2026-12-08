@@ -18,6 +18,7 @@ import { formatServicePeriodRange } from "@/app/(main)/(app)/utils/format-servic
 import {
   type FieldColumn,
   getFieldColumnLabel,
+  getStripeAmountColumnLabel,
 } from "@/app/(main)/(app)/utils/item-column-labels";
 import {
   getItemAmountBeforeDiscount,
@@ -166,7 +167,9 @@ export function StripeItemsTable({
         ) : null}
 
         <View style={styles.colAmount}>
-          <Text style={styles.fontSize8}>{t.stripe.amount}</Text>
+          <Text style={styles.fontSize8}>
+            {getStripeAmountColumnLabel({ invoiceData })}
+          </Text>
         </View>
       </View>
 

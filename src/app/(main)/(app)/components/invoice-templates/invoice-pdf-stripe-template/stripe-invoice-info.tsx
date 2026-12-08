@@ -1,7 +1,6 @@
 import { Text, View } from "@react-pdf/renderer/lib/react-pdf.browser";
 import dayjs from "dayjs";
 
-import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
 import { getPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import { type InvoiceData } from "@/app/schema";
 
@@ -14,9 +13,6 @@ export function StripeInvoiceInfo({
   invoiceData: InvoiceData;
   styles: typeof STRIPE_TEMPLATE_STYLES;
 }) {
-  const language = invoiceData.language;
-  const t = INVOICE_PDF_TRANSLATIONS[language];
-
   const dateOfIssue = dayjs(invoiceData.dateOfIssue).format(
     invoiceData.dateFormat,
   );
@@ -43,7 +39,10 @@ export function StripeInvoiceInfo({
               { maxWidth: INVOICE_NUMBER_MAX_WIDTH },
             ]}
           >
-            {t.stripe.invoiceNumber}
+            {getPdfLabel({
+              invoiceData: { ...invoiceData, template: "stripe" },
+              label: "invoiceNumber",
+            })}
           </Text>
         </View>
         {/* Invoice number value column */}

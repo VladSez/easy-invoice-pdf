@@ -530,3 +530,47 @@ test("rename the seller and buyer headings", async ({ page, atlas }) => {
     await expect(menu).toBeHidden();
   }
 });
+
+test("rename the seller and buyer email labels", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  for (const party of ["seller", "buyer"] as const) {
+    const pencil = page.getByTestId(`${party}EmailPdfLabelButton`);
+
+    await pencil.scrollIntoViewIfNeeded();
+    await pencil.click();
+
+    const menu = page.getByTestId(`${party}EmailPdfLabelMenu`);
+
+    await expect(menu).toBeVisible();
+    await atlas.snap(`editor/${party}-email-label-menu`);
+
+    await menu.getByRole("button", { name: "Done" }).click();
+    await expect(menu).toBeHidden();
+  }
+});
+
+test("rename the Stripe invoice number and Amount labels", async ({
+  page,
+  atlas,
+}) => {
+  await atlas.openEditor({ path: "/stripe-template" });
+
+  for (const [target, state] of [
+    ["invoiceNumber", "stripe/invoice-number-label-menu"],
+    ["gross", "stripe/amount-heading-menu"],
+  ] as const) {
+    const pencil = page.getByTestId(`${target}PdfLabelButton`);
+
+    await pencil.scrollIntoViewIfNeeded();
+    await pencil.click();
+
+    const menu = page.getByTestId(`${target}PdfLabelMenu`);
+
+    await expect(menu).toBeVisible();
+    await atlas.snap(state);
+
+    await menu.getByRole("button", { name: "Done" }).click();
+    await expect(menu).toBeHidden();
+  }
+});

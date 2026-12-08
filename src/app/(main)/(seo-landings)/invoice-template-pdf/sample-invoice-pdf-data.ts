@@ -71,6 +71,7 @@ export const SAMPLE_INVOICE_PDF_DATA = {
 
     email: "jordan@example.com",
     emailFieldIsVisible: true,
+    emailLabelText: "",
 
     accountNumber: "Routing 000000000, Account 0000000000",
     accountNumberFieldIsVisible: true,
@@ -92,6 +93,7 @@ export const SAMPLE_INVOICE_PDF_DATA = {
 
     email: "accounts@example.com",
     emailFieldIsVisible: true,
+    emailLabelText: "",
     notesFieldIsVisible: false,
   },
 
@@ -125,6 +127,7 @@ export const SAMPLE_INVOICE_PDF_DATA = {
   dateOfIssueLabel: "",
   personAuthorizedToReceiveLabel: "",
   personAuthorizedToIssueLabel: "",
+  invoiceNumberLabel: "",
   nameColumnLabel: "",
   quantityColumnLabel: "",
   unitColumnLabel: "",

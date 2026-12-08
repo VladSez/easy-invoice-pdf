@@ -99,6 +99,7 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   // the one-character keys are all taken; any string works as a key
   personAuthorizedToReceiveLabel: "pr",
   personAuthorizedToIssueLabel: "pi",
+  invoiceNumberLabel: "in",
   nameColumnLabel: "[",
   quantityColumnLabel: "]",
   unitColumnLabel: "{",
@@ -130,6 +131,7 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   swiftBicFieldIsVisible: "I",
   accountNumberLabelText: "/",
   swiftBicLabelText: "`",
+  emailLabelText: "el",
   vatNoLabelText: "2",
 
   // Invoice item properties

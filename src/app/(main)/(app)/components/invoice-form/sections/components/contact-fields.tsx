@@ -62,7 +62,7 @@ function getContactFields(contact: SellerData | BuyerData): ContactField[] {
     }),
     optionalField({
       field: "email",
-      label: "Email",
+      label: contact.emailLabelText?.trim() || "Email",
       value: contact.email,
       isVisible: contact.emailFieldIsVisible,
     }),

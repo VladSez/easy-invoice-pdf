@@ -42,6 +42,7 @@ const EMPTY_SELLER_FORM_VALUES = {
   vatNoLabelText: "VAT no",
   email: "",
   emailFieldIsVisible: true,
+  emailLabelText: "",
   accountNumber: "",
   swiftBic: "",
   vatNoFieldIsVisible: true,
@@ -68,6 +69,8 @@ interface SellerDialogProps {
   defaultVatNoLabelText: string;
   /** The invoice's PDF language, whose bank labels the empty label fields show. */
   language: InvoiceData["language"];
+  /** The invoice's template, which decides whether the email's label can be renamed. */
+  template: InvoiceData["template"];
   isEditMode: boolean;
   formValues?: Partial<SellerData>;
 }
@@ -98,6 +101,7 @@ export function SellerDialog({
   isEditMode,
   formValues,
   language,
+  template,
 }: SellerDialogProps) {
   const form = useForm<SellerData>({
     resolver: zodResolverForOutput(sellerSchema),
@@ -109,6 +113,7 @@ export function SellerDialog({
       vatNoLabelText: initialData?.vatNoLabelText ?? defaultVatNoLabelText,
       email: initialData?.email ?? "",
       emailFieldIsVisible: initialData?.emailFieldIsVisible ?? true,
+      emailLabelText: initialData?.emailLabelText ?? "",
       accountNumber: initialData?.accountNumber ?? "",
       swiftBic: initialData?.swiftBic ?? "",
       vatNoFieldIsVisible: initialData?.vatNoFieldIsVisible ?? true,
@@ -401,6 +406,7 @@ export function SellerDialog({
                     vatNoFieldIsVisible: "vatNoFieldIsVisible",
                     email: "email",
                     emailFieldIsVisible: "emailFieldIsVisible",
+                    emailLabelText: "emailLabelText",
                     bank: {
                       accountNumber: "accountNumber",
                       accountNumberFieldIsVisible:
@@ -415,6 +421,7 @@ export function SellerDialog({
                   }}
                   isPrefilled={isPrefilled}
                   language={language}
+                  template={template}
                 />
               </form>
             </Form>

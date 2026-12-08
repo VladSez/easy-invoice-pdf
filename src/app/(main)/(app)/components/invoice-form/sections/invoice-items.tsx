@@ -571,6 +571,7 @@ export const InvoiceItems = memo(function InvoiceItems({
                 numberFormatLocale={numberFormatLocale}
                 taxLabelText={taxLabelText}
                 showColumnSwitches={showDefaultTemplateColumnSwitches}
+                showGrossHeadingMenu={isFirstItem}
                 hiddenColumns={hiddenAmountColumns}
                 isDiscountValueInvalid={!!itemErrors?.discountValue}
               />

@@ -24,7 +24,7 @@ import "@testing-library/jest-dom/vitest";
 import { trackEvent } from "@/lib/analytics/track-event";
 
 import {
-  BankDetailLabelMenu,
+  ContactDetailLabelMenu,
   PdfLabelMenu,
   type PdfLabelTarget,
 } from "../pdf-label-menu";
@@ -640,7 +640,7 @@ describe("PdfLabelMenu on a phone", () => {
   });
 });
 
-describe("BankDetailLabelMenu", () => {
+describe("ContactDetailLabelMenu", () => {
   afterEach(() => {
     cleanup();
     viewport.isPhone = false;
@@ -725,20 +725,50 @@ describe("BankDetailLabelMenu", () => {
       screen.getByRole("dialog", { name: "Rename the account number label" }),
     ).toBeVisible();
   });
+
+  it("renames the buyer's email label, offering the PDF's own first", async () => {
+    viewport.isPhone = true;
+    const user = userEvent.setup();
+    render(<BankLabelHarness detail="email" party="buyer" />);
+
+    await user.click(getPencilButton("Email", "label"));
+
+    expect(
+      screen.getByRole("dialog", { name: "Rename the email label" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("Its label before the buyer\u2019s email in the PDF."),
+    ).toBeVisible();
+    expect(
+      within(screen.getByRole("group", { name: "Suggested labels" }))
+        .getAllByRole("button")
+        .map((button) => {
+          return button.textContent;
+        }),
+    ).toEqual(["e-mail", "Email", "Contact", "Billing email"]);
+
+    await user.type(screen.getByLabelText("Label in the PDF"), "Contact");
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByTestId("stored-bank-label")).toHaveTextContent(
+      "Contact",
+    );
+  });
 });
 
 /** A bare seller form, as the "New seller" dialog holds one, with one bank label chip. */
 function BankLabelHarness({
   detail,
+  party = "seller",
   initialLabel = "",
   language = "en",
 }: BankLabelHarnessProps) {
-  const name =
-    detail === "accountNumber" ? "accountNumberLabelText" : "swiftBicLabelText";
+  const name = LABEL_FIELD_NAMES[detail];
   const { control } = useForm<BankLabelForm>({
     defaultValues: {
       accountNumberLabelText: "",
       swiftBicLabelText: "",
+      emailLabelText: "",
       [name]: initialLabel,
     },
   });
@@ -746,9 +776,10 @@ function BankLabelHarness({
 
   return (
     <>
-      <BankDetailLabelMenu
+      <ContactDetailLabelMenu
         control={control}
         name={name}
+        party={party}
         detail={detail}
         language={language}
         testIdPrefix="sellerDialogBank"
@@ -758,13 +789,21 @@ function BankLabelHarness({
   );
 }
 
+const LABEL_FIELD_NAMES = {
+  accountNumber: "accountNumberLabelText",
+  swiftBic: "swiftBicLabelText",
+  email: "emailLabelText",
+} as const;
+
 interface BankLabelForm {
   accountNumberLabelText: string;
   swiftBicLabelText: string;
+  emailLabelText: string;
 }
 
 interface BankLabelHarnessProps {
-  detail: "accountNumber" | "swiftBic";
+  detail: keyof typeof LABEL_FIELD_NAMES;
+  party?: "seller" | "buyer";
   initialLabel?: string;
   language?: SupportedLanguages;
 }

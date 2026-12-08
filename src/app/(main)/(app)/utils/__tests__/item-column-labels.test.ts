@@ -4,6 +4,7 @@ import {
   getAmountColumnLabels,
   getDefaultItemColumnLabel,
   getFieldColumnLabel,
+  getStripeAmountColumnLabel,
 } from "../item-column-labels";
 
 const NO_TYPED_HEADINGS = {
@@ -222,5 +223,27 @@ describe("getDefaultItemColumnLabel for an item's own fields", () => {
         column: "name",
       }),
     ).toBe("Name of goods/service");
+  });
+});
+
+describe("getStripeAmountColumnLabel", () => {
+  it("heads the Stripe template's Amount column with the typed gross heading", () => {
+    expect(getStripeAmountColumnLabel({ invoiceData: { language: "en" } })).toBe(
+      "Amount",
+    );
+    expect(
+      getStripeAmountColumnLabel({
+        invoiceData: { language: "en", grossAmountColumnLabel: " Total " },
+      }),
+    ).toBe("Total");
+  });
+
+  it("is the gross column's default in the Stripe template", () => {
+    expect(
+      getDefaultItemColumnLabel({
+        invoiceData: { language: "en", template: "stripe", taxLabelText: "VAT" },
+        column: "gross",
+      }),
+    ).toBe("Amount");
   });
 });
