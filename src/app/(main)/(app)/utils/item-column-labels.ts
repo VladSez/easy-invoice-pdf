@@ -47,23 +47,10 @@ export function getAmountColumnLabels({
 }
 
 /**
- * The Stripe template's heading over its "Amount" column, which holds each item's gross
- * amount: the user's typed gross heading, or the template's own in the PDF language.
- */
-export function getStripeAmountColumnLabel({
-  invoiceData,
-}: GetStripeAmountColumnLabelArgs) {
-  const customLabel = getTypedLabel({ invoiceData, column: "gross" });
-
-  return (
-    customLabel || INVOICE_PDF_TRANSLATIONS[invoiceData.language].stripe.amount
-  );
-}
-
-/**
- * The items table's heading over an item's name, quantity, unit or unit price, in the
- * invoice's template: the user's typed heading, or the template's own in the PDF language
- * ("Name of goods/service" in the default template, "Description" in the Stripe one).
+ * The items table's heading over an item's name, quantity, unit or unit price, or the
+ * Stripe template's "Amount" column, in the invoice's template: the user's typed heading,
+ * or the template's own in the PDF language ("Name of goods/service" in the default
+ * template, "Description" in the Stripe one).
  */
 export function getFieldColumnLabel({
   invoiceData,
@@ -96,6 +83,10 @@ export function getFieldColumnLabel({
         ? t.stripe.unitPrice
         : t.invoiceItemsTable.netPrice({ customTaxLabel });
     }
+    // only the Stripe template prints it: quantity times unit price, before tax and discount
+    case "stripeAmount": {
+      return t.stripe.amount;
+    }
   }
 }
 
@@ -113,23 +104,11 @@ export function getDefaultItemColumnLabel({
   };
 
   const label = isAmountColumn(column)
-    ? getDefaultAmountColumnLabel({ invoiceData: untypedInvoiceData, column })
+    ? getAmountColumnLabels({ invoiceData: untypedInvoiceData, column })
+        .itemsTable
     : getFieldColumnLabel({ invoiceData: untypedInvoiceData, column });
 
   return label.split(SOFT_HYPHEN).join("").replace(/\s+/g, " ").trim();
-}
-
-/** An amount column's heading in the invoice's template, when nothing was typed. */
-function getDefaultAmountColumnLabel({
-  invoiceData,
-  column,
-}: GetDefaultAmountColumnLabelArgs) {
-  // the Stripe template prints the gross amount alone, under its own "Amount"
-  if (invoiceData.template === "stripe" && column === "gross") {
-    return getStripeAmountColumnLabel({ invoiceData });
-  }
-
-  return getAmountColumnLabels({ invoiceData, column }).itemsTable;
 }
 
 /** Whether a column is one of the three amounts, which the VAT summary also heads. */
@@ -151,6 +130,7 @@ export const ITEM_COLUMN_LABEL_FIELDS = {
   net: "netAmountColumnLabel",
   vat: "vatAmountColumnLabel",
   gross: "grossAmountColumnLabel",
+  stripeAmount: "stripeAmountColumnLabel",
 } as const satisfies Record<string, keyof InvoiceData>;
 
 const NO_TYPED_LABELS = {
@@ -161,6 +141,7 @@ const NO_TYPED_LABELS = {
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
+  stripeAmountColumnLabel: "",
 } as const satisfies Record<
   (typeof ITEM_COLUMN_LABEL_FIELDS)[ItemColumn],
   string
@@ -172,7 +153,10 @@ export type ItemColumn = keyof typeof ITEM_COLUMN_LABEL_FIELDS;
 /** One of the three amounts each item ends with. */
 export type AmountColumn = Extract<ItemColumn, "net" | "vat" | "gross">;
 
-/** The columns each item's own fields fill: name, quantity, unit and unit price. */
+/**
+ * The columns each item's own fields fill (name, quantity, unit and unit price), and the
+ * Stripe template's "Amount".
+ */
 export type FieldColumn = Exclude<ItemColumn, AmountColumn>;
 
 type ItemColumnLabelData = Pick<
@@ -205,30 +189,10 @@ interface GetFieldColumnLabelArgs {
     | "quantityColumnLabel"
     | "unitColumnLabel"
     | "unitPriceColumnLabel"
+    | "stripeAmountColumnLabel"
   >;
   /** Which column's heading to resolve. */
   column: FieldColumn;
-}
-
-interface GetStripeAmountColumnLabelArgs {
-  /** The invoice's language and typed gross heading. */
-  invoiceData: Pick<InvoiceData, "language"> &
-    Partial<Pick<InvoiceData, "grossAmountColumnLabel">>;
-}
-
-interface GetDefaultAmountColumnLabelArgs {
-  /** The invoice's language, template and tax label, with no typed headings. */
-  invoiceData: Pick<
-    InvoiceData,
-    | "language"
-    | "template"
-    | "taxLabelText"
-    | "netAmountColumnLabel"
-    | "vatAmountColumnLabel"
-    | "grossAmountColumnLabel"
-  >;
-  /** Which amount's default heading to describe. */
-  column: AmountColumn;
 }
 
 interface GetTypedLabelArgs {

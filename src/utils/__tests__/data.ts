@@ -126,6 +126,7 @@ export const MOCK_INVOICE_DATA = {
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
+  stripeAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } as const satisfies InvoiceData;

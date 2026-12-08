@@ -99,20 +99,10 @@ export function PdfLabelMenu({
         return (
           <PdfLabelChipMenu
             field={toLabelField(field)}
-            // the Stripe template's gross column is its "Amount", so the chip says that
-            uiLabel={
-              template === "stripe" && target === "gross"
-                ? "Amount"
-                : getPdfLabelUiName({ target, taxLabelText })
-            }
+            uiLabel={getPdfLabelUiName({ target, taxLabelText })}
             defaultLabel={defaultLabel}
             noun={getNoun(target)}
-            // the Stripe template has no VAT summary, only the items table
-            dialogDescription={
-              template === "stripe" && target === "gross"
-                ? "Its heading in the PDF\u2019s items table."
-                : getDialogDescription(target)
-            }
+            dialogDescription={getDialogDescription(target)}
             // suggestions are English words, so only an English invoice gets them
             suggestions={
               language === "en"
@@ -549,6 +539,7 @@ function getEnglishSuggestions({
     net: [`Amount excl. ${taxLabel}`, "Subtotal", "Net"],
     vat: [taxLabel, "Tax amount", "Tax"],
     gross: [`Amount incl. ${taxLabel}`, "Total", "Line total"],
+    stripeAmount: ["Amount", "Line total", "Subtotal"],
     seller: ["From", "Supplier", "Contractor", "Issued by"],
     buyer: ["Bill to", "Client", "Customer", "Billed to"],
     amountDue: ["Amount due", "Total due", "Balance due", "Total"],
@@ -643,6 +634,9 @@ export function getPdfLabelUiName({
     }
     case "gross": {
       return "Gross amount";
+    }
+    case "stripeAmount": {
+      return "Amount";
     }
   }
 }

@@ -244,6 +244,7 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
+  stripeAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } satisfies Omit<

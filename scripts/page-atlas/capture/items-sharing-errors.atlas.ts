@@ -558,7 +558,7 @@ test("rename the Stripe invoice number and Amount labels", async ({
 
   for (const [target, state] of [
     ["invoiceNumber", "stripe/invoice-number-label-menu"],
-    ["gross", "stripe/amount-heading-menu"],
+    ["stripeAmount", "stripe/amount-heading-menu"],
   ] as const) {
     const pencil = page.getByTestId(`${target}PdfLabelButton`);
 

@@ -720,7 +720,7 @@ export const FLOWS = [
               },
               {
                 state: "stripe/amount-heading-menu",
-                via: "Pencil on item 1's Gross amount",
+                via: "Pencil on Amount column in the PDF",
               },
               {
                 state: "stripe/seo-content",

@@ -232,6 +232,8 @@ export const INITIAL_INVOICE_DATA = {
   vatAmountColumnLabel: "",
 
   grossAmountColumnLabel: "",
+
+  stripeAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } as const satisfies InvoiceData;

@@ -135,6 +135,7 @@ export const SAMPLE_INVOICE_PDF_DATA = {
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
+  stripeAmountColumnLabel: "",
   customColumnLabel: "",
   extraCustomColumns: [],
 } satisfies InvoiceData;

@@ -107,6 +107,7 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   netAmountColumnLabel: ">",
   vatAmountColumnLabel: "?",
   grossAmountColumnLabel: "<",
+  stripeAmountColumnLabel: "sa",
   customColumnLabel: "-",
   extraCustomColumns: "(",
 

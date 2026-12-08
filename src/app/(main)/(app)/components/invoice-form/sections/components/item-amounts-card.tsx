@@ -30,7 +30,6 @@ export function ItemAmountsCard({
   numberFormatLocale,
   taxLabelText,
   showColumnSwitches,
-  showGrossHeadingMenu,
   hiddenColumns,
   isDiscountValueInvalid,
 }: ItemAmountsCardProps) {
@@ -64,22 +63,12 @@ export function ItemAmountsCard({
     ],
   });
 
-  // a typed heading prints in the default template, and the gross one in the Stripe
-  // template's "Amount" column too, so the card names it only where it prints
-  const isTypedLabelPrinted = (column: AmountColumn) => {
-    return template === "default" || column === "gross";
-  };
-
+  // a typed heading only prints in the default template, so the card names it only there
   const getLabel = ({ column, typedLabel }: GetLabelArgs) => {
     const trimmed = typedLabel?.trim() ?? "";
 
-    if (isTypedLabelPrinted(column) && trimmed) {
-      return trimmed;
-    }
-
-    // the Stripe template prints the gross amount under its own "Amount"
-    return template === "stripe" && column === "gross"
-      ? STRIPE_AMOUNT_UI_NAME
+    return template === "default" && trimmed
+      ? trimmed
       : getPdfLabelUiName({ target: column, taxLabelText });
   };
 
@@ -191,10 +180,8 @@ export function ItemAmountsCard({
                 // a long unbroken heading wraps on every item, as item 1's chip does
                 className="min-w-0 pb-1 text-[13px] text-slate-500 [overflow-wrap:anywhere]"
               >
-                {/* headings are renamed on item 1: all three in the default template,
-                    and the gross one, the Stripe template's "Amount", in both */}
-                {showColumnSwitches ||
-                (showGrossHeadingMenu && column.key === "gross") ? (
+                {/* headings are renamed where the switches are: item 1, default template */}
+                {showColumnSwitches ? (
                   <PdfLabelMenu
                     control={control}
                     target={column.key}
@@ -240,9 +227,6 @@ export function ItemAmountsCard({
   );
 }
 
-/** The form's name for the Stripe template's gross column, as the PDF heads it in English. */
-const STRIPE_AMOUNT_UI_NAME = "Amount";
-
 interface GetLabelArgs {
   /** Which amount to name. */
   column: AmountColumn;
@@ -261,11 +245,6 @@ interface ItemAmountsCardProps {
   taxLabelText: string;
   /** Show the "In PDF" switches: on the first item, for the default template. */
   showColumnSwitches: boolean;
-  /**
-   * Show the gross heading's rename menu: on the first item, in either template, since
-   * the Stripe template prints it over its "Amount" column.
-   */
-  showGrossHeadingMenu: boolean;
   /** The discount value field shows an error, so its rate isn't the one in the amounts. */
   isDiscountValueInvalid: boolean;
   /** Which amount columns the PDF leaves out, so their values grey. */

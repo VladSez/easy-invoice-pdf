@@ -1808,16 +1808,29 @@ export const invoiceObjectSchema = z.object({
 
   /**
    * The heading of the gross amount column (each item's `preTaxAmount`, net + tax), printed
-   * in the items table and the VAT summary of the default template, and over the Stripe
-   * template's "Amount" column, which holds the same amount. Empty prints the PDF
-   * language's own heading ("Gross amount", "Kwota brutto", "Amount", ...), so it stays
-   * translated.
+   * in the items table and the VAT summary of the default template. Empty prints the PDF
+   * language's own heading ("Gross amount", "Kwota brutto", ...), so it stays translated.
    */
   grossAmountColumnLabel: z
     .string()
     .max(
       MAX_PDF_LABEL_LENGTH,
       `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the Stripe template's "Amount" column, each item's quantity times its
+   * unit price, before tax and discount. Only the Stripe template prints it. Empty prints
+   * the PDF language's own heading ("Amount", "Kwota", ...), so it stays translated.
+   */
+  stripeAmountColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
     )
     .trim()
     .optional()

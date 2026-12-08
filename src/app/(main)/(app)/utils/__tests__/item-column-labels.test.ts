@@ -4,7 +4,6 @@ import {
   getAmountColumnLabels,
   getDefaultItemColumnLabel,
   getFieldColumnLabel,
-  getStripeAmountColumnLabel,
 } from "../item-column-labels";
 
 const NO_TYPED_HEADINGS = {
@@ -15,6 +14,7 @@ const NO_TYPED_HEADINGS = {
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
+  stripeAmountColumnLabel: "",
 };
 
 describe("getAmountColumnLabels", () => {
@@ -226,28 +226,37 @@ describe("getDefaultItemColumnLabel for an item's own fields", () => {
   });
 });
 
-describe("getStripeAmountColumnLabel", () => {
-  it("heads the Stripe template's Amount column with the typed gross heading", () => {
+describe("the Stripe template's Amount column", () => {
+  it("prints the template's own heading, or the typed one", () => {
+    const invoiceData = {
+      ...NO_TYPED_HEADINGS,
+      language: "en",
+      template: "stripe",
+      taxLabelText: "VAT",
+    } as const;
+
+    expect(getFieldColumnLabel({ invoiceData, column: "stripeAmount" })).toBe(
+      "Amount",
+    );
     expect(
-      getStripeAmountColumnLabel({ invoiceData: { language: "en" } }),
-    ).toBe("Amount");
-    expect(
-      getStripeAmountColumnLabel({
-        invoiceData: { language: "en", grossAmountColumnLabel: " Total " },
+      getFieldColumnLabel({
+        invoiceData: { ...invoiceData, stripeAmountColumnLabel: " Subtotal " },
+        column: "stripeAmount",
       }),
-    ).toBe("Total");
+    ).toBe("Subtotal");
   });
 
-  it("is the gross column's default in the Stripe template", () => {
-    expect(
-      getDefaultItemColumnLabel({
-        invoiceData: {
-          language: "en",
-          template: "stripe",
-          taxLabelText: "VAT",
-        },
-        column: "gross",
-      }),
-    ).toBe("Amount");
+  it("keeps apart from the gross amount heading", () => {
+    const invoiceData = {
+      ...NO_TYPED_HEADINGS,
+      grossAmountColumnLabel: "Amount incl. VAT",
+      language: "en",
+      template: "stripe",
+      taxLabelText: "VAT",
+    } as const;
+
+    expect(getFieldColumnLabel({ invoiceData, column: "stripeAmount" })).toBe(
+      "Amount",
+    );
   });
 });
