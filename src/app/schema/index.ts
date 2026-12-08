@@ -2179,6 +2179,8 @@ export const metadataSchema = z.object({
   invoiceDownloadCount: z.number().int().nonnegative().default(0),
   /** how many times the invoice has been shared via link */
   invoiceSharedCount: z.number().int().nonnegative().default(0),
+  /** when the invoice PDF was last downloaded; absent until the first download */
+  invoiceLastDownloadedAt: z.iso.datetime().optional(),
 });
 
 export type Metadata = z.infer<typeof metadataSchema>;

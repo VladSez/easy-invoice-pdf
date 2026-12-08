@@ -17,11 +17,17 @@ import {
 } from "@/app/(main)/(app)/components/cta-toasts";
 import { CTAToastProvider } from "@/app/(main)/(app)/contexts/cta-toast-context";
 import { InvoicePdfInstanceProvider } from "@/app/(main)/(app)/contexts/invoice-pdf-instance-context";
-import { updateAppMetadata } from "@/app/(main)/(app)/utils/get-app-metadata";
+import {
+  DEFAULT_METADATA,
+  getAppMetadata,
+  updateAppMetadata,
+} from "@/app/(main)/(app)/utils/get-app-metadata";
 import { getInitialInvoiceData } from "@/app/constants";
 import {
+  BUYERS_LOCAL_STORAGE_KEY,
   CTA_TOAST_STORAGE_KEY,
   DEFAULT_STRIPE_TOP_LINE_COLOR,
+  SELLERS_LOCAL_STORAGE_KEY,
   type InvoiceData,
 } from "@/app/schema";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -99,8 +105,14 @@ vi.mock("@/utils/is-telegram-in-app-browser", () => {
   };
 });
 
-vi.mock("@/app/(main)/(app)/utils/get-app-metadata", () => {
+vi.mock("@/app/(main)/(app)/utils/get-app-metadata", async () => {
+  const actual = await vi.importActual(
+    "@/app/(main)/(app)/utils/get-app-metadata",
+  );
+
   return {
+    ...(actual as object),
+    getAppMetadata: vi.fn(),
     updateAppMetadata: vi.fn(),
   };
 });
@@ -263,6 +275,18 @@ describe("InvoicePDFDownloadLink", () => {
 
   it("should track download_invoice on successful click", async () => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-08T12:00:00.000Z"));
+    vi.mocked(getAppMetadata).mockReturnValue({
+      ...DEFAULT_METADATA,
+      invoiceCreatedAt: "2026-11-28T09:00:00.000Z",
+      invoiceDownloadCount: 3,
+      invoiceSharedCount: 1,
+      invoiceLastDownloadedAt: "2026-12-06T18:00:00.000Z",
+    });
+    localStorage.setItem(
+      SELLERS_LOCAL_STORAGE_KEY,
+      JSON.stringify([{ id: "a" }, { id: "b" }]),
+    );
 
     renderInvoicePDFDownloadLink();
 
@@ -283,6 +307,13 @@ describe("InvoicePDFDownloadLink", () => {
         has_qr_code: false,
         has_receiver_signature: false,
         has_issuer_signature: false,
+        // this download included
+        total_invoices_generated: 4,
+        total_invoices_shared: 1,
+        days_since_first_use: 10,
+        days_since_last_download: 1,
+        saved_sellers_count: 2,
+        saved_buyers_count: 0,
       },
     });
     expect(vi.mocked(trackEvent).mock.lastCall?.[0].data).not.toHaveProperty(
@@ -292,11 +323,55 @@ describe("InvoicePDFDownloadLink", () => {
       "stripe_top_line_color_type",
     );
     expect(updateAppMetadata).toHaveBeenCalledTimes(1);
+
+    const updater = vi.mocked(updateAppMetadata).mock.lastCall?.[0];
+
+    expect(updater?.({ ...DEFAULT_METADATA, invoiceDownloadCount: 3 })).toEqual(
+      expect.objectContaining({
+        invoiceDownloadCount: 4,
+        invoiceLastDownloadedAt: "2026-12-08T12:00:00.000Z",
+      }),
+    );
     expect(toast.dismiss).toHaveBeenCalledTimes(1);
 
     await vi.advanceTimersByTimeAsync(CTA_TOAST_TIMEOUT);
 
     expect(showCTAToast).toHaveBeenCalledTimes(1);
+  });
+
+  it("should leave out the days since last download on the first download", () => {
+    vi.mocked(getAppMetadata).mockReturnValue(DEFAULT_METADATA);
+
+    renderInvoicePDFDownloadLink();
+
+    fireEvent.click(getDownloadLink());
+
+    const data = vi.mocked(trackEvent).mock.lastCall?.[0].data;
+
+    expect(data).toMatchObject({
+      total_invoices_generated: 1,
+      total_invoices_shared: 0,
+      days_since_first_use: 0,
+    });
+    expect(data?.days_since_last_download).toBeUndefined();
+  });
+
+  it("should leave out the metadata properties when no metadata is stored", () => {
+    vi.mocked(getAppMetadata).mockReturnValue(null);
+    localStorage.setItem(BUYERS_LOCAL_STORAGE_KEY, "not json");
+
+    renderInvoicePDFDownloadLink();
+
+    fireEvent.click(getDownloadLink());
+
+    const data = vi.mocked(trackEvent).mock.lastCall?.[0].data;
+
+    expect(data?.total_invoices_generated).toBeUndefined();
+    expect(data?.total_invoices_shared).toBeUndefined();
+    expect(data?.days_since_first_use).toBeUndefined();
+    expect(data?.days_since_last_download).toBeUndefined();
+    expect(data?.saved_sellers_count).toBe(0);
+    expect(data?.saved_buyers_count).toBeUndefined();
   });
 
   it("should report has_item_discount when an item has a discount", () => {
