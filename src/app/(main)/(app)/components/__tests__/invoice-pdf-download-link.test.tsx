@@ -17,7 +17,11 @@ import {
 } from "@/app/(main)/(app)/components/cta-toasts";
 import { CTAToastProvider } from "@/app/(main)/(app)/contexts/cta-toast-context";
 import { InvoicePdfInstanceProvider } from "@/app/(main)/(app)/contexts/invoice-pdf-instance-context";
-import { updateAppMetadata } from "@/app/(main)/(app)/utils/get-app-metadata";
+import {
+  DEFAULT_METADATA,
+  getAppMetadata,
+  updateAppMetadata,
+} from "@/app/(main)/(app)/utils/get-app-metadata";
 import { getInitialInvoiceData } from "@/app/constants";
 import {
   CTA_TOAST_STORAGE_KEY,
@@ -99,8 +103,14 @@ vi.mock("@/utils/is-telegram-in-app-browser", () => {
   };
 });
 
-vi.mock("@/app/(main)/(app)/utils/get-app-metadata", () => {
+vi.mock("@/app/(main)/(app)/utils/get-app-metadata", async () => {
+  const actual = await vi.importActual(
+    "@/app/(main)/(app)/utils/get-app-metadata",
+  );
+
   return {
+    ...(actual as object),
+    getAppMetadata: vi.fn(),
     updateAppMetadata: vi.fn(),
   };
 });
@@ -263,6 +273,11 @@ describe("InvoicePDFDownloadLink", () => {
 
   it("should track download_invoice on successful click", async () => {
     vi.useFakeTimers();
+    // the stored count after this download has been added to it
+    vi.mocked(getAppMetadata).mockReturnValue({
+      ...DEFAULT_METADATA,
+      invoiceDownloadCount: 3,
+    });
 
     renderInvoicePDFDownloadLink();
 
@@ -278,6 +293,7 @@ describe("InvoicePDFDownloadLink", () => {
         invoice_date_format: "YYYY-MM-DD",
         invoice_number_format_locale: "en",
         invoice_item_count: 1,
+        total_invoices_generated: 3,
         has_item_discount: false,
         has_logo: false,
         has_qr_code: false,
@@ -292,6 +308,10 @@ describe("InvoicePDFDownloadLink", () => {
       "stripe_top_line_color_type",
     );
     expect(updateAppMetadata).toHaveBeenCalledTimes(1);
+    // the count is read after it is incremented, so the event includes this download
+    expect(vi.mocked(updateAppMetadata).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(getAppMetadata).mock.invocationCallOrder[0],
+    );
     expect(toast.dismiss).toHaveBeenCalledTimes(1);
 
     await vi.advanceTimersByTimeAsync(CTA_TOAST_TIMEOUT);

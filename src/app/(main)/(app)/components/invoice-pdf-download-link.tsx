@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { isTelegramInAppBrowser } from "@/utils/is-telegram-in-app-browser";
 
 import { useCTAToast } from "../contexts/cta-toast-context";
-import { updateAppMetadata } from "../utils/get-app-metadata";
+import { getAppMetadata, updateAppMetadata } from "../utils/get-app-metadata";
 import { CTA_TOAST_TIMEOUT, showCTAToast } from "./cta-toasts";
 
 const LOADING_BUTTON_TIMEOUT = 400;
@@ -117,17 +117,20 @@ export function InvoicePDFDownloadLink({
       if (!isLoading && !error) {
         haptic();
 
-        // track download event
-        trackEvent({
-          event: "download_invoice",
-          data: getDownloadInvoiceEventData(invoiceData),
-        });
-
         updateAppMetadata((current) => {
           return {
             ...current,
             invoiceDownloadCount: (current?.invoiceDownloadCount ?? 0) + 1,
           };
+        });
+
+        // track download event (after the count above, so it includes this download)
+        trackEvent({
+          event: "download_invoice",
+          data: getDownloadInvoiceEventData({
+            invoiceData,
+            totalInvoicesGenerated: getAppMetadata()?.invoiceDownloadCount,
+          }),
         });
 
         // close all other toasts (if any)
@@ -247,7 +250,10 @@ export function InvoicePDFDownloadLink({
  * Properties of the `download_invoice` event: how the invoice is set up, never what it says.
  * Keys are snake_case to match the rest of the event properties in Umami and PostHog.
  */
-function getDownloadInvoiceEventData(invoiceData: InvoiceData) {
+function getDownloadInvoiceEventData({
+  invoiceData,
+  totalInvoicesGenerated,
+}: DownloadInvoiceEventDataOptions) {
   const isDefaultTemplate = invoiceData.template === "default";
 
   const isStripeTemplate = invoiceData.template === "stripe";
@@ -265,6 +271,7 @@ function getDownloadInvoiceEventData(invoiceData: InvoiceData) {
       numberFormatLocale: invoiceData.numberFormatLocale,
     }),
     invoice_item_count: invoiceData.items.length,
+    total_invoices_generated: totalInvoicesGenerated,
     has_item_discount: invoiceData.items.some((item) => {
       return item.discountAmount > 0;
     }),
@@ -291,4 +298,14 @@ function getDownloadInvoiceEventData(invoiceData: InvoiceData) {
         }
       : {}),
   };
+}
+
+interface DownloadInvoiceEventDataOptions {
+  /** The invoice being downloaded. */
+  invoiceData: InvoiceData;
+  /**
+   * How many PDFs this browser has downloaded so far, this one included (from the stored
+   * app metadata). `undefined` when no metadata is stored, which leaves the property out.
+   */
+  totalInvoicesGenerated: number | undefined;
 }
