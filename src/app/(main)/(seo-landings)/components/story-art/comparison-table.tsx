@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Minus } from "lucide-react";
+import { ArrowRight, Check, Download, Minus } from "lucide-react";
 import Link from "next/link";
 
 import { seoCtaClickEvent } from "@/app/(main)/(seo-landings)/components/seo-cta-click-event";
@@ -15,10 +15,18 @@ interface StoryComparisonTableProps {
    * `versus` sets this page's answer against an alternative: its column turns dark, a
    * check marks the better answer on each row, and the column ends in a link to the app.
    * `peer` compares two equals (a proforma and a tax invoice), with neither side marked.
+   * `lifted` compares two equals too, but raises the second column on a white panel and
+   * ends each column in its own way in: the files under the first, the app under the
+   * second. For a page that offers a download and the app side by side.
    */
-  variant: "versus" | "peer";
-  /** Where the dark column's button goes, and which landing its click is counted for. */
+  variant: "versus" | "peer" | "lifted";
+  /**
+   * Where the app button goes (under the dark column in `versus`, the white one in
+   * `lifted`), and which landing its click and any file download are counted for.
+   */
   cta?: { href: string; label: string; slug: SeoLandingSlug };
+  /** `lifted` only: the downloads under the first column. */
+  files?: readonly ComparisonFile[];
 }
 
 /**
@@ -38,8 +46,10 @@ export function StoryComparisonTable({
   rows,
   variant,
   cta,
+  files,
 }: StoryComparisonTableProps) {
   const isVersus = variant === "versus";
+  const isLifted = variant === "lifted";
 
   return (
     <div className={cn("relative", isVersus ? "my-3" : null)}>
@@ -51,6 +61,12 @@ export function StoryComparisonTable({
         <div
           aria-hidden="true"
           className="absolute -inset-y-3 left-1.5 w-[calc(50%-6px)] rounded-[18px] bg-neutral-950 shadow-[0_28px_56px_-24px_rgba(0,0,0,.45)] md:left-[calc(8px_+_(100%_-_16px)_*_0.34)] md:w-[calc((100%_-_16px)_*_0.33)]"
+        />
+      ) : null}
+      {isLifted ? (
+        <div
+          aria-hidden="true"
+          className="absolute -inset-y-1.5 right-1.5 w-[calc(50%-6px)] rounded-[16px] bg-white shadow-[0_1px_2px_rgba(0,0,0,.06),0_12px_32px_-12px_rgba(0,0,0,.18)] md:right-2 md:w-[calc((100%_-_16px)_*_0.33)]"
         />
       ) : null}
 
@@ -90,7 +106,7 @@ export function StoryComparisonTable({
                 feature={row.feature}
                 answer={row.second}
                 mark={isVersus ? markFor({ row, side: "second" }) : null}
-                tone={isVersus ? "muted" : "plain"}
+                tone={isVersus ? "muted" : isLifted ? "lifted" : "plain"}
                 isLastColumn
               />
             </div>
@@ -109,6 +125,56 @@ export function StoryComparisonTable({
                   href={cta.href}
                   // full width of the half column on a phone, where the arrow would wrap the label
                   className="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] bg-white px-3 text-[13px] font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 md:inline-flex md:w-auto md:px-3.5 md:text-[13.5px]"
+                >
+                  {cta.label}
+                  <ArrowRight
+                    className="hidden size-3.5 md:block"
+                    strokeWidth={2.4}
+                  />
+                </Link>
+              </TrackClick>
+            </div>
+          </div>
+        ) : null}
+
+        {isLifted && cta ? (
+          // each column's own way in, under the answers it just gave
+          <div className={ROW}>
+            <span className="hidden md:block" />
+            <div className="flex flex-col gap-2 px-2 pb-2 pt-3.5 md:flex-row md:flex-wrap md:px-7">
+              {files?.map((file) => {
+                return (
+                  <TrackClick
+                    key={file.href}
+                    event="seo_landing_file_downloaded"
+                    data={{
+                      slug: cta.slug,
+                      file: file.href.split("/").at(-1) ?? file.href,
+                    }}
+                  >
+                    <a
+                      href={file.href}
+                      download
+                      className="flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] border border-stone-300 bg-white px-3 text-[13px] font-semibold text-neutral-950 transition-colors hover:border-stone-400 hover:bg-stone-50 md:px-3.5 md:text-[13.5px]"
+                    >
+                      <Download
+                        aria-hidden="true"
+                        className="size-3.5"
+                        strokeWidth={2.4}
+                      />
+                      {file.label}
+                    </a>
+                  </TrackClick>
+                );
+              })}
+            </div>
+            <div className="px-2 pb-2 pt-3.5 md:px-7">
+              <TrackClick
+                {...seoCtaClickEvent({ slug: cta.slug, position: "table" })}
+              >
+                <Link
+                  href={cta.href}
+                  className="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] bg-neutral-950 px-3 text-[13px] font-semibold text-white transition-colors hover:bg-neutral-800 md:inline-flex md:w-auto md:px-3.5 md:text-[13.5px]"
                 >
                   {cta.label}
                   <ArrowRight
@@ -167,8 +233,11 @@ interface AnswerCellProps {
   answer: string;
   /** Whether this side is the better one on the row; `null` marks nothing. */
   mark: "better" | "worse" | null;
-  /** `dark` on the page's column, `muted` for the alternative, `plain` for peers. */
-  tone: "dark" | "muted" | "plain";
+  /**
+   * `dark` on the page's column, `muted` for the alternative, `plain` for peers,
+   * `lifted` on the white column of the `lifted` variant.
+   */
+  tone: "dark" | "muted" | "plain" | "lifted";
   /** Rounds the row's hover tint at the table's right edge. */
   isLastColumn?: boolean;
 }
@@ -188,7 +257,9 @@ function AnswerCell({
         "flex flex-col gap-1 border-t md:px-7",
         tone === "dark"
           ? "border-white/10 font-semibold text-white group-hover:bg-white/5"
-          : "border-stone-200 group-hover:bg-stone-200/50",
+          : tone === "lifted"
+            ? "border-stone-100 group-hover:bg-stone-50"
+            : "border-stone-200 group-hover:bg-stone-200/50",
         tone === "muted" ? "text-stone-600" : null,
         isLastColumn ? "md:rounded-r-[10px]" : null,
       )}
@@ -240,6 +311,13 @@ function markFor({ row, side }: MarkForArgs) {
   }
 
   return row.better === side ? "better" : "worse";
+}
+
+/** A file offered under the first column of the `lifted` variant. */
+interface ComparisonFile {
+  /** Short, to fit half the table's width on a phone: `UK .xlsx`. */
+  label: string;
+  href: `/${string}`;
 }
 
 /** One column of the table. */

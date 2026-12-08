@@ -1,5 +1,6 @@
 import { ChevronDown, FileSpreadsheet, FileText } from "lucide-react";
 
+import { OFFICE_INVOICE_TEMPLATE_HREFS } from "@/lib/office-invoice-templates/office-invoice-template-variants";
 import { cn } from "@/lib/utils";
 
 import { StoryComparisonTable } from "./comparison-table";
@@ -284,12 +285,21 @@ function OfficeSavePdfArt() {
 function ExcelVsOnlineArt() {
   return (
     <StoryComparisonTable
-      variant="peer"
+      variant="lifted"
       columns={[
         { title: "Excel template", subtitle: "A file you keep" },
         { title: "Online generator", subtitle: "A form in your browser" },
       ]}
       rows={EXCEL_VS_ONLINE_ROWS}
+      files={[
+        { label: "UK .xlsx", href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.uk },
+        { label: "US .xlsx", href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.us },
+      ]}
+      cta={{
+        href: "/",
+        label: "Fill it in online",
+        slug: "invoice-template-excel",
+      }}
     />
   );
 }
@@ -545,7 +555,7 @@ const EXCEL_VS_ONLINE_ROWS = [
   {
     feature: "Adds up tax and totals",
     first: "Yes, with formulas",
-    second: "Yes",
+    second: "Yes, as you type",
   },
   {
     feature: "What the client gets",
