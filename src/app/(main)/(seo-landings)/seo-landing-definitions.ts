@@ -3511,10 +3511,10 @@ export const SEO_LANDING_DEFINITIONS = {
         ],
       },
       stepsCta: {
-        heading: "Or fill it in online",
+        heading: "Prefer to fill it in online?",
         // blue-700, which also reads on the card's near-black
         headingMark: {
-          phrase: "online",
+          phrase: "online?",
           type: "underline",
           color: "rgb(29 78 216)",
         },
