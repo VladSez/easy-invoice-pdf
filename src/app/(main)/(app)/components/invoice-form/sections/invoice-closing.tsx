@@ -511,9 +511,6 @@ function StripeTotalsCard({
           </dd>
         </div>
       </dl>
-      <p className="mt-2 text-xs text-slate-500">
-        Click a row&apos;s name to rename it in the PDF.
-      </p>
       {totalError ? <ErrorMessage>{totalError}</ErrorMessage> : null}
     </div>
   );
