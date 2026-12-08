@@ -3241,9 +3241,9 @@ export const SEO_LANDING_DEFINITIONS = {
   "invoice-template-excel": {
     slug: "invoice-template-excel",
     metadata: {
-      title: "Free Invoice Template for Excel - UK VAT & US Sales Tax",
+      title: "Free Excel Invoice Template That Calculates Totals - UK & US",
       description:
-        "Download a free Excel invoice template that adds up for you: quantity × price, VAT or sales tax, and the total. UK (A4) and US (Letter) versions. No sign up.",
+        "Download a free Excel invoice template that calculates the totals for you: quantity × price, VAT or sales tax, and the amount due. UK (A4) and US (Letter) versions. No sign up.",
       keywords:
         "invoice template excel, excel invoice template, free invoice template excel, invoice template xlsx, invoice format in excel, excel invoice template uk, vat invoice template excel, invoice template excel free download, simple invoice template excel, invoice spreadsheet template, invoice template google sheets, sales tax invoice template excel",
     },
@@ -3256,7 +3256,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(22 163 74)",
       },
       subheading:
-        "A spreadsheet invoice that does the maths: quantity × price on each line, VAT or sales tax, and the total. Pick the UK version (VAT, A4) or the US one (sales tax, Letter). It opens in Excel, Google Sheets, Numbers and LibreOffice.",
+        "A spreadsheet invoice that calculates the totals for you: quantity × price on each line, VAT or sales tax, and the total. Pick the UK version (VAT, A4) or the US one (sales tax, Letter). It opens in Excel, Google Sheets, Numbers and LibreOffice.",
       fileCards: [
         {
           label: "Download UK version",
@@ -3380,6 +3380,11 @@ export const SEO_LANDING_DEFINITIONS = {
     }),
     faq: [
       {
+        question: "How do I create an invoice in Excel?",
+        answer:
+          "Download the UK or US version above and open it in Excel. Type your details, the client's and the lines into the yellow cells; the tax and the total work themselves out. Then use File › Save As › PDF and send the PDF.",
+      },
+      {
         question: "Does it work in Google Sheets?",
         answer:
           "Yes. Upload the file to Google Drive and open it with Google Sheets; the formulas carry over. It also opens in Numbers and LibreOffice Calc.",
@@ -3424,9 +3429,9 @@ export const SEO_LANDING_DEFINITIONS = {
   "invoice-template-word": {
     slug: "invoice-template-word",
     metadata: {
-      title: "Free Invoice Template for Word (.docx) - UK & US",
+      title: "Free Invoice Template for Microsoft Word (.docx) - Blank, UK & US",
       description:
-        "Download a free Word invoice template: your details, the client's, a table of work and payment details. UK (VAT, A4) and US (sales tax, Letter) versions. No sign up.",
+        "Download a simple, blank invoice template for Microsoft Word: your details, the client's, a table of work and payment details. UK (VAT, A4) and US (sales tax, Letter) versions. No sign up.",
       keywords:
         "invoice template word, word invoice template, free invoice template word, invoice format word, invoice format in word, word document invoice template, invoice template docx, simple invoice template word, invoice template word uk, invoice template microsoft word, blank invoice template word, invoice template google docs",
     },
@@ -3439,7 +3444,7 @@ export const SEO_LANDING_DEFINITIONS = {
         color: "rgb(29 78 216)",
       },
       subheading:
-        "A clean invoice as a Word document: your details, the client's, a table of work and payment details. UK version with VAT on A4, US version with sales tax on Letter. It opens in Word, Google Docs, Pages and LibreOffice.",
+        "A simple, blank invoice for Microsoft Word: your details, the client's, a table of work and payment details. UK version with VAT on A4, US version with sales tax on Letter. It opens in Word, Google Docs, Pages and LibreOffice.",
       fileCards: [
         {
           label: "Download UK version",
@@ -3561,6 +3566,11 @@ export const SEO_LANDING_DEFINITIONS = {
       return slug;
     }),
     faq: [
+      {
+        question: "Is there an invoice template in Word?",
+        answer:
+          "Word has a few in File › New (search for \"invoice\"). This one is a blank .docx ready to fill in, in a UK version with VAT and a US version with sales tax, and it needs no Microsoft account.",
+      },
       {
         question: "Can I open it in Google Docs?",
         answer:
