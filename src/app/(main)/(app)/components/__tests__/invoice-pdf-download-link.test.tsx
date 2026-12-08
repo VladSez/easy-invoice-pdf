@@ -299,7 +299,7 @@ describe("InvoicePDFDownloadLink", () => {
         invoice_template: "default",
         invoice_language: "en",
         invoice_currency: "EUR",
-        invoice_date_format: "YYYY-MM-DD",
+        invoice_date_format: "YYYY-MM-DD (default)",
         invoice_number_format_locale: "en",
         invoice_item_count: 1,
         has_item_discount: false,
@@ -311,6 +311,7 @@ describe("InvoicePDFDownloadLink", () => {
         total_invoices_generated: 4,
         total_invoices_shared: 1,
         days_since_first_use: 10,
+        first_use_date: "2026-11-28",
         days_since_last_download: 1,
         saved_sellers_count: 2,
         saved_buyers_count: 0,
@@ -369,6 +370,7 @@ describe("InvoicePDFDownloadLink", () => {
     expect(data?.total_invoices_generated).toBeUndefined();
     expect(data?.total_invoices_shared).toBeUndefined();
     expect(data?.days_since_first_use).toBeUndefined();
+    expect(data?.first_use_date).toBeUndefined();
     expect(data?.days_since_last_download).toBeUndefined();
     expect(data?.saved_sellers_count).toBe(0);
     expect(data?.saved_buyers_count).toBeUndefined();
@@ -420,11 +422,44 @@ describe("InvoicePDFDownloadLink", () => {
         invoice_template: "stripe",
         invoice_language: "pl",
         invoice_currency: "PLN",
-        invoice_date_format: "DD.MM.YYYY",
+        invoice_date_format: "DD.MM.YYYY (custom)",
         invoice_number_format_locale: "de",
         has_logo: true,
         has_qr_code: true,
       },
+    });
+  });
+
+  it("should report the first use date as the UTC day", () => {
+    vi.mocked(getAppMetadata).mockReturnValue({
+      ...DEFAULT_METADATA,
+      // already 29 November in Europe/Warsaw, still the 28th in UTC
+      invoiceCreatedAt: "2026-11-28T23:30:00.000Z",
+    });
+
+    renderInvoicePDFDownloadLink();
+
+    fireEvent.click(getDownloadLink());
+
+    expect(vi.mocked(trackEvent).mock.lastCall?.[0].data).toMatchObject({
+      first_use_date: "2026-11-28",
+    });
+  });
+
+  it("should mark the template and language's own date format as default", () => {
+    const invoiceData: InvoiceData = {
+      ...getInitialInvoiceData(),
+      template: "stripe",
+      language: "pl",
+      dateFormat: "D MMMM YYYY",
+    };
+
+    renderInvoicePDFDownloadLink({ invoiceData });
+
+    fireEvent.click(getDownloadLink());
+
+    expect(vi.mocked(trackEvent).mock.lastCall?.[0].data).toMatchObject({
+      invoice_date_format: "D MMMM YYYY (default)",
     });
   });
 

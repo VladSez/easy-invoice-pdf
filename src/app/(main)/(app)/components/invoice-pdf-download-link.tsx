@@ -7,6 +7,7 @@ import { useInvoicePdfInstance } from "@/app/(main)/(app)/contexts/invoice-pdf-i
 import {
   BUYERS_LOCAL_STORAGE_KEY,
   DEFAULT_STRIPE_TOP_LINE_COLOR,
+  getDefaultDateFormat,
   LANGUAGE_TO_LABEL,
   resolveNumberFormatLocale,
   SELLERS_LOCAL_STORAGE_KEY,
@@ -276,7 +277,16 @@ function getDownloadInvoiceEventData(invoiceData: InvoiceData) {
     invoice_template: invoiceData.template,
     invoice_language: invoiceData.language,
     invoice_currency: invoiceData.currency,
-    invoice_date_format: invoiceData.dateFormat,
+    // e.g. "MMMM D, YYYY (default)": whether the format is the one the template and language start with
+    invoice_date_format: `${invoiceData.dateFormat} (${
+      invoiceData.dateFormat ===
+      getDefaultDateFormat({
+        language: invoiceData.language,
+        template: invoiceData.template,
+      })
+        ? "default"
+        : "custom"
+    })`,
     invoice_number_format_locale: resolveNumberFormatLocale({
       language: invoiceData.language,
       numberFormatLocale: invoiceData.numberFormatLocale,
@@ -329,6 +339,12 @@ function getUsageEventData({
     total_invoices_shared: metadataBeforeDownload?.invoiceSharedCount,
     days_since_first_use: metadataBeforeDownload
       ? downloadedAt.diff(metadataBeforeDownload.invoiceCreatedAt, "day")
+      : undefined,
+    // the UTC calendar day of first use, as YYYY-MM-DD
+    first_use_date: metadataBeforeDownload
+      ? dayjs(metadataBeforeDownload.invoiceCreatedAt)
+          .toISOString()
+          .slice(0, "YYYY-MM-DD".length)
       : undefined,
     // absent on the first download, and for anyone whose last download predates this field
     days_since_last_download: lastDownloadedAt
