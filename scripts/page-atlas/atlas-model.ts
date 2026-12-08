@@ -196,6 +196,8 @@ const APP_STATES = {
   "editor/contacts-imported": { title: "Sellers & buyers imported" },
   "stripe/default": { title: "Stripe template" },
   "stripe/indigo": { title: "Indigo top line" },
+  "stripe/totals": { title: "Totals, as the PDF prints them" },
+  "stripe/totals-rows-hidden": { title: "Repeated totals rows left out" },
   "stripe/seo-content": { title: "About the template, below the editor" },
   "stripe/seo-template-chooser": { title: "Stripe or classic?" },
   "stripe/seo-template-parts": {
@@ -694,6 +696,16 @@ export const FLOWS = [
             via: "Template: Stripe",
             next: [
               { state: "stripe/indigo", via: "Top line color: Indigo" },
+              {
+                state: "stripe/totals",
+                via: "Give an item a VAT rate, scroll to the totals",
+                next: [
+                  {
+                    state: "stripe/totals-rows-hidden",
+                    via: "Switch off Total excluding tax and Total",
+                  },
+                ],
+              },
               {
                 state: "stripe/seo-content",
                 via: "Open /stripe-template, scroll below the editor",

@@ -25,7 +25,9 @@ import type {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { CustomTooltip } from "@/components/ui/tooltip";
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
@@ -311,7 +313,10 @@ export const InvoiceClosing = memo(function InvoiceClosing({
   );
 });
 
-/** Net, tax and the invoice total, the total large since it's the number that's paid. */
+/**
+ * Net, tax and the invoice total, the total large since it's the number that's paid. The
+ * Stripe template gets its own card, which lists the rows its PDF prints.
+ */
 function TotalsCard({
   control,
   currency,
@@ -337,6 +342,23 @@ function TotalsCard({
       return sum + (Number(item[key]) || 0);
     }, 0);
   };
+
+  if (template === "stripe") {
+    return (
+      <StripeTotalsCard
+        control={control}
+        netAmount={formatMoney(sumOf("netAmount"))}
+        vatAmount={formatMoney(sumOf("vatAmount"))}
+        total={formatMoney(total)}
+        // the PDF prints "Total excluding tax" and the tax rows only for a numeric rate
+        hasTaxRate={items.some((item) => {
+          return isNumericTaxRate(item.vat);
+        })}
+        taxLabelText={taxLabelText}
+        totalError={totalError}
+      />
+    );
+  }
 
   return (
     <div>
@@ -374,6 +396,199 @@ function TotalsCard({
       {totalError ? <ErrorMessage>{totalError}</ErrorMessage> : null}
     </div>
   );
+}
+
+/**
+ * The Stripe template's totals, row for row as its PDF prints them. Each row's name is a
+ * chip that renames it in the PDF, and every row but the amount due has a switch that
+ * leaves it out: "Total excluding tax" and "Total" always repeat another amount, and the
+ * subtotal and tax rows aren't needed on every invoice.
+ */
+function StripeTotalsCard({
+  control,
+  netAmount,
+  vatAmount,
+  total,
+  hasTaxRate,
+  taxLabelText,
+  totalError,
+}: StripeTotalsCardProps) {
+  return (
+    <div>
+      <dl className="rounded-lg border border-slate-200 bg-slate-50 py-1 pe-0.5 ps-3.5 text-sm tabular-nums">
+        <HideableStripeTotalsRow
+          control={control}
+          field="stripeSubtotalRowIsVisible"
+          name={<StripeTotalsLabel control={control} target="subtotal" />}
+          amount={netAmount}
+          amountTestId="totalNetAmount"
+          switchLabel="Show Subtotal in PDF"
+          tooltip="Show the Subtotal row in the PDF, the items added up before tax."
+        />
+        {hasTaxRate ? (
+          <>
+            <HideableStripeTotalsRow
+              control={control}
+              field="stripeTotalExcludingTaxRowIsVisible"
+              name={
+                <StripeTotalsLabel
+                  control={control}
+                  target="totalExcludingTax"
+                />
+              }
+              amount={netAmount}
+              switchLabel="Show Total excluding tax in PDF"
+              tooltip="Show the Total excluding tax row in the PDF. It always matches Subtotal."
+            />
+            <HideableStripeTotalsRow
+              control={control}
+              field="stripeVatRowsAreVisible"
+              name={
+                // wraps, so a long unbroken tax name can't push its amount out
+                <span className="text-slate-500 [overflow-wrap:anywhere]">
+                  {taxLabelText}
+                </span>
+              }
+              amount={vatAmount}
+              amountTestId="totalVatAmount"
+              switchLabel={`Show ${taxLabelText} in PDF`}
+              tooltip={`Show the ${taxLabelText} rows in the PDF, one for each item with a rate.`}
+            />
+          </>
+        ) : null}
+        <HideableStripeTotalsRow
+          control={control}
+          field="stripeTotalRowIsVisible"
+          name={<StripeTotalsLabel control={control} target="total" />}
+          amount={total}
+          switchLabel="Show Total in PDF"
+          tooltip="Show the Total row in the PDF. It always matches Amount Due."
+        />
+        <div className="flex min-h-12 flex-wrap items-center justify-end gap-x-3 border-t border-slate-200">
+          <dt className="me-auto max-w-full">
+            <PdfLabelMenu
+              control={control}
+              target="amountDue"
+              uiLabel="Amount Due"
+              className="text-[13px] font-medium"
+            />
+          </dt>
+          <dd className="flex shrink-0 items-center gap-3">
+            <span className="text-lg font-bold" data-testid="total">
+              {total}
+            </span>
+            <span aria-hidden="true" className="w-11" />
+          </dd>
+        </div>
+      </dl>
+      <p className="mt-2 text-xs text-slate-500">
+        Switch a row off to leave it out of the PDF.
+      </p>
+      {totalError ? <ErrorMessage>{totalError}</ErrorMessage> : null}
+    </div>
+  );
+}
+
+/** A Stripe totals row that can be left out of the PDF; a missing setting means shown. */
+function HideableStripeTotalsRow({
+  control,
+  field,
+  name,
+  amount,
+  amountTestId,
+  switchLabel,
+  tooltip,
+}: HideableStripeTotalsRowProps) {
+  const isVisible = useWatch({ control, name: field }) ?? true;
+
+  return (
+    <StripeTotalsRow
+      name={name}
+      amount={amount}
+      amountTestId={amountTestId}
+      isHidden={!isVisible}
+      inPdfSwitch={
+        <Controller
+          name={field}
+          control={control}
+          render={({ field: { value, onChange, ...switchField } }) => {
+            return (
+              <CustomTooltip
+                trigger={
+                  // the tooltip trigger sets its own data-state, which would replace the
+                  // switch's checked/unchecked one and the colors that hang on it
+                  <span className="inline-flex">
+                    <Switch
+                      {...switchField}
+                      checked={value ?? true}
+                      onCheckedChange={onChange}
+                      size="sm"
+                      aria-label={switchLabel}
+                      data-testid={field}
+                    />
+                  </span>
+                }
+                content={tooltip}
+              />
+            );
+          }}
+        />
+      }
+    />
+  );
+}
+
+/** One row of the Stripe totals: its name, its amount and a slot for its switch. */
+function StripeTotalsRow({
+  name,
+  amount,
+  amountTestId,
+  isHidden = false,
+  inPdfSwitch,
+}: StripeTotalsRowProps) {
+  // a row left out of the PDF strikes its amount through; the name stays readable, as
+  // its chip still renames the row
+  const amountStyle = cn(isHidden && "text-slate-500 line-through");
+
+  return (
+    // in a narrow form column the amount and switch drop under the name, rather than
+    // the name breaking inside its chip
+    <div className="flex min-h-11 flex-wrap items-center justify-end gap-x-3">
+      <dt className="me-auto max-w-full">{name}</dt>
+      {/* the amount and its switch wrap together */}
+      <dd className="flex shrink-0 items-center gap-3">
+        <span className={amountStyle} data-testid={amountTestId}>
+          {amount}
+        </span>
+        {/* every row keeps the slot, so the amounts line up */}
+        <span className="flex size-11 items-center justify-center">
+          {inPdfSwitch}
+        </span>
+      </dd>
+    </div>
+  );
+}
+
+/** A totals row's name, a chip that renames the row in the PDF. */
+function StripeTotalsLabel({ control, target }: StripeTotalsLabelProps) {
+  return (
+    <PdfLabelMenu
+      control={control}
+      target={target}
+      className="text-[13px] font-normal text-slate-600"
+    />
+  );
+}
+
+/**
+ * Whether an item's tax rate is a number, as the schema reads it. The form holds what was
+ * typed, so "8" is still text here until the invoice is parsed.
+ */
+function isNumericTaxRate(vat: unknown) {
+  if (typeof vat === "number") return true;
+  if (typeof vat !== "string" || vat.trim() === "") return false;
+
+  return !Number.isNaN(Number(vat.trim()));
 }
 
 /** The invoice's notes, always shown, with their own "In PDF" switch. */
@@ -645,6 +860,56 @@ interface TotalsCardProps {
   numberFormatLocale: SupportedNumberFormatLocale;
   taxLabelText: string;
   totalError: string | undefined;
+}
+
+interface StripeTotalsCardProps {
+  control: Control<InvoiceData>;
+  /** The items' net amounts added up, formatted: the PDF's "Subtotal". */
+  netAmount: string;
+  /** The items' tax amounts added up, formatted. */
+  vatAmount: string;
+  /** The invoice total, formatted: the PDF's "Total" and amount due. */
+  total: string;
+  /** Whether any item has a numeric tax rate, without which the PDF prints no tax rows. */
+  hasTaxRate: boolean;
+  taxLabelText: string;
+  totalError: string | undefined;
+}
+
+interface HideableStripeTotalsRowProps {
+  control: Control<InvoiceData>;
+  /** The setting that shows or hides the row; a missing value means shown. */
+  field:
+    | "stripeSubtotalRowIsVisible"
+    | "stripeTotalExcludingTaxRowIsVisible"
+    | "stripeVatRowsAreVisible"
+    | "stripeTotalRowIsVisible";
+  /** The row's name: a rename chip, or plain text. */
+  name: React.ReactNode;
+  /** The row's amount, formatted. */
+  amount: string;
+  amountTestId?: string;
+  /** Names the switch for assistive tech and tests. */
+  switchLabel: string;
+  /** Says what the switch shows or hides. */
+  tooltip: string;
+}
+
+interface StripeTotalsRowProps {
+  /** The row's name: a rename chip, or plain text. */
+  name: React.ReactNode;
+  /** The row's amount, formatted. */
+  amount: string;
+  amountTestId?: string;
+  /** Strikes the amount through while the row's switch leaves it out of the PDF. */
+  isHidden?: boolean;
+  /** The row's "In PDF" switch; rows the PDF always prints have none. */
+  inPdfSwitch?: React.ReactNode;
+}
+
+interface StripeTotalsLabelProps {
+  control: Control<InvoiceData>;
+  target: "subtotal" | "totalExcludingTax" | "total";
 }
 
 interface NotesFieldProps {

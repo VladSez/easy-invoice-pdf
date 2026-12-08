@@ -74,6 +74,7 @@ export function PdfLabelMenu({
   control,
   target,
   taxLabelText = "VAT",
+  uiLabel,
   className,
 }: PdfLabelMenuProps) {
   const [language, template] = useWatch({
@@ -99,7 +100,7 @@ export function PdfLabelMenu({
         return (
           <PdfLabelChipMenu
             field={toLabelField(field)}
-            uiLabel={getPdfLabelUiName({ target, taxLabelText })}
+            uiLabel={uiLabel ?? getPdfLabelUiName({ target, taxLabelText })}
             defaultLabel={defaultLabel}
             noun={getNoun(target)}
             dialogDescription={getDialogDescription(target)}
@@ -538,6 +539,9 @@ function getEnglishSuggestions({
     seller: ["From", "Supplier", "Contractor", "Issued by"],
     buyer: ["Bill to", "Client", "Customer", "Billed to"],
     amountDue: ["Amount due", "Total due", "Balance due", "Total"],
+    subtotal: ["Net", "Subtotal excl. tax"],
+    totalExcludingTax: [`Total excl. ${taxLabel}`, "Net total"],
+    total: [`Total incl. ${taxLabel}`, "Gross total"],
     dueDate: ["Due date", "Payment due", "Pay by"],
     dateOfIssue: ["Invoice date", "Issue date", "Date"],
     personAuthorizedToReceive: [
@@ -593,6 +597,15 @@ export function getPdfLabelUiName({
     case "amountDue": {
       return "Total";
     }
+    case "subtotal": {
+      return "Subtotal";
+    }
+    case "totalExcludingTax": {
+      return "Total excluding tax";
+    }
+    case "total": {
+      return "Total";
+    }
     case "dueDate": {
       return "Payment due";
     }
@@ -640,6 +653,15 @@ function getDialogDescription(target: PdfLabelTarget) {
     }
     case "amountDue": {
       return "Its label beside the amount to pay in the PDF.";
+    }
+    case "subtotal": {
+      return "The first line of the PDF\u2019s totals, the sum of the items.";
+    }
+    case "totalExcludingTax": {
+      return "Its label in the PDF\u2019s totals, the amount before tax.";
+    }
+    case "total": {
+      return "Its label in the PDF\u2019s totals, the amount with tax.";
     }
     case "dueDate": {
       return "Its label beside the due date in the PDF.";
@@ -746,6 +768,11 @@ interface PdfLabelMenuProps {
    * Only the columns use it.
    */
   taxLabelText?: string;
+  /**
+   * The chip's name until a label is typed, in place of the form's usual one: the Stripe
+   * totals call the amount to pay "Amount Due" beside a "Total" row of their own.
+   */
+  uiLabel?: string;
   /** Restyles the label button, e.g. to match a form field's label. */
   className?: string;
 }

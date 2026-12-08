@@ -79,6 +79,10 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   paymentDue: "r",
   stripePayOnlineUrl: "s",
   stripeTopLineColor: "+",
+  stripeSubtotalRowIsVisible: "ss",
+  stripeTotalExcludingTaxRowIsVisible: "sx",
+  stripeTotalRowIsVisible: "st",
+  stripeVatRowsAreVisible: "sv",
   notes: "t",
   notesFieldIsVisible: "u",
 
@@ -94,6 +98,9 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   sellerHeadingLabel: ":",
   buyerHeadingLabel: ".",
   amountDueLabel: "}",
+  subtotalLabel: "ls",
+  totalExcludingTaxLabel: "le",
+  totalLabel: "lt",
   dueDateLabel: ";",
   dateOfIssueLabel: ",",
   // the one-character keys are all taken; any string works as a key

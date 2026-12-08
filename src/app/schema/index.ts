@@ -1621,6 +1621,54 @@ export const invoiceObjectSchema = z.object({
     .default(""),
 
   /**
+   * The Stripe template's "Subtotal" row label in the totals.
+   *
+   * Deliberately not `.default()`ed, like `stripeTopLineColor`, so share links and
+   * `localStorage` entries that predate it stay as they are. Empty or missing prints the
+   * template's own label in the PDF language.
+   */
+  subtotalLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional(),
+
+  /**
+   * The Stripe template's "Total excluding tax" row label in the totals.
+   *
+   * Deliberately not `.default()`ed, like `stripeTopLineColor`, so share links and
+   * `localStorage` entries that predate it stay as they are. Empty or missing prints the
+   * template's own label in the PDF language.
+   */
+  totalExcludingTaxLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional(),
+
+  /**
+   * The Stripe template's "Total" row label in the totals.
+   *
+   * Deliberately not `.default()`ed, like `stripeTopLineColor`, so share links and
+   * `localStorage` entries that predate it stay as they are. Empty or missing prints the
+   * template's own label in the PDF language.
+   */
+  totalLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional(),
+
+  /**
    * The label of the issue date, in both templates ("Date of issue"). Empty prints the
    * template's own label in the PDF language, so it stays translated.
    */
@@ -1985,6 +2033,49 @@ export const invoiceObjectSchema = z.object({
     .optional()
     .describe(
       "Stripe template specific field. Hex color of the line across the top of the page",
+    ),
+
+  /**
+   * Stripe template specific: show the "Subtotal" row in the totals. Missing means shown.
+   */
+  stripeSubtotalRowIsVisible: z
+    .boolean()
+    .optional()
+    .describe(
+      "Stripe template specific field. Show the Subtotal row (shown when missing)",
+    ),
+  /**
+   * Stripe template specific: show the "Total excluding tax" row in the totals. It always
+   * repeats the subtotal, since the app has no discount on the whole invoice.
+   *
+   * Deliberately not `.default()`ed, like `stripeTopLineColor`: missing means shown, so
+   * share links and `localStorage` entries that predate the setting stay as they are.
+   */
+  stripeTotalExcludingTaxRowIsVisible: z
+    .boolean()
+    .optional()
+    .describe(
+      "Stripe template specific field. Show the Total excluding tax row (shown when missing)",
+    ),
+  /**
+   * Stripe template specific: show the "Total" row in the totals. It always repeats the
+   * amount due, since the app records no payments already made. Missing means shown.
+   */
+  /**
+   * Stripe template specific: show the tax rows ("VAT (8% on €2,000.00)") in the totals.
+   * Missing means shown.
+   */
+  stripeVatRowsAreVisible: z
+    .boolean()
+    .optional()
+    .describe(
+      "Stripe template specific field. Show the tax rows in the totals (shown when missing)",
+    ),
+  stripeTotalRowIsVisible: z
+    .boolean()
+    .optional()
+    .describe(
+      "Stripe template specific field. Show the Total row (shown when missing)",
     ),
 
   notes: z

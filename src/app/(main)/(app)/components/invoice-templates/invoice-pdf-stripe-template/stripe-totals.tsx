@@ -2,7 +2,6 @@ import { Text, View } from "@react-pdf/renderer/lib/react-pdf.browser";
 
 import { WrappableAmount } from "@/app/(main)/(app)/components/invoice-templates/common/wrappable-amount";
 import type { STRIPE_TEMPLATE_STYLES } from "@/app/(main)/(app)/components/invoice-templates/invoice-pdf-stripe-template";
-import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
 import {
   formatCurrency,
   formatCurrencyChunks,
@@ -23,11 +22,8 @@ export function StripeVatSummaryTableTotals({
   invoiceTotalChunks: string[];
   styles: typeof STRIPE_TEMPLATE_STYLES;
 }) {
-  const language = invoiceData.language;
-
   const numberFormatLocale = resolveNumberFormatLocale(invoiceData);
 
-  const t = INVOICE_PDF_TRANSLATIONS[language];
   const taxLabelText = invoiceData.taxLabelText || "VAT";
 
   // Calculate subtotal (sum of all items)
@@ -52,6 +48,13 @@ export function StripeVatSummaryTableTotals({
     return typeof item.vat === "number";
   });
 
+  // rows that can be switched off in the form; missing means shown
+  const isTotalExcludingTaxRowVisible =
+    invoiceData.stripeTotalExcludingTaxRowIsVisible ?? true;
+  const isTotalRowVisible = invoiceData.stripeTotalRowIsVisible ?? true;
+  const isSubtotalRowVisible = invoiceData.stripeSubtotalRowIsVisible ?? true;
+  const areVatRowsVisible = invoiceData.stripeVatRowsAreVisible ?? true;
+
   // we use .reverse() to mimic stripe behavior
   const vatRows = [...(invoiceData?.items ?? [])].reverse();
 
@@ -69,46 +72,54 @@ export function StripeVatSummaryTableTotals({
         </View>
 
         {/* Subtotal */}
-        <View
-          style={[styles.vatTableRow, styles.borderTop]}
-          wrap={false}
-          minPresenceAhead={MIN_PRESENCE_AHEAD}
-        >
-          <View style={styles.vatColLabel}>
-            <Text style={styles.fontSize9}>{t.stripe.subtotal}</Text>
+        {isSubtotalRowVisible ? (
+          <View
+            style={[styles.vatTableRow, styles.borderTop]}
+            wrap={false}
+            minPresenceAhead={MIN_PRESENCE_AHEAD}
+          >
+            <View style={styles.vatColLabel}>
+              <Text style={styles.fontSize9}>
+                {getPdfLabel({ invoiceData, label: "subtotal" })}
+              </Text>
+            </View>
+            <View style={styles.vatColValue}>
+              <WrappableAmount
+                chunks={subtotalChunks}
+                style={[styles.fontSize9, styles.textDark]}
+              />
+            </View>
           </View>
-          <View style={styles.vatColValue}>
-            <WrappableAmount
-              chunks={subtotalChunks}
-              style={[styles.fontSize9, styles.textDark]}
-            />
-          </View>
-        </View>
+        ) : null}
 
         {hasNumericVat ? (
           <>
-            {/* Total excluding tax */}
-            <View
-              style={[styles.vatTableRow, styles.borderTop]}
-              wrap={false}
-              minPresenceAhead={MIN_PRESENCE_AHEAD}
-            >
-              <View style={styles.vatColLabel}>
-                <Text style={styles.fontSize9}>
-                  {t.stripe.totalExcludingTax}
-                </Text>
+            {/* Total excluding tax, the same amount as the subtotal */}
+            {isTotalExcludingTaxRowVisible ? (
+              <View
+                style={[styles.vatTableRow, styles.borderTop]}
+                wrap={false}
+                minPresenceAhead={MIN_PRESENCE_AHEAD}
+              >
+                <View style={styles.vatColLabel}>
+                  <Text style={styles.fontSize9}>
+                    {getPdfLabel({ invoiceData, label: "totalExcludingTax" })}
+                  </Text>
+                </View>
+                <View style={styles.vatColValue}>
+                  <WrappableAmount
+                    chunks={subtotalChunks}
+                    style={[styles.fontSize9, styles.textDark]}
+                  />
+                </View>
               </View>
-              <View style={styles.vatColValue}>
-                <WrappableAmount
-                  chunks={subtotalChunks}
-                  style={[styles.fontSize9, styles.textDark]}
-                />
-              </View>
-            </View>
+            ) : null}
 
             {/* VAT rows */}
             {vatRows.map((item, index) => {
-              if (typeof item.vat !== "number") return null;
+              if (!areVatRowsVisible || typeof item.vat !== "number") {
+                return null;
+              }
 
               const vatAmountChunks = formatCurrencyChunks({
                 amount: item.vatAmount,
@@ -146,22 +157,26 @@ export function StripeVatSummaryTableTotals({
           </>
         ) : null}
 
-        {/* Total */}
-        <View
-          style={[styles.vatTableRow, styles.borderTop]}
-          wrap={false}
-          minPresenceAhead={40}
-        >
-          <View style={styles.vatColLabel}>
-            <Text style={styles.fontSize9}>{t.stripe.total}</Text>
+        {/* Total, the same amount as the amount due */}
+        {isTotalRowVisible ? (
+          <View
+            style={[styles.vatTableRow, styles.borderTop]}
+            wrap={false}
+            minPresenceAhead={40}
+          >
+            <View style={styles.vatColLabel}>
+              <Text style={styles.fontSize9}>
+                {getPdfLabel({ invoiceData, label: "total" })}
+              </Text>
+            </View>
+            <View style={styles.vatColValue}>
+              <WrappableAmount
+                chunks={totalChunks}
+                style={[styles.fontSize9, styles.textDark]}
+              />
+            </View>
           </View>
-          <View style={styles.vatColValue}>
-            <WrappableAmount
-              chunks={totalChunks}
-              style={[styles.fontSize9, styles.textDark]}
-            />
-          </View>
-        </View>
+        ) : null}
 
         {/* Amount due */}
         <View

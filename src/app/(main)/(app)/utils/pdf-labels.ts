@@ -6,7 +6,7 @@ import { INVOICE_PDF_TRANSLATIONS } from "../pdf-i18n-translations/pdf-translati
 /**
  * A label the PDF prints outside the items table: the seller's and buyer's headings
  * ("Seller" / "Buyer", the Stripe template's "Bill to"), the amount to pay ("To pay",
- * "Amount Due"), the payment due date ("Payment date", "Date due"), the issue date and
+ * "Amount Due"), the Stripe template's other totals rows ("Subtotal", "Total"), the payment due date ("Payment date", "Date due"), the issue date and
  * the captions under the signature lines. It is the user's
  * typed label, or the template's own in the PDF language, so an untouched invoice stays
  * translated.
@@ -31,6 +31,16 @@ export function getPdfLabel({ invoiceData, label }: GetPdfLabelArgs) {
     }
     case "amountDue": {
       return isStripe ? t.stripe.amountDue : t.paymentTotals.toPay;
+    }
+    // the totals rows only the Stripe template prints
+    case "subtotal": {
+      return t.stripe.subtotal;
+    }
+    case "totalExcludingTax": {
+      return t.stripe.totalExcludingTax;
+    }
+    case "total": {
+      return t.stripe.total;
     }
     case "dueDate": {
       return isStripe ? t.stripe.dateDue : t.paymentInfo.paymentDate;
@@ -106,6 +116,9 @@ export const PDF_LABEL_TEXT_FIELDS = {
   seller: "sellerHeadingLabel",
   buyer: "buyerHeadingLabel",
   amountDue: "amountDueLabel",
+  subtotal: "subtotalLabel",
+  totalExcludingTax: "totalExcludingTaxLabel",
+  total: "totalLabel",
   dueDate: "dueDateLabel",
   dateOfIssue: "dateOfIssueLabel",
   personAuthorizedToReceive: "personAuthorizedToReceiveLabel",
@@ -116,6 +129,9 @@ const NO_TYPED_LABELS = {
   sellerHeadingLabel: "",
   buyerHeadingLabel: "",
   amountDueLabel: "",
+  subtotalLabel: "",
+  totalExcludingTaxLabel: "",
+  totalLabel: "",
   dueDateLabel: "",
   dateOfIssueLabel: "",
   personAuthorizedToReceiveLabel: "",
