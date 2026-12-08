@@ -228,9 +228,9 @@ describe("getDefaultItemColumnLabel for an item's own fields", () => {
 
 describe("getStripeAmountColumnLabel", () => {
   it("heads the Stripe template's Amount column with the typed gross heading", () => {
-    expect(getStripeAmountColumnLabel({ invoiceData: { language: "en" } })).toBe(
-      "Amount",
-    );
+    expect(
+      getStripeAmountColumnLabel({ invoiceData: { language: "en" } }),
+    ).toBe("Amount");
     expect(
       getStripeAmountColumnLabel({
         invoiceData: { language: "en", grossAmountColumnLabel: " Total " },
@@ -241,7 +241,11 @@ describe("getStripeAmountColumnLabel", () => {
   it("is the gross column's default in the Stripe template", () => {
     expect(
       getDefaultItemColumnLabel({
-        invoiceData: { language: "en", template: "stripe", taxLabelText: "VAT" },
+        invoiceData: {
+          language: "en",
+          template: "stripe",
+          taxLabelText: "VAT",
+        },
         column: "gross",
       }),
     ).toBe("Amount");

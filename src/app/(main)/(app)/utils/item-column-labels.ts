@@ -55,7 +55,9 @@ export function getStripeAmountColumnLabel({
 }: GetStripeAmountColumnLabelArgs) {
   const customLabel = getTypedLabel({ invoiceData, column: "gross" });
 
-  return customLabel || INVOICE_PDF_TRANSLATIONS[invoiceData.language].stripe.amount;
+  return (
+    customLabel || INVOICE_PDF_TRANSLATIONS[invoiceData.language].stripe.amount
+  );
 }
 
 /**
