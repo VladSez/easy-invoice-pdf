@@ -3429,7 +3429,8 @@ export const SEO_LANDING_DEFINITIONS = {
   "invoice-template-word": {
     slug: "invoice-template-word",
     metadata: {
-      title: "Free Invoice Template for Microsoft Word (.docx) - Blank, UK & US",
+      title:
+        "Free Invoice Template for Microsoft Word (.docx) - Blank, UK & US",
       description:
         "Download a simple, blank invoice template for Microsoft Word: your details, the client's, a table of work and payment details. UK (VAT, A4) and US (sales tax, Letter) versions. No sign up.",
       keywords:
@@ -3569,7 +3570,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Is there an invoice template in Word?",
         answer:
-          "Word has a few in File › New (search for \"invoice\"). This one is a blank .docx ready to fill in, in a UK version with VAT and a US version with sales tax, and it needs no Microsoft account.",
+          'Word has a few in File › New (search for "invoice"). This one is a blank .docx ready to fill in, in a UK version with VAT and a US version with sales tax, and it needs no Microsoft account.',
       },
       {
         question: "Can I open it in Google Docs?",
