@@ -162,7 +162,7 @@ function OfficeFiles({ format }: OfficeFilesProps) {
         )}
       >
         <span>Name</span>
-        <span>Kind</span>
+        <span className="hidden sm:block">Kind</span>
       </div>
       <ul className="py-1">
         {files.map((file) => {
@@ -556,8 +556,12 @@ function TotalLine({ label, value, isTotal = false }: TotalLineProps) {
 const INPUT_CELL =
   "whitespace-nowrap bg-yellow-100 px-1.5 py-1.5 shadow-[inset_0_0_0_1px_#e5e5e5] sm:px-2";
 
-/** The Downloads window's two columns, shared by its header and its file rows. */
-const FILE_ROW = "grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-x-4";
+/**
+ * The Downloads window's two columns, shared by its header and its file rows. On a phone
+ * the kind sits under the name, so neither is cut to an ellipsis that hides UK or US.
+ */
+const FILE_ROW =
+  "grid grid-cols-1 gap-y-0.5 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:gap-x-4";
 
 /** A plain cell of the drawn sheet. */
 const CELL = "px-1.5 py-1.5 sm:px-2";
