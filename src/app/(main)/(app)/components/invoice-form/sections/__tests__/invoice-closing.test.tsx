@@ -74,6 +74,13 @@ function readForm(): InvoiceData {
   return formHandle.getValues();
 }
 
+/** Opens the Stripe totals' "Edit rows" dialog and returns it. */
+async function openRowsDialog(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Edit rows" }));
+
+  return await screen.findByRole("dialog", { name: "Rows in the PDF" });
+}
+
 function getPill(name: string) {
   return screen.getByRole("button", { name });
 }
@@ -103,11 +110,11 @@ describe("InvoiceClosing", () => {
     expect(screen.getByTestId("total")).toHaveTextContent("494.46 EUR");
   });
 
-  it("offers no totals-row switches outside the Stripe template", () => {
+  it("offers no Edit rows button outside the Stripe template", () => {
     render(<Harness />);
 
     expect(
-      screen.queryByRole("switch", { name: "Show Total in PDF" }),
+      screen.queryByRole("button", { name: "Edit rows" }),
     ).not.toBeInTheDocument();
   });
 
@@ -132,7 +139,9 @@ describe("InvoiceClosing", () => {
     expect(screen.getByTestId("total")).toHaveTextContent("494.46");
   });
 
-  it("leaves out Total excluding tax when no item has a tax rate, as the PDF does", () => {
+  it("leaves out Total excluding tax when no item has a tax rate, as the PDF does", async () => {
+    const user = userEvent.setup();
+
     render(
       <Harness
         template="stripe"
@@ -142,12 +151,17 @@ describe("InvoiceClosing", () => {
       />,
     );
 
-    expect(
-      screen.queryByRole("switch", { name: "Show Total excluding tax in PDF" }),
-    ).not.toBeInTheDocument();
     expect(screen.queryByTestId("totalVatAmount")).not.toBeInTheDocument();
+
+    const dialog = await openRowsDialog(user);
+
     expect(
-      screen.getByRole("switch", { name: "Show Total in PDF" }),
+      within(dialog).queryByRole("switch", {
+        name: "Show Total excluding tax in PDF",
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("switch", { name: "Show Total in PDF" }),
     ).toBeInTheDocument();
   });
 
@@ -156,64 +170,73 @@ describe("InvoiceClosing", () => {
 
     render(<Harness template="stripe" />);
 
-    const totalExcludingTax = screen.getByRole("switch", {
+    expect(screen.queryByText(/left out of the PDF/)).not.toBeInTheDocument();
+
+    const dialog = await openRowsDialog(user);
+    const totalExcludingTax = within(dialog).getByRole("switch", {
       name: "Show Total excluding tax in PDF",
     });
-    const total = screen.getByRole("switch", { name: "Show Total in PDF" });
+    const total = within(dialog).getByRole("switch", {
+      name: "Show Total in PDF",
+    });
 
     // an invoice saved before the switches existed has neither field
     expect(totalExcludingTax).toBeChecked();
     expect(total).toBeChecked();
+    // the switch's colors hang on data-state
+    expect(total).toHaveAttribute("data-state", "checked");
 
     await user.click(totalExcludingTax);
     await user.click(total);
 
     expect(readForm().stripeTotalExcludingTaxRowIsVisible).toBe(false);
     expect(readForm().stripeTotalRowIsVisible).toBe(false);
+    expect(screen.getByText("2 rows left out of the PDF")).toBeInTheDocument();
   });
 
-  it("switches off the Stripe Subtotal row, on by default", async () => {
+  it("drops a switched-off row from the totals card, as from the PDF", async () => {
     const user = userEvent.setup();
 
     render(<Harness template="stripe" />);
 
-    const subtotal = screen.getByRole("switch", {
-      name: "Show Subtotal in PDF",
-    });
+    expect(screen.getByTestId("totalNetAmount")).toBeInTheDocument();
 
-    expect(subtotal).toBeChecked();
+    const dialog = await openRowsDialog(user);
 
-    await user.click(subtotal);
+    await user.click(
+      within(dialog).getByRole("switch", { name: "Show Subtotal in PDF" }),
+    );
+    await user.click(
+      within(dialog).getByRole("switch", { name: "Show VAT in PDF" }),
+    );
 
     expect(readForm().stripeSubtotalRowIsVisible).toBe(false);
-  });
-
-  it("switches off the Stripe tax rows, on by default", async () => {
-    const user = userEvent.setup();
-
-    render(<Harness template="stripe" />);
-
-    const vat = screen.getByRole("switch", { name: "Show VAT in PDF" });
-
-    expect(vat).toBeChecked();
-    // the switch's colors hang on data-state, which a tooltip trigger would overwrite
-    expect(vat).toHaveAttribute("data-state", "checked");
-
-    await user.click(vat);
-
     expect(readForm().stripeVatRowsAreVisible).toBe(false);
+    expect(screen.queryByTestId("totalNetAmount")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("totalVatAmount")).not.toBeInTheDocument();
+    // Amount Due always prints
+    expect(screen.getByTestId("total")).toHaveTextContent("494.46");
   });
 
-  it("explains each Stripe totals switch in a tooltip", async () => {
+  it("names each row in the dialog as the PDF prints it, and explains its switch", async () => {
     const user = userEvent.setup();
 
-    render(<Harness template="stripe" />);
+    render(
+      <Harness template="stripe" overrides={{ totalLabel: "Gross total" }} />,
+    );
 
-    await user.hover(screen.getByRole("switch", { name: "Show Total in PDF" }));
+    const dialog = await openRowsDialog(user);
+    const total = within(dialog).getByRole("switch", {
+      name: "Show Gross total in PDF",
+    });
+
+    expect(within(dialog).getByText("Always in PDF")).toBeInTheDocument();
+
+    await user.hover(within(total.parentElement!).getByText("In PDF"));
 
     expect(
       await screen.findByRole("tooltip", {
-        name: "Show the Total row in the PDF. It always matches Amount Due.",
+        name: "Show the Gross total row in the PDF. It always matches Amount Due.",
       }),
     ).toBeInTheDocument();
   });

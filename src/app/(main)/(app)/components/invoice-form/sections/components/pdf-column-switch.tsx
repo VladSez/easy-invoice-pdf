@@ -50,7 +50,8 @@ export function InPdfSwitch({
             <Switch
               {...field}
               id={id}
-              checked={value}
+              // a setting an older invoice doesn't have yet means shown
+              checked={value ?? true}
               onCheckedChange={onChange}
               size="sm"
               aria-label={ariaLabel}
@@ -86,8 +87,8 @@ interface PdfColumnSwitchProps {
 
 interface InPdfSwitchProps {
   control: Control<InvoiceData>;
-  /** The boolean field the switch toggles. */
-  name: FieldPathByValue<InvoiceData, boolean>;
+  /** The boolean field the switch toggles; a missing value counts as on. */
+  name: FieldPathByValue<InvoiceData, boolean | undefined>;
   /** Names the switch for assistive tech and tests, since every one reads "In PDF". */
   ariaLabel: string;
   /** Explains what the switch shows or hides. */

@@ -167,17 +167,23 @@ test("stripe template", async ({ page, atlas }) => {
     await page.locator("#itemVat0").fill("8");
   });
 
-  const totals = page.getByRole("switch", { name: "Show Subtotal in PDF" });
+  const editRows = page.getByRole("button", { name: "Edit rows" });
 
-  await atlas.snap("stripe/totals", { scrollTo: totals });
+  await atlas.snap("stripe/totals", { scrollTo: editRows });
+
+  await editRows.click();
+  const rowsDialog = page.getByRole("dialog", { name: "Rows in the PDF" });
+
+  await atlas.snap("stripe/totals-rows-dialog");
 
   await atlas.editAndWait(async () => {
-    await page
+    await rowsDialog
       .getByRole("switch", { name: "Show Total excluding tax in PDF" })
       .click();
-    await page.getByRole("switch", { name: "Show Total in PDF" }).click();
+    await rowsDialog.getByRole("switch", { name: "Show Total in PDF" }).click();
+    await rowsDialog.getByRole("button", { name: "Done" }).click();
   });
-  await atlas.snap("stripe/totals-rows-hidden", { scrollTo: totals });
+  await atlas.snap("stripe/totals-rows-hidden", { scrollTo: editRows });
 });
 
 // The copy below the editor is server-rendered per route: switching the template in the

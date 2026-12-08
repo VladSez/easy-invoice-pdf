@@ -203,6 +203,7 @@ const APP_STATES = {
   "stripe/default": { title: "Stripe template" },
   "stripe/indigo": { title: "Indigo top line" },
   "stripe/totals": { title: "Totals, as the PDF prints them" },
+  "stripe/totals-rows-dialog": { title: "Edit rows: which totals rows print" },
   "stripe/totals-rows-hidden": { title: "Repeated totals rows left out" },
   "stripe/invoice-number-label-menu": {
     title: "Rename the PDF's label for the invoice number",
@@ -729,8 +730,14 @@ export const FLOWS = [
                 via: "Give an item a VAT rate, scroll to the totals",
                 next: [
                   {
-                    state: "stripe/totals-rows-hidden",
-                    via: "Switch off Total excluding tax and Total",
+                    state: "stripe/totals-rows-dialog",
+                    via: "Edit rows",
+                    next: [
+                      {
+                        state: "stripe/totals-rows-hidden",
+                        via: "Switch off Total excluding tax and Total, Done",
+                      },
+                    ],
                   },
                 ],
               },
