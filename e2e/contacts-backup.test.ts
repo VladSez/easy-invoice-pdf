@@ -117,6 +117,7 @@ test.describe("Sellers & buyers backup", () => {
         vatNo: SELLER.vatNo,
         vatNoLabelText: SELLER.vatNoLabelText,
         email: SELLER.email,
+        emailLabelText: "",
         accountNumber: SELLER.accountNumber,
         swiftBic: SELLER.swiftBic,
         swiftBicFieldIsVisible: false,
