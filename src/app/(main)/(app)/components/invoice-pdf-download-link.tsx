@@ -1,14 +1,18 @@
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import { DownloadIcon, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useInvoicePdfInstance } from "@/app/(main)/(app)/contexts/invoice-pdf-instance-context";
 import {
+  BUYERS_LOCAL_STORAGE_KEY,
   DEFAULT_STRIPE_TOP_LINE_COLOR,
   LANGUAGE_TO_LABEL,
   resolveNumberFormatLocale,
+  SELLERS_LOCAL_STORAGE_KEY,
   type InvoiceData,
+  type LocalStorageKey,
+  type Metadata,
   type SupportedLanguages,
 } from "@/app/schema";
 import { CustomTooltip } from "@/components/ui/tooltip";
@@ -19,7 +23,8 @@ import { cn } from "@/lib/utils";
 import { isTelegramInAppBrowser } from "@/utils/is-telegram-in-app-browser";
 
 import { useCTAToast } from "../contexts/cta-toast-context";
-import { updateAppMetadata } from "../utils/get-app-metadata";
+import { getAppStorageItem } from "../utils/app-local-storage";
+import { getAppMetadata, updateAppMetadata } from "../utils/get-app-metadata";
 import { CTA_TOAST_TIMEOUT, showCTAToast } from "./cta-toasts";
 
 const LOADING_BUTTON_TIMEOUT = 400;
@@ -117,17 +122,29 @@ export function InvoicePDFDownloadLink({
       if (!isLoading && !error) {
         haptic();
 
-        // track download event
-        trackEvent({
-          event: "download_invoice",
-          data: getDownloadInvoiceEventData(invoiceData),
-        });
+        const downloadedAt = dayjs();
+
+        // read before the update below, which overwrites the last download time
+        const metadataBeforeDownload = getAppMetadata();
 
         updateAppMetadata((current) => {
           return {
             ...current,
             invoiceDownloadCount: (current?.invoiceDownloadCount ?? 0) + 1,
+            invoiceLastDownloadedAt: downloadedAt.toISOString(),
           };
+        });
+
+        // track download event
+        trackEvent({
+          event: "download_invoice",
+          data: {
+            ...getDownloadInvoiceEventData(invoiceData),
+            ...getUsageEventData({
+              metadataBeforeDownload,
+              downloadedAt,
+            }),
+          },
         });
 
         // close all other toasts (if any)
@@ -291,4 +308,56 @@ function getDownloadInvoiceEventData(invoiceData: InvoiceData) {
         }
       : {}),
   };
+}
+
+/**
+ * Properties of the `download_invoice` event that describe how this browser uses the app:
+ * counts and day gaps from the stored metadata and the saved sellers and buyers, never
+ * anything they contain. A property is left out when there is nothing stored to read it from.
+ */
+function getUsageEventData({
+  metadataBeforeDownload,
+  downloadedAt,
+}: UsageEventDataOptions) {
+  const lastDownloadedAt = metadataBeforeDownload?.invoiceLastDownloadedAt;
+
+  return {
+    // `updateAppMetadata` skips the write when nothing is stored, so there is no count then
+    total_invoices_generated: metadataBeforeDownload
+      ? metadataBeforeDownload.invoiceDownloadCount + 1
+      : undefined,
+    total_invoices_shared: metadataBeforeDownload?.invoiceSharedCount,
+    days_since_first_use: metadataBeforeDownload
+      ? downloadedAt.diff(metadataBeforeDownload.invoiceCreatedAt, "day")
+      : undefined,
+    // absent on the first download, and for anyone whose last download predates this field
+    days_since_last_download: lastDownloadedAt
+      ? downloadedAt.diff(lastDownloadedAt, "day")
+      : undefined,
+    saved_sellers_count: countSavedParties(SELLERS_LOCAL_STORAGE_KEY),
+    saved_buyers_count: countSavedParties(BUYERS_LOCAL_STORAGE_KEY),
+  };
+}
+
+/**
+ * How many entries a saved sellers or buyers list holds, without validating them: the
+ * event only needs the length, and the form drops invalid entries on its own load.
+ *
+ * @returns `undefined` when the stored value is not a JSON array.
+ */
+function countSavedParties(key: LocalStorageKey) {
+  try {
+    const stored: unknown = JSON.parse(getAppStorageItem(key) ?? "[]");
+
+    return Array.isArray(stored) ? stored.length : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+interface UsageEventDataOptions {
+  /** The stored app metadata as it was before this download updated it. */
+  metadataBeforeDownload: Metadata | null;
+  /** When this download happened; the day gaps are counted up to it. */
+  downloadedAt: Dayjs;
 }

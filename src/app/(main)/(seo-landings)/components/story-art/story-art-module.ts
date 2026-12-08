@@ -16,6 +16,11 @@ export interface StoryArtModule {
    * `hero.scene`. The window, the menu bar and the toast around it are shared.
    */
   heroScenes: Record<string, ComponentType>;
+  /**
+   * A hero picture of something other than the app, named by `hero.fileArt` and drawn
+   * on the grey panel in place of the app window: the downloadable Word and Excel files.
+   */
+  heroFiles?: Record<string, ComponentType>;
   /** The body of the page's own section after the steps, named by `story.feature.art`. */
   features: Record<string, ComponentType>;
 }

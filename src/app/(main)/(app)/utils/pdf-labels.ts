@@ -1,4 +1,4 @@
-import type { InvoiceData, SellerData } from "@/app/schema";
+import type { BuyerData, InvoiceData, SellerData } from "@/app/schema";
 
 import { SOFT_HYPHEN } from "../components/invoice-templates/common/hyphenate-cell-word";
 import { INVOICE_PDF_TRANSLATIONS } from "../pdf-i18n-translations/pdf-translations";
@@ -6,8 +6,9 @@ import { INVOICE_PDF_TRANSLATIONS } from "../pdf-i18n-translations/pdf-translati
 /**
  * A label the PDF prints outside the items table: the seller's and buyer's headings
  * ("Seller" / "Buyer", the Stripe template's "Bill to"), the amount to pay ("To pay",
- * "Amount Due"), the Stripe template's other totals rows ("Subtotal", "Total"), the payment due date ("Payment date", "Date due"), the issue date and
- * the captions under the signature lines. It is the user's
+ * "Amount Due"), the Stripe template's other totals rows ("Subtotal", "Total"), the
+ * payment due date ("Payment date", "Date due"), the issue date, the Stripe template's
+ * invoice number and the captions under the signature lines. It is the user's
  * typed label, or the template's own in the PDF language, so an untouched invoice stays
  * translated.
  */
@@ -47,6 +48,11 @@ export function getPdfLabel({ invoiceData, label }: GetPdfLabelArgs) {
     }
     case "dateOfIssue": {
       return isStripe ? t.stripe.dateOfIssue : t.dateOfIssue;
+    }
+    // only the Stripe template prints it; the default template prints the invoice
+    // number's own label (`invoiceNumberObject.label`)
+    case "invoiceNumber": {
+      return t.stripe.invoiceNumber;
     }
     // only the default template prints the signature lines
     case "personAuthorizedToReceive": {
@@ -91,6 +97,30 @@ export function getBankDetailLabel({
   return INVOICE_PDF_TRANSLATIONS[language].seller[detail];
 }
 
+/**
+ * The label the default template prints before the seller's or buyer's email: their own
+ * typed label ("Contact", "E-mail"), or the PDF language's ("Email"). Like the bank labels
+ * it belongs to the seller or buyer, so a saved one keeps it on every invoice.
+ */
+export function getEmailLabel({ party, contact, language }: GetEmailLabelArgs) {
+  const typedLabel = contact.emailLabelText?.trim() ?? "";
+
+  if (typedLabel) {
+    return typedLabel;
+  }
+
+  return INVOICE_PDF_TRANSLATIONS[language][party].email;
+}
+
+interface GetEmailLabelArgs {
+  /** Whose email it is, which picks the catalog's label. */
+  party: "seller" | "buyer";
+  /** The seller's or buyer's typed label, which may be missing on older data. */
+  contact: Partial<Pick<SellerData | BuyerData, "emailLabelText">>;
+  /** The invoice's PDF language, for the default label. */
+  language: InvoiceData["language"];
+}
+
 /** The seller field that holds each bank detail's typed label. */
 const BANK_DETAIL_LABEL_FIELDS = {
   accountNumber: "accountNumberLabelText",
@@ -121,6 +151,7 @@ export const PDF_LABEL_TEXT_FIELDS = {
   total: "totalLabel",
   dueDate: "dueDateLabel",
   dateOfIssue: "dateOfIssueLabel",
+  invoiceNumber: "invoiceNumberLabel",
   personAuthorizedToReceive: "personAuthorizedToReceiveLabel",
   personAuthorizedToIssue: "personAuthorizedToIssueLabel",
 } as const satisfies Record<string, keyof InvoiceData>;
@@ -134,6 +165,7 @@ const NO_TYPED_LABELS = {
   totalLabel: "",
   dueDateLabel: "",
   dateOfIssueLabel: "",
+  invoiceNumberLabel: "",
   personAuthorizedToReceiveLabel: "",
   personAuthorizedToIssueLabel: "",
 } as const satisfies Record<(typeof PDF_LABEL_TEXT_FIELDS)[PdfLabel], string>;

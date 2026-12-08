@@ -23,6 +23,7 @@ const SELLER = {
   swiftBic: "WBKPPLPP",
   vatNoFieldIsVisible: true,
   emailFieldIsVisible: true,
+  emailLabelText: "",
   accountNumberFieldIsVisible: true,
   swiftBicFieldIsVisible: false,
   accountNumberLabelText: "",
@@ -37,6 +38,7 @@ const BUYER = {
   vatNoLabelText: "Tax ID",
   vatNoFieldIsVisible: true,
   emailFieldIsVisible: false,
+  emailLabelText: "",
   notesFieldIsVisible: true,
 } as const satisfies BuyerData;
 
@@ -115,6 +117,7 @@ test.describe("Sellers & buyers backup", () => {
         vatNo: SELLER.vatNo,
         vatNoLabelText: SELLER.vatNoLabelText,
         email: SELLER.email,
+        emailLabelText: "",
         accountNumber: SELLER.accountNumber,
         swiftBic: SELLER.swiftBic,
         swiftBicFieldIsVisible: false,
@@ -129,6 +132,7 @@ test.describe("Sellers & buyers backup", () => {
         address: BUYER.address,
         vatNoLabelText: BUYER.vatNoLabelText,
         emailFieldIsVisible: false,
+        emailLabelText: "",
       },
     ]);
 

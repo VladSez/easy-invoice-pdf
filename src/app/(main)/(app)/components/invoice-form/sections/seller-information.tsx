@@ -81,6 +81,7 @@ export const SellerInformation = memo(function SellerInformation({
                 vatNoFieldIsVisible: "seller.vatNoFieldIsVisible",
                 email: "seller.email",
                 emailFieldIsVisible: "seller.emailFieldIsVisible",
+                emailLabelText: "seller.emailLabelText",
                 bank: {
                   accountNumber: "seller.accountNumber",
                   accountNumberFieldIsVisible:
@@ -94,6 +95,7 @@ export const SellerInformation = memo(function SellerInformation({
                 notesFieldIsVisible: "seller.notesFieldIsVisible",
               }}
               language={invoiceData.language}
+              template={invoiceData.template}
             />
           </div>
         )}

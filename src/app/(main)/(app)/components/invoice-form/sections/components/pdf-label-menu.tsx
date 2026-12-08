@@ -122,19 +122,22 @@ export function PdfLabelMenu({
 }
 
 /**
- * The same chip and menu for the label the PDF prints before one of the seller's bank
- * details ("Account Number", "SWIFT/BIC number"). The label belongs to the seller, so the
- * menu is bound to whichever form holds the seller: the invoice form, or the seller
- * dialog's own. Empty prints the PDF language's label.
+ * The same chip and menu for the label the PDF prints before one of the seller's or
+ * buyer's details: the email ("Email") or one of the seller's bank details ("Account
+ * Number", "SWIFT/BIC number"). The label belongs to the seller or buyer, so the menu is
+ * bound to whichever form holds them: the invoice form, or the seller or buyer dialog's
+ * own. Empty prints the PDF language's label.
  */
-export function BankDetailLabelMenu<T extends FieldValues>({
+export function ContactDetailLabelMenu<T extends FieldValues>({
   control,
   name,
+  party,
   detail,
   language,
   testIdPrefix,
-}: BankDetailLabelMenuProps<T>) {
-  const defaultLabel = INVOICE_PDF_TRANSLATIONS[language].seller[detail];
+}: ContactDetailLabelMenuProps<T>) {
+  const t = INVOICE_PDF_TRANSLATIONS[language];
+  const defaultLabel = detail === "email" ? t[party].email : t.seller[detail];
 
   return (
     <Controller
@@ -144,21 +147,22 @@ export function BankDetailLabelMenu<T extends FieldValues>({
         return (
           <PdfLabelChipMenu
             field={toLabelField(field)}
-            uiLabel={BANK_DETAIL_UI_NAMES[detail]}
+            uiLabel={CONTACT_DETAIL_UI_NAMES[detail]}
             defaultLabel={defaultLabel}
             noun="label"
-            dialogDescription={BANK_DETAIL_DESCRIPTIONS[detail]}
+            dialogDescription={`Its label before the ${party}\u2019s ${CONTACT_DETAIL_DESCRIPTION_NOUNS[detail]} in the PDF.`}
             // suggestions are English words, so only an English invoice gets them
             suggestions={
               language === "en"
                 ? withoutCaseDuplicates([
                     defaultLabel,
-                    ...BANK_DETAIL_SUGGESTIONS[detail],
+                    ...CONTACT_DETAIL_SUGGESTIONS[detail],
                   ])
                 : []
             }
             testIdPrefix={testIdPrefix}
-            analyticsTarget={detail}
+            // the bank details are the seller's alone, so only the email names its party
+            analyticsTarget={detail === "email" ? `${party}Email` : detail}
             language={language}
           />
         );
@@ -536,6 +540,7 @@ function getEnglishSuggestions({
     net: [`Amount excl. ${taxLabel}`, "Subtotal", "Net"],
     vat: [taxLabel, "Tax amount", "Tax"],
     gross: [`Amount incl. ${taxLabel}`, "Total", "Line total"],
+    stripeAmount: ["Amount", "Line total", "Subtotal"],
     seller: ["From", "Supplier", "Contractor", "Issued by"],
     buyer: ["Bill to", "Client", "Customer", "Billed to"],
     amountDue: ["Amount due", "Total due", "Balance due", "Total"],
@@ -544,6 +549,7 @@ function getEnglishSuggestions({
     total: [`Total incl. ${taxLabel}`, "Gross total"],
     dueDate: ["Due date", "Payment due", "Pay by"],
     dateOfIssue: ["Invoice date", "Issue date", "Date"],
+    invoiceNumber: ["Invoice no.", "Invoice #", "Number"],
     personAuthorizedToReceive: [
       "Received by",
       "Customer signature",
@@ -612,6 +618,9 @@ export function getPdfLabelUiName({
     case "dateOfIssue": {
       return "Date of issue";
     }
+    case "invoiceNumber": {
+      return "Invoice number";
+    }
     case "personAuthorizedToReceive": {
       return "Received by";
     }
@@ -638,6 +647,9 @@ export function getPdfLabelUiName({
     }
     case "gross": {
       return "Gross amount";
+    }
+    case "stripeAmount": {
+      return "Amount";
     }
   }
 }
@@ -668,6 +680,9 @@ function getDialogDescription(target: PdfLabelTarget) {
     }
     case "dateOfIssue": {
       return "Its label beside the issue date in the PDF.";
+    }
+    case "invoiceNumber": {
+      return "Its label beside the invoice number in the PDF.";
     }
     case "personAuthorizedToReceive": {
       return "The caption under the “received by” signature line in the PDF.";
@@ -716,26 +731,29 @@ function toLabelField<T extends FieldValues>(
   };
 }
 
-/** The seller's bank details whose PDF label can be renamed. */
-type BankDetail = "accountNumber" | "swiftBic";
+/** The seller's or buyer's details whose PDF label can be renamed. */
+type ContactDetail = "email" | "accountNumber" | "swiftBic";
 
-/** The form's own name for each bank detail, shown until the user types a label. */
-const BANK_DETAIL_UI_NAMES = {
+/** The form's own name for each detail, shown until the user types a label. */
+const CONTACT_DETAIL_UI_NAMES = {
+  email: "Email",
   accountNumber: "Account Number",
   swiftBic: "SWIFT/BIC",
-} as const satisfies Record<BankDetail, string>;
+} as const satisfies Record<ContactDetail, string>;
 
-const BANK_DETAIL_DESCRIPTIONS = {
-  accountNumber:
-    "Its label before the seller\u2019s account number in the PDF.",
-  swiftBic: "Its label before the seller\u2019s SWIFT/BIC code in the PDF.",
-} as const satisfies Record<BankDetail, string>;
+/** The detail as the phone dialog's description names it, after "the seller's". */
+const CONTACT_DETAIL_DESCRIPTION_NOUNS = {
+  email: "email",
+  accountNumber: "account number",
+  swiftBic: "SWIFT/BIC code",
+} as const satisfies Record<ContactDetail, string>;
 
 /** Offered after the PDF language's own label, on an English invoice. */
-const BANK_DETAIL_SUGGESTIONS = {
+const CONTACT_DETAIL_SUGGESTIONS = {
+  email: ["Email", "Contact", "Billing email"],
   accountNumber: ["IBAN", "Bank account"],
   swiftBic: ["BIC", "SWIFT code", "Sort code", "Routing number"],
-} as const satisfies Record<BankDetail, readonly string[]>;
+} as const satisfies Record<ContactDetail, readonly string[]>;
 
 /** The invoice field that holds each renamable label's typed text. */
 const PDF_LABEL_FIELDS = {
@@ -777,13 +795,15 @@ interface PdfLabelMenuProps {
   className?: string;
 }
 
-interface BankDetailLabelMenuProps<T extends FieldValues> {
-  /** The form that holds the seller: the invoice form or the seller dialog's. */
+interface ContactDetailLabelMenuProps<T extends FieldValues> {
+  /** The form that holds the seller or buyer: the invoice form or their dialog's. */
   control: Control<T>;
-  /** The seller's `accountNumberLabelText` or `swiftBicLabelText` field in that form. */
+  /** The detail's label field in that form, e.g. `emailLabelText` or `seller.swiftBicLabelText`. */
   name: Path<T>;
-  /** Which bank detail the label sits before. */
-  detail: BankDetail;
+  /** Whose detail it is. */
+  party: "seller" | "buyer";
+  /** Which detail the label sits before; only the seller has bank details. */
+  detail: ContactDetail;
   /** The invoice's PDF language, for the default label and whether to suggest any. */
   language: InvoiceData["language"];
   /** Prefixes the chip's and menu's test ids. */

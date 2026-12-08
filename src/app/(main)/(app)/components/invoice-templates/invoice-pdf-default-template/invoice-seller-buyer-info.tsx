@@ -1,8 +1,8 @@
 import { Text, View } from "@react-pdf/renderer/lib/react-pdf.browser";
 
-import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
 import {
   getBankDetailLabel,
+  getEmailLabel,
   getPdfLabel,
 } from "@/app/(main)/(app)/utils/pdf-labels";
 import type { InvoiceData } from "@/app/schema";
@@ -17,7 +17,6 @@ export function InvoiceSellerBuyerInfo({
   styles: typeof PDF_DEFAULT_TEMPLATE_STYLES;
 }) {
   const language = invoiceData.language;
-  const t = INVOICE_PDF_TRANSLATIONS[language];
 
   // the user's own headings, or this template's in the PDF language
   const defaultTemplateData = { ...invoiceData, template: "default" } as const;
@@ -40,6 +39,18 @@ export function InvoiceSellerBuyerInfo({
     seller: invoiceData.seller,
     language,
     detail: "swiftBic",
+  });
+
+  // the seller's and buyer's own email labels, or the PDF language's
+  const sellerEmailLabel = getEmailLabel({
+    party: "seller",
+    contact: invoiceData.seller,
+    language,
+  });
+  const buyerEmailLabel = getEmailLabel({
+    party: "buyer",
+    contact: invoiceData.buyer,
+    language,
   });
 
   return (
@@ -74,7 +85,7 @@ export function InvoiceSellerBuyerInfo({
             ) : null}
             {invoiceData.seller.emailFieldIsVisible ? (
               <Text style={styles.fontSize7}>
-                {t.seller.email}:{" "}
+                {sellerEmailLabel}:{" "}
                 <Text style={[styles.boldText, styles.fontSize8]}>
                   {invoiceData?.seller.email}
                 </Text>
@@ -134,7 +145,7 @@ export function InvoiceSellerBuyerInfo({
           ) : null}
           {invoiceData.buyer.emailFieldIsVisible ? (
             <Text style={styles.fontSize7}>
-              {t.buyer.email}:{" "}
+              {buyerEmailLabel}:{" "}
               <Text style={[styles.boldText, styles.fontSize8]}>
                 {invoiceData?.buyer.email}
               </Text>

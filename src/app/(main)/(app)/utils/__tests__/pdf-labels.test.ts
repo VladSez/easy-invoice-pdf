@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   getBankDetailLabel,
   getDefaultPdfLabel,
+  getEmailLabel,
   getPdfLabel,
 } from "../pdf-labels";
 
@@ -14,6 +15,7 @@ const NO_TYPED_LABELS = {
   dateOfIssueLabel: "",
   personAuthorizedToReceiveLabel: "",
   personAuthorizedToIssueLabel: "",
+  invoiceNumberLabel: "",
 };
 
 describe("getPdfLabel", () => {
@@ -198,5 +200,50 @@ describe("getBankDetailLabel", () => {
         detail: "swiftBic",
       }),
     ).toBe("SWIFT/BIC number");
+  });
+});
+
+describe("getEmailLabel", () => {
+  it("prints the PDF language's label when none was typed", () => {
+    expect(
+      getEmailLabel({ party: "seller", contact: {}, language: "en" }),
+    ).toBe("e-mail");
+    expect(
+      getEmailLabel({
+        party: "buyer",
+        contact: { emailLabelText: "  " },
+        language: "en",
+      }),
+    ).toBe("e-mail");
+  });
+
+  it("uses the seller's or buyer's typed label, trimmed", () => {
+    expect(
+      getEmailLabel({
+        party: "buyer",
+        contact: { emailLabelText: " Contact " },
+        language: "de",
+      }),
+    ).toBe("Contact");
+  });
+});
+
+describe("invoice number label", () => {
+  it("prints the Stripe template's label, or the typed one", () => {
+    const invoiceData = {
+      ...NO_TYPED_LABELS,
+      language: "en",
+      template: "stripe",
+    } as const;
+
+    expect(getPdfLabel({ invoiceData, label: "invoiceNumber" })).toBe(
+      "Invoice number",
+    );
+    expect(
+      getPdfLabel({
+        invoiceData: { ...invoiceData, invoiceNumberLabel: " Invoice # " },
+        label: "invoiceNumber",
+      }),
+    ).toBe("Invoice #");
   });
 });

@@ -125,6 +125,12 @@ const APP_STATES = {
   "editor/buyer-heading-menu": {
     title: "Rename the buyer heading in the PDF",
   },
+  "editor/seller-email-label-menu": {
+    title: "Rename the PDF's label for the seller's email",
+  },
+  "editor/buyer-email-label-menu": {
+    title: "Rename the PDF's label for the buyer's email",
+  },
   "editor/items": { title: "Invoice items section" },
   "editor/items-two": { title: "Second item added" },
   "editor/item-discount": { title: "Item with a discount" },
@@ -198,6 +204,12 @@ const APP_STATES = {
   "stripe/indigo": { title: "Indigo top line" },
   "stripe/totals": { title: "Totals, as the PDF prints them" },
   "stripe/totals-rows-hidden": { title: "Repeated totals rows left out" },
+  "stripe/invoice-number-label-menu": {
+    title: "Rename the PDF's label for the invoice number",
+  },
+  "stripe/amount-heading-menu": {
+    title: "Rename the Amount column",
+  },
   "stripe/seo-content": { title: "About the template, below the editor" },
   "stripe/seo-template-chooser": { title: "Stripe or classic?" },
   "stripe/seo-template-parts": {
@@ -337,7 +349,7 @@ export const FLOWS = [
     title: "Save a new seller",
     area: "parties",
     summary:
-      "Saved sellers live in localStorage. Leaving a dirty dialog asks before throwing the changes away. The PDF's Seller heading can be renamed.",
+      "Saved sellers live in localStorage. Leaving a dirty dialog asks before throwing the changes away. The PDF's Seller heading and the email's label can be renamed.",
     roots: [
       {
         state: "editor/default",
@@ -345,6 +357,10 @@ export const FLOWS = [
           {
             state: "editor/seller-heading-menu",
             via: "Pencil on the Seller heading",
+          },
+          {
+            state: "editor/seller-email-label-menu",
+            via: "Pencil on the seller's Email",
           },
           {
             state: "seller-dialog/empty",
@@ -412,7 +428,7 @@ export const FLOWS = [
     title: "Save and delete a buyer",
     area: "parties",
     summary:
-      "Buyers work like sellers, without bank details. Edit, restore and the discard prompt behave the same way. The PDF's Buyer heading can be renamed.",
+      "Buyers work like sellers, without bank details. Edit, restore and the discard prompt behave the same way. The PDF's Buyer heading and the email's label can be renamed.",
     roots: [
       {
         state: "editor/default",
@@ -420,6 +436,10 @@ export const FLOWS = [
           {
             state: "editor/buyer-heading-menu",
             via: "Pencil on the Buyer heading",
+          },
+          {
+            state: "editor/buyer-email-label-menu",
+            via: "Pencil on the buyer's Email",
           },
           {
             state: "buyer-dialog/empty",
@@ -686,7 +706,7 @@ export const FLOWS = [
     title: "Template and logo",
     area: "templates",
     summary:
-      "The Stripe template lives at /stripe-template and adds a top line color. Logos are JPEG, PNG or WebP under 3MB.",
+      "The Stripe template lives at /stripe-template and adds a top line color. Its invoice number label and Amount column can be renamed, and each row of its totals renamed or left out. Logos are JPEG, PNG or WebP under 3MB.",
     roots: [
       {
         state: "editor/default",
@@ -696,6 +716,14 @@ export const FLOWS = [
             via: "Template: Stripe",
             next: [
               { state: "stripe/indigo", via: "Top line color: Indigo" },
+              {
+                state: "stripe/invoice-number-label-menu",
+                via: "Pencil on Invoice number",
+              },
+              {
+                state: "stripe/amount-heading-menu",
+                via: "Pencil on Amount column in the PDF",
+              },
               {
                 state: "stripe/totals",
                 via: "Give an item a VAT rate, scroll to the totals",

@@ -14,6 +14,7 @@ const NO_TYPED_HEADINGS = {
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
+  stripeAmountColumnLabel: "",
 };
 
 describe("getAmountColumnLabels", () => {
@@ -222,5 +223,40 @@ describe("getDefaultItemColumnLabel for an item's own fields", () => {
         column: "name",
       }),
     ).toBe("Name of goods/service");
+  });
+});
+
+describe("the Stripe template's Amount column", () => {
+  it("prints the template's own heading, or the typed one", () => {
+    const invoiceData = {
+      ...NO_TYPED_HEADINGS,
+      language: "en",
+      template: "stripe",
+      taxLabelText: "VAT",
+    } as const;
+
+    expect(getFieldColumnLabel({ invoiceData, column: "stripeAmount" })).toBe(
+      "Amount",
+    );
+    expect(
+      getFieldColumnLabel({
+        invoiceData: { ...invoiceData, stripeAmountColumnLabel: " Subtotal " },
+        column: "stripeAmount",
+      }),
+    ).toBe("Subtotal");
+  });
+
+  it("keeps apart from the gross amount heading", () => {
+    const invoiceData = {
+      ...NO_TYPED_HEADINGS,
+      grossAmountColumnLabel: "Amount incl. VAT",
+      language: "en",
+      template: "stripe",
+      taxLabelText: "VAT",
+    } as const;
+
+    expect(getFieldColumnLabel({ invoiceData, column: "stripeAmount" })).toBe(
+      "Amount",
+    );
   });
 });

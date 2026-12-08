@@ -13,6 +13,7 @@ import {
   BUYERS_LOCAL_STORAGE_KEY,
   buyerSchema,
   type BuyerData,
+  type InvoiceData,
 } from "@/app/schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +42,7 @@ const EMPTY_BUYER_FORM_VALUES = {
   vatNoLabelText: "VAT no",
   email: "",
   emailFieldIsVisible: true,
+  emailLabelText: "",
   vatNoFieldIsVisible: true,
   notes: "",
   notesFieldIsVisible: true,
@@ -57,6 +59,10 @@ interface BuyerDialogProps {
   initialData: BuyerData | null;
   /** The tax number label a new buyer starts with: the invoice language's, as in the form. */
   defaultVatNoLabelText: string;
+  /** The invoice's PDF language, whose email label the empty label field shows. */
+  language: InvoiceData["language"];
+  /** The invoice's template, which decides whether the email's label can be renamed. */
+  template: InvoiceData["template"];
   isEditMode: boolean;
   formValues?: Partial<BuyerData>;
 }
@@ -83,6 +89,8 @@ export function BuyerDialog({
   handleBuyerEdit,
   initialData,
   defaultVatNoLabelText,
+  language,
+  template,
   isEditMode,
   formValues,
 }: BuyerDialogProps) {
@@ -96,6 +104,7 @@ export function BuyerDialog({
       vatNoLabelText: initialData?.vatNoLabelText ?? defaultVatNoLabelText,
       email: initialData?.email ?? "",
       emailFieldIsVisible: initialData?.emailFieldIsVisible ?? true,
+      emailLabelText: initialData?.emailLabelText ?? "",
       vatNoFieldIsVisible: initialData?.vatNoFieldIsVisible ?? true,
       notes: initialData?.notes ?? "",
       notesFieldIsVisible: initialData?.notesFieldIsVisible ?? true,
@@ -377,10 +386,13 @@ export function BuyerDialog({
                     vatNoFieldIsVisible: "vatNoFieldIsVisible",
                     email: "email",
                     emailFieldIsVisible: "emailFieldIsVisible",
+                    emailLabelText: "emailLabelText",
                     notes: "notes",
                     notesFieldIsVisible: "notesFieldIsVisible",
                   }}
                   isPrefilled={isPrefilled}
+                  language={language}
+                  template={template}
                 />
               </form>
             </Form>

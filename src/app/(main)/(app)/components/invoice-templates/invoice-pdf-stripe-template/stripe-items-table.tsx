@@ -166,7 +166,13 @@ export function StripeItemsTable({
         ) : null}
 
         <View style={styles.colAmount}>
-          <Text style={styles.fontSize8}>{t.stripe.amount}</Text>
+          <Text
+            style={styles.fontSize8}
+            hyphenationCallback={hyphenateCellWord}
+            hyphenationPenalty={CELL_HYPHENATION_PENALTY}
+          >
+            {getHeading("stripeAmount")}
+          </Text>
         </View>
       </View>
 

@@ -47,9 +47,10 @@ export function getAmountColumnLabels({
 }
 
 /**
- * The items table's heading over an item's name, quantity, unit or unit price, in the
- * invoice's template: the user's typed heading, or the template's own in the PDF language
- * ("Name of goods/service" in the default template, "Description" in the Stripe one).
+ * The items table's heading over an item's name, quantity, unit or unit price, or the
+ * Stripe template's "Amount" column, in the invoice's template: the user's typed heading,
+ * or the template's own in the PDF language ("Name of goods/service" in the default
+ * template, "Description" in the Stripe one).
  */
 export function getFieldColumnLabel({
   invoiceData,
@@ -81,6 +82,10 @@ export function getFieldColumnLabel({
       return isStripe
         ? t.stripe.unitPrice
         : t.invoiceItemsTable.netPrice({ customTaxLabel });
+    }
+    // only the Stripe template prints it: quantity times unit price, before tax and discount
+    case "stripeAmount": {
+      return t.stripe.amount;
     }
   }
 }
@@ -125,6 +130,7 @@ export const ITEM_COLUMN_LABEL_FIELDS = {
   net: "netAmountColumnLabel",
   vat: "vatAmountColumnLabel",
   gross: "grossAmountColumnLabel",
+  stripeAmount: "stripeAmountColumnLabel",
 } as const satisfies Record<string, keyof InvoiceData>;
 
 const NO_TYPED_LABELS = {
@@ -135,6 +141,7 @@ const NO_TYPED_LABELS = {
   netAmountColumnLabel: "",
   vatAmountColumnLabel: "",
   grossAmountColumnLabel: "",
+  stripeAmountColumnLabel: "",
 } as const satisfies Record<
   (typeof ITEM_COLUMN_LABEL_FIELDS)[ItemColumn],
   string
@@ -146,7 +153,10 @@ export type ItemColumn = keyof typeof ITEM_COLUMN_LABEL_FIELDS;
 /** One of the three amounts each item ends with. */
 export type AmountColumn = Extract<ItemColumn, "net" | "vat" | "gross">;
 
-/** The columns each item's own fields fill: name, quantity, unit and unit price. */
+/**
+ * The columns each item's own fields fill (name, quantity, unit and unit price), and the
+ * Stripe template's "Amount".
+ */
 export type FieldColumn = Exclude<ItemColumn, AmountColumn>;
 
 type ItemColumnLabelData = Pick<
@@ -179,6 +189,7 @@ interface GetFieldColumnLabelArgs {
     | "quantityColumnLabel"
     | "unitColumnLabel"
     | "unitPriceColumnLabel"
+    | "stripeAmountColumnLabel"
   >;
   /** Which column's heading to resolve. */
   column: FieldColumn;

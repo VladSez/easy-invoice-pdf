@@ -291,6 +291,7 @@ export function SellerManagement({
           INVOICE_PDF_TRANSLATIONS[invoiceData.language].seller.vatNo
         }
         language={invoiceData.language}
+        template={invoiceData.template}
       />
 
       {/* Delete alert seller dialog */}
