@@ -112,6 +112,8 @@ The source code is licensed under GNU AGPL-3.0. A commercial license is availabl
 - [Proforma invoice template](https://easyinvoicepdf.com/proforma-invoice-generator): an estimate of the cost before the work starts or the goods ship.
 - [UK invoice template](https://easyinvoicepdf.com/uk-invoice-template): bill in pounds with UK dates, VAT at 20% or none, and what HMRC expects on an invoice.
 - [US invoice template](https://easyinvoicepdf.com/us-invoice-template): bill a US client in dollars with US dates and optional sales tax, from the US or abroad.
+- [Invoice template for Excel](https://easyinvoicepdf.com/invoice-template-excel): a free .xlsx invoice with formulas for each line, VAT or sales tax and the total, in UK (A4) and US (Letter) versions.
+- [Invoice template for Word](https://easyinvoicepdf.com/invoice-template-word): a free .docx invoice to type into, in UK (VAT, A4) and US (sales tax, Letter) versions.
 - [Export invoice format (India)](https://easyinvoicepdf.com/export-invoice-format): bill a client abroad in their currency, with the LUT declaration and GSTIN.
 
 ## Documentation and source

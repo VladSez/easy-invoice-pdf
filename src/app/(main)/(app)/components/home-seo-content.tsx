@@ -286,6 +286,8 @@ const USE_CASE_LINKS = [
   { href: "/invoice-template-pdf", label: "Invoice template PDF" },
   { href: "/uk-invoice-template", label: "UK invoice template" },
   { href: "/us-invoice-template", label: "US invoice template" },
+  { href: "/invoice-template-excel", label: "Invoice template for Excel" },
+  { href: "/invoice-template-word", label: "Invoice template for Word" },
   {
     href: "/stripe-invoice-alternative",
     label: "Stripe-style invoice without Stripe",

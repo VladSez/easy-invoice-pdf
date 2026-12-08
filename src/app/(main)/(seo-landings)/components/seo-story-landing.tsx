@@ -14,6 +14,7 @@ import { StickySeoCta } from "@/app/(main)/(seo-landings)/components/sticky-seo-
 import { HeroAppScene } from "@/app/(main)/(seo-landings)/components/story-art/hero-app-scene";
 import {
   StoryFeatureArt,
+  StoryHeroFileArt,
   StoryStepArt,
 } from "@/app/(main)/(seo-landings)/components/story-art/story-art";
 import { GithubIcon } from "@/components/etc/github-logo";
@@ -26,7 +27,7 @@ import { cn } from "@/lib/utils";
 import { githubStarCountFormatter } from "@/utils/number-formatter";
 
 import type { SeoLandingDefinition } from "../seo-landing-definitions";
-import { SeoHeroDownloads } from "./seo-hero-downloads";
+import { SeoHeroDownloads, SeoHeroFileCards } from "./seo-hero-downloads";
 import { SeoLandingJsonLd } from "./seo-landing-json-ld";
 
 interface SeoStoryLandingProps {
@@ -81,8 +82,18 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
             <p className="mt-6 max-w-[540px] text-pretty text-lg leading-relaxed text-neutral-700 md:text-[19px]">
               {hero.subheading}
             </p>
+            {hero.fileCards ? (
+              <SeoHeroFileCards
+                files={hero.fileCards}
+                slug={definition.slug}
+                className="mt-7"
+              />
+            ) : null}
             <div
-              className="mt-7 flex flex-col gap-2 sm:flex-row"
+              className={cn(
+                "flex flex-col gap-2 sm:flex-row",
+                hero.fileCards ? "mt-4" : "mt-7",
+              )}
               {...seoHeroCtaMarker}
             >
               <TrackClick
@@ -106,6 +117,22 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
                 <a href={`#${STEPS_ID}`}>{story.secondaryCtaLabel}</a>
               </Button>
             </div>
+            {hero.ctaNote ? (
+              <p className="mt-3 max-w-[540px] text-pretty text-sm text-neutral-600">
+                {hero.ctaNote}
+              </p>
+            ) : null}
+            {hero.crossLink ? (
+              <p className="mt-1.5 text-sm text-neutral-600">
+                {hero.crossLink.lead}{" "}
+                <Link
+                  href={hero.crossLink.href}
+                  className="font-medium text-neutral-900 underline underline-offset-4 hover:text-neutral-600"
+                >
+                  {hero.crossLink.label}
+                </Link>
+              </p>
+            ) : null}
             {hero.downloads?.map((downloads, index) => {
               return (
                 <SeoHeroDownloads
@@ -122,11 +149,15 @@ export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
           </section>
 
           <section className={`${WRAP} pt-10 md:pt-14`}>
-            <HeroAppScene
-              appHref={hero.ctaHref}
-              slug={definition.slug}
-              scene={hero.scene ?? "invoice-form"}
-            />
+            {hero.fileArt ? (
+              <StoryHeroFileArt art={hero.fileArt} />
+            ) : (
+              <HeroAppScene
+                appHref={hero.ctaHref}
+                slug={definition.slug}
+                scene={hero.scene ?? "invoice-form"}
+              />
+            )}
             <p className="mt-6 text-pretty text-center text-[13px] text-neutral-500">
               {proofPoints.join(" · ")}
             </p>

@@ -7,8 +7,11 @@ import {
 } from "@/config";
 import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
 
+import { OFFICE_INVOICE_TEMPLATE_HREFS } from "@/lib/office-invoice-templates/office-invoice-template-variants";
+
 import type {
   SeoStoryFeatureArt,
+  SeoStoryHeroFileArt,
   SeoStoryHeroScene,
   SeoStoryStepArt,
 } from "./components/story-art/story-art-registry";
@@ -31,6 +34,8 @@ export const SEO_LANDING_SLUGS = [
   "export-invoice-format",
   "uk-invoice-template",
   "us-invoice-template",
+  "invoice-template-excel",
+  "invoice-template-word",
 ] as const;
 
 export type SeoLandingSlug = (typeof SEO_LANDING_SLUGS)[number];
@@ -81,6 +86,18 @@ export interface SeoLandingHeroDownloads {
 }
 
 /**
+ * A file offered as a card in the hero, ahead of the CTA, on a landing whose searchers
+ * came for the file ("invoice template excel").
+ */
+export interface SeoLandingHeroFileCard {
+  /** e.g. "Download UK version" */
+  label: string;
+  /** What's in it, e.g. ".xlsx · VAT · £ · A4" */
+  detail: string;
+  href: string;
+}
+
+/**
  * A landing's hero. Its art is a drawn scene of the app rather than an image, and the
  * demo clip plays further down, under the steps.
  */
@@ -99,6 +116,20 @@ interface SeoLandingHero {
   scene?: SeoStoryHeroScene;
   /** Files to download under the CTAs, one line each (e.g. blank PDFs, then a sample). */
   downloads?: SeoLandingHeroDownloads[];
+  /**
+   * Files as cards above the CTA, which then becomes the alternative to them. For pages
+   * that rank for a file format rather than the tool.
+   */
+  fileCards?: SeoLandingHeroFileCard[];
+  /** A short line beside the CTA saying why someone might pick it over the files. */
+  ctaNote?: string;
+  /** A line under the CTA pointing to a sibling landing, e.g. the other file format. */
+  crossLink?: { lead: string; label: string; href: `/${string}` };
+  /**
+   * A drawing of a file, from the page's art module, shown instead of the app window.
+   * Overrides `scene`.
+   */
+  fileArt?: SeoStoryHeroFileArt;
   heroVideo: SeoLandingHeroVideo;
 }
 
@@ -599,6 +630,56 @@ const US_RELATED_CARDS = [
     eyebrow: "India",
     title: "Export invoice format",
     description: "Bill a client abroad with an LUT.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/invoice-template-excel`, as cards. Its `relatedSlugs` are
+ * read off this list, so the two cannot disagree.
+ */
+const EXCEL_RELATED_CARDS = [
+  {
+    slug: "invoice-template-word",
+    eyebrow: "Word",
+    title: "Invoice template for Word",
+    description: "A .docx to type into and print.",
+  },
+  {
+    slug: "uk-invoice-template",
+    eyebrow: "United Kingdom",
+    title: "UK invoice template",
+    description: "Pounds, UK dates and VAT.",
+  },
+  {
+    slug: "invoice-template-pdf",
+    eyebrow: "Download",
+    title: "Blank invoice template PDF",
+    description: "A4 or Letter, to print and fill in.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/invoice-template-word`, as cards. Its `relatedSlugs` are
+ * read off this list, so the two cannot disagree.
+ */
+const WORD_RELATED_CARDS = [
+  {
+    slug: "invoice-template-excel",
+    eyebrow: "Excel",
+    title: "Invoice template for Excel",
+    description: "A spreadsheet that adds up the tax.",
+  },
+  {
+    slug: "us-invoice-template",
+    eyebrow: "United States",
+    title: "US invoice template",
+    description: "Dollars, US dates and sales tax.",
+  },
+  {
+    slug: "invoice-template-pdf",
+    eyebrow: "Download",
+    title: "Blank invoice template PDF",
+    description: "A4 or Letter, to print and fill in.",
   },
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
@@ -1129,7 +1210,7 @@ export const SEO_LANDING_DEFINITIONS = {
       description:
         "A free invoice template PDF: download a blank, fillable invoice or a filled-in sample in A4 or US Letter, or fill one in online with the totals done. No signup.",
       keywords:
-        "invoice pdf, invoice pdf format, blank invoice pdf, free pdf invoice generator, free invoice template PDF, blank invoice template pdf, fillable invoice template pdf, printable invoice template pdf, invoice template word, invoice format word, word document invoice template, invoice template google docs, bill template google docs, billing template google docs, invoice template canva, small business invoice template, bill template, billing template free, free sample invoice, free invoice example, printable invoice template, invoice PDF download",
+        "invoice pdf, invoice pdf format, blank invoice pdf, free pdf invoice generator, free invoice template PDF, blank invoice template pdf, fillable invoice template pdf, printable invoice template pdf, invoice template google docs, bill template google docs, billing template google docs, invoice template canva, small business invoice template, bill template, billing template free, free sample invoice, free invoice example, printable invoice template, invoice PDF download",
     },
     hero: {
       h1: "Free invoice template PDF you fill in online",
@@ -1287,7 +1368,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Can I get the invoice as a Word or Excel file?",
         answer:
-          "No. The output is a PDF, which is what clients and accounts teams expect and what renders the same everywhere. If your workflow needs an editable file, this is the wrong tool.",
+          "The online template downloads a PDF, which is what clients and accounts teams expect and what renders the same everywhere. If you'd rather work in a file, there are free Word and Excel invoice templates too, in UK and US versions; the Excel one adds up the totals.",
       },
       {
         question: "Can I reuse it next month?",
@@ -2121,7 +2202,7 @@ export const SEO_LANDING_DEFINITIONS = {
     metadata: {
       title: "Free Contractor Invoice Template - PDF in USD",
       description:
-        "A free independent contractor invoice template. Bill hours or a flat fee in US dollars, date it MM/DD/YYYY, and download the PDF. No signup, no Word file.",
+        "A free independent contractor invoice template. Bill hours or a flat fee in US dollars, date it MM/DD/YYYY, and download the PDF. No signup.",
       keywords:
         "contractor invoice template, independent contractor invoice template, invoice template for contractors, contractor invoice, independent contractor invoice, 1099 invoice template, 1099 contractor invoice template, hourly invoice template, contractor invoice pdf, blank contractor invoice pdf, printable contractor invoice, free contractor invoice",
     },
@@ -2244,7 +2325,7 @@ export const SEO_LANDING_DEFINITIONS = {
           type: "highlight",
           color: "rgb(153 246 228)",
         },
-        lead: "USD, US dates, no Word file. Free and open source.",
+        lead: "USD, US dates, totals added for you. Free and open source.",
       },
     },
     relatedSlugs: CONTRACTOR_RELATED_CARDS.map(({ slug }) => {
@@ -2785,6 +2866,24 @@ export const SEO_LANDING_DEFINITIONS = {
       scene: "uk-vat-pdf",
       downloads: [
         {
+          label: "Prefer a spreadsheet that adds up VAT?",
+          files: [
+            {
+              label: "Download Excel (.xlsx)",
+              href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.uk,
+            },
+          ],
+        },
+        {
+          label: "Prefer a Word document?",
+          files: [
+            {
+              label: "Download Word (.docx)",
+              href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.uk,
+            },
+          ],
+        },
+        {
           label: "Prefer a blank PDF to fill in or print?",
           files: [
             { label: "Download A4", href: BLANK_INVOICE_PDF_HREFS.a4 },
@@ -2930,7 +3029,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Is there a Word or Excel version?",
         answer:
-          "No. The template is filled in online and downloads as a PDF, which looks the same for every client and can't be edited by mistake. If you'd rather fill it in by hand, download the blank A4 PDF at the top of the page.",
+          "Yes. Download the UK Excel file, which adds up the VAT on each line and the total for you, or the Word file, from the links at the top of the page. Both are A4; save the invoice as a PDF before you send it.",
       },
       {
         question: "Is there a blank UK invoice template PDF?",
@@ -2972,6 +3071,24 @@ export const SEO_LANDING_DEFINITIONS = {
       ctaHref: APP_HREF,
       scene: "us-usd-pdf",
       downloads: [
+        {
+          label: "Prefer a spreadsheet that adds up sales tax?",
+          files: [
+            {
+              label: "Download Excel (.xlsx)",
+              href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.us,
+            },
+          ],
+        },
+        {
+          label: "Prefer a Word document?",
+          files: [
+            {
+              label: "Download Word (.docx)",
+              href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.us,
+            },
+          ],
+        },
         {
           label: "Prefer a blank PDF to fill in or print?",
           files: [
@@ -3077,7 +3194,7 @@ export const SEO_LANDING_DEFINITIONS = {
           type: "highlight",
           color: "rgb(254 215 170)",
         },
-        lead: "USD, US dates, no Word file. Free and open source.",
+        lead: "USD, US dates, totals added for you. Free and open source.",
       },
     },
     relatedSlugs: US_RELATED_CARDS.map(({ slug }) => {
@@ -3105,6 +3222,11 @@ export const SEO_LANDING_DEFINITIONS = {
           "Yes. Download a blank, fillable US Letter invoice from the links at the top of the page, then type into it in any PDF reader or print it. It doesn't add up totals for you; the online template does.",
       },
       {
+        question: "Is there a Word or Excel version?",
+        answer:
+          "Yes. Download the US Excel file, which adds up each line, the sales tax and the total for you, or the Word file, from the links at the top of the page. Both are US Letter; save the invoice as a PDF before you send it.",
+      },
+      {
         question: "Do I need an account?",
         answer:
           "No. There is no signup and no email step. Your details are saved in your own browser so the next invoice starts filled in.",
@@ -3113,6 +3235,365 @@ export const SEO_LANDING_DEFINITIONS = {
         question: "Is this accounting software?",
         answer:
           "No. It produces invoice PDFs and does not file, track or reconcile anything, and it makes no tax or compliance guarantees. Check the result against your own requirements.",
+      },
+    ],
+  },
+  "invoice-template-excel": {
+    slug: "invoice-template-excel",
+    metadata: {
+      title: "Free Invoice Template for Excel - UK VAT & US Sales Tax",
+      description:
+        "Download a free Excel invoice template that adds up for you: quantity × price, VAT or sales tax, and the total. UK (A4) and US (Letter) versions. No sign up.",
+      keywords:
+        "invoice template excel, excel invoice template, free invoice template excel, invoice template xlsx, invoice format in excel, excel invoice template uk, vat invoice template excel, invoice template excel free download, simple invoice template excel, invoice spreadsheet template, invoice template google sheets, sales tax invoice template excel",
+    },
+    hero: {
+      h1: "Free invoice template for Excel",
+      // green-600
+      h1Mark: {
+        phrase: "Excel",
+        type: "underline",
+        color: "rgb(22 163 74)",
+      },
+      subheading:
+        "A spreadsheet invoice that does the maths: quantity × price on each line, VAT or sales tax, and the total. Pick the UK version (VAT, A4) or the US one (sales tax, Letter). It opens in Excel, Google Sheets, Numbers and LibreOffice.",
+      fileCards: [
+        {
+          label: "Download UK version",
+          detail: ".xlsx · VAT · £ · A4",
+          href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.uk,
+        },
+        {
+          label: "Download US version",
+          detail: ".xlsx · Sales tax · $ · Letter",
+          href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.us,
+        },
+      ],
+      ctaLabel: "Fill it in online instead",
+      ctaHref: APP_HREF,
+      ctaNote:
+        "The online generator does the same maths and gives every client the same PDF, with no file to keep.",
+      crossLink: {
+        lead: "Want a Word document?",
+        label: "Invoice template for Word",
+        href: "/invoice-template-word",
+      },
+      fileArt: "excel-sheet",
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
+    },
+    story: {
+      secondaryCtaLabel: "How to use it",
+      proofPoints: [
+        "Formulas built in",
+        "VAT or sales tax",
+        "Excel, Sheets, Numbers",
+        "No macros",
+        "No sign up",
+      ],
+      steps: {
+        heading: "An Excel invoice in four steps",
+        // green-600
+        headingMark: {
+          phrase: "four steps",
+          type: "underline",
+          color: "rgb(22 163 74)",
+        },
+        lead: "Type into the yellow cells. Everything else adds itself up.",
+        items: [
+          {
+            label: "UK or US",
+            title: "Download your country's version",
+            body: "The UK file has a VAT rate and amount on every line, pounds and A4 print settings. The US file has one sales tax rate on the subtotal, dollars and Letter.",
+            art: "office-files-xlsx",
+          },
+          {
+            label: "Formulas",
+            title: "Fill in the lines",
+            body: "Type the quantity and price; each line's tax, the tax total and the amount due follow. There are 12 rows, and a row inserted inside the table is counted in the totals.",
+            art: "excel-formulas",
+          },
+          {
+            label: "Next month",
+            title: "Copy the sheet, change the number",
+            body: "Duplicate the tab for each invoice so your details carry over, then update the invoice number, the date and the lines. The due date sets itself 30 days out.",
+            art: "excel-copy-sheet",
+          },
+          {
+            label: "Sending",
+            title: "Save it as a PDF",
+            body: "File › Save As › PDF in Excel, or File › Download › PDF in Google Sheets. The print area is set to one page. Send the PDF, not the spreadsheet.",
+            art: "office-save-pdf",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Rather skip the spreadsheet?",
+        // green-600, which also reads on the card's near-black
+        headingMark: {
+          phrase: "skip",
+          type: "underline",
+          color: "rgb(22 163 74)",
+        },
+        lead: "The online generator does the same maths and remembers your details. Free, no account.",
+      },
+      feature: {
+        heading: "Excel file or the online generator",
+        lead: "Both are free and both add up. Pick by how you like to work.",
+        art: "excel-vs-online",
+      },
+      video: {
+        heading: "The online version in one clip",
+        lead: "A whole invoice filled in and downloaded as a PDF, for comparison.",
+      },
+      related: {
+        heading: "More invoice templates",
+        cards: EXCEL_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about the Excel template",
+        // green-200
+        headingMark: {
+          phrase: "Excel template",
+          type: "highlight",
+          color: "rgb(187 247 208)",
+        },
+        lead: "Sheets, PDFs, rows and tax rates.",
+      },
+      closing: {
+        heading: "Or invoice online now",
+        // green-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(187 247 208)",
+        },
+        lead: "A spreadsheet that adds up, or a PDF in a minute. Free and open source.",
+      },
+    },
+    relatedSlugs: EXCEL_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
+    faq: [
+      {
+        question: "Does it work in Google Sheets?",
+        answer:
+          "Yes. Upload the file to Google Drive and open it with Google Sheets; the formulas carry over. It also opens in Numbers and LibreOffice Calc.",
+      },
+      {
+        question: "How do I turn it into a PDF?",
+        answer:
+          "In Excel, File › Save As and pick PDF. In Google Sheets, File › Download › PDF. The print area is already set to the invoice, so you get one page.",
+      },
+      {
+        question: "Can I add more lines?",
+        answer:
+          "Yes. Insert a row inside the table and copy the formulas down from the row above; the totals include it.",
+      },
+      {
+        question: "I'm not VAT-registered. What do I change?",
+        answer:
+          "Set the VAT rate on each line to 0%, and delete the VAT number line. Or use the US version, which has one tax rate you can leave at 0%.",
+      },
+      {
+        question: "How is the VAT worked out?",
+        answer:
+          "Per line: quantity × net price × rate, rounded to the penny. The VAT total adds up the lines, and the total due is the net total plus the VAT.",
+      },
+      {
+        question: "Does it have macros?",
+        answer:
+          "No. It's a plain .xlsx with ordinary formulas, so it opens without a security prompt.",
+      },
+      {
+        question: "Is it free?",
+        answer:
+          'Yes. No email, no account. The sheet carries a small "Made with easyinvoicepdf.com" line at the bottom, which you can delete.',
+      },
+      {
+        question: "Is there a Word version?",
+        answer:
+          "Yes, on the Word invoice template page, in the same UK and US versions. Word doesn't add up a table, so you work out the totals yourself.",
+      },
+    ],
+  },
+  "invoice-template-word": {
+    slug: "invoice-template-word",
+    metadata: {
+      title: "Free Invoice Template for Word (.docx) - UK & US",
+      description:
+        "Download a free Word invoice template: your details, the client's, a table of work and payment details. UK (VAT, A4) and US (sales tax, Letter) versions. No sign up.",
+      keywords:
+        "invoice template word, word invoice template, free invoice template word, invoice format word, invoice format in word, word document invoice template, invoice template docx, simple invoice template word, invoice template word uk, invoice template microsoft word, blank invoice template word, invoice template google docs",
+    },
+    hero: {
+      h1: "Free invoice template for Word",
+      // blue-700
+      h1Mark: {
+        phrase: "Word",
+        type: "underline",
+        color: "rgb(29 78 216)",
+      },
+      subheading:
+        "A clean invoice as a Word document: your details, the client's, a table of work and payment details. UK version with VAT on A4, US version with sales tax on Letter. It opens in Word, Google Docs, Pages and LibreOffice.",
+      fileCards: [
+        {
+          label: "Download UK version",
+          detail: ".docx · VAT · £ · A4",
+          href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.uk,
+        },
+        {
+          label: "Download US version",
+          detail: ".docx · Sales tax · $ · Letter",
+          href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.us,
+        },
+      ],
+      ctaLabel: "Fill it in online instead",
+      ctaHref: APP_HREF,
+      ctaNote:
+        "Word won't add up your lines. The online generator does, and every client sees the same PDF.",
+      crossLink: {
+        lead: "Want the totals worked out in a file?",
+        label: "Invoice template for Excel",
+        href: "/invoice-template-excel",
+      },
+      fileArt: "word-document",
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
+    },
+    story: {
+      secondaryCtaLabel: "How to use it",
+      proofPoints: [
+        ".docx for Word, Docs and Pages",
+        "UK and US versions",
+        "Editable layout",
+        "No sign up",
+      ],
+      steps: {
+        heading: "A Word invoice in four steps",
+        // blue-700
+        headingMark: {
+          phrase: "four steps",
+          type: "underline",
+          color: "rgb(29 78 216)",
+        },
+        lead: "Type over the text in square brackets, then save a PDF.",
+        items: [
+          {
+            label: "UK or US",
+            title: "Download your country's version",
+            body: "UK: VAT column, VAT number, sort code, A4. US: one sales tax line, routing number, Letter.",
+            art: "office-files-docx",
+          },
+          {
+            label: "Your details",
+            title: "Type over the brackets",
+            body: "Replace each [bracketed] line with your own details and the client's. Add your logo with Insert › Pictures, and keep one filled-in copy to start from next time.",
+            art: "word-brackets",
+          },
+          {
+            label: "Totals",
+            title: "Work out the totals",
+            body: "Word doesn't add up a table, so check each amount and the total yourself. The Excel version does it for you.",
+            art: "word-totals",
+          },
+          {
+            label: "Sending",
+            title: "Save it as a PDF",
+            body: "File › Save As › PDF, so the client can't edit it and it looks the same on their screen as on yours.",
+            art: "office-save-pdf",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Let the totals add themselves up",
+        // blue-700, which also reads on the card's near-black
+        headingMark: {
+          phrase: "add themselves up",
+          type: "underline",
+          color: "rgb(29 78 216)",
+        },
+        lead: "Fill in the same invoice online and download the PDF. Free, no account.",
+      },
+      feature: {
+        heading: "Word or Excel template",
+        lead: "Both are free, in UK and US versions. The difference is who does the maths.",
+        art: "word-vs-excel",
+      },
+      video: {
+        heading: "The online version in one clip",
+        lead: "A whole invoice filled in and downloaded as a PDF, with the totals done for you.",
+      },
+      related: {
+        heading: "More invoice templates",
+        cards: WORD_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about the Word template",
+        // blue-200
+        headingMark: {
+          phrase: "Word template",
+          type: "highlight",
+          color: "rgb(191 219 254)",
+        },
+        lead: "Google Docs, totals and logos.",
+      },
+      closing: {
+        heading: "Or invoice online now",
+        // blue-200
+        headingMark: {
+          phrase: "now",
+          type: "highlight",
+          color: "rgb(191 219 254)",
+        },
+        lead: "A Word file to fill in, or a PDF in a minute. Free and open source.",
+      },
+    },
+    relatedSlugs: WORD_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
+    faq: [
+      {
+        question: "Can I open it in Google Docs?",
+        answer:
+          "Yes. Upload the .docx to Google Drive and open it with Google Docs. It also opens in Pages and LibreOffice Writer.",
+      },
+      {
+        question: "Does it calculate the total?",
+        answer:
+          "No. Word tables don't recalculate as you type, so the amounts and totals are left for you to fill in. The Excel version and the online generator add them up for you.",
+      },
+      {
+        question: "Can I add my logo?",
+        answer:
+          "Yes. Click at the top of the page and use Insert › Pictures, then drag the picture where you want it.",
+      },
+      {
+        question: "Can I add more lines?",
+        answer:
+          "Yes. Click in the last row of the table and press Tab, or right-click and insert a row below.",
+      },
+      {
+        question: "Should I send the Word file?",
+        answer:
+          "Send a PDF. A .docx can look different on the client's computer and can be changed by mistake.",
+      },
+      {
+        question: "Is it free?",
+        answer:
+          'Yes. No email, no account. The document carries a small "Made with easyinvoicepdf.com" line at the bottom, which you can delete.',
       },
     ],
   },
