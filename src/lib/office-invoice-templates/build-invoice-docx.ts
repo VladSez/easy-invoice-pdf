@@ -5,11 +5,7 @@ import {
   OFFICE_INVOICE_TEMPLATE_VARIANTS,
   type OfficeInvoiceTemplateVariantId,
 } from "./office-invoice-template-variants";
-import {
-  corePropertiesXml,
-  escapeXml,
-  zipOfficePackage,
-} from "./office-zip";
+import { corePropertiesXml, escapeXml, zipOfficePackage } from "./office-zip";
 
 /** Empty rows in the line-item table. */
 const INVOICE_DOCX_ITEM_ROWS = 6;
@@ -159,7 +155,10 @@ function documentXml(variantId: OfficeInvoiceTemplateVariantId) {
     rows: [
       ...totalLines.map(({ label, value }) => {
         return [
-          cell({ width: totalsLabelWidth, content: paragraph({ text: label }) }),
+          cell({
+            width: totalsLabelWidth,
+            content: paragraph({ text: label }),
+          }),
           cell({
             width: totalsValueWidth,
             content: paragraph({ text: value, align: "right" }),
@@ -240,7 +239,9 @@ function paragraph({
     RUN_FONT,
     bold ? "<w:b/>" : "",
     color ? `<w:color w:val="${color}"/>` : "",
-    size === undefined ? "" : `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`,
+    size === undefined
+      ? ""
+      : `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`,
   ].join("");
   const run =
     text === ""
@@ -264,7 +265,9 @@ interface CellParams {
 
 function cell({ width, content, bottomBorder, topBorder = false }: CellParams) {
   const borders = [
-    topBorder ? `<w:top w:val="single" w:sz="8" w:space="0" w:color="171717"/>` : "",
+    topBorder
+      ? `<w:top w:val="single" w:sz="8" w:space="0" w:color="171717"/>`
+      : "",
     bottomBorder === "heavy"
       ? `<w:bottom w:val="single" w:sz="12" w:space="0" w:color="171717"/>`
       : bottomBorder === "light"
@@ -292,7 +295,8 @@ function table({ widths, rows, indent }: TableParams) {
       return `<w:gridCol w:w="${width}"/>`;
     })
     .join("");
-  const indentXml = indent === undefined ? "" : `<w:tblInd w:w="${indent}" w:type="dxa"/>`;
+  const indentXml =
+    indent === undefined ? "" : `<w:tblInd w:w="${indent}" w:type="dxa"/>`;
   const rowsXml = rows
     .map((cells) => {
       return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cells.join("")}</w:tr>`;

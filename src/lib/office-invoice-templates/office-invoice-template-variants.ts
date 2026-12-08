@@ -43,12 +43,13 @@ export const OFFICE_INVOICE_TEMPLATE_VARIANTS = {
       "[Email]",
       "[Phone]",
     ],
-    buyer: ["[Client name]", "[Street address]", "[City, State ZIP]", "[Email]"],
-    payment: [
-      "[Bank name]",
-      "[Routing number (ACH)]",
-      "[Account number]",
+    buyer: [
+      "[Client name]",
+      "[Street address]",
+      "[City, State ZIP]",
+      "[Email]",
     ],
+    payment: ["[Bank name]", "[Routing number (ACH)]", "[Account number]"],
   },
 } as const satisfies Record<string, OfficeInvoiceTemplateVariant>;
 

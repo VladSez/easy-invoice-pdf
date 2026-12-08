@@ -18,15 +18,27 @@ import {
   type OfficeInvoiceTemplateVariantId,
 } from "../office-invoice-template-variants";
 
-const PUBLIC_DIR = path.join(import.meta.dirname, "..", "..", "..", "..", "public");
+const PUBLIC_DIR = path.join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "..",
+  "public",
+);
 
-const VARIANTS = ["uk", "us"] as const satisfies OfficeInvoiceTemplateVariantId[];
+const VARIANTS = [
+  "uk",
+  "us",
+] as const satisfies OfficeInvoiceTemplateVariantId[];
 
 describe("Excel invoice templates", () => {
   it.each(VARIANTS)(
     "the committed %s file matches the builder (else run `pnpm generate:office-templates`)",
     async (variantId) => {
-      const committed = await readCommitted(OFFICE_INVOICE_TEMPLATE_HREFS.xlsx[variantId]);
+      const committed = await readCommitted(
+        OFFICE_INVOICE_TEMPLATE_HREFS.xlsx[variantId],
+      );
 
       expect(Buffer.from(await buildInvoiceXlsx(variantId))).toEqual(committed);
     },
@@ -88,7 +100,13 @@ describe("Excel invoice templates", () => {
     expect(sheet.text("C29")).toBe("Sales tax rate");
     expect(sheet.text("C31")).toBe("Total due (USD)");
 
-    const values = evaluate(sheet, { B15: 10, C15: 85.5, B16: 2, C16: 300, D29: 0.08 });
+    const values = evaluate(sheet, {
+      B15: 10,
+      C15: 85.5,
+      B16: 2,
+      C16: 300,
+      D29: 0.08,
+    });
 
     expect(values("D15")).toBe(855);
     expect(values("D28")).toBe(1455);
@@ -126,7 +144,9 @@ describe("Word invoice templates", () => {
   it.each(VARIANTS)(
     "the committed %s file matches the builder (else run `pnpm generate:office-templates`)",
     async (variantId) => {
-      const committed = await readCommitted(OFFICE_INVOICE_TEMPLATE_HREFS.docx[variantId]);
+      const committed = await readCommitted(
+        OFFICE_INVOICE_TEMPLATE_HREFS.docx[variantId],
+      );
 
       expect(Buffer.from(await buildInvoiceDocx(variantId))).toEqual(committed);
     },
@@ -136,17 +156,32 @@ describe("Word invoice templates", () => {
     {
       variantId: "uk",
       pageSize: '<w:pgSz w:w="11906" w:h="16838"/>',
-      labels: ["Net price", "VAT %", "Net total", "VAT total", "Total due (GBP)", "Date of issue [DD/MM/YYYY]"],
+      labels: [
+        "Net price",
+        "VAT %",
+        "Net total",
+        "VAT total",
+        "Total due (GBP)",
+        "Date of issue [DD/MM/YYYY]",
+      ],
     },
     {
       variantId: "us",
       pageSize: '<w:pgSz w:w="12240" w:h="15840"/>',
-      labels: ["Unit price", "Subtotal", "Sales tax [0%]", "Total due (USD)", "Date of issue [MM/DD/YYYY]"],
+      labels: [
+        "Unit price",
+        "Subtotal",
+        "Sales tax [0%]",
+        "Total due (USD)",
+        "Date of issue [MM/DD/YYYY]",
+      ],
     },
   ] as const)(
     "the $variantId file has its labels, paper size and credit",
     async ({ variantId, pageSize, labels }) => {
-      const committed = await readCommitted(OFFICE_INVOICE_TEMPLATE_HREFS.docx[variantId]);
+      const committed = await readCommitted(
+        OFFICE_INVOICE_TEMPLATE_HREFS.docx[variantId],
+      );
       const zip = await JSZip.loadAsync(committed);
       const document = await readPart(zip, "word/document.xml");
       const text = [...document.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)]
@@ -156,7 +191,13 @@ describe("Word invoice templates", () => {
         .join("\n");
 
       expect(document).toContain(pageSize);
-      for (const label of ["INVOICE", "From", "Bill to", "Description", ...labels]) {
+      for (const label of [
+        "INVOICE",
+        "From",
+        "Bill to",
+        "Description",
+        ...labels,
+      ]) {
         expect(text.split("\n")).toContain(label);
       }
       expect(text).toContain(OFFICE_INVOICE_TEMPLATE_CREDIT);
@@ -189,16 +230,18 @@ async function openSheet(variantId: OfficeInvoiceTemplateVariantId) {
   );
   const worksheet = await readPart(zip, "xl/worksheets/sheet1.xml");
   const strings = [
-    ...(await readPart(zip, "xl/sharedStrings.xml")).matchAll(/<t[^>]*>([^<]*)<\/t>/g),
+    ...(await readPart(zip, "xl/sharedStrings.xml")).matchAll(
+      /<t[^>]*>([^<]*)<\/t>/g,
+    ),
   ].map(([, text]) => {
     return unescapeXml(text ?? "");
   });
   const cells = new Map(
-    [...worksheet.matchAll(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>(.*?)<\/c>)/g)].map(
-      ([, ref, attrs, inner]) => {
-        return [ref ?? "", { attrs: attrs ?? "", inner: inner ?? "" }];
-      },
-    ),
+    [
+      ...worksheet.matchAll(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>(.*?)<\/c>)/g),
+    ].map(([, ref, attrs, inner]) => {
+      return [ref ?? "", { attrs: attrs ?? "", inner: inner ?? "" }];
+    }),
   );
 
   return {
@@ -223,7 +266,10 @@ async function openSheet(variantId: OfficeInvoiceTemplateVariantId) {
   };
 }
 
-function headerRow(sheet: Awaited<ReturnType<typeof openSheet>>, columns: string[]) {
+function headerRow(
+  sheet: Awaited<ReturnType<typeof openSheet>>,
+  columns: string[],
+) {
   return columns.map((col) => {
     return sheet.text(`${col}14`);
   });
@@ -257,10 +303,13 @@ function evaluate(
     let result: CellValue;
 
     if (formula === undefined) {
-      const number = /<v>([\d.]+)<\/v>/.exec(sheet.cells.get(ref)?.inner ?? "")?.[1];
-      result = sheet.cells.get(ref)?.attrs.includes('t="s"') || number === undefined
-        ? ""
-        : Number(number);
+      const number = /<v>([\d.]+)<\/v>/.exec(
+        sheet.cells.get(ref)?.inner ?? "",
+      )?.[1];
+      result =
+        sheet.cells.get(ref)?.attrs.includes('t="s"') || number === undefined
+          ? ""
+          : Number(number);
     } else {
       result = run(formula);
     }

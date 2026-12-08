@@ -5,11 +5,7 @@ import {
   OFFICE_INVOICE_TEMPLATE_VARIANTS,
   type OfficeInvoiceTemplateVariantId,
 } from "./office-invoice-template-variants";
-import {
-  corePropertiesXml,
-  escapeXml,
-  zipOfficePackage,
-} from "./office-zip";
+import { corePropertiesXml, escapeXml, zipOfficePackage } from "./office-zip";
 
 /** The sheet's one tab. */
 export const INVOICE_XLSX_SHEET_NAME = "Invoice";
@@ -154,14 +150,22 @@ function buildInvoiceSheet(variantId: OfficeInvoiceTemplateVariantId) {
   let paymentRow: number;
 
   if (isVat) {
-    sheet.set({ ref: `E${totalsRow}`, text: "Net total", style: STYLE.totalLabelPlain });
+    sheet.set({
+      ref: `E${totalsRow}`,
+      text: "Net total",
+      style: STYLE.totalLabelPlain,
+    });
     sheet.set({
       ref: `F${totalsRow}`,
       formula: `SUM(F${first}:F${last})-SUM(E${first}:E${last})`,
       cachedNumber: 0,
       style: STYLE.formulaCurrency,
     });
-    sheet.set({ ref: `E${totalsRow + 1}`, text: "VAT total", style: STYLE.totalLabelPlain });
+    sheet.set({
+      ref: `E${totalsRow + 1}`,
+      text: "VAT total",
+      style: STYLE.totalLabelPlain,
+    });
     sheet.set({
       ref: `F${totalsRow + 1}`,
       formula: `SUM(E${first}:E${last})`,
@@ -181,7 +185,11 @@ function buildInvoiceSheet(variantId: OfficeInvoiceTemplateVariantId) {
     });
     paymentRow = totalsRow + 4;
   } else {
-    sheet.set({ ref: `C${totalsRow}`, text: "Subtotal", style: STYLE.totalLabelPlain });
+    sheet.set({
+      ref: `C${totalsRow}`,
+      text: "Subtotal",
+      style: STYLE.totalLabelPlain,
+    });
     sheet.set({
       ref: `D${totalsRow}`,
       formula: `SUM(D${first}:D${last})`,
@@ -193,8 +201,16 @@ function buildInvoiceSheet(variantId: OfficeInvoiceTemplateVariantId) {
       text: "Sales tax rate",
       style: STYLE.totalLabelPlain,
     });
-    sheet.set({ ref: `D${totalsRow + 1}`, number: 0, style: STYLE.inputPercentPrecise });
-    sheet.set({ ref: `C${totalsRow + 2}`, text: "Sales tax", style: STYLE.totalLabelPlain });
+    sheet.set({
+      ref: `D${totalsRow + 1}`,
+      number: 0,
+      style: STYLE.inputPercentPrecise,
+    });
+    sheet.set({
+      ref: `C${totalsRow + 2}`,
+      text: "Sales tax",
+      style: STYLE.totalLabelPlain,
+    });
     sheet.set({
       ref: `D${totalsRow + 2}`,
       formula: `ROUND(D${totalsRow}*D${totalsRow + 1},2)`,
@@ -216,9 +232,17 @@ function buildInvoiceSheet(variantId: OfficeInvoiceTemplateVariantId) {
   }
 
   // payment details and notes
-  sheet.set({ ref: `A${paymentRow}`, text: "Payment details", style: STYLE.section });
+  sheet.set({
+    ref: `A${paymentRow}`,
+    text: "Payment details",
+    style: STYLE.section,
+  });
   variant.payment.forEach((line, index) => {
-    sheet.set({ ref: `A${paymentRow + 1 + index}`, text: line, style: STYLE.inputText });
+    sheet.set({
+      ref: `A${paymentRow + 1 + index}`,
+      text: line,
+      style: STYLE.inputText,
+    });
   });
   const notesRow = paymentRow + 1 + variant.payment.length;
   sheet.set({
@@ -229,7 +253,11 @@ function buildInvoiceSheet(variantId: OfficeInvoiceTemplateVariantId) {
 
   // credit, like the PDF's footer
   const creditRow = notesRow + 2;
-  sheet.set({ ref: `A${creditRow}`, text: OFFICE_INVOICE_TEMPLATE_CREDIT, style: STYLE.footer });
+  sheet.set({
+    ref: `A${creditRow}`,
+    text: OFFICE_INVOICE_TEMPLATE_CREDIT,
+    style: STYLE.footer,
+  });
   sheet.set({
     ref: `A${creditRow + 1}`,
     formula: `HYPERLINK("${OFFICE_INVOICE_TEMPLATE_SITE_URL}","${OFFICE_INVOICE_TEMPLATE_GENERATOR_LINE.xlsx}")`,
@@ -347,11 +375,11 @@ function createSheet() {
         })
         .join("");
 
-      const rowNumbers = [...new Set([...cells.keys(), ...rowHeights.keys()])].toSorted(
-        (a, b) => {
-          return a - b;
-        },
-      );
+      const rowNumbers = [
+        ...new Set([...cells.keys(), ...rowHeights.keys()]),
+      ].toSorted((a, b) => {
+        return a - b;
+      });
       const rows = rowNumbers
         .map((row) => {
           const rowCells = cells.get(row) ?? new Map<number, string>();
@@ -497,7 +525,8 @@ const NUM_FMT = { currency: 164, date: 165 } as const;
 const PAPER_SIZE_LETTER = 1;
 const PAPER_SIZE_A4 = 9;
 
-const SPREADSHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+const SPREADSHEET_NS =
+  "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const RELATIONSHIPS_NS =
   "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 

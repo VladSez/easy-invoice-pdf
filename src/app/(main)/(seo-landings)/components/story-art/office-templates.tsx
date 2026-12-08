@@ -39,7 +39,10 @@ export const OFFICE_TEMPLATES_STORY_ART = {
 function ExcelSheetHeroArt() {
   return (
     <div
-      className={cn(CARD, "max-w-[880px] overflow-hidden text-[11px] sm:text-[13px]")}
+      className={cn(
+        CARD,
+        "max-w-[880px] overflow-hidden text-[11px] sm:text-[13px]",
+      )}
     >
       <div className="flex items-center gap-2 bg-[#107c41] px-4 py-2 text-white">
         <FileSpreadsheet className="size-4" strokeWidth={2} />
@@ -220,7 +223,9 @@ function ExcelCopySheetArt() {
 /** A placeholder in the Word file being typed over. */
 function WordBracketsArt() {
   return (
-    <div className={cn(CARD, "max-w-[460px] px-7 py-6 text-[14px] leading-[1.6]")}>
+    <div
+      className={cn(CARD, "max-w-[460px] px-7 py-6 text-[14px] leading-[1.6]")}
+    >
       <b>Bill to</b>
       <div>
         Thornbury &amp; Co Ltd
@@ -339,7 +344,12 @@ function SheetGrid({ isHero = false }: SheetGridProps) {
         })}
         {SHEET_LINES.map((line, index) => {
           return (
-            <SheetLine key={line.description} line={line} row={15 + index} isHero={isHero} />
+            <SheetLine
+              key={line.description}
+              line={line}
+              row={15 + index}
+              isHero={isHero}
+            />
           );
         })}
         {isHero ? (
@@ -380,9 +390,7 @@ function SheetLine({ line, row, isHero }: SheetLineProps) {
         className={cn(
           CELL,
           "whitespace-nowrap",
-          isHero && row === 15
-            ? "shadow-[inset_0_0_0_2px_#107c41]"
-            : null,
+          isHero && row === 15 ? "shadow-[inset_0_0_0_2px_#107c41]" : null,
         )}
       >
         {line.gross}
@@ -406,7 +414,9 @@ function SheetTotal({ total, row }: SheetTotalProps) {
       <span className={cn(CELL, "col-span-2 whitespace-nowrap", border)}>
         {total.label}
       </span>
-      <span className={cn(CELL, "whitespace-nowrap", border)}>{total.value}</span>
+      <span className={cn(CELL, "whitespace-nowrap", border)}>
+        {total.value}
+      </span>
     </>
   );
 }
@@ -422,10 +432,18 @@ function WordItemsTable({ isFilled = false, className }: WordItemsTableProps) {
     ? SHEET_LINES.map((line) => {
         return [line.description, line.qty, line.net];
       })
-    : [["[What you did]", "", ""], ["", "", ""]];
+    : [
+        ["[What you did]", "", ""],
+        ["", "", ""],
+      ];
 
   return (
-    <div className={cn("grid grid-cols-[minmax(0,1fr)_48px_88px] tabular-nums", className)}>
+    <div
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)_48px_88px] tabular-nums",
+        className,
+      )}
+    >
       {["Description", "Qty", "Amount"].map((header) => {
         return (
           <b

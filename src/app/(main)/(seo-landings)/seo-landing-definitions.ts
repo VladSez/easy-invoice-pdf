@@ -5,9 +5,8 @@ import {
   VIDEO_MULTI_LANGUAGE_YOUTUBE_URL,
   VIDEO_NORDIC_INVOICE_YOUTUBE_URL,
 } from "@/config";
-import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
-
 import { OFFICE_INVOICE_TEMPLATE_HREFS } from "@/lib/office-invoice-templates/office-invoice-template-variants";
+import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
 
 import type {
   SeoStoryFeatureArt,
