@@ -29,7 +29,7 @@ EasyInvoicePDF is a Next.js app that renders the invoice PDF in the browser. Mos
    - Not on `main`. If you are, branch first: `git switch -c <short-kebab-name>`.
    - The pre-commit gate passes: `pnpm type-check:fast`, `pnpm lint`, `pnpm knip` and `pnpm vitest --run`. Run the e2e tests the change touches, narrowed as `CLAUDE.md` describes, not the whole suite.
    - A change to what `/`, `/stripe-template` or `/[locale]/about` shows has had the `update-screen-atlas` skill run.
-   - A UI change has had the `llm-ui-smells` fresh-eyes review, and its fixes are committed before the push. Keep its result for the **UI smells** line in Risks.
+   - A UI change has had the `llm-ui-smells` fresh-eyes review, and its fixes are committed before the push. Keep its result for the **UI smells review** section.
    - Uncommitted work is either committed or deliberately left out; ask if unclear. Follow `CLAUDE.md`'s working agreements: stage only the files the change touched (never `git add -A`), write a Conventional Commit message, and let the pre-commit hook run (never `--no-verify`). Leave staging you didn't cause alone.
    - Agent tooling under `.claude/` (skills, `launch.json`) is not part of an app change. Point it out if it's in the diff, and suggest its own PR or its own 🛠️ section.
 3. **Capture media.** Follow [Capturing media](#capturing-media): before/after PNGs always, and one MP4 + GIF only when [a video earns its place](#when-a-video-earns-its-place).
@@ -161,6 +161,22 @@ If you're over, cut in this order: a fact that appears twice, then sub-bullets, 
   - Quote any label that holds punctuation (`'`, `(`, `)`, `:`, `,`, `#`, `;`, `/`): `pill["Pill: translateX(x)"]`, not `pill[Pill: translateX(x)]`.
   - Once the PR is open, open its page and check that the diagram renders, before you report it (step 7).
 
+**A UI smells review, when the PR changes UI.** Put it under `## UI smells review`, after the diagram and above the reviewer block, so it stays visible: it is the record that the change was checked for machine-made patterns.
+
+- Open with one line naming the check: "A fresh-eyes review against the `llm-ui-smells` checklist:".
+- Then list one bullet per outcome, each starting with a bold verb: **Removed**, **Cut**, **Replaced**, **Made** or **Dropped** for what the review changed, **Kept** for what it flagged that stayed, with the reason. The review runs in step 2, so its fixes are already in the pushed branch; report only what is.
+- When it found nothing, write one bullet: "None found."
+- Skip the section for a PR nobody can see. It doesn't go in the contents list.
+
+```markdown
+## UI smells review
+
+A fresh-eyes review against the `llm-ui-smells` checklist:
+
+- **Removed** an always-on "5 of 5 rows" count; it now shows only while rows are left out.
+- **Kept** VAT as plain text, since it's renamed through the tax label elsewhere.
+```
+
 **Details for reviewers, collapsed.** Risks and the technical overview go last, inside `<details>`, so they cost nothing for a reader who doesn't open them.
 
 - Put `<a id="reviewers"></a>` on its own line just above `<details>`, so the contents list can link to it.
@@ -179,7 +195,6 @@ If you're over, cut in this order: a fact that appears twice, then sub-bullets, 
   4. Layout on phone and tablet widths, in the editor and the mobile PDF viewer.
   5. Accessibility: focus, labels, reduced motion.
   6. Privacy: does any invoice data now leave the browser (analytics properties, a new request)?
-- When the PR changes UI, add a **UI smells** line with the result of the `llm-ui-smells` fresh-eyes review: what it removed, what it flagged that was kept and why, or "none found". The review runs in step 2, so its fixes are already in the pushed branch; report only what is. Like the other lines, it's skipped for a PR nobody can see.
 - Seven bullets at most. Skip an area the PR can't touch.
 
 **Technical overview**, inside the block, last.
@@ -344,6 +359,12 @@ flowchart LR
   ...
 ```
 
+## UI smells review
+
+A fresh-eyes review against the `llm-ui-smells` checklist:
+
+- **<Removed / Cut / Replaced / Kept>** <what, and why for Kept>
+
 <a id="reviewers"></a>
 
 <details>
@@ -365,4 +386,4 @@ flowchart LR
 </details>
 ````
 
-Always keep the summary, the screenshots (or their terminal-output stand-in), the diagram and the reviewer block. Everything else is earned by the PR's size.
+Always keep the summary, the screenshots (or their terminal-output stand-in), the diagram, the UI smells review (for a UI change) and the reviewer block. Everything else is earned by the PR's size.
