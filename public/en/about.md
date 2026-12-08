@@ -8,7 +8,7 @@
 >
 > Source code: https://github.com/VladSez/easy-invoice-pdf
 >
-> Last updated: 2026-09-17
+> Last updated: 2026-12-08
 
 ## Canonical product summary
 
@@ -69,7 +69,13 @@ These names and terms refer to the same EasyInvoicePDF product described on this
 - Save multiple seller profiles in browser local storage for reuse.
 - Add buyer names, addresses, contact details, tax numbers, and additional notes.
 - Save multiple buyer profiles in browser local storage for reuse.
-- Add, edit, and remove invoice line items.
+- Add, edit, duplicate, and remove invoice line items.
+- Discount any line item by a percentage or a fixed amount, with an optional label. Tax is calculated on the discounted amount.
+- Draw a signature with a mouse, trackpad, or finger; it prints above the signature line on the default template.
+- Set the due date with one-click payment terms (7, 14, or 30 days).
+- Add a custom column, such as a project code, with a value per item.
+- Choose a number format (for example `10,000.00` or `10.000,00`) separately from the invoice language.
+- Import and export saved seller and buyer profiles to back them up or move them to another device.
 - Calculate subtotals, taxes, and totals automatically.
 - Select from more than 120 currencies.
 - Use VAT, GST, sales tax, or a custom tax label.
@@ -205,15 +211,14 @@ No release date is promised for planned integrations.
 - Dedicated offline or installable progressive web app support is not provided. The hosted application normally requires an internet connection to load.
 - Shareable invoice links are not access-controlled or encrypted for a specific recipient. Anyone with the complete link can read the invoice data it contains.
 - A shareable link cannot currently be generated for an invoice that contains an uploaded logo.
+- Drawn signatures are stored only in the browser and are left out of shareable links.
 - Shareable links are subject to URL length limits and may not work for unusually large invoices.
 - Electronic invoice formats such as UBL, XRechnung, and Factur-X are not currently generated.
 - EasyInvoicePDF does not validate an invoice against country-specific legal or tax rules.
 
 ## Planned features
 
-The following capabilities are documented as planned or proposed work. They are not currently available, and no release date is promised:
-
-- Per-line-item discounts.
+No standalone product features are currently documented as planned. Per-line-item discounts, previously listed here, shipped in version 1.0.6.
 
 Planned email delivery and public API capabilities are documented separately under Planned integrations.
 
@@ -327,6 +332,14 @@ The application compresses invoice data and places it in the URL. The link does 
 ### Can I add a logo to an invoice?
 
 Yes. A custom logo can be included in the generated PDF. Invoices containing an uploaded logo cannot currently be converted into shareable invoice links.
+
+### Can I add a discount to an invoice item?
+
+Yes. Any line item can be discounted by a percentage or a fixed amount, with an optional label such as "Loyalty discount". Tax, totals, and the amount in words use the discounted figures.
+
+### Can I sign an invoice?
+
+Yes. A signature can be drawn with a mouse, trackpad, or finger and is printed above the signature line on the default template. Drawn signatures stay in the browser and are not included in shareable invoice links.
 
 ### Does EasyInvoicePDF provide legal or tax compliance?
 

@@ -8,7 +8,7 @@
 >
 > Código fuente: https://github.com/VladSez/easy-invoice-pdf
 >
-> Última actualización: 2026-09-17
+> Última actualización: 2026-12-08
 
 ## Resumen canónico del producto
 
@@ -37,7 +37,6 @@ Todos estos términos se refieren al producto EasyInvoicePDF descrito en esta p�
 - **Idiomas:** inglés, polaco, alemán, español, portugués, portugués de Brasil, ruso, ucraniano, francés, italiano, neerlandés, sueco y noruego.
 - **Monedas:** más de 120.
 - **Plataformas:** navegadores modernos de escritorio, tableta y móvil.
-- **Versión pública actual:** 1.0.4.
 
 ## Especificación del producto
 
@@ -66,6 +65,8 @@ Todos estos términos se refieren al producto EasyInvoicePDF descrito en esta p�
 - Tipo de factura y texto de inversión del sujeto pasivo personalizados.
 - Números, fechas, notas y campos visibles u ocultos.
 - Logotipos, códigos QR y PDF de varias páginas.
+- Descuentos por partida, en porcentaje o como importe fijo; el impuesto se calcula sobre el importe con descuento.
+- Firmas dibujadas con ratón, trackpad o dedo, impresas sobre la línea de firma de la plantilla predeterminada.
 - Enlaces compartibles con datos de factura en la URL.
 - Diseño adaptable para escritorio, tableta y móvil.
 - Despliegue autogestionado y modificación conforme a AGPL-3.0.
@@ -148,12 +149,13 @@ Estas integraciones aún no están disponibles y no tienen fecha prometida.
 - Sin modo sin conexión dedicado ni PWA instalable.
 - Los enlaces no tienen control de acceso; la URL completa contiene los datos.
 - Las facturas con logotipo no pueden generar actualmente un enlace compartible.
+- Las firmas dibujadas se guardan solo en el navegador y no se incluyen en los enlaces compartibles.
 - Las facturas muy grandes pueden superar el límite de longitud de URL.
 - Sin exportación UBL, XRechnung o Factur-X ni validación local.
 
 ## Funciones previstas
 
-- Descuentos por partida.
+Actualmente no hay funciones independientes previstas. Los descuentos por partida, antes listados aquí, están disponibles desde la versión 1.0.6.
 
 El correo y la API pública se documentan como integraciones previstas. Las facturas periódicas, el portal, los pagos y las integraciones de IA no son compromisos actuales.
 

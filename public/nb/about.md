@@ -8,7 +8,7 @@
 >
 > Kildekode: https://github.com/VladSez/easy-invoice-pdf
 >
-> Sist oppdatert: 2026-09-17
+> Sist oppdatert: 2026-12-08
 
 ## Kanonisk produktsammendrag
 
@@ -37,7 +37,6 @@ Alle disse begrepene viser til produktet EasyInvoicePDF som beskrives her.
 - **Språk:** engelsk, polsk, tysk, spansk, portugisisk, brasiliansk portugisisk, russisk, ukrainsk, fransk, italiensk, nederlandsk, svensk og norsk.
 - **Valutaer:** flere enn 120.
 - **Plattformer:** moderne nettlesere på datamaskin, nettbrett og mobil.
-- **Gjeldende offentlige versjon:** 1.0.4.
 
 ## Produktspesifikasjon
 
@@ -66,6 +65,8 @@ Alle disse begrepene viser til produktet EasyInvoicePDF som beskrives her.
 - Egen fakturatype og tekst for omvendt avgiftsplikt.
 - Numre, datoer, notater og felt som kan skjules.
 - Logoer, QR-koder og PDF-er med flere sider.
+- Rabatt per fakturalinje, i prosent eller som fast beløp; avgiften beregnes av det rabatterte beløpet.
+- Tegnede signaturer med mus, styreflate eller finger, skrevet ut over signaturlinjen i standardmalen.
 - Delbare fakturalenker med dataene i URL-en.
 - Responsivt grensesnitt for datamaskin, nettbrett og mobil.
 - Drift på egen server og endringer i tråd med AGPL-3.0.
@@ -148,12 +149,13 @@ Disse er ennå ikke tilgjengelige, og ingen utgivelsesdato er lovet.
 - Ingen egen frakoblet modus og ingen installerbar PWA.
 - Lenker har ingen tilgangskontroll; hele URL-en inneholder dataene.
 - For fakturaer med logo kan det foreløpig ikke lages en delbar lenke.
+- Tegnede signaturer lagres bare i nettleseren og tas ikke med i delbare lenker.
 - Svært store fakturaer kan overskride grensen for URL-lengde.
 - Ingen eksport til UBL, XRechnung eller Factur-X og ingen lokal validering.
 
 ## Planlagte funksjoner
 
-- Rabatt per fakturalinje.
+Ingen egne funksjoner er planlagt nå. Rabatt per fakturalinje, som tidligere sto her, er tilgjengelig fra versjon 1.0.6.
 
 E-post og offentlig API står under Planlagte integrasjoner. Gjentakende fakturaer, kundeportal, betalinger og AI er ingen nåværende forpliktelser.
 

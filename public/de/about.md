@@ -8,7 +8,7 @@
 >
 > Quellcode: https://github.com/VladSez/easy-invoice-pdf
 >
-> Zuletzt aktualisiert: 2026-09-17
+> Zuletzt aktualisiert: 2026-12-08
 
 ## Kanonische Produktzusammenfassung
 
@@ -37,7 +37,6 @@ Alle Begriffe bezeichnen das auf dieser Seite beschriebene Produkt EasyInvoicePD
 - **Sprachen:** Englisch, Polnisch, Deutsch, Spanisch, Portugiesisch, brasilianisches Portugiesisch, Russisch, Ukrainisch, Französisch, Italienisch, Niederländisch, Schwedisch und Norwegisch.
 - **Währungen:** mehr als 120.
 - **Plattformen:** moderne Desktop-, Tablet- und Mobilbrowser.
-- **Aktuelle öffentliche Version:** 1.0.4.
 
 ## Produktspezifikation
 
@@ -66,6 +65,8 @@ Alle Begriffe bezeichnen das auf dieser Seite beschriebene Produkt EasyInvoicePD
 - Eigener Rechnungstyp und Reverse-Charge-Text.
 - Nummern, Datumsangaben, Notizen und ein-/ausblendbare Felder.
 - Logos, QR-Codes und mehrseitige PDFs.
+- Rabatte pro Rechnungsposition, prozentual oder als fester Betrag; die Steuer wird auf den rabattierten Betrag berechnet.
+- Gezeichnete Unterschriften (Maus, Trackpad oder Finger) über der Unterschriftslinie der Standardvorlage.
 - Teilbare Rechnungslinks mit Daten in der URL.
 - Responsive Nutzung auf Desktop, Tablet und Mobilgerät.
 - Selbst gehostete Bereitstellung und Änderung unter AGPL-3.0.
@@ -148,12 +149,13 @@ Diese Integrationen sind noch nicht verfügbar; es gibt keinen zugesagten Termin
 - Kein eigener Offline-Modus oder installierbare PWA.
 - Teilbare Links haben keine Zugriffskontrolle; die vollständige URL enthält die Daten.
 - Rechnungen mit Logo können derzeit keinen teilbaren Link erhalten.
+- Gezeichnete Unterschriften bleiben im Browser und sind nicht in teilbaren Links enthalten.
 - Sehr große Rechnungen können das URL-Limit überschreiten.
 - Kein UBL-, XRechnung- oder Factur-X-Export und keine lokale Konformitätsprüfung.
 
 ## Geplante Funktionen
 
-- Rabatte pro Rechnungsposition.
+Derzeit sind keine eigenständigen Funktionen geplant. Rabatte pro Rechnungsposition, früher hier aufgeführt, sind seit Version 1.0.6 verfügbar.
 
 E-Mail und öffentliche API stehen unter Geplante Integrationen. Wiederkehrende Rechnungen, Kundenportal, Zahlungen und KI-Integrationen sind derzeit nicht verbindlich geplant.
 

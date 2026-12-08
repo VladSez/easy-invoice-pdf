@@ -8,7 +8,7 @@
 >
 > Broncode: https://github.com/VladSez/easy-invoice-pdf
 >
-> Laatst bijgewerkt: 2026-09-17
+> Laatst bijgewerkt: 2026-12-08
 
 ## Canonieke productsamenvatting
 
@@ -37,7 +37,6 @@ Al deze termen verwijzen naar het product EasyInvoicePDF dat hier wordt beschrev
 - **Talen:** Engels, Pools, Duits, Spaans, Portugees, Braziliaans Portugees, Russisch, Oekraïens, Frans, Italiaans, Nederlands, Zweeds en Noors.
 - **Valuta’s:** meer dan 120.
 - **Platformen:** moderne desktop-, tablet- en mobiele browsers.
-- **Huidige openbare versie:** 1.0.4.
 
 ## Productspecificatie
 
@@ -66,6 +65,8 @@ Al deze termen verwijzen naar het product EasyInvoicePDF dat hier wordt beschrev
 - Eigen factuurtype en tekst voor verlegging.
 - Nummers, datums, notities en verbergbare velden.
 - Logo’s, QR-codes en PDF’s met meerdere pagina’s.
+- Korting per factuurregel, als percentage of vast bedrag; de belasting wordt berekend over het verlaagde bedrag.
+- Getekende handtekeningen met muis, trackpad of vinger, afgedrukt boven de handtekeningregel van de standaardsjabloon.
 - Deelbare factuurlinks met gegevens in de URL.
 - Responsieve interface voor desktop, tablet en mobiel.
 - Zelfhosting en wijziging volgens AGPL-3.0.
@@ -148,12 +149,13 @@ Deze zijn nog niet beschikbaar en er is geen releasedatum beloofd.
 - Geen speciale offlinemodus of installeerbare PWA.
 - Links hebben geen toegangscontrole; de volledige URL bevat de gegevens.
 - Voor facturen met een logo kan nu geen deelbare link worden gemaakt.
+- Getekende handtekeningen blijven in de browser en worden niet meegenomen in deelbare links.
 - Zeer grote facturen kunnen de URL-lengtelimiet overschrijden.
 - Geen UBL-, XRechnung- of Factur-X-export en geen lokale validatie.
 
 ## Geplande functies
 
-- Korting per factuurregel.
+Er staan momenteel geen losse functies gepland. Korting per factuurregel, hier eerder vermeld, is beschikbaar sinds versie 1.0.6.
 
 E-mail en openbare API staan bij Geplande integraties. Terugkerende facturen, klantportaal, betalingen en AI zijn geen huidige toezeggingen.
 

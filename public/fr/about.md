@@ -8,7 +8,7 @@
 >
 > Code source : https://github.com/VladSez/easy-invoice-pdf
 >
-> Dernière mise à jour : 2026-09-17
+> Dernière mise à jour : 2026-12-08
 
 ## Résumé canonique du produit
 
@@ -37,7 +37,6 @@ Tous ces termes désignent le produit EasyInvoicePDF décrit ici.
 - **Langues :** anglais, polonais, allemand, espagnol, portugais, portugais du Brésil, russe, ukrainien, français, italien, néerlandais, suédois et norvégien.
 - **Devises :** plus de 120.
 - **Plateformes :** navigateurs modernes sur ordinateur, tablette et mobile.
-- **Version publique actuelle :** 1.0.4.
 
 ## Spécification du produit
 
@@ -66,6 +65,8 @@ Tous ces termes désignent le produit EasyInvoicePDF décrit ici.
 - Type de facture et texte d’autoliquidation personnalisés.
 - Numéros, dates, notes et champs affichables ou masquables.
 - Logos, codes QR et PDF multipages.
+- Remises par ligne, en pourcentage ou en montant fixe ; la taxe est calculée sur le montant remisé.
+- Signatures dessinées à la souris, au trackpad ou au doigt, imprimées au-dessus de la ligne de signature du modèle par défaut.
 - Liens partageables contenant les données dans l’URL.
 - Interface adaptative sur ordinateur, tablette et mobile.
 - Auto-hébergement et modification selon AGPL-3.0.
@@ -148,12 +149,13 @@ Elles ne sont pas encore disponibles et aucune date n’est promise.
 - Pas de mode hors ligne dédié ni de PWA installable.
 - Liens sans contrôle d’accès ; l’URL complète contient les données.
 - Une facture avec logo ne peut actuellement pas produire de lien partageable.
+- Les signatures dessinées restent dans le navigateur et ne sont pas incluses dans les liens partageables.
 - Une très grande facture peut dépasser la limite de longueur d’URL.
 - Pas d’export UBL, XRechnung ou Factur-X ni de validation locale.
 
 ## Fonctionnalités prévues
 
-- Remises par ligne.
+Aucune fonctionnalité autonome n’est actuellement prévue. Les remises par ligne, auparavant listées ici, sont disponibles depuis la version 1.0.6.
 
 L’e-mail et l’API publique figurent dans les Intégrations prévues. Factures récurrentes, portail, paiements et IA ne sont pas des engagements actuels.
 

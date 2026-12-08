@@ -4,7 +4,7 @@ title: EasyInvoicePDF
 description: Free, open-source browser-based invoice generator for creating and downloading professional PDF invoices.
 resource: https://easyinvoicepdf.com
 tags: [invoice-generator, pdf, open-source, invoicing, client-side, multilingual, vat]
-updated: 2026-12-01
+updated: 2026-12-08
 ---
 
 # EasyInvoicePDF
@@ -28,6 +28,9 @@ EasyInvoicePDF is a free, open-source invoice generator that creates professiona
 - 12 interface languages
 - Customizable tax and tax-number labels
 - QR codes
+- Per-item discounts (percentage or fixed amount), with tax on the discounted amount
+- Drawn signatures on the default template
+- Number format set separately from the invoice language
 - Multi-page invoice PDFs
 - Responsive mobile interface
 
