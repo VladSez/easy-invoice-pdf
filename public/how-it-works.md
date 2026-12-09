@@ -3,7 +3,7 @@
 > Canonical page: https://easyinvoicepdf.com/how-it-works  
 > Invoice editor: https://easyinvoicepdf.com/
 > Language: English  
-> Last updated: 2026-10-21
+> Last updated: 2026-12-08
 
 EasyInvoicePDF lets users create a professional PDF invoice in the browser: enter seller and buyer information, add invoice items and tax settings, customize the document, review the live preview, and download the PDF. No account or sign-up is required.
 
@@ -14,9 +14,9 @@ EasyInvoicePDF lets users create a professional PDF invoice in the browser: ente
 3. Add or select buyer details.
 4. Enter the invoice number, dates, currency, language, and line items.
 5. Configure discounts, VAT, GST, sales tax, or custom tax labels if required.
-6. Choose a template and optionally add a logo or QR code.
+6. Choose a template and optionally add a logo, a QR code, or (on the default template) a drawn signature.
 7. Check the live PDF preview and totals.
-8. Download the PDF or create a shareable link for a trusted recipient.
+8. Download the PDF or create a shareable link for a trusted recipient. Invoices with a logo, or with a drawn signature on the default template, cannot be shared as a link; share the PDF instead.
 
 ## Video tutorials
 
@@ -26,6 +26,13 @@ Explains how to create and customize a professional PDF invoice.
 
 - [Watch on the tutorial page](https://easyinvoicepdf.com/how-it-works?video=overview)
 - [Watch on YouTube](https://www.youtube.com/watch?v=iAROeCIcZ40)
+
+### Sign invoices and use the new form
+
+Shows how to draw a signature into the PDF, and how to fill in items with unit and tax chips, discounts, and a custom column.
+
+- [Watch on the tutorial page](https://easyinvoicepdf.com/how-it-works?video=signatures-and-new-form)
+- [Watch on YouTube](https://www.youtube.com/watch?v=Gc4j3OGRIyA)
 
 ### Add a seller
 
@@ -40,6 +47,13 @@ Shows how to save buyer information and reuse it on future invoices.
 
 - [Watch on the tutorial page](https://easyinvoicepdf.com/how-it-works?video=add-buyer)
 - [Watch on YouTube](https://www.youtube.com/watch?v=XxAY0YGgXIk)
+
+### Import and export contacts
+
+Shows how to back up saved sellers and buyers to a file and restore them on any device.
+
+- [Watch on the tutorial page](https://easyinvoicepdf.com/how-it-works?video=import-export-contacts)
+- [Watch on YouTube](https://www.youtube.com/watch?v=Vf2-QN-mB1c)
 
 ### Create invoices for one week
 
@@ -61,6 +75,20 @@ Shows how to take a percentage or fixed amount off any invoice item, with tax ca
 
 - [Watch on the tutorial page](https://easyinvoicepdf.com/how-it-works?video=item-discounts)
 - [Watch on YouTube](https://www.youtube.com/watch?v=8lYei_9mo6o)
+
+### Customize number formatting
+
+Shows how to pick the thousands and decimal separators, such as `10,000.00` or `10.000,00`, separately from the invoice language.
+
+- [Watch on the tutorial page](https://easyinvoicepdf.com/how-it-works?video=number-format)
+- [Watch on YouTube](https://www.youtube.com/watch?v=hZM2DYXo63k)
+
+### Use EasyInvoicePDF on mobile
+
+Shows how to create, preview, and download an invoice from a phone.
+
+- [Watch on the tutorial page](https://easyinvoicepdf.com/how-it-works?video=mobile)
+- [Watch on YouTube](https://www.youtube.com/shorts/TKOegsmNnKM)
 
 ## Data handling
 

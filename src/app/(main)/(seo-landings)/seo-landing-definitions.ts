@@ -85,14 +85,18 @@ export interface SeoLandingHeroDownloads {
 }
 
 /**
- * A file offered as a card in the hero, ahead of the CTA, on a landing whose searchers
- * came for the file ("invoice template excel").
+ * The files offered as buttons in the hero, ahead of the CTA, on a landing whose
+ * searchers came for the file ("invoice template excel").
  */
-export interface SeoLandingHeroFileCard {
-  /** e.g. "Download UK version" */
+export interface SeoLandingHeroFileButtons {
+  files: SeoLandingHeroFileButton[];
+  /** One line under the buttons naming the format, e.g. "Excel .xlsx". */
+  note: string;
+}
+
+interface SeoLandingHeroFileButton {
+  /** e.g. "Download for the UK" */
   label: string;
-  /** What's in it, e.g. ".xlsx · VAT · £ · A4" */
-  detail: string;
   href: string;
 }
 
@@ -116,10 +120,10 @@ interface SeoLandingHero {
   /** Files to download under the CTAs, one line each (e.g. blank PDFs, then a sample). */
   downloads?: SeoLandingHeroDownloads[];
   /**
-   * Files as cards above the CTA, which then becomes the alternative to them. For pages
+   * Files as buttons above the CTA, which then becomes the alternative to them. For pages
    * that rank for a file format rather than the tool.
    */
-  fileCards?: SeoLandingHeroFileCard[];
+  fileButtons?: SeoLandingHeroFileButtons;
   /** A line under the CTA pointing to a sibling landing, e.g. the other file format. */
   crossLink?: { lead: string; label: string; href: `/${string}` };
   /**
@@ -3257,18 +3261,19 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       subheading:
         "A spreadsheet invoice that calculates the totals for you: quantity × price on each line, VAT or sales tax, and the total. Pick the UK version (VAT, A4) or the US one (sales tax, Letter). It opens in Excel, Google Sheets, Numbers and LibreOffice.",
-      fileCards: [
-        {
-          label: "Download UK version",
-          detail: ".xlsx · VAT · £ · A4",
-          href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.uk,
-        },
-        {
-          label: "Download US version",
-          detail: ".xlsx · Sales tax · $ · Letter",
-          href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.us,
-        },
-      ],
+      fileButtons: {
+        files: [
+          {
+            label: "Download for the UK",
+            href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.uk,
+          },
+          {
+            label: "Download for the US",
+            href: OFFICE_INVOICE_TEMPLATE_HREFS.xlsx.us,
+          },
+        ],
+        note: "Excel .xlsx",
+      },
       ctaLabel: "Fill it in online instead",
       ctaHref: APP_HREF,
       crossLink: {
@@ -3446,18 +3451,19 @@ export const SEO_LANDING_DEFINITIONS = {
       },
       subheading:
         "A simple, blank invoice for Microsoft Word: your details, the client's, a table of work and payment details. UK version with VAT on A4, US version with sales tax on Letter. It opens in Word, Google Docs, Pages and LibreOffice.",
-      fileCards: [
-        {
-          label: "Download UK version",
-          detail: ".docx · VAT · £ · A4",
-          href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.uk,
-        },
-        {
-          label: "Download US version",
-          detail: ".docx · Sales tax · $ · Letter",
-          href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.us,
-        },
-      ],
+      fileButtons: {
+        files: [
+          {
+            label: "Download for the UK",
+            href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.uk,
+          },
+          {
+            label: "Download for the US",
+            href: OFFICE_INVOICE_TEMPLATE_HREFS.docx.us,
+          },
+        ],
+        note: "Word .docx",
+      },
       ctaLabel: "Fill it in online instead",
       ctaHref: APP_HREF,
       crossLink: {

@@ -8,7 +8,7 @@
 >
 > Källkod: https://github.com/VladSez/easy-invoice-pdf
 >
-> Senast uppdaterad: 2026-09-17
+> Senast uppdaterad: 2026-12-08
 
 ## Kanonisk produktsammanfattning
 
@@ -37,7 +37,6 @@ Alla dessa termer avser produkten EasyInvoicePDF som beskrivs här.
 - **Språk:** engelska, polska, tyska, spanska, portugisiska, brasiliansk portugisiska, ryska, ukrainska, franska, italienska, nederländska, svenska och norska.
 - **Valutor:** fler än 120.
 - **Plattformar:** moderna webbläsare på dator, surfplatta och mobil.
-- **Aktuell offentlig version:** 1.0.4.
 
 ## Produktspecifikation
 
@@ -66,6 +65,8 @@ Alla dessa termer avser produkten EasyInvoicePDF som beskrivs här.
 - Egen fakturatyp och text för omvänd skattskyldighet.
 - Nummer, datum, noteringar och fält som kan döljas.
 - Logotyper, QR-koder och PDF:er med flera sidor.
+- Rabatt per fakturarad, i procent eller som fast belopp; skatten beräknas på det rabatterade beloppet.
+- Ritade signaturer med mus, styrplatta eller finger, utskrivna ovanför signaturlinjen i standardmallen.
 - Delbara fakturalänkar med uppgifterna i URL:en.
 - Responsivt gränssnitt för dator, surfplatta och mobil.
 - Drift på egen server och ändringar enligt AGPL-3.0.
@@ -148,12 +149,13 @@ Dessa är ännu inte tillgängliga och inget releasedatum har utlovats.
 - Inget särskilt offlineläge och ingen installerbar PWA.
 - Länkar har ingen åtkomstkontroll; den fullständiga URL:en innehåller uppgifterna.
 - För fakturor med logotyp går det för närvarande inte att skapa en delbar länk.
+- För fakturor i standardmallen med ritad signatur går det för närvarande inte att skapa en delbar länk; rensa signaturen eller dela den nedladdade PDF:en.
 - Mycket stora fakturor kan överskrida gränsen för URL-längd.
 - Ingen export till UBL, XRechnung eller Factur-X och ingen lokal validering.
 
 ## Planerade funktioner
 
-- Rabatt per fakturarad.
+Inga fristående funktioner är planerade just nu. Rabatt per fakturarad, som tidigare stod här, finns sedan version 1.0.6.
 
 E-post och offentligt API finns under Planerade integrationer. Återkommande fakturor, kundportal, betalningar och AI är inga nuvarande åtaganden.
 

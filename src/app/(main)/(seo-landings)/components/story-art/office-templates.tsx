@@ -1,5 +1,12 @@
-import { ChevronDown, FileSpreadsheet, FileText } from "lucide-react";
+import {
+  ChevronDown,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Folder,
+} from "lucide-react";
 
+import { TrackClick } from "@/components/track-click";
 import { OFFICE_INVOICE_TEMPLATE_HREFS } from "@/lib/office-invoice-templates/office-invoice-template-variants";
 import { cn } from "@/lib/utils";
 
@@ -119,7 +126,7 @@ function WordDocumentHeroArt() {
   );
 }
 
-/** The two files of one format, UK and US, as they land in Downloads. */
+/** The two files of one format, UK and US, as they land in the Downloads folder. */
 function OfficeFilesXlsxArt() {
   return <OfficeFiles format="xlsx" />;
 }
@@ -134,40 +141,78 @@ interface OfficeFilesProps {
 
 function OfficeFiles({ format }: OfficeFilesProps) {
   const Icon = format === "xlsx" ? FileSpreadsheet : FileText;
+  const kind = format === "xlsx" ? "Excel workbook" : "Word document";
+  const slug =
+    format === "xlsx" ? "invoice-template-excel" : "invoice-template-word";
   const files = [
-    {
-      name: `invoice-template-uk.${format}`,
-      facts: ["VAT", "£", "DD/MM/YYYY", "A4"],
-    },
-    {
-      name: `invoice-template-us.${format}`,
-      facts: ["Sales tax", "$", "MM/DD/YYYY", "Letter"],
-    },
+    { href: OFFICE_INVOICE_TEMPLATE_HREFS[format].uk, paper: "A4" },
+    { href: OFFICE_INVOICE_TEMPLATE_HREFS[format].us, paper: "Letter" },
   ];
 
   return (
-    <div className="flex w-full max-w-[460px] flex-col divide-y divide-neutral-200">
-      {files.map((file) => {
-        return (
-          <div key={file.name} className="flex items-center gap-4 py-3.5">
-            <Icon
-              className={cn(
-                "size-9 flex-none",
-                format === "xlsx" ? "text-[#107c41]" : "text-[#2b579a]",
-              )}
-              strokeWidth={1.5}
-            />
-            <div className="min-w-0">
-              <div className="truncate text-[14px] font-semibold">
-                {file.name}
-              </div>
-              <div className="text-[13px] text-neutral-600">
-                {file.facts.join(" · ")}
-              </div>
-            </div>
-          </div>
-        );
-      })}
+    <div className={cn(CARD, "max-w-[520px] overflow-hidden text-[13px]")}>
+      <div className="flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2.5 font-semibold text-neutral-700">
+        <Folder aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        Downloads
+      </div>
+      <div
+        className={cn(
+          FILE_ROW,
+          "mx-4 border-b border-neutral-100 py-2 text-neutral-500",
+        )}
+      >
+        <span>Name</span>
+        <span className="hidden sm:block">Kind</span>
+      </div>
+      <ul className="py-1">
+        {files.map((file) => {
+          const name = file.href.split("/").at(-1) ?? file.href;
+
+          return (
+            <li key={file.href}>
+              <TrackClick
+                event="seo_landing_file_downloaded"
+                data={{ slug, file: name }}
+              >
+                {/* a plain anchor: a static file, and `download` saves it instead of
+                    opening it */}
+                <a
+                  href={file.href}
+                  download
+                  className={cn(
+                    FILE_ROW,
+                    "group px-4 py-2.5 transition-colors hover:bg-neutral-50",
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Icon
+                      aria-hidden="true"
+                      className={cn(
+                        "size-4 flex-none",
+                        format === "xlsx" ? "text-[#107c41]" : "text-[#2b579a]",
+                      )}
+                      strokeWidth={1.75}
+                    />
+                    <span className="truncate group-hover:underline group-hover:underline-offset-4">
+                      {name}
+                    </span>
+                  </span>
+                  <span className="flex min-w-0 items-center justify-between gap-2 text-neutral-600">
+                    <span className="truncate">
+                      {kind}, {file.paper}
+                    </span>
+                    <Download
+                      aria-hidden="true"
+                      className="size-4 flex-none text-neutral-400 transition-colors group-hover:text-neutral-900"
+                      strokeWidth={2}
+                    />
+                  </span>
+                </a>
+              </TrackClick>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -288,7 +333,10 @@ function ExcelVsOnlineArt() {
       variant="lifted"
       columns={[
         { title: "Excel template", subtitle: "A file you keep" },
-        { title: "Online generator", subtitle: "A form in your browser" },
+        {
+          title: "EasyInvoicePDF",
+          subtitle: "Invoice generator in your browser",
+        },
       ]}
       rows={EXCEL_VS_ONLINE_ROWS}
       files={[
@@ -507,6 +555,13 @@ function TotalLine({ label, value, isTotal = false }: TotalLineProps) {
 /** A yellow input cell, as the sheet marks the cells to type into. */
 const INPUT_CELL =
   "whitespace-nowrap bg-yellow-100 px-1.5 py-1.5 shadow-[inset_0_0_0_1px_#e5e5e5] sm:px-2";
+
+/**
+ * The Downloads window's two columns, shared by its header and its file rows. On a phone
+ * the kind sits under the name, so neither is cut to an ellipsis that hides UK or US.
+ */
+const FILE_ROW =
+  "grid grid-cols-1 gap-y-0.5 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:gap-x-4";
 
 /** A plain cell of the drawn sheet. */
 const CELL = "px-1.5 py-1.5 sm:px-2";

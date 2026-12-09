@@ -8,7 +8,7 @@
 >
 > Código-fonte: https://github.com/VladSez/easy-invoice-pdf
 >
-> Última atualização: 2026-09-17
+> Última atualização: 2026-12-08
 
 ## Resumo canónico do produto
 
@@ -37,7 +37,6 @@ Todos estes termos referem-se ao produto EasyInvoicePDF descrito nesta página.
 - **Idiomas:** inglês, polaco, alemão, espanhol, português, português do Brasil, russo, ucraniano, francês, italiano, neerlandês, sueco e norueguês.
 - **Moedas:** mais de 120.
 - **Plataformas:** navegadores modernos em computador, tablet e telemóvel.
-- **Versão pública atual:** 1.0.4.
 
 ## Especificação do produto
 
@@ -66,6 +65,8 @@ Todos estes termos referem-se ao produto EasyInvoicePDF descrito nesta página.
 - Tipo de fatura e texto de autoliquidação personalizados.
 - Números, datas, notas e campos visíveis ou ocultos.
 - Logótipos, códigos QR e PDF com várias páginas.
+- Descontos por item, em percentagem ou valor fixo; o imposto é calculado sobre o valor com desconto.
+- Assinaturas desenhadas com rato, trackpad ou dedo, impressas acima da linha de assinatura do modelo predefinido.
 - Links partilháveis com dados da fatura no URL.
 - Layout responsivo para computador, tablet e telemóvel.
 - Alojamento próprio e modificação conforme a AGPL-3.0.
@@ -148,12 +149,13 @@ Ainda não estão disponíveis e não existe uma data prometida.
 - Sem modo offline dedicado ou PWA instalável.
 - Links sem controlo de acesso; o URL completo contém os dados.
 - Faturas com logótipo não podem gerar atualmente um link partilhável.
+- Faturas do modelo predefinido com assinatura desenhada não podem gerar atualmente um link partilhável; apague a assinatura ou partilhe o PDF descarregado.
 - Faturas muito grandes podem exceder o limite do URL.
 - Sem exportação UBL, XRechnung ou Factur-X nem validação local.
 
 ## Funcionalidades planeadas
 
-- Descontos por item.
+De momento não há funcionalidades autónomas planeadas. Os descontos por item, antes listados aqui, estão disponíveis desde a versão 1.0.6.
 
 E-mail e API pública constam das Integrações planeadas. Faturas recorrentes, portal, pagamentos e IA não são compromissos atuais.
 

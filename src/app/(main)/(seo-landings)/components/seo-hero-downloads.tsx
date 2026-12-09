@@ -1,11 +1,12 @@
-import { FileSpreadsheet, FileText } from "lucide-react";
+import { Download } from "lucide-react";
 
 import { TrackClick } from "@/components/track-click";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type {
   SeoLandingHeroDownloads,
-  SeoLandingHeroFileCard,
+  SeoLandingHeroFileButtons,
   SeoLandingSlug,
 } from "../seo-landing-definitions";
 
@@ -59,60 +60,53 @@ export function SeoHeroDownloads({
   );
 }
 
-interface SeoHeroFileCardsProps {
-  files: SeoLandingHeroFileCard[];
-  /** The landing the cards are on, sent with each download's click event. */
+interface SeoHeroFileButtonsProps {
+  fileButtons: SeoLandingHeroFileButtons;
+  /** The landing the buttons are on, sent with each download's click event. */
   slug: SeoLandingSlug;
   className?: string;
 }
 
 /**
- * The hero's files as cards, ahead of the CTA, on landings that rank for a file format.
- * The same click event as the line of links above.
+ * The hero's files as buttons, ahead of the CTA, on landings that rank for a file format,
+ * with a line under them on how the files differ. The same click event as the line of
+ * links above.
  */
-export function SeoHeroFileCards({
-  files,
+export function SeoHeroFileButtons({
+  fileButtons,
   slug,
   className,
-}: SeoHeroFileCardsProps) {
+}: SeoHeroFileButtonsProps) {
   return (
-    <ul
-      className={cn("grid max-w-[640px] gap-2.5 sm:grid-cols-2", className)}
-      data-testid="seo-landing-hero-file-cards"
-    >
-      {files.map((file) => {
-        const fileName = file.href.split("/").at(-1) ?? file.href;
-        const Icon = fileName.endsWith(".xlsx") ? FileSpreadsheet : FileText;
-
-        return (
-          <li key={file.href}>
-            <TrackClick
-              event="seo_landing_file_downloaded"
-              data={{ slug, file: fileName }}
-            >
-              <a
-                href={file.href}
-                download
-                className="flex h-full items-center gap-3.5 rounded-[14px] border border-neutral-300 px-4 py-3.5 transition-colors hover:border-neutral-400 hover:bg-neutral-50"
+    <div className={className} data-testid="seo-landing-hero-file-buttons">
+      <ul className="flex flex-col gap-2 sm:flex-row">
+        {fileButtons.files.map((file) => {
+          return (
+            <li key={file.href}>
+              <TrackClick
+                event="seo_landing_file_downloaded"
+                data={{ slug, file: file.href.split("/").at(-1) ?? file.href }}
               >
-                <Icon
-                  aria-hidden="true"
-                  className="size-8 flex-none text-neutral-900"
-                  strokeWidth={1.5}
-                />
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-[15px] font-semibold">
+                <Button
+                  variant="secondary"
+                  className="h-11 w-full gap-2 rounded-[10px] px-5 text-[15px] font-medium shadow-none sm:w-auto"
+                  asChild
+                >
+                  {/* a plain anchor: a static file, and `download` saves it instead of
+                      opening it */}
+                  <a href={file.href} download>
+                    <Download aria-hidden="true" className="size-4" />
                     {file.label}
-                  </span>
-                  <span className="text-[13px] text-neutral-600">
-                    {file.detail}
-                  </span>
-                </span>
-              </a>
-            </TrackClick>
-          </li>
-        );
-      })}
-    </ul>
+                  </a>
+                </Button>
+              </TrackClick>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2.5 text-pretty text-sm text-neutral-600">
+        {fileButtons.note}
+      </p>
+    </div>
   );
 }

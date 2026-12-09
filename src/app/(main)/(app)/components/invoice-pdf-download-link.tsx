@@ -1,4 +1,5 @@
 import dayjs, { type Dayjs } from "dayjs";
+import utc from "dayjs/plugin/utc";
 import { DownloadIcon, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -7,6 +8,7 @@ import { useInvoicePdfInstance } from "@/app/(main)/(app)/contexts/invoice-pdf-i
 import {
   BUYERS_LOCAL_STORAGE_KEY,
   DEFAULT_STRIPE_TOP_LINE_COLOR,
+  getDefaultDateFormat,
   LANGUAGE_TO_LABEL,
   resolveNumberFormatLocale,
   SELLERS_LOCAL_STORAGE_KEY,
@@ -26,6 +28,8 @@ import { useCTAToast } from "../contexts/cta-toast-context";
 import { getAppStorageItem } from "../utils/app-local-storage";
 import { getAppMetadata, updateAppMetadata } from "../utils/get-app-metadata";
 import { CTA_TOAST_TIMEOUT, showCTAToast } from "./cta-toasts";
+
+dayjs.extend(utc);
 
 const LOADING_BUTTON_TIMEOUT = 400;
 export const LOADING_BUTTON_TEXT = "Generating Document...";
@@ -276,7 +280,16 @@ function getDownloadInvoiceEventData(invoiceData: InvoiceData) {
     invoice_template: invoiceData.template,
     invoice_language: invoiceData.language,
     invoice_currency: invoiceData.currency,
-    invoice_date_format: invoiceData.dateFormat,
+    // e.g. "MMMM D, YYYY (default)": whether the format is the one the template and language start with
+    invoice_date_format: `${invoiceData.dateFormat} (${
+      invoiceData.dateFormat ===
+      getDefaultDateFormat({
+        language: invoiceData.language,
+        template: invoiceData.template,
+      })
+        ? "default"
+        : "custom"
+    })`,
     invoice_number_format_locale: resolveNumberFormatLocale({
       language: invoiceData.language,
       numberFormatLocale: invoiceData.numberFormatLocale,
@@ -329,6 +342,10 @@ function getUsageEventData({
     total_invoices_shared: metadataBeforeDownload?.invoiceSharedCount,
     days_since_first_use: metadataBeforeDownload
       ? downloadedAt.diff(metadataBeforeDownload.invoiceCreatedAt, "day")
+      : undefined,
+    // when this browser first used the app, in UTC, e.g. "28-11-2026-09:00 UTC"
+    first_use_date: metadataBeforeDownload
+      ? `${dayjs.utc(metadataBeforeDownload.invoiceCreatedAt).format("DD-MM-YYYY-HH:mm")} UTC`
       : undefined,
     // absent on the first download, and for anyone whose last download predates this field
     days_since_last_download: lastDownloadedAt
