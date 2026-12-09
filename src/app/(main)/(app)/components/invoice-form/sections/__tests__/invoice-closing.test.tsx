@@ -78,7 +78,31 @@ function readForm(): InvoiceData {
 async function openRowsDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Edit rows" }));
 
-  return await screen.findByRole("dialog", { name: "Rows in the PDF" });
+  return await screen.findByRole("dialog", { name: "Totals rows" });
+}
+
+interface RenameFromChipArgs {
+  user: ReturnType<typeof userEvent.setup>;
+  /** Where the chip is. */
+  container: HTMLElement;
+  /** The chip's accessible name. */
+  chipName: string;
+  /** The label to type. */
+  label: string;
+}
+
+/** Opens a label's rename chip, types a label and confirms it with Enter. */
+async function renameFromChip({
+  user,
+  container,
+  chipName,
+  label,
+}: RenameFromChipArgs) {
+  await user.click(within(container).getByRole("button", { name: chipName }));
+  await user.type(
+    await screen.findByRole("textbox", { name: "Label in the PDF" }),
+    `${label}{Enter}`,
+  );
 }
 
 function getPill(name: string) {
@@ -118,28 +142,24 @@ describe("InvoiceClosing", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("lists the Stripe PDF's totals rows, each with a rename chip", () => {
+  it("shows the Stripe subtotal, tax and amount due, as short as the default template's", () => {
     render(<Harness template="stripe" />);
 
-    // the mock items carry a 23% rate, so the PDF prints the tax rows too
-    for (const name of [
-      "Subtotal",
-      "Total excluding tax",
-      "Total",
-      "Amount Due",
-    ]) {
-      expect(
-        screen.getByRole("button", {
-          name: `Rename the '${name}' label in the PDF`,
-        }),
-      ).toBeInTheDocument();
-    }
+    const totals = screen.getByTestId("total").closest("dl")!;
+
+    expect(within(totals).getByText("Subtotal")).toBeInTheDocument();
+    expect(within(totals).getByText("VAT")).toBeInTheDocument();
+    expect(within(totals).getByText("Amount Due")).toBeInTheDocument();
+    // the rows that repeat another amount live in the Edit rows dialog
+    expect(
+      within(totals).queryByText("Total excluding tax"),
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId("totalNetAmount")).toHaveTextContent("402.00");
     expect(screen.getByTestId("totalVatAmount")).toHaveTextContent("92.46");
     expect(screen.getByTestId("total")).toHaveTextContent("494.46");
   });
 
-  it("leaves out Total excluding tax when no item has a tax rate, as the PDF does", async () => {
+  it("leaves out Total excluding tax and the tax row when no item has a tax rate, as the PDF does", async () => {
     const user = userEvent.setup();
 
     render(
@@ -151,14 +171,15 @@ describe("InvoiceClosing", () => {
       />,
     );
 
-    expect(screen.queryByTestId("totalVatAmount")).not.toBeInTheDocument();
-
     const dialog = await openRowsDialog(user);
 
     expect(
       within(dialog).queryByRole("switch", {
         name: "Show Total excluding tax in PDF",
       }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("switch", { name: "Show VAT in PDF" }),
     ).not.toBeInTheDocument();
     expect(
       within(dialog).getByRole("switch", { name: "Show Total in PDF" }),
@@ -194,12 +215,10 @@ describe("InvoiceClosing", () => {
     expect(screen.getByText("2 rows left out of the PDF")).toBeInTheDocument();
   });
 
-  it("drops a switched-off row from the totals card, as from the PDF", async () => {
+  it("switches off the Stripe Subtotal and tax rows, on by default", async () => {
     const user = userEvent.setup();
 
     render(<Harness template="stripe" />);
-
-    expect(screen.getByTestId("totalNetAmount")).toBeInTheDocument();
 
     const dialog = await openRowsDialog(user);
 
@@ -212,46 +231,97 @@ describe("InvoiceClosing", () => {
 
     expect(readForm().stripeSubtotalRowIsVisible).toBe(false);
     expect(readForm().stripeVatRowsAreVisible).toBe(false);
-    expect(screen.queryByTestId("totalNetAmount")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("totalVatAmount")).not.toBeInTheDocument();
-    // Amount Due always prints
-    expect(screen.getByTestId("total")).toHaveTextContent("494.46");
+    // Amount Due always prints, so it has no switch
+    expect(within(dialog).getByText("Always in PDF")).toBeInTheDocument();
   });
 
-  it("toggles a row's switch from its name in the dialog", async () => {
+  it("renames each Stripe totals row from its chip in the dialog, and the card follows", async () => {
     const user = userEvent.setup();
 
     render(<Harness template="stripe" />);
 
     const dialog = await openRowsDialog(user);
 
-    await user.click(within(dialog).getByText("Subtotal"));
-
-    expect(
-      within(dialog).getByRole("switch", { name: "Show Subtotal in PDF" }),
-    ).not.toBeChecked();
-    expect(readForm().stripeSubtotalRowIsVisible).toBe(false);
-  });
-
-  it("names each row in the dialog as the PDF prints it, and explains its switch", async () => {
-    const user = userEvent.setup();
-
-    render(
-      <Harness template="stripe" overrides={{ totalLabel: "Gross total" }} />,
-    );
-
-    const dialog = await openRowsDialog(user);
-    const total = within(dialog).getByRole("switch", {
-      name: "Show Gross total in PDF",
+    await renameFromChip({
+      user,
+      container: dialog,
+      chipName: "Rename the 'Subtotal' label in the PDF",
+      label: "Net",
+    });
+    await renameFromChip({
+      user,
+      container: dialog,
+      chipName: "Rename the 'Amount Due' label in the PDF",
+      label: "To pay",
     });
 
-    expect(within(dialog).getByText("Always in PDF")).toBeInTheDocument();
+    expect(readForm().subtotalLabel).toBe("Net");
+    expect(readForm().amountDueLabel).toBe("To pay");
+    // a renamed chip shows its new name
+    expect(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'Net' label in the PDF",
+      }),
+    ).toBeInTheDocument();
 
-    await user.hover(within(total.parentElement!).getByText("In PDF"));
+    const totals = screen.getByTestId("total").closest("dl")!;
+
+    expect(within(totals).getByText("Net")).toBeInTheDocument();
+    expect(within(totals).getByText("To pay")).toBeInTheDocument();
+  });
+
+  it("renames the tax from its chip, and an emptied field puts the language's own back", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness template="stripe" />);
+
+    const dialog = await openRowsDialog(user);
+
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'VAT' label in the PDF",
+      }),
+    );
+
+    const menu = await screen.findByTestId("taxLabelPdfLabelMenu");
+    const field = within(menu).getByRole("textbox", {
+      name: "Label in the PDF",
+    });
+
+    // the default prints from an empty field, as every other label's does
+    expect(field).toHaveValue("");
+    expect(field).toHaveAttribute("placeholder", "VAT");
+
+    await user.click(within(menu).getByRole("button", { name: "GST" }));
+
+    expect(readForm().taxLabelText).toBe("GST");
+    expect(field).toHaveValue("GST");
+    expect(
+      within(dialog).getByRole("switch", { name: "Show GST in PDF" }),
+    ).toBeInTheDocument();
+
+    await user.clear(field);
+
+    // the tax label can't be empty, so the field's emptiness stores the default
+    expect(readForm().taxLabelText).toBe("VAT");
+    expect(field).toHaveValue("");
+  });
+
+  it("says in a tooltip what the Subtotal row adds up", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness template="stripe" />);
+
+    const dialog = await openRowsDialog(user);
+    const subtotal = within(dialog).getByRole("switch", {
+      name: "Show Subtotal in PDF",
+    });
+
+    await user.hover(within(subtotal.parentElement!).getByText("In PDF"));
 
     expect(
       await screen.findByRole("tooltip", {
-        name: "Show the Gross total row in the PDF. It always matches Amount Due.",
+        name: "The items added up before tax.",
       }),
     ).toBeInTheDocument();
   });

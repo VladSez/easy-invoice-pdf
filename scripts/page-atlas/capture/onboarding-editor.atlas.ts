@@ -172,7 +172,7 @@ test("stripe template", async ({ page, atlas }) => {
   await atlas.snap("stripe/totals", { scrollTo: editRows });
 
   await editRows.click();
-  const rowsDialog = page.getByRole("dialog", { name: "Rows in the PDF" });
+  const rowsDialog = page.getByRole("dialog", { name: "Totals rows" });
 
   await atlas.snap("stripe/totals-rows-dialog");
 

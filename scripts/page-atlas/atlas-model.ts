@@ -202,8 +202,10 @@ const APP_STATES = {
   "editor/contacts-imported": { title: "Sellers & buyers imported" },
   "stripe/default": { title: "Stripe template" },
   "stripe/indigo": { title: "Indigo top line" },
-  "stripe/totals": { title: "Totals, as the PDF prints them" },
-  "stripe/totals-rows-dialog": { title: "Edit rows: which totals rows print" },
+  "stripe/totals": { title: "Totals: subtotal, tax and amount due" },
+  "stripe/totals-rows-dialog": {
+    title: "Edit rows: rename and pick the totals rows",
+  },
   "stripe/totals-rows-hidden": { title: "Repeated totals rows left out" },
   "stripe/invoice-number-label-menu": {
     title: "Rename the PDF's label for the invoice number",

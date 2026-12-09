@@ -10,6 +10,7 @@ import {
 } from "react-hook-form";
 
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
+import { getDefaultTaxLabel } from "@/app/(main)/(app)/utils/default-tax-label";
 import {
   ITEM_COLUMN_LABEL_FIELDS,
   type ItemColumn,
@@ -122,6 +123,75 @@ export function PdfLabelMenu({
 }
 
 /**
+ * The same chip and menu for the invoice's tax label ("VAT", "GST", ...), which names the
+ * tax everywhere the PDF prints it. The label can't be empty, so the menu keeps its own
+ * draft: emptying the field stores the language's default ("VAT", "MwSt.", ...) while the
+ * field stays empty, as every other label's does, and the chip shows that default.
+ */
+export function TaxLabelMenu({ control, className }: TaxLabelMenuProps) {
+  const [language, taxLabelText] = useWatch({
+    control,
+    name: ["language", "taxLabelText"],
+  });
+  const defaultLabel = getDefaultTaxLabel(language);
+  const toDraft = (label: string) => {
+    return label.trim() === defaultLabel ? "" : label;
+  };
+
+  const [draft, setDraft] = useState(() => {
+    return toDraft(taxLabelText);
+  });
+
+  // the label also changes outside the menu, in the items' tax settings and when the
+  // language changes, so a draft that no longer stands for it starts over from it
+  const draftLabel = draft.trim() === "" ? defaultLabel : draft;
+  if (draftLabel !== taxLabelText) {
+    setDraft(toDraft(taxLabelText));
+  }
+
+  return (
+    <Controller
+      name="taxLabelText"
+      control={control}
+      render={({ field }) => {
+        return (
+          <PdfLabelChipMenu
+            field={{
+              name: field.name,
+              onBlur: field.onBlur,
+              onChange: (value: string) => {
+                setDraft(value);
+                field.onChange(value.trim() === "" ? defaultLabel : value);
+              },
+              value: draft,
+            }}
+            uiLabel={defaultLabel}
+            defaultLabel={defaultLabel}
+            noun="label"
+            dialogDescription="Names the tax everywhere the PDF prints it: the totals, the items table and the tax summary."
+            // suggestions are English words, so only an English invoice gets them
+            suggestions={
+              language === "en"
+                ? withoutCaseDuplicates([
+                    defaultLabel,
+                    ...TAX_LABEL_SUGGESTIONS,
+                  ])
+                : []
+            }
+            testIdPrefix="taxLabel"
+            analyticsTarget="taxLabel"
+            language={language}
+            // the schema's limit for the tax label, shorter than other labels'
+            maxLength={50}
+            className={className}
+          />
+        );
+      }}
+    />
+  );
+}
+
+/**
  * The same chip and menu for the label the PDF prints before one of the seller's or
  * buyer's details: the email ("Email") or one of the seller's bank details ("Account
  * Number", "SWIFT/BIC number"). The label belongs to the seller or buyer, so the menu is
@@ -185,6 +255,7 @@ function PdfLabelChipMenu({
   testIdPrefix,
   analyticsTarget,
   language,
+  maxLength = MAX_PDF_LABEL_LENGTH,
   className,
 }: PdfLabelChipMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -269,6 +340,7 @@ function PdfLabelChipMenu({
       noun={noun}
       defaultLabel={defaultLabel}
       suggestions={suggestions}
+      maxLength={maxLength}
       isDialog={isPhone}
       onDone={() => {
         setMenuOpen(false);
@@ -362,6 +434,7 @@ function HeadingFields({
   noun,
   defaultLabel,
   suggestions,
+  maxLength,
   isDialog,
   onDone,
 }: HeadingFieldsProps) {
@@ -398,7 +471,7 @@ function HeadingFields({
           value={value}
           id={inputId}
           placeholder={defaultLabel}
-          maxLength={MAX_PDF_LABEL_LENGTH}
+          maxLength={maxLength}
           aria-describedby={helpId}
           className="h-9 max-md:text-base"
           onKeyDown={(event) => {
@@ -731,6 +804,9 @@ function toLabelField<T extends FieldValues>(
   };
 }
 
+/** Offered after the language's own tax label, on an English invoice. */
+const TAX_LABEL_SUGGESTIONS = ["GST", "Sales tax", "Tax"] as const;
+
 /** The seller's or buyer's details whose PDF label can be renamed. */
 type ContactDetail = "email" | "accountNumber" | "swiftBic";
 
@@ -787,11 +863,17 @@ interface PdfLabelMenuProps {
    */
   taxLabelText?: string;
   /**
-   * The chip's name until a label is typed, in place of the form's usual one: the Stripe
-   * totals call the amount to pay "Amount Due" beside a "Total" row of their own.
+   * The chip's name until a label is typed, where the form's usual one would mislead,
+   * e.g. "Amount Due" for the Stripe template's amount due rather than "Total".
    */
   uiLabel?: string;
   /** Restyles the label button, e.g. to match a form field's label. */
+  className?: string;
+}
+
+interface TaxLabelMenuProps {
+  control: Control<InvoiceData>;
+  /** Restyles the chip. */
   className?: string;
 }
 
@@ -838,6 +920,8 @@ interface PdfLabelChipMenuProps {
   analyticsTarget: string;
   /** The invoice's PDF language, sent with the analytics events. */
   language: InvoiceData["language"];
+  /** The longest label the field takes; the PDF labels' limit unless given. */
+  maxLength?: number;
   /** Restyles the chip. */
   className?: string;
 }
@@ -867,6 +951,8 @@ interface HeadingFieldsProps {
   defaultLabel: string;
   /** Headings offered as one-tap chips; empty when the invoice isn't in English. */
   suggestions: string[];
+  /** The longest label the field takes. */
+  maxLength: number;
   /** In the phone's dialog: the body scrolls under a pinned footer of full-size buttons. */
   isDialog: boolean;
   /** Closes the menu, from the Done button or Enter in the field. */

@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from "lucide-react";
-import { Fragment, memo, useId, useState } from "react";
+import { Fragment, memo, useState } from "react";
 import {
   type Control,
   Controller,
@@ -15,13 +15,17 @@ import {
 } from "@/app/(main)/(app)/components/invoice-form/common";
 import { AddPillButton } from "@/app/(main)/(app)/components/invoice-form/sections/components/add-pill-button";
 import { InPdfSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
-import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
+import {
+  PdfLabelMenu,
+  TaxLabelMenu,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { SignaturePad } from "@/app/(main)/(app)/components/invoice-form/sections/components/signature-pad";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
-import type {
-  InvoiceData,
-  SupportedCurrencies,
-  SupportedNumberFormatLocale,
+import { getDefaultPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
+import {
+  type InvoiceData,
+  type SupportedCurrencies,
+  type SupportedNumberFormatLocale,
 } from "@/app/schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -408,11 +412,11 @@ function TotalsCard({
 }
 
 /**
- * The Stripe template's totals, row for row as its PDF prints them. Each row's name is a
- * chip that renames it in the PDF. "Edit rows" opens a dialog of switches that leave rows
- * out: "Total excluding tax" and "Total" always repeat another amount, and the subtotal
- * and tax rows aren't needed on every invoice. A row left out drops from this card too,
- * so the card always reads like the PDF.
+ * The Stripe template's totals, as short as the default template's: the subtotal, the tax
+ * and the amount due. "Edit rows" opens the one place for every totals row the PDF prints:
+ * each one's name, and a switch that leaves it out ("Total excluding tax" and "Total"
+ * always repeat another amount, and the subtotal and tax rows aren't needed on every
+ * invoice).
  */
 function StripeTotalsCard({
   control,
@@ -437,8 +441,9 @@ function StripeTotalsCard({
       "stripeTotalRowIsVisible",
     ],
   });
+  const labels = useStripeTotalsLabels(control);
 
-  // the rows the PDF can print here, Amount Due last and always on
+  // the rows the PDF can print here; Amount Due always prints
   const rowVisibility = hasTaxRate
     ? [isSubtotalVisible, isTotalExcludingTaxVisible, areVatRowsVisible]
     : [isSubtotalVisible];
@@ -452,59 +457,27 @@ function StripeTotalsCard({
     <div>
       <dl className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 pb-1 text-sm tabular-nums">
         <div className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-200">
-          {/* only worth saying while rows are off: the card lists the rest */}
+          {/* only worth saying while rows are off */}
           <p className="text-xs text-slate-500">
             {hiddenRowCount > 0
               ? `${hiddenRowCount} ${hiddenRowCount === 1 ? "row" : "rows"} left out of the PDF`
               : null}
           </p>
-          <StripeTotalsRowsDialog
-            control={control}
-            hasTaxRate={hasTaxRate}
-            taxLabelText={taxLabelText}
-          />
+          <StripeTotalsRowsDialog control={control} hasTaxRate={hasTaxRate} />
         </div>
-        {isSubtotalVisible ? (
-          <StripeTotalsRow
-            name={<StripeTotalsLabel control={control} target="subtotal" />}
-            amount={netAmount}
-            amountTestId="totalNetAmount"
-          />
-        ) : null}
-        {hasTaxRate && isTotalExcludingTaxVisible ? (
-          <StripeTotalsRow
-            name={
-              <StripeTotalsLabel control={control} target="totalExcludingTax" />
-            }
-            amount={netAmount}
-          />
-        ) : null}
-        {hasTaxRate && areVatRowsVisible ? (
-          <StripeTotalsRow
-            name={
-              // wraps, so a long unbroken tax name can't push its amount out
-              <span className="text-slate-500 [overflow-wrap:anywhere]">
-                {taxLabelText}
-              </span>
-            }
-            amount={vatAmount}
-            amountTestId="totalVatAmount"
-          />
-        ) : null}
-        {isTotalVisible ? (
-          <StripeTotalsRow
-            name={<StripeTotalsLabel control={control} target="total" />}
-            amount={total}
-          />
-        ) : null}
-        <div className="flex min-h-12 flex-wrap items-center justify-end gap-x-3 border-t border-slate-200">
-          <dt className="me-auto max-w-full">
-            <PdfLabelMenu
-              control={control}
-              target="amountDue"
-              uiLabel="Amount Due"
-              className="text-[13px] font-medium"
-            />
+        <StripeTotalsRow
+          name={labels.subtotal}
+          amount={netAmount}
+          amountTestId="totalNetAmount"
+        />
+        <StripeTotalsRow
+          name={taxLabelText}
+          amount={vatAmount}
+          amountTestId="totalVatAmount"
+        />
+        <div className="flex min-h-12 items-center justify-between gap-3 border-t border-slate-200">
+          <dt className="min-w-0 font-medium [overflow-wrap:anywhere]">
+            {labels.amountDue}
           </dt>
           <dd className="shrink-0 text-lg font-bold" data-testid="total">
             {total}
@@ -516,27 +489,18 @@ function StripeTotalsCard({
   );
 }
 
-/** "Edit rows": a dialog with an "In PDF" switch for each Stripe totals row. */
+/**
+ * "Edit rows": a dialog with every totals row the Stripe PDF prints, each with a field
+ * that renames it and, but for the amount due, an "In PDF" switch. The tax row's name is
+ * the invoice's tax label, so renaming it here renames the tax everywhere.
+ */
 function StripeTotalsRowsDialog({
   control,
   hasTaxRate,
-  taxLabelText,
 }: StripeTotalsRowsDialogProps) {
-  const [subtotalLabel, totalExcludingTaxLabel, totalLabel, amountDueLabel] =
-    useWatch({
-      control,
-      name: [
-        "subtotalLabel",
-        "totalExcludingTaxLabel",
-        "totalLabel",
-        "amountDueLabel",
-      ],
-    });
-
-  const subtotalName = subtotalLabel || "Subtotal";
-  const totalExcludingTaxName = totalExcludingTaxLabel || "Total excluding tax";
-  const totalName = totalLabel || "Total";
-  const amountDueName = amountDueLabel || "Amount Due";
+  const labels = useStripeTotalsLabels(control);
+  // the tax switch follows the tax's name as it's renamed here
+  const taxLabelText = useWatch({ control, name: "taxLabelText" }) || "VAT";
 
   return (
     <Dialog>
@@ -551,52 +515,68 @@ function StripeTotalsRowsDialog({
           Edit rows
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-sm">
+      <DialogContent
+        className="max-w-md sm:max-w-md"
+        // focus the dialog, not its first chip, whose tooltip would pop up over the
+        // rows before anything is picked
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) {
+            event.currentTarget.focus();
+          }
+        }}
+      >
         <DialogHeader className="text-left">
-          <DialogTitle>Rows in the PDF</DialogTitle>
+          <DialogTitle>Totals rows</DialogTitle>
           <DialogDescription>
             {hasTaxRate
-              ? `${totalExcludingTaxName} repeats ${subtotalName}, and ${totalName} repeats ${amountDueName}.`
-              : `${totalName} repeats ${amountDueName}.`}
+              ? `${labels.totalExcludingTax} repeats ${labels.subtotal}, and ${labels.total} repeats ${labels.amountDue}.`
+              : `${labels.total} repeats ${labels.amountDue}.`}
           </DialogDescription>
         </DialogHeader>
-        <ul className="divide-y divide-slate-100 text-sm">
-          <StripeTotalsRowSwitch
+        <ul className="flex flex-col gap-1.5 text-sm">
+          <StripeTotalsRowField
+            name={<PdfLabelMenu control={control} target="subtotal" />}
             control={control}
-            field="stripeSubtotalRowIsVisible"
-            name={subtotalName}
-            tooltip={`Show the ${subtotalName} row in the PDF, the items added up before tax.`}
+            visibilityField="stripeSubtotalRowIsVisible"
+            switchName="Subtotal"
+            tooltip="The items added up before tax."
           />
           {hasTaxRate ? (
             <>
-              <StripeTotalsRowSwitch
+              <StripeTotalsRowField
+                name={
+                  <PdfLabelMenu control={control} target="totalExcludingTax" />
+                }
                 control={control}
-                field="stripeTotalExcludingTaxRowIsVisible"
-                name={totalExcludingTaxName}
-                tooltip={`Show the ${totalExcludingTaxName} row in the PDF. It always matches ${subtotalName}.`}
+                visibilityField="stripeTotalExcludingTaxRowIsVisible"
+                switchName="Total excluding tax"
               />
-              <StripeTotalsRowSwitch
+              <StripeTotalsRowField
+                name={<TaxLabelMenu control={control} />}
                 control={control}
-                field="stripeVatRowsAreVisible"
-                name={taxLabelText}
-                tooltip={`Show the ${taxLabelText} rows in the PDF, one for each item with a rate.`}
+                visibilityField="stripeVatRowsAreVisible"
+                switchName={taxLabelText}
+                tooltip="One row for each tax rate."
               />
             </>
           ) : null}
-          <StripeTotalsRowSwitch
+          <StripeTotalsRowField
+            name={<PdfLabelMenu control={control} target="total" />}
             control={control}
-            field="stripeTotalRowIsVisible"
-            name={totalName}
-            tooltip={`Show the ${totalName} row in the PDF. It always matches ${amountDueName}.`}
+            visibilityField="stripeTotalRowIsVisible"
+            switchName="Total"
           />
-          <li className="flex min-h-12 items-center justify-between gap-3">
-            <span className="min-w-0 [overflow-wrap:anywhere]">
-              {amountDueName}
-            </span>
-            <span className="shrink-0 text-xs text-slate-500">
-              Always in PDF
-            </span>
-          </li>
+          <StripeTotalsRowField
+            name={
+              <PdfLabelMenu
+                control={control}
+                target="amountDue"
+                uiLabel="Amount Due"
+              />
+            }
+            control={control}
+          />
         </ul>
         <DialogFooter>
           <DialogClose asChild>
@@ -608,43 +588,45 @@ function StripeTotalsRowsDialog({
   );
 }
 
-/** One row of the "Edit rows" dialog: the row's name and its "In PDF" switch. */
-function StripeTotalsRowSwitch({
-  control,
-  field,
+/**
+ * One row of the "Edit rows" dialog: its name as a rename chip, like the form's other PDF
+ * labels, and its "In PDF" switch. A row without a switch always prints.
+ */
+function StripeTotalsRowField({
   name,
+  control,
+  visibilityField,
+  switchName,
   tooltip,
-}: StripeTotalsRowSwitchProps) {
-  const switchId = useId();
-
+}: StripeTotalsRowFieldProps) {
   return (
-    <li className="flex min-h-12 items-center justify-between gap-3">
-      {/* the row's name toggles its switch too, a far bigger target than the switch */}
-      <Label
-        htmlFor={switchId}
-        className="min-h-12 min-w-0 flex-1 cursor-pointer content-center text-sm font-normal [overflow-wrap:anywhere]"
-      >
-        {name}
-      </Label>
-      <InPdfSwitch
-        id={switchId}
-        control={control}
-        name={field}
-        ariaLabel={`Show ${name} in PDF`}
-        tooltip={tooltip}
-        testId={field}
-      />
+    <li className="flex min-h-9 items-center justify-between gap-3">
+      <span className="min-w-0">{name}</span>
+      {visibilityField ? (
+        <InPdfSwitch
+          control={control}
+          name={visibilityField}
+          ariaLabel={`Show ${switchName} in PDF`}
+          tooltip={tooltip}
+          testId={visibilityField}
+        />
+      ) : (
+        <span className="whitespace-nowrap text-xs text-slate-500">
+          Always in PDF
+        </span>
+      )}
     </li>
   );
 }
 
-/** One row of the Stripe totals: its name and its amount. */
+/** One row of the Stripe totals card: its name and its amount. */
 function StripeTotalsRow({ name, amount, amountTestId }: StripeTotalsRowProps) {
   return (
-    // in a narrow form column the amount drops under the name, rather than the name
-    // breaking inside its chip
-    <div className="flex min-h-11 flex-wrap items-center justify-end gap-x-3">
-      <dt className="me-auto max-w-full">{name}</dt>
+    <div className="flex min-h-10 items-center justify-between gap-3">
+      {/* wraps, so a long unbroken name can't push its amount out */}
+      <dt className="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
+        {name}
+      </dt>
       <dd className="shrink-0" data-testid={amountTestId}>
         {amount}
       </dd>
@@ -652,15 +634,48 @@ function StripeTotalsRow({ name, amount, amountTestId }: StripeTotalsRowProps) {
   );
 }
 
-/** A totals row's name, a chip that renames the row in the PDF. */
-function StripeTotalsLabel({ control, target }: StripeTotalsLabelProps) {
-  return (
-    <PdfLabelMenu
-      control={control}
-      target={target}
-      className="text-[13px] font-normal text-slate-600"
-    />
-  );
+/**
+ * The Stripe totals rows' names as the PDF prints them: the typed one, or the PDF
+ * language's default, which `defaults` also gives for the fields' placeholders.
+ */
+function useStripeTotalsLabels(control: Control<InvoiceData>) {
+  const [
+    language,
+    template,
+    subtotalLabel,
+    totalExcludingTaxLabel,
+    totalLabel,
+    amountDueLabel,
+  ] = useWatch({
+    control,
+    name: [
+      "language",
+      "template",
+      "subtotalLabel",
+      "totalExcludingTaxLabel",
+      "totalLabel",
+      "amountDueLabel",
+    ],
+  });
+
+  const getDefault = (label: StripeTotalsLabelName) => {
+    return getDefaultPdfLabel({ invoiceData: { language, template }, label });
+  };
+  const defaults = {
+    subtotal: getDefault("subtotal"),
+    totalExcludingTax: getDefault("totalExcludingTax"),
+    total: getDefault("total"),
+    amountDue: getDefault("amountDue"),
+  };
+
+  return {
+    defaults,
+    subtotal: subtotalLabel?.trim() || defaults.subtotal,
+    totalExcludingTax:
+      totalExcludingTaxLabel?.trim() || defaults.totalExcludingTax,
+    total: totalLabel?.trim() || defaults.total,
+    amountDue: amountDueLabel?.trim() || defaults.amountDue,
+  };
 }
 
 /**
@@ -963,35 +978,37 @@ interface StripeTotalsRowsDialogProps {
   control: Control<InvoiceData>;
   /** Whether any item has a numeric tax rate, without which the PDF prints no tax rows. */
   hasTaxRate: boolean;
-  taxLabelText: string;
 }
 
-interface StripeTotalsRowSwitchProps {
+interface StripeTotalsRowFieldProps {
+  /** The row's rename chip. */
+  name: React.ReactNode;
   control: Control<InvoiceData>;
-  /** The setting that shows or hides the row; a missing value means shown. */
-  field:
+  /** The setting that shows or hides the row; none for a row that always prints. */
+  visibilityField?:
     | "stripeSubtotalRowIsVisible"
     | "stripeTotalExcludingTaxRowIsVisible"
     | "stripeVatRowsAreVisible"
     | "stripeTotalRowIsVisible";
-  /** The row's name as the PDF prints it; also names the switch. */
-  name: string;
-  /** Says what the switch shows or hides. */
-  tooltip: string;
+  /** What the switch shows or hides, in the form's words. */
+  switchName?: string;
+  /** Adds what the row's name doesn't say; the dialog's description covers the repeats. */
+  tooltip?: string;
 }
 
 interface StripeTotalsRowProps {
-  /** The row's name: a rename chip, or plain text. */
-  name: React.ReactNode;
+  /** The row's name as the PDF prints it. */
+  name: string;
   /** The row's amount, formatted. */
   amount: string;
   amountTestId?: string;
 }
 
-interface StripeTotalsLabelProps {
-  control: Control<InvoiceData>;
-  target: "subtotal" | "totalExcludingTax" | "total";
-}
+type StripeTotalsLabelName =
+  | "subtotal"
+  | "totalExcludingTax"
+  | "total"
+  | "amountDue";
 
 interface NotesFieldProps {
   control: Control<InvoiceData>;

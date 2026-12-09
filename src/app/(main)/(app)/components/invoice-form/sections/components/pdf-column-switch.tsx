@@ -42,6 +42,15 @@ export function InPdfSwitch({
   const generatedId = useId();
   const id = idFromProps ?? generatedId;
 
+  const inPdfLabel = (
+    <Label
+      htmlFor={id}
+      className="cursor-pointer whitespace-nowrap text-xs font-normal text-slate-600"
+    >
+      In PDF
+    </Label>
+  );
+
   return (
     <div className="inline-flex shrink-0 items-center gap-1.5">
       <Controller
@@ -62,17 +71,11 @@ export function InPdfSwitch({
           );
         }}
       />
-      <CustomTooltip
-        trigger={
-          <Label
-            htmlFor={id}
-            className="cursor-pointer whitespace-nowrap text-xs font-normal text-slate-600"
-          >
-            In PDF
-          </Label>
-        }
-        content={tooltip}
-      />
+      {tooltip ? (
+        <CustomTooltip trigger={inPdfLabel} content={tooltip} />
+      ) : (
+        inPdfLabel
+      )}
     </div>
   );
 }
@@ -93,8 +96,8 @@ interface InPdfSwitchProps {
   name: FieldPathByValue<InvoiceData, boolean | undefined>;
   /** Names the switch for assistive tech and tests, since every one reads "In PDF". */
   ariaLabel: string;
-  /** Explains what the switch shows or hides. */
-  tooltip: string;
+  /** Explains what the switch shows or hides; none where its row already says it. */
+  tooltip?: string;
   testId?: string;
   /** The switch's id, for a label elsewhere (such as a row's name) that toggles it too. */
   id?: string;
