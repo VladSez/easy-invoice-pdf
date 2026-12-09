@@ -620,6 +620,9 @@ function getEnglishSuggestions({
     subtotal: ["Net", "Subtotal excl. tax"],
     totalExcludingTax: [`Total excl. ${taxLabel}`, "Net total"],
     total: [`Total incl. ${taxLabel}`, "Gross total"],
+    paid: ["Amount paid", "Paid to date", "Deposit"],
+    leftToPay: ["Balance due", "Amount due", "Remaining"],
+    amountInWords: ["In words", "Total in words"],
     dueDate: ["Due date", "Payment due", "Pay by"],
     dateOfIssue: ["Invoice date", "Issue date", "Date"],
     invoiceNumber: ["Invoice no.", "Invoice #", "Number"],
@@ -685,6 +688,15 @@ export function getPdfLabelUiName({
     case "total": {
       return "Total";
     }
+    case "paid": {
+      return "Paid";
+    }
+    case "leftToPay": {
+      return "Left to pay";
+    }
+    case "amountInWords": {
+      return "Amount in words";
+    }
     case "dueDate": {
       return "Payment due";
     }
@@ -747,6 +759,15 @@ function getDialogDescription(target: PdfLabelTarget) {
     }
     case "total": {
       return "Its label in the PDF\u2019s totals, the amount with tax.";
+    }
+    case "paid": {
+      return "Its label on the line under the amount to pay in the PDF.";
+    }
+    case "leftToPay": {
+      return "Its label on the line with what is left to pay in the PDF.";
+    }
+    case "amountInWords": {
+      return "Its label before the amount written out in words in the PDF.";
     }
     case "dueDate": {
       return "Its label beside the due date in the PDF.";

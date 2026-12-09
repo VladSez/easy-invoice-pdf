@@ -1,6 +1,5 @@
 import { View, Text } from "@react-pdf/renderer/lib/react-pdf.browser";
 
-import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
 import { getPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 import {
@@ -15,7 +14,8 @@ import {
 } from "../../../utils/format-amount";
 
 /**
- * To pay, paid, left to pay and amount in words fields
+ * To pay, then the paid, left to pay and amount in words lines, each of which the user
+ * can rename or leave out
  */
 export function InvoicePaymentTotals({
   invoiceData,
@@ -27,7 +27,6 @@ export function InvoicePaymentTotals({
   styles: typeof PDF_DEFAULT_TEMPLATE_STYLES;
 }) {
   const language = invoiceData.language;
-  const t = INVOICE_PDF_TRANSLATIONS[language];
 
   const invoiceTotalInWords = getAmountInWords({
     amount: invoiceData?.total ?? 0,
@@ -38,10 +37,18 @@ export function InvoicePaymentTotals({
 
   const currency = invoiceData.currency;
 
-  const amountDueLabel = getPdfLabel({
-    invoiceData: { ...invoiceData, template: "default" },
-    label: "amountDue",
-  });
+  const getLabel = (
+    label: "amountDue" | "paid" | "leftToPay" | "amountInWords",
+  ) => {
+    return getPdfLabel({
+      invoiceData: { ...invoiceData, template: "default" },
+      label,
+    });
+  };
+  const amountDueLabel = getLabel("amountDue");
+
+  const { paidRowIsVisible, leftToPayRowIsVisible, amountInWordsRowIsVisible } =
+    invoiceData;
 
   /**
    * Nothing is ever paid up front, so the paid line is a hardcoded zero -- but it still has
@@ -76,26 +83,32 @@ export function InvoicePaymentTotals({
         </Text>
       </View>
 
-      <Text style={styles.fontSize7}>
-        {t.paymentTotals.paid}:{" "}
-        <Text style={[styles.boldText, styles.fontSize8]}>
-          {formattedZero} {currency}
+      {paidRowIsVisible ? (
+        <Text style={styles.fontSize7}>
+          {getLabel("paid")}:{" "}
+          <Text style={[styles.boldText, styles.fontSize8]}>
+            {formattedZero} {currency}
+          </Text>
         </Text>
-      </Text>
+      ) : null}
 
-      <Text style={[styles.boldText, styles.fontSize7]}>
-        {t.paymentTotals.leftToPay}:{" "}
-        <Text style={[styles.boldText, styles.fontSize8]}>
-          {formattedInvoiceTotal} {currency}
+      {leftToPayRowIsVisible ? (
+        <Text style={[styles.boldText, styles.fontSize7]}>
+          {getLabel("leftToPay")}:{" "}
+          <Text style={[styles.boldText, styles.fontSize8]}>
+            {formattedInvoiceTotal} {currency}
+          </Text>
         </Text>
-      </Text>
+      ) : null}
 
-      <Text style={styles.fontSize7}>
-        {t.paymentTotals.amountInWords}:{" "}
-        <Text style={[styles.boldText, styles.fontSize8]}>
-          {amountInWordsWithCurrency}
+      {amountInWordsRowIsVisible ? (
+        <Text style={styles.fontSize7}>
+          {getLabel("amountInWords")}:{" "}
+          <Text style={[styles.boldText, styles.fontSize8]}>
+            {amountInWordsWithCurrency}
+          </Text>
         </Text>
-      </Text>
+      ) : null}
     </View>
   );
 }

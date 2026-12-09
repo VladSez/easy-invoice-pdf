@@ -1647,6 +1647,45 @@ export const invoiceObjectSchema = z.object({
     .default(""),
 
   /**
+   * The label of the default template's "Paid" line, under the amount to pay. Empty prints the PDF language's own label, so it stays translated.
+   */
+  paidLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The label of the default template's "Left to pay" line. Empty prints the PDF language's own label, so it stays translated.
+   */
+  leftToPayLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The label of the default template's "Amount in words" line. Empty prints the PDF language's own label, so it stays translated.
+   */
+  amountInWordsLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
    * The label before the invoice number in the Stripe template ("Invoice number"). Empty
    * prints the PDF language's own label, so it stays translated. The default template
    * prints `invoiceNumberObject.label` there instead.
@@ -2165,6 +2204,14 @@ export const invoiceObjectSchema = z.object({
     .optional()
     .default(""),
   qrCodeIsVisible: z.boolean().default(true),
+
+  /**
+   * Whether the default template prints the lines under the amount to pay: "Paid" (always
+   * zero), "Left to pay" (always the total) and the amount in words.
+   */
+  paidRowIsVisible: z.boolean().default(true),
+  leftToPayRowIsVisible: z.boolean().default(true),
+  amountInWordsRowIsVisible: z.boolean().default(true),
 
   personAuthorizedToReceiveName: z
     .string()

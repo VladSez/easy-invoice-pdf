@@ -89,6 +89,9 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   qrCodeData: "3",
   qrCodeIsVisible: "4",
   qrCodeDescription: "5",
+  paidRowIsVisible: "pv",
+  leftToPayRowIsVisible: "lv",
+  amountInWordsRowIsVisible: "av",
 
   personAuthorizedToReceiveName: "6",
   personAuthorizedToReceiveFieldIsVisible: "v",
@@ -101,6 +104,9 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   subtotalLabel: "ls",
   totalExcludingTaxLabel: "le",
   totalLabel: "lt",
+  paidLabel: "py",
+  leftToPayLabel: "lp",
+  amountInWordsLabel: "aw",
   dueDateLabel: ";",
   dateOfIssueLabel: ",",
   // the one-character keys are all taken; any string works as a key

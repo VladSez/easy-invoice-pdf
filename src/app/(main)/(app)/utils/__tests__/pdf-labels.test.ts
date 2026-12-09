@@ -11,6 +11,9 @@ const NO_TYPED_LABELS = {
   sellerHeadingLabel: "",
   buyerHeadingLabel: "",
   amountDueLabel: "",
+  paidLabel: "",
+  leftToPayLabel: "",
+  amountInWordsLabel: "",
   dueDateLabel: "",
   dateOfIssueLabel: "",
   personAuthorizedToReceiveLabel: "",
@@ -146,6 +149,43 @@ describe("getPdfLabel for the seller and buyer headings", () => {
 
     expect(getPdfLabel({ invoiceData, label: "seller" })).toBe("From");
     expect(getPdfLabel({ invoiceData, label: "buyer" })).toBe("Bill to");
+  });
+});
+
+describe("getPdfLabel for the lines under the amount to pay", () => {
+  it("prints the language's labels when none was typed", () => {
+    const invoiceData = {
+      ...NO_TYPED_LABELS,
+      language: "pl",
+      template: "default",
+    } as const;
+
+    expect(getPdfLabel({ invoiceData, label: "paid" })).toBe("Wpłacono");
+    expect(getPdfLabel({ invoiceData, label: "leftToPay" })).toBe(
+      "Pozostało do zapłaty",
+    );
+    expect(getPdfLabel({ invoiceData, label: "amountInWords" })).toBe(
+      "Kwota słownie",
+    );
+  });
+
+  it("uses typed labels, trimmed", () => {
+    const invoiceData = {
+      ...NO_TYPED_LABELS,
+      language: "en",
+      template: "default",
+      paidLabel: " Amount paid ",
+      leftToPayLabel: "Balance due",
+      amountInWordsLabel: "In words",
+    } as const;
+
+    expect(getPdfLabel({ invoiceData, label: "paid" })).toBe("Amount paid");
+    expect(getPdfLabel({ invoiceData, label: "leftToPay" })).toBe(
+      "Balance due",
+    );
+    expect(getPdfLabel({ invoiceData, label: "amountInWords" })).toBe(
+      "In words",
+    );
   });
 });
 
