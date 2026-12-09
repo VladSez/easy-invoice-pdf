@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getInitialInvoiceData } from "@/app/constants";
-import type { InvoiceData } from "@/app/schema";
+import type { InvoiceData, SupportedNumberFormatLocale } from "@/app/schema";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MOCK_INVOICE_ITEM_DATA } from "@/utils/__tests__/data";
 import "@testing-library/jest-dom/vitest";
@@ -26,9 +26,15 @@ interface HarnessProps {
   /** Overrides applied to the initial invoice. */
   overrides?: Partial<InvoiceData>;
   template?: InvoiceData["template"];
+  /** The invoice's number format, as the form resolves it. */
+  numberFormatLocale?: SupportedNumberFormatLocale;
 }
 
-function Harness({ overrides, template = "default" }: HarnessProps) {
+function Harness({
+  overrides,
+  template = "default",
+  numberFormatLocale = "en",
+}: HarnessProps) {
   const defaultValues = useMemo(() => {
     return {
       ...getInitialInvoiceData(),
@@ -56,7 +62,7 @@ function Harness({ overrides, template = "default" }: HarnessProps) {
         setValue={setValue}
         currency="EUR"
         template={template}
-        numberFormatLocale="en"
+        numberFormatLocale={numberFormatLocale}
         taxLabelText="VAT"
       />
     </TooltipProvider>
@@ -134,6 +140,29 @@ describe("InvoiceClosing", () => {
     expect(screen.getByTestId("total")).toHaveTextContent("494.46 EUR");
   });
 
+  it.each(["default", "stripe"] as const)(
+    "shows the same Subtotal, tax and Total rows on the %s card, tax rate or not",
+    (template) => {
+      render(
+        <Harness
+          template={template}
+          overrides={{
+            items: [{ ...MOCK_INVOICE_ITEM_DATA, vat: "NP", vatAmount: 0 }],
+          }}
+        />,
+      );
+
+      const totals = screen.getByTestId("total").closest("dl")!;
+      const names = within(totals)
+        .getAllByRole("term")
+        .map((term) => {
+          return term.textContent;
+        });
+
+      expect(names).toEqual(["Subtotal", "VAT", "Total"]);
+    },
+  );
+
   it("shows the Stripe subtotal, tax and amount due, as short as the default template's", () => {
     render(<Harness template="stripe" />);
 
@@ -141,7 +170,8 @@ describe("InvoiceClosing", () => {
 
     expect(within(totals).getByText("Subtotal")).toBeInTheDocument();
     expect(within(totals).getByText("VAT")).toBeInTheDocument();
-    expect(within(totals).getByText("Amount Due")).toBeInTheDocument();
+    // the card says "Total" in both templates; Edit rows gives the PDF's "Amount Due"
+    expect(within(totals).getByText("Total")).toBeInTheDocument();
     // the rows that repeat another amount live in the Edit rows dialog
     expect(
       within(totals).queryByText("Total excluding tax"),
@@ -227,7 +257,7 @@ describe("InvoiceClosing", () => {
     expect(within(dialog).getByText("Always in PDF")).toBeInTheDocument();
   });
 
-  it("renames each Stripe totals row from its chip in the dialog, and the card follows", async () => {
+  it("renames each Stripe totals row from its chip in the dialog, and the card keeps its own names", async () => {
     const user = userEvent.setup();
 
     render(<Harness template="stripe" />);
@@ -258,8 +288,11 @@ describe("InvoiceClosing", () => {
 
     const totals = screen.getByTestId("total").closest("dl")!;
 
-    expect(within(totals).getByText("Net")).toBeInTheDocument();
-    expect(within(totals).getByText("To pay")).toBeInTheDocument();
+    // the card keeps "Subtotal" and "Total", whatever the PDF calls them
+    expect(within(totals).getByText("Subtotal")).toBeInTheDocument();
+    expect(within(totals).getByText("Total")).toBeInTheDocument();
+    expect(within(totals).queryByText("Net")).not.toBeInTheDocument();
+    expect(within(totals).queryByText("To pay")).not.toBeInTheDocument();
   });
 
   it("renames the tax from its chip, and an emptied field puts the language's own back", async () => {
@@ -611,7 +644,8 @@ describe("InvoiceClosing", () => {
 
     const dialog = await openRowsDialog(user);
 
-    for (const name of ["Total", "Paid", "Left to pay", "Amount in words"]) {
+    // the amount to pay goes by the PDF's name, "To pay", which the card calls "Total"
+    for (const name of ["To pay", "Paid", "Left to pay", "Amount in words"]) {
       expect(
         within(dialog).getByRole("button", {
           name: `Rename the '${name}' label in the PDF`,
@@ -619,6 +653,25 @@ describe("InvoiceClosing", () => {
       ).toBeInTheDocument();
     }
     expect(within(dialog).getByText("Always in PDF")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        "Paid always reads 0.00, and Left to pay repeats the total.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("writes Paid's zero in the invoice's number format", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness numberFormatLocale="de" />);
+
+    const dialog = await openRowsDialog(user);
+
+    expect(
+      within(dialog).getByText(
+        "Paid always reads 0,00, and Left to pay repeats the total.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("opens Edit rows with the dialog focused, so no pill's tooltip pops up", async () => {

@@ -36,7 +36,7 @@ test.describe("Rename labels in the PDF", () => {
     await page.getByRole("button", { name: "Edit rows" }).click();
     const rowsDialog = page.getByRole("dialog", { name: "Totals rows" });
     await rowsDialog
-      .getByRole("button", { name: "Rename the 'Total' label in the PDF" })
+      .getByRole("button", { name: "Rename the 'To pay' label in the PDF" })
       .click();
     const totalMenu = getOpenMenu({ page, fieldName: "Label in the PDF" });
     await totalMenu
@@ -156,10 +156,17 @@ async function expectRenamedLabels(page: Page) {
     }),
   ).toBeVisible();
 
-  // the totals card names the total as the PDF does
+  // the card always says "Total"; Edit rows names it as the PDF does
+  await page.getByRole("button", { name: "Edit rows" }).click();
+  const rowsDialog = page.getByRole("dialog", { name: "Totals rows" });
+
   await expect(
-    page.getByRole("term").filter({ hasText: /^Amount payable$/ }),
+    rowsDialog.getByRole("button", {
+      name: "Rename the 'Amount payable' label in the PDF",
+    }),
   ).toBeVisible();
+  await rowsDialog.getByRole("button", { name: "Done" }).click();
+  await expect(rowsDialog).toBeHidden();
 }
 
 /** The invoice as the form last saved it. */

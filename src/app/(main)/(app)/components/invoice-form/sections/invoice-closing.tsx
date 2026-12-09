@@ -20,6 +20,7 @@ import {
   TaxLabelMenu,
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { SignaturePad } from "@/app/(main)/(app)/components/invoice-form/sections/components/signature-pad";
+import { formatAmount } from "@/app/(main)/(app)/utils/format-amount";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import { getDefaultPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import {
@@ -334,8 +335,9 @@ export const InvoiceClosing = memo(function InvoiceClosing({
 });
 
 /**
- * Net, tax and the invoice total, the total large since it's the number that's paid. The
- * Stripe template gets its own card, which lists the rows its PDF prints.
+ * Subtotal, tax and the invoice total, the total large since it's the number that's paid.
+ * Both templates show the same card with the same fixed names; only its header differs,
+ * whose "Edit rows" renames and hides the rows each template's PDF prints.
  */
 function TotalsCard({
   control,
@@ -346,7 +348,6 @@ function TotalsCard({
   totalError,
 }: TotalsCardProps) {
   const [items, total] = useWatch({ control, name: ["items", "total"] });
-  const labels = useTotalsLabels(control);
 
   const formatMoney = (amount: number) => {
     return formatMoneyForTemplate({
@@ -364,47 +365,38 @@ function TotalsCard({
     }, 0);
   };
 
-  if (template === "stripe") {
-    return (
-      <StripeTotalsCard
-        control={control}
-        netAmount={formatMoney(sumOf("netAmount"))}
-        vatAmount={formatMoney(sumOf("vatAmount"))}
-        total={formatMoney(total)}
-        // the PDF prints "Total excluding tax" and the tax rows only for a numeric rate
-        hasTaxRate={items.some((item) => {
-          return isNumericTaxRate(item.vat);
-        })}
-        taxLabelText={taxLabelText}
-        totalError={totalError}
-      />
-    );
-  }
-
   return (
     <div>
       <dl className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 pb-1 text-sm tabular-nums">
-        <PaymentRowsHeader control={control} />
-        <div className="flex min-h-9 items-center justify-between gap-3">
-          <dt className="text-slate-500">Net</dt>
-          <dd data-testid="totalNetAmount">
-            {formatMoney(sumOf("netAmount"))}
-          </dd>
-        </div>
-        <div className="flex min-h-9 items-center justify-between gap-3">
-          {/* wraps, so a long unbroken tax name can't push its amount out */}
-          <dt className="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
-            {taxLabelText}
-          </dt>
-          <dd className="shrink-0" data-testid="totalVatAmount">
-            {formatMoney(sumOf("vatAmount"))}
-          </dd>
-        </div>
+        {template === "stripe" ? (
+          <StripeTotalsHeader
+            control={control}
+            // the PDF prints "Total excluding tax" and the tax rows only for a numeric rate
+            hasTaxRate={items.some((item) => {
+              return isNumericTaxRate(item.vat);
+            })}
+          />
+        ) : (
+          <PaymentRowsHeader
+            control={control}
+            numberFormatLocale={numberFormatLocale}
+          />
+        )}
+        {/* fixed names, the same in every language and after any rename: the PDF's own
+            names live in Edit rows */}
+        <TotalsRow
+          name="Subtotal"
+          amount={formatMoney(sumOf("netAmount"))}
+          amountTestId="totalNetAmount"
+        />
+        {/* shown even when no item has a tax rate, as in the default template */}
+        <TotalsRow
+          name={taxLabelText}
+          amount={formatMoney(sumOf("vatAmount"))}
+          amountTestId="totalVatAmount"
+        />
         <div className="flex min-h-12 items-center justify-between gap-3 border-t border-slate-200">
-          {/* the PDF's "To pay", renamed in Edit rows with the lines under it */}
-          <dt className="min-w-0 font-medium [overflow-wrap:anywhere]">
-            {labels.amountDue}
-          </dt>
+          <dt className="min-w-0 font-medium">Total</dt>
           <dd className="shrink-0 text-lg font-bold" data-testid="total">
             {formatMoney(total)}
           </dd>
@@ -419,7 +411,7 @@ function TotalsCard({
  * The default totals card's header: how many of the lines under the amount to pay are left
  * out of the PDF, only while any is, and "Edit rows", which opens their settings.
  */
-function PaymentRowsHeader({ control }: PaymentRowsProps) {
+function PaymentRowsHeader({ control, numberFormatLocale }: PaymentRowsProps) {
   const visibility = useWatch({
     control,
     name: PAYMENT_ROWS.map((row) => {
@@ -440,7 +432,10 @@ function PaymentRowsHeader({ control }: PaymentRowsProps) {
           ? `${hiddenRowCount} ${hiddenRowCount === 1 ? "row" : "rows"} left out of the PDF`
           : null}
       </p>
-      <PaymentRowsDialog control={control} />
+      <PaymentRowsDialog
+        control={control}
+        numberFormatLocale={numberFormatLocale}
+      />
     </div>
   );
 }
@@ -450,11 +445,24 @@ function PaymentRowsHeader({ control }: PaymentRowsProps) {
  * it ("Paid", "Left to pay", "Amount in words"), each with its rename chip and, but for the
  * amount to pay, an "In PDF" switch.
  */
-function PaymentRowsDialog({ control }: PaymentRowsProps) {
+function PaymentRowsDialog({ control, numberFormatLocale }: PaymentRowsProps) {
+  const labels = useTotalsLabels(control);
+  // written as the PDF writes it: "0,00" on a German invoice
+  const zero = formatAmount({ amount: 0, numberFormatLocale });
+
   return (
-    <EditRowsDialog description="Paid always reads 0.00, and Left to pay repeats the total.">
+    <EditRowsDialog
+      description={`Paid always reads ${zero}, and Left to pay repeats the total.`}
+    >
       <TotalsRowField
-        name={<PdfLabelMenu control={control} target="amountDue" />}
+        name={
+          <PdfLabelMenu
+            control={control}
+            target="amountDue"
+            // the PDF's own name for it ("To pay"), which the card calls "Total"
+            uiLabel={labels.amountDueUiName}
+          />
+        }
         control={control}
       />
       {PAYMENT_ROWS.map((row) => {
@@ -473,21 +481,12 @@ function PaymentRowsDialog({ control }: PaymentRowsProps) {
 }
 
 /**
- * The Stripe template's totals, as short as the default template's: the subtotal, the tax
- * and the amount due. "Edit rows" opens the one place for every totals row the PDF prints:
- * each one's name, and a switch that leaves it out ("Total excluding tax" and "Total"
- * always repeat another amount, and the subtotal and tax rows aren't needed on every
- * invoice).
+ * The Stripe totals card's header: how many of its PDF's totals rows are left out, only
+ * while any is, and "Edit rows", the one place for every totals row the PDF prints: each
+ * one's name, and a switch that leaves it out ("Total excluding tax" and "Total" always
+ * repeat another amount, and the subtotal and tax rows aren't needed on every invoice).
  */
-function StripeTotalsCard({
-  control,
-  netAmount,
-  vatAmount,
-  total,
-  hasTaxRate,
-  taxLabelText,
-  totalError,
-}: StripeTotalsCardProps) {
+function StripeTotalsHeader({ control, hasTaxRate }: StripeTotalsHeaderProps) {
   const [
     isSubtotalVisible = true,
     isTotalExcludingTaxVisible = true,
@@ -502,7 +501,6 @@ function StripeTotalsCard({
       "stripeTotalRowIsVisible",
     ],
   });
-  const labels = useTotalsLabels(control);
 
   // the rows the PDF can print here; Amount Due always prints
   const rowVisibility = hasTaxRate
@@ -515,37 +513,14 @@ function StripeTotalsCard({
   ).length;
 
   return (
-    <div>
-      <dl className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 pb-1 text-sm tabular-nums">
-        <div className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-200">
-          {/* only worth saying while rows are off */}
-          <p className="text-xs text-slate-500">
-            {hiddenRowCount > 0
-              ? `${hiddenRowCount} ${hiddenRowCount === 1 ? "row" : "rows"} left out of the PDF`
-              : null}
-          </p>
-          <StripeTotalsRowsDialog control={control} hasTaxRate={hasTaxRate} />
-        </div>
-        <StripeTotalsRow
-          name={labels.subtotal}
-          amount={netAmount}
-          amountTestId="totalNetAmount"
-        />
-        <StripeTotalsRow
-          name={taxLabelText}
-          amount={vatAmount}
-          amountTestId="totalVatAmount"
-        />
-        <div className="flex min-h-12 items-center justify-between gap-3 border-t border-slate-200">
-          <dt className="min-w-0 font-medium [overflow-wrap:anywhere]">
-            {labels.amountDue}
-          </dt>
-          <dd className="shrink-0 text-lg font-bold" data-testid="total">
-            {total}
-          </dd>
-        </div>
-      </dl>
-      {totalError ? <ErrorMessage>{totalError}</ErrorMessage> : null}
+    <div className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-200">
+      {/* only worth saying while rows are off */}
+      <p className="text-xs text-slate-500">
+        {hiddenRowCount > 0
+          ? `${hiddenRowCount} ${hiddenRowCount === 1 ? "row" : "rows"} left out of the PDF`
+          : null}
+      </p>
+      <StripeTotalsRowsDialog control={control} hasTaxRate={hasTaxRate} />
     </div>
   );
 }
@@ -620,7 +595,8 @@ function StripeTotalsRowsDialog({
           <PdfLabelMenu
             control={control}
             target="amountDue"
-            uiLabel="Amount Due"
+            // the PDF's own name for it ("Amount Due"), which the card calls "Total"
+            uiLabel={labels.amountDueUiName}
           />
         }
         control={control}
@@ -754,10 +730,10 @@ function TotalsRowField({
   );
 }
 
-/** One row of the Stripe totals card: its name and its amount. */
-function StripeTotalsRow({ name, amount, amountTestId }: StripeTotalsRowProps) {
+/** One row of the totals card: its name and its amount. */
+function TotalsRow({ name, amount, amountTestId }: TotalsRowProps) {
   return (
-    <div className="flex min-h-10 items-center justify-between gap-3">
+    <div className="flex min-h-9 items-center justify-between gap-3">
       {/* wraps, so a long unbroken name can't push its amount out */}
       <dt className="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
         {name}
@@ -802,6 +778,12 @@ function useTotalsLabels(control: Control<InvoiceData>) {
     total: getDefault("total"),
     amountDue: getDefault("amountDue"),
   };
+  // the amount to pay's pill in Edit rows: the template's English PDF name ("To pay",
+  // "Amount Due"), in English like the dialog's other pills whatever the invoice language
+  const amountDueUiName = getDefaultPdfLabel({
+    invoiceData: { language: "en", template },
+    label: "amountDue",
+  });
 
   return {
     defaults,
@@ -810,6 +792,7 @@ function useTotalsLabels(control: Control<InvoiceData>) {
       totalExcludingTaxLabel?.trim() || defaults.totalExcludingTax,
     total: totalLabel?.trim() || defaults.total,
     amountDue: amountDueLabel?.trim() || defaults.amountDue,
+    amountDueUiName,
   };
 }
 
@@ -1110,18 +1093,10 @@ interface TotalsCardProps {
   totalError: string | undefined;
 }
 
-interface StripeTotalsCardProps {
+interface StripeTotalsHeaderProps {
   control: Control<InvoiceData>;
-  /** The items' net amounts added up, formatted: the PDF's "Subtotal". */
-  netAmount: string;
-  /** The items' tax amounts added up, formatted. */
-  vatAmount: string;
-  /** The invoice total, formatted: the PDF's "Total" and amount due. */
-  total: string;
   /** Whether any item has a numeric tax rate, without which the PDF prints no tax rows. */
   hasTaxRate: boolean;
-  taxLabelText: string;
-  totalError: string | undefined;
 }
 
 interface StripeTotalsRowsDialogProps {
@@ -1147,8 +1122,8 @@ interface TotalsRowFieldProps {
   tooltip?: string;
 }
 
-interface StripeTotalsRowProps {
-  /** The row's name as the PDF prints it. */
+interface TotalsRowProps {
+  /** The row's name on the card. */
   name: string;
   /** The row's amount, formatted. */
   amount: string;
@@ -1170,6 +1145,8 @@ interface EditRowsDialogProps {
 
 interface PaymentRowsProps {
   control: Control<InvoiceData>;
+  /** The invoice's number format, resolved against its language. */
+  numberFormatLocale: SupportedNumberFormatLocale;
 }
 
 interface NotesFieldProps {
