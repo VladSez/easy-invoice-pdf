@@ -599,7 +599,7 @@ function StripeTotalsRowsDialog({
             control={control}
             visibilityField="stripeVatRowsAreVisible"
             switchName={taxLabelText}
-            tooltip="One row for each tax rate."
+            tooltip="One row for each taxed item."
           />
         </>
       ) : null}
