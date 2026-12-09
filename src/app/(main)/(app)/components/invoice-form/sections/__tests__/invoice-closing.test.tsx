@@ -307,6 +307,27 @@ describe("InvoiceClosing", () => {
     expect(field).toHaveValue("");
   });
 
+  it("says in a tooltip what Edit rows is for, and keeps it hidden while the dialog is open", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness template="stripe" />);
+
+    const editRows = screen.getByRole("button", { name: "Edit rows" });
+
+    await user.hover(editRows);
+
+    expect(
+      await screen.findByRole("tooltip", {
+        name: "Rename or hide totals rows",
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(editRows);
+    await screen.findByRole("dialog", { name: "Totals rows" });
+
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
   it("says in a tooltip what the Subtotal row adds up", async () => {
     const user = userEvent.setup();
 

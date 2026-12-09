@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from "lucide-react";
-import { Fragment, memo, useState } from "react";
+import { Fragment, memo, useRef, useState } from "react";
 import {
   type Control,
   Controller,
@@ -41,6 +41,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
@@ -502,21 +509,70 @@ function StripeTotalsRowsDialog({
   // the tax switch follows the tax's name as it's renamed here
   const taxLabelText = useWatch({ control, name: "taxLabelText" }) || "VAT";
 
+  const [isOpen, setIsOpen] = useState(false);
+  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+
+  // closing the dialog hands focus back to the button, which would pop the tooltip up
+  // again; it waits until the pointer or focus leaves
+  const isTooltipSuppressedRef = useRef(false);
+
+  // the button names the dialog; the tooltip says what it's for. Phones get none, as
+  // there is no hover and the dialog's description says it
+  const isPhone = useIsPhoneWidth() ?? false;
+
+  // outlined, so it reads as a button on the grey card rather than a label
+  const triggerButton = (
+    <DialogTrigger asChild>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="gap-1.5 px-2.5 text-[13px] font-normal text-slate-700"
+      >
+        <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+        Edit rows
+      </Button>
+    </DialogTrigger>
+  );
+
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="-me-2 gap-1.5 text-[13px] font-normal text-slate-700"
-        >
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
-          Edit rows
-        </Button>
-      </DialogTrigger>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      {isPhone ? (
+        triggerButton
+      ) : (
+        // its own provider, for the delay: the app's opens tooltips at once, which
+        // would flash as the pointer crosses the card
+        <TooltipProvider delayDuration={500}>
+          <Tooltip
+            open={isTooltipOpen && !isOpen}
+            onOpenChange={(nextOpen) => {
+              if (nextOpen && isTooltipSuppressedRef.current) return;
+
+              setIsTooltipOpen(nextOpen);
+            }}
+          >
+            <TooltipTrigger
+              asChild
+              onPointerLeave={() => {
+                isTooltipSuppressedRef.current = false;
+              }}
+              onBlur={() => {
+                isTooltipSuppressedRef.current = false;
+              }}
+            >
+              {triggerButton}
+            </TooltipTrigger>
+            <TooltipContent side="top" className="px-2 py-1 text-xs">
+              Rename or hide totals rows
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      )}
       <DialogContent
         className="max-w-md sm:max-w-md"
+        onCloseAutoFocus={() => {
+          isTooltipSuppressedRef.current = true;
+        }}
         // focus the dialog, not its first chip, whose tooltip would pop up over the
         // rows before anything is picked
         onOpenAutoFocus={(event) => {
