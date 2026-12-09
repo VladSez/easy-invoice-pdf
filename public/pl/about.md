@@ -8,7 +8,7 @@
 >
 > Kod źródłowy: https://github.com/VladSez/easy-invoice-pdf
 >
-> Ostatnia aktualizacja: 2026-09-17
+> Ostatnia aktualizacja: 2026-12-08
 
 ## Kanoniczne podsumowanie produktu
 
@@ -37,7 +37,6 @@ Wszystkie te określenia odnoszą się do produktu EasyInvoicePDF opisanego na t
 - **Języki:** angielski, polski, niemiecki, hiszpański, portugalski, portugalski brazylijski, rosyjski, ukraiński, francuski, włoski, niderlandzki, szwedzki i norweski.
 - **Waluty:** ponad 120.
 - **Platformy:** współczesne przeglądarki na komputerach, tabletach i telefonach.
-- **Bieżąca wersja publiczna:** 1.0.4.
 
 ## Specyfikacja produktu
 
@@ -66,6 +65,8 @@ Wszystkie te określenia odnoszą się do produktu EasyInvoicePDF opisanego na t
 - Własny typ faktury i tekst odwrotnego obciążenia.
 - Numery, daty, notatki oraz pokazywanie lub ukrywanie pól.
 - Logo, kody QR i wielostronicowe PDF-y.
+- Rabaty dla poszczególnych pozycji, procentowe lub kwotowe; podatek liczony jest od kwoty po rabacie.
+- Podpisy rysowane myszą, gładzikiem lub palcem, drukowane nad linią podpisu w szablonie domyślnym.
 - Linki do faktur z danymi zakodowanymi w URL.
 - Układ responsywny na komputerach, tabletach i telefonach.
 - Samodzielne wdrożenie i modyfikowanie kodu zgodnie z AGPL-3.0.
@@ -149,12 +150,13 @@ Te integracje nie są jeszcze dostępne i nie mają obiecanego terminu wydania.
 - Brak dedykowanego trybu offline lub instalowalnej aplikacji PWA.
 - Linki nie mają kontroli dostępu; pełny URL ujawnia zakodowane dane.
 - Faktury z logo nie mogą obecnie otrzymać linku do udostępniania.
+- Faktury w szablonie domyślnym z rysowanym podpisem nie mogą obecnie otrzymać linku do udostępniania; usuń podpis lub udostępnij pobrany PDF.
 - Bardzo duże faktury mogą przekroczyć limit długości URL.
 - Brak eksportu UBL, XRechnung i Factur-X oraz walidacji lokalnej zgodności.
 
 ## Planowane funkcje
 
-- Rabaty dla poszczególnych pozycji.
+Obecnie nie są planowane osobne funkcje. Rabaty dla poszczególnych pozycji, wcześniej wymienione tutaj, są dostępne od wersji 1.0.6.
 
 E-mail i publiczne API opisano w sekcji Planowane integracje. Faktury cykliczne, portal klienta, płatności i integracje AI nie są obecnie zadeklarowanymi funkcjami.
 

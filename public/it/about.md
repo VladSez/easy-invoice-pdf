@@ -8,7 +8,7 @@
 >
 > Codice sorgente: https://github.com/VladSez/easy-invoice-pdf
 >
-> Ultimo aggiornamento: 2026-09-17
+> Ultimo aggiornamento: 2026-12-08
 
 ## Riepilogo canonico del prodotto
 
@@ -37,7 +37,6 @@ Tutti questi termini indicano il prodotto EasyInvoicePDF descritto qui.
 - **Lingue:** inglese, polacco, tedesco, spagnolo, portoghese, portoghese brasiliano, russo, ucraino, francese, italiano, olandese, svedese e norvegese.
 - **Valute:** oltre 120.
 - **Piattaforme:** browser moderni desktop, tablet e mobili.
-- **Versione pubblica attuale:** 1.0.4.
 
 ## Specifica del prodotto
 
@@ -66,6 +65,8 @@ Tutti questi termini indicano il prodotto EasyInvoicePDF descritto qui.
 - Tipo di fattura e testo reverse charge personalizzati.
 - Numeri, date, note e campi visibili o nascosti.
 - Loghi, codici QR e PDF multipagina.
+- Sconti per singola voce, in percentuale o come importo fisso; l’imposta è calcolata sull’importo scontato.
+- Firme disegnate con mouse, trackpad o dito, stampate sopra la linea della firma nel modello predefinito.
 - Link condivisibili con dati nell’URL.
 - Interfaccia responsiva su desktop, tablet e mobile.
 - Hosting autonomo e modifica secondo AGPL-3.0.
@@ -148,12 +149,13 @@ Non sono ancora disponibili e non è promessa una data.
 - Nessuna modalità offline dedicata o PWA installabile.
 - Link senza controllo degli accessi; l’URL completo contiene i dati.
 - Le fatture con logo non possono attualmente generare un link condivisibile.
+- Le fatture del modello predefinito con una firma disegnata non possono attualmente generare un link condivisibile; cancellare la firma o condividere il PDF scaricato.
 - Fatture molto grandi possono superare il limite dell’URL.
 - Nessuna esportazione UBL, XRechnung o Factur-X né verifica locale.
 
 ## Funzionalità pianificate
 
-- Sconti per singola voce.
+Al momento non sono pianificate funzionalità autonome. Gli sconti per singola voce, prima elencati qui, sono disponibili dalla versione 1.0.6.
 
 E-mail e API pubblica sono nelle Integrazioni pianificate. Fatture ricorrenti, portale, pagamenti e IA non sono impegni attuali.
 

@@ -3,7 +3,7 @@
 > Canonical page: https://easyinvoicepdf.com/  
 > Direct editor: https://easyinvoicepdf.com/
 > Language: English  
-> Last updated: 2026-09-16
+> Last updated: 2026-12-08
 
 EasyInvoicePDF is a free, open-source, browser-based invoice generator for creating PDF invoices. No account, subscription, or software installation is required. You can edit an invoice with a live PDF preview and download the finished document.
 
@@ -21,21 +21,25 @@ EasyInvoicePDF is a free, open-source, browser-based invoice generator for creat
 1. [Open the invoice editor](https://easyinvoicepdf.com/?template=default).
 2. Enter the seller and buyer names, addresses, tax numbers, and optional contact details.
 3. Set the invoice number, issue date, due date, currency, and language.
-4. Add line items with descriptions, quantities, units, prices, and taxes as needed.
-5. Choose the default or Stripe-inspired layout and optionally add a logo or QR code.
+4. Add line items with descriptions, quantities, units, prices, taxes, and optional discounts (a percentage or a fixed amount per item).
+5. Choose the default or Stripe-inspired layout and optionally add a logo, a QR code, or (on the default template) a drawn signature.
 6. Review the live PDF preview, totals, labels, and page breaks.
-7. Download the finished PDF or create a shareable invoice link. Invoices with uploaded logos cannot currently generate shareable invoice links.
+7. Download the finished PDF or create a shareable invoice link. Invoices with an uploaded logo, or with a drawn signature on the default template, cannot currently generate shareable invoice links; remove the logo or clear the signature, or share the downloaded PDF instead.
 
 ## Product capabilities
 
 - Real-time PDF preview while invoice fields are edited.
 - Instant PDF download and automatic multi-page layout.
-- Default and Stripe-inspired invoice templates.
+- Default (A4) and Stripe-inspired (US Letter) invoice templates.
 - Custom logo and QR-code support.
-- Reusable seller and buyer details.
+- Drawn signatures: sign with a mouse, trackpad, or finger, and the signature prints above the signature line on the default template.
+- Per-item discounts as a percentage or a fixed amount, with an optional label such as "Loyalty discount". Tax is calculated on the discounted amount.
+- Payment terms in one click (7, 14, or 30 days) and an optional custom column with a value per item.
+- Reusable seller and buyer details, with import and export to back them up or move them to another device.
 - More than 120 currencies.
 - Invoice labels and formatting in English, Polish, German, Spanish, Portuguese, Brazilian Portuguese, Russian, Ukrainian, French, Italian, Dutch, Swedish, and Norwegian.
 - Flexible VAT, GST, sales-tax, and custom tax labels.
+- A number format setting (for example `10,000.00` or `10.000,00`) that can differ from the invoice language.
 - Shareable invoice links with invoice data encoded in the URL.
 - Open-source code under the GNU AGPL-3.0 license.
 
@@ -53,7 +57,6 @@ EasyInvoicePDF creates invoice documents. It is not accounting software, bookkee
 
 Current feature boundaries include:
 
-- Per-line-item discounts are not currently available
 - Automated recurring invoices are not currently available
 - Saved seller and buyer profiles support repeated manual invoicing
 - Built-in payment processing and direct email delivery are not currently available
