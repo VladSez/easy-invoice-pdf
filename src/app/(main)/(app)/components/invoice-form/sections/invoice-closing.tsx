@@ -456,59 +456,23 @@ function PaymentRowsHeader({ control }: PaymentRowsProps) {
  */
 function PaymentRowsDialog({ control }: PaymentRowsProps) {
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="-me-2 gap-1.5 text-[13px] font-normal text-slate-700"
-        >
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
-          Edit rows
-        </Button>
-      </DialogTrigger>
-      <DialogContent
-        className="max-w-md sm:max-w-md"
-        // focus the dialog, not its first chip, whose tooltip would pop up over the
-        // rows before anything is picked
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          if (event.currentTarget instanceof HTMLElement) {
-            event.currentTarget.focus();
-          }
-        }}
-      >
-        <DialogHeader className="text-left">
-          <DialogTitle>Totals rows</DialogTitle>
-          <DialogDescription>
-            Paid always reads 0.00, and Left to pay repeats the total.
-          </DialogDescription>
-        </DialogHeader>
-        <ul className="flex flex-col gap-1.5 text-sm">
+    <EditRowsDialog description="Paid always reads 0.00, and Left to pay repeats the total.">
+      <TotalsRowField
+        name={<PdfLabelMenu control={control} target="amountDue" />}
+        control={control}
+      />
+      {PAYMENT_ROWS.map((row) => {
+        return (
           <TotalsRowField
-            name={<PdfLabelMenu control={control} target="amountDue" />}
+            key={row.target}
+            name={<PdfLabelMenu control={control} target={row.target} />}
             control={control}
+            visibilityField={row.visibilityField}
+            switchName={row.uiName}
           />
-          {PAYMENT_ROWS.map((row) => {
-            return (
-              <TotalsRowField
-                key={row.target}
-                name={<PdfLabelMenu control={control} target={row.target} />}
-                control={control}
-                visibilityField={row.visibilityField}
-                switchName={row.uiName}
-              />
-            );
-          })}
-        </ul>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button">Done</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        );
+      })}
+    </EditRowsDialog>
   );
 }
 
@@ -603,6 +567,64 @@ function StripeTotalsRowsDialog({
   // the tax switch follows the tax's name as it's renamed here
   const taxLabelText = useWatch({ control, name: "taxLabelText" }) || "VAT";
 
+  return (
+    <EditRowsDialog
+      description={
+        hasTaxRate
+          ? `${labels.totalExcludingTax} repeats ${labels.subtotal}, and ${labels.total} repeats ${labels.amountDue}.`
+          : `${labels.total} repeats ${labels.amountDue}.`
+      }
+    >
+      <TotalsRowField
+        name={<PdfLabelMenu control={control} target="subtotal" />}
+        control={control}
+        visibilityField="stripeSubtotalRowIsVisible"
+        switchName="Subtotal"
+        tooltip="The items added up before tax."
+      />
+      {hasTaxRate ? (
+        <>
+          <TotalsRowField
+            name={<PdfLabelMenu control={control} target="totalExcludingTax" />}
+            control={control}
+            visibilityField="stripeTotalExcludingTaxRowIsVisible"
+            switchName="Total excluding tax"
+          />
+          <TotalsRowField
+            name={<TaxLabelMenu control={control} />}
+            control={control}
+            visibilityField="stripeVatRowsAreVisible"
+            switchName={taxLabelText}
+            tooltip="One row for each tax rate."
+          />
+        </>
+      ) : null}
+      <TotalsRowField
+        name={<PdfLabelMenu control={control} target="total" />}
+        control={control}
+        visibilityField="stripeTotalRowIsVisible"
+        switchName="Total"
+      />
+      <TotalsRowField
+        name={
+          <PdfLabelMenu
+            control={control}
+            target="amountDue"
+            uiLabel="Amount Due"
+          />
+        }
+        control={control}
+      />
+    </EditRowsDialog>
+  );
+}
+
+/**
+ * Either template's "Edit rows": an outlined button on the totals card, with a tooltip
+ * saying what it's for, opening the "Totals rows" dialog of rename chips and "In PDF"
+ * switches.
+ */
+function EditRowsDialog({ description, children }: EditRowsDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 
@@ -678,56 +700,9 @@ function StripeTotalsRowsDialog({
       >
         <DialogHeader className="text-left">
           <DialogTitle>Totals rows</DialogTitle>
-          <DialogDescription>
-            {hasTaxRate
-              ? `${labels.totalExcludingTax} repeats ${labels.subtotal}, and ${labels.total} repeats ${labels.amountDue}.`
-              : `${labels.total} repeats ${labels.amountDue}.`}
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <ul className="flex flex-col gap-1.5 text-sm">
-          <TotalsRowField
-            name={<PdfLabelMenu control={control} target="subtotal" />}
-            control={control}
-            visibilityField="stripeSubtotalRowIsVisible"
-            switchName="Subtotal"
-            tooltip="The items added up before tax."
-          />
-          {hasTaxRate ? (
-            <>
-              <TotalsRowField
-                name={
-                  <PdfLabelMenu control={control} target="totalExcludingTax" />
-                }
-                control={control}
-                visibilityField="stripeTotalExcludingTaxRowIsVisible"
-                switchName="Total excluding tax"
-              />
-              <TotalsRowField
-                name={<TaxLabelMenu control={control} />}
-                control={control}
-                visibilityField="stripeVatRowsAreVisible"
-                switchName={taxLabelText}
-                tooltip="One row for each tax rate."
-              />
-            </>
-          ) : null}
-          <TotalsRowField
-            name={<PdfLabelMenu control={control} target="total" />}
-            control={control}
-            visibilityField="stripeTotalRowIsVisible"
-            switchName="Total"
-          />
-          <TotalsRowField
-            name={
-              <PdfLabelMenu
-                control={control}
-                target="amountDue"
-                uiLabel="Amount Due"
-              />
-            }
-            control={control}
-          />
-        </ul>
+        <ul className="flex flex-col gap-1.5 text-sm">{children}</ul>
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button">Done</Button>
@@ -1175,6 +1150,13 @@ type StripeTotalsLabelName =
   | "totalExcludingTax"
   | "total"
   | "amountDue";
+
+interface EditRowsDialogProps {
+  /** The dialog's line under its title: which rows repeat or say little. */
+  description: React.ReactNode;
+  /** The dialog's rows, each a `TotalsRowField`. */
+  children: React.ReactNode;
+}
 
 interface PaymentRowsProps {
   control: Control<InvoiceData>;
