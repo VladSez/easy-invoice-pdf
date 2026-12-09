@@ -346,6 +346,7 @@ function TotalsCard({
   totalError,
 }: TotalsCardProps) {
   const [items, total] = useWatch({ control, name: ["items", "total"] });
+  const labels = useTotalsLabels(control);
 
   const formatMoney = (amount: number) => {
     return formatMoneyForTemplate({
@@ -400,14 +401,9 @@ function TotalsCard({
           </dd>
         </div>
         <div className="flex min-h-12 items-center justify-between gap-3 border-t border-slate-200">
-          {/* the PDF's "To pay" (or "Amount Due"), renamed from here */}
-          {/* takes the row's free width, so the label doesn't shrink to a letter */}
-          <dt className="min-w-0 flex-1 font-semibold">
-            <PdfLabelMenu
-              control={control}
-              target="amountDue"
-              className="text-[13px] font-medium"
-            />
+          {/* the PDF's "To pay", renamed in Edit rows with the lines under it */}
+          <dt className="min-w-0 font-medium [overflow-wrap:anywhere]">
+            {labels.amountDue}
           </dt>
           <dd className="shrink-0 text-lg font-bold" data-testid="total">
             {formatMoney(total)}
@@ -506,7 +502,7 @@ function StripeTotalsCard({
       "stripeTotalRowIsVisible",
     ],
   });
-  const labels = useStripeTotalsLabels(control);
+  const labels = useTotalsLabels(control);
 
   // the rows the PDF can print here; Amount Due always prints
   const rowVisibility = hasTaxRate
@@ -563,7 +559,7 @@ function StripeTotalsRowsDialog({
   control,
   hasTaxRate,
 }: StripeTotalsRowsDialogProps) {
-  const labels = useStripeTotalsLabels(control);
+  const labels = useTotalsLabels(control);
   // the tax switch follows the tax's name as it's renamed here
   const taxLabelText = useWatch({ control, name: "taxLabelText" }) || "VAT";
 
@@ -760,10 +756,10 @@ function StripeTotalsRow({ name, amount, amountTestId }: StripeTotalsRowProps) {
 }
 
 /**
- * The Stripe totals rows' names as the PDF prints them: the typed one, or the PDF
+ * The totals rows' names as the PDF prints them: the typed one, or the PDF
  * language's default, which `defaults` also gives for the fields' placeholders.
  */
-function useStripeTotalsLabels(control: Control<InvoiceData>) {
+function useTotalsLabels(control: Control<InvoiceData>) {
   const [
     language,
     template,

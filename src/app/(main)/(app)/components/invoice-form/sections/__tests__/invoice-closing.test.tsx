@@ -554,6 +554,13 @@ describe("InvoiceClosing", () => {
 
     render(<Harness />);
 
+    // the card names the total as plain text; the pill that renames it is in the dialog
+    expect(
+      screen.queryByRole("button", {
+        name: "Rename the 'Total' label in the PDF",
+      }),
+    ).not.toBeInTheDocument();
+
     const dialog = await openRowsDialog(user);
 
     for (const name of ["Total", "Paid", "Left to pay", "Amount in words"]) {

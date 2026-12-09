@@ -32,8 +32,10 @@ test.describe("Rename labels in the PDF", () => {
     await grossMenu.getByRole("button", { name: "Done" }).click();
     await expect(grossMenu).toBeHidden();
 
-    // the total, typed by hand
-    await page
+    // the total, typed by hand in Edit rows
+    await page.getByRole("button", { name: "Edit rows" }).click();
+    const rowsDialog = page.getByRole("dialog", { name: "Totals rows" });
+    await rowsDialog
       .getByRole("button", { name: "Rename the 'Total' label in the PDF" })
       .click();
     const totalMenu = getOpenMenu({ page, fieldName: "Label in the PDF" });
@@ -42,6 +44,8 @@ test.describe("Rename labels in the PDF", () => {
       .fill("Amount payable");
     await totalMenu.getByRole("button", { name: "Done" }).click();
     await expect(totalMenu).toBeHidden();
+    await rowsDialog.getByRole("button", { name: "Done" }).click();
+    await expect(rowsDialog).toBeHidden();
 
     await expectRenamedLabels(page);
 
@@ -144,7 +148,7 @@ function getOpenMenu({ page, fieldName }: GetOpenMenuArgs) {
   });
 }
 
-/** Both renamed labels show on their buttons in the form. */
+/** Both renamed labels show in the form. */
 async function expectRenamedLabels(page: Page) {
   await expect(
     page.getByRole("button", {
@@ -152,10 +156,9 @@ async function expectRenamedLabels(page: Page) {
     }),
   ).toBeVisible();
 
+  // the totals card names the total as the PDF does
   await expect(
-    page.getByRole("button", {
-      name: "Rename the 'Amount payable' label in the PDF",
-    }),
+    page.getByRole("term").filter({ hasText: /^Amount payable$/ }),
   ).toBeVisible();
 }
 
