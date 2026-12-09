@@ -149,7 +149,7 @@ Ainda não estão disponíveis e não existe uma data prometida.
 - Sem modo offline dedicado ou PWA instalável.
 - Links sem controlo de acesso; o URL completo contém os dados.
 - Faturas com logótipo não podem gerar atualmente um link partilhável.
-- As assinaturas desenhadas ficam apenas no navegador e não são incluídas nos links partilháveis.
+- Faturas do modelo predefinido com assinatura desenhada não podem gerar atualmente um link partilhável; apague a assinatura ou partilhe o PDF descarregado.
 - Faturas muito grandes podem exceder o limite do URL.
 - Sem exportação UBL, XRechnung ou Factur-X nem validação local.
 

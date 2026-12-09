@@ -149,7 +149,7 @@ Elles ne sont pas encore disponibles et aucune date n’est promise.
 - Pas de mode hors ligne dédié ni de PWA installable.
 - Liens sans contrôle d’accès ; l’URL complète contient les données.
 - Une facture avec logo ne peut actuellement pas produire de lien partageable.
-- Les signatures dessinées restent dans le navigateur et ne sont pas incluses dans les liens partageables.
+- Une facture du modèle par défaut avec une signature dessinée ne peut actuellement pas produire de lien partageable ; effacez la signature ou partagez le PDF téléchargé.
 - Une très grande facture peut dépasser la limite de longueur d’URL.
 - Pas d’export UBL, XRechnung ou Factur-X ni de validation locale.
 

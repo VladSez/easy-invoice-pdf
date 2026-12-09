@@ -211,7 +211,7 @@ No release date is promised for planned integrations.
 - Dedicated offline or installable progressive web app support is not provided. The hosted application normally requires an internet connection to load.
 - Shareable invoice links are not access-controlled or encrypted for a specific recipient. Anyone with the complete link can read the invoice data it contains.
 - A shareable link cannot currently be generated for an invoice that contains an uploaded logo.
-- Drawn signatures are stored only in the browser and are left out of shareable links.
+- A shareable link cannot currently be generated for a default-template invoice with a drawn signature. Clear the signature, or share the downloaded PDF instead.
 - Shareable links are subject to URL length limits and may not work for unusually large invoices.
 - Electronic invoice formats such as UBL, XRechnung, and Factur-X are not currently generated.
 - EasyInvoicePDF does not validate an invoice against country-specific legal or tax rules.
@@ -339,7 +339,7 @@ Yes. Any line item can be discounted by a percentage or a fixed amount, with an 
 
 ### Can I sign an invoice?
 
-Yes. A signature can be drawn with a mouse, trackpad, or finger and is printed above the signature line on the default template. Drawn signatures stay in the browser and are not included in shareable invoice links.
+Yes. A signature can be drawn with a mouse, trackpad, or finger and is printed above the signature line on the default template. Drawn signatures stay in the browser and are never put in a shareable link: a default-template invoice with a signature cannot be shared as a link, so clear the signature or share the downloaded PDF instead.
 
 ### Does EasyInvoicePDF provide legal or tax compliance?
 

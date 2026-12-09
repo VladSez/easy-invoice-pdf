@@ -149,7 +149,7 @@ Deze zijn nog niet beschikbaar en er is geen releasedatum beloofd.
 - Geen speciale offlinemodus of installeerbare PWA.
 - Links hebben geen toegangscontrole; de volledige URL bevat de gegevens.
 - Voor facturen met een logo kan nu geen deelbare link worden gemaakt.
-- Getekende handtekeningen blijven in de browser en worden niet meegenomen in deelbare links.
+- Voor facturen in de standaardsjabloon met een getekende handtekening kan nu geen deelbare link worden gemaakt; wis de handtekening of deel de gedownloade PDF.
 - Zeer grote facturen kunnen de URL-lengtelimiet overschrijden.
 - Geen UBL-, XRechnung- of Factur-X-export en geen lokale validatie.
 

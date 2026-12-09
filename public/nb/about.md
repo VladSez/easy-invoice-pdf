@@ -149,7 +149,7 @@ Disse er ennå ikke tilgjengelige, og ingen utgivelsesdato er lovet.
 - Ingen egen frakoblet modus og ingen installerbar PWA.
 - Lenker har ingen tilgangskontroll; hele URL-en inneholder dataene.
 - For fakturaer med logo kan det foreløpig ikke lages en delbar lenke.
-- Tegnede signaturer lagres bare i nettleseren og tas ikke med i delbare lenker.
+- For fakturaer i standardmalen med tegnet signatur kan det foreløpig ikke lages en delbar lenke; fjern signaturen eller del den nedlastede PDF-en.
 - Svært store fakturaer kan overskride grensen for URL-lengde.
 - Ingen eksport til UBL, XRechnung eller Factur-X og ingen lokal validering.
 

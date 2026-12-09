@@ -149,7 +149,7 @@ Diese Integrationen sind noch nicht verfügbar; es gibt keinen zugesagten Termin
 - Kein eigener Offline-Modus oder installierbare PWA.
 - Teilbare Links haben keine Zugriffskontrolle; die vollständige URL enthält die Daten.
 - Rechnungen mit Logo können derzeit keinen teilbaren Link erhalten.
-- Gezeichnete Unterschriften bleiben im Browser und sind nicht in teilbaren Links enthalten.
+- Rechnungen der Standardvorlage mit gezeichneter Unterschrift können derzeit keinen teilbaren Link erhalten; Unterschrift entfernen oder das PDF teilen.
 - Sehr große Rechnungen können das URL-Limit überschreiten.
 - Kein UBL-, XRechnung- oder Factur-X-Export und keine lokale Konformitätsprüfung.
 

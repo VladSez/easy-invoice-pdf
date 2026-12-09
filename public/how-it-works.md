@@ -14,9 +14,9 @@ EasyInvoicePDF lets users create a professional PDF invoice in the browser: ente
 3. Add or select buyer details.
 4. Enter the invoice number, dates, currency, language, and line items.
 5. Configure discounts, VAT, GST, sales tax, or custom tax labels if required.
-6. Choose a template and optionally add a logo, a QR code, or a drawn signature.
+6. Choose a template and optionally add a logo, a QR code, or (on the default template) a drawn signature.
 7. Check the live PDF preview and totals.
-8. Download the PDF or create a shareable link for a trusted recipient.
+8. Download the PDF or create a shareable link for a trusted recipient. Invoices with a logo, or with a drawn signature on the default template, cannot be shared as a link; share the PDF instead.
 
 ## Video tutorials
 

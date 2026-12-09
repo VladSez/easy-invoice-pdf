@@ -149,7 +149,7 @@ Dessa är ännu inte tillgängliga och inget releasedatum har utlovats.
 - Inget särskilt offlineläge och ingen installerbar PWA.
 - Länkar har ingen åtkomstkontroll; den fullständiga URL:en innehåller uppgifterna.
 - För fakturor med logotyp går det för närvarande inte att skapa en delbar länk.
-- Ritade signaturer sparas bara i webbläsaren och följer inte med i delbara länkar.
+- För fakturor i standardmallen med ritad signatur går det för närvarande inte att skapa en delbar länk; rensa signaturen eller dela den nedladdade PDF:en.
 - Mycket stora fakturor kan överskrida gränsen för URL-längd.
 - Ingen export till UBL, XRechnung eller Factur-X och ingen lokal validering.
 

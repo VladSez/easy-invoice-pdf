@@ -150,7 +150,7 @@ Te integracje nie są jeszcze dostępne i nie mają obiecanego terminu wydania.
 - Brak dedykowanego trybu offline lub instalowalnej aplikacji PWA.
 - Linki nie mają kontroli dostępu; pełny URL ujawnia zakodowane dane.
 - Faktury z logo nie mogą obecnie otrzymać linku do udostępniania.
-- Rysowane podpisy zostają w przeglądarce i nie trafiają do linków do udostępniania.
+- Faktury w szablonie domyślnym z rysowanym podpisem nie mogą obecnie otrzymać linku do udostępniania; usuń podpis lub udostępnij pobrany PDF.
 - Bardzo duże faktury mogą przekroczyć limit długości URL.
 - Brak eksportu UBL, XRechnung i Factur-X oraz walidacji lokalnej zgodności.
 

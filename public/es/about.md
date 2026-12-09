@@ -149,7 +149,7 @@ Estas integraciones aún no están disponibles y no tienen fecha prometida.
 - Sin modo sin conexión dedicado ni PWA instalable.
 - Los enlaces no tienen control de acceso; la URL completa contiene los datos.
 - Las facturas con logotipo no pueden generar actualmente un enlace compartible.
-- Las firmas dibujadas se guardan solo en el navegador y no se incluyen en los enlaces compartibles.
+- Las facturas de la plantilla predeterminada con firma dibujada no pueden generar actualmente un enlace compartible; borre la firma o comparta el PDF descargado.
 - Las facturas muy grandes pueden superar el límite de longitud de URL.
 - Sin exportación UBL, XRechnung o Factur-X ni validación local.
 

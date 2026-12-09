@@ -149,7 +149,7 @@ Non sono ancora disponibili e non è promessa una data.
 - Nessuna modalità offline dedicata o PWA installabile.
 - Link senza controllo degli accessi; l’URL completo contiene i dati.
 - Le fatture con logo non possono attualmente generare un link condivisibile.
-- Le firme disegnate restano nel browser e non sono incluse nei link condivisibili.
+- Le fatture del modello predefinito con una firma disegnata non possono attualmente generare un link condivisibile; cancellare la firma o condividere il PDF scaricato.
 - Fatture molto grandi possono superare il limite dell’URL.
 - Nessuna esportazione UBL, XRechnung o Factur-X né verifica locale.
 

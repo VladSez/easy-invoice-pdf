@@ -22,9 +22,9 @@ EasyInvoicePDF is a free, open-source, browser-based invoice generator for creat
 2. Enter the seller and buyer names, addresses, tax numbers, and optional contact details.
 3. Set the invoice number, issue date, due date, currency, and language.
 4. Add line items with descriptions, quantities, units, prices, taxes, and optional discounts (a percentage or a fixed amount per item).
-5. Choose the default or Stripe-inspired layout and optionally add a logo, a QR code, or a drawn signature.
+5. Choose the default or Stripe-inspired layout and optionally add a logo, a QR code, or (on the default template) a drawn signature.
 6. Review the live PDF preview, totals, labels, and page breaks.
-7. Download the finished PDF or create a shareable invoice link. Invoices with uploaded logos cannot currently generate shareable invoice links, and drawn signatures are left out of shareable links.
+7. Download the finished PDF or create a shareable invoice link. Invoices with an uploaded logo, or with a drawn signature on the default template, cannot currently generate shareable invoice links; remove the logo or clear the signature, or share the downloaded PDF instead.
 
 ## Product capabilities
 
