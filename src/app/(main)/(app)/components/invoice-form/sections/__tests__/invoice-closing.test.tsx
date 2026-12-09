@@ -304,9 +304,7 @@ describe("InvoiceClosing", () => {
     async (taxLabelText) => {
       const user = userEvent.setup();
 
-      render(
-        <Harness template="stripe" overrides={{ taxLabelText }} />,
-      );
+      render(<Harness template="stripe" overrides={{ taxLabelText }} />);
 
       const dialog = await openRowsDialog(user);
 
