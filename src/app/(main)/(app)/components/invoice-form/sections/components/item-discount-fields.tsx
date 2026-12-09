@@ -46,8 +46,11 @@ export function ItemDiscountFields({
   const [isOpen, setIsOpen] = useState(() => {
     const item = getValues(`items.${index}`);
 
+    // any non-zero value opens it, a negative one included: it fails validation, and a
+    // closed editor would hide the field holding the error (folding and reopening an item
+    // remounts this component)
     // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- `<Input type="number">` gives back a string at runtime, the schema type says number
-    return Number(item?.discountValue) > 0 || Boolean(item?.discountLabel);
+    return Number(item?.discountValue) !== 0 || Boolean(item?.discountLabel);
   });
   // focus the value input only when the user opens the section, not when it mounts open
   // for an item that already has a discount (a restored invoice, a shared link)

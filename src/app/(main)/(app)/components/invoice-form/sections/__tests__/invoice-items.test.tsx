@@ -1869,6 +1869,30 @@ describe("InvoiceItems collapsing", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows an invalid discount again after the item is folded and reopened", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({
+      itemCount: 2,
+      itemOverrides: { discountValue: -5 },
+      itemNames: { 0: "First", 1: "Second" },
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Collapse Invoice Item 1" }),
+    );
+    await user.click(screen.getByRole("button", { name: /First/ }));
+
+    const item = screen.getByRole("group", { name: "Item 1" });
+
+    expect(
+      within(item).getByRole("spinbutton", { name: "Discount value" }),
+    ).toHaveValue(-5);
+    expect(
+      within(item).queryByRole("button", { name: "Add discount" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("keeps the right items folded after one above them is deleted", async () => {
     const user = userEvent.setup();
 
