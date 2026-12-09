@@ -299,6 +299,26 @@ describe("InvoiceClosing", () => {
     expect(field).toHaveValue("");
   });
 
+  it.each(["", " VAT "])(
+    "opens Edit rows while the items' tax label reads %j, mid-edit",
+    async (taxLabelText) => {
+      const user = userEvent.setup();
+
+      render(
+        <Harness template="stripe" overrides={{ taxLabelText }} />,
+      );
+
+      const dialog = await openRowsDialog(user);
+
+      // the chip settles on the language's default instead of re-rendering forever
+      expect(
+        within(dialog).getByRole("button", {
+          name: "Rename the 'VAT' label in the PDF",
+        }),
+      ).toBeInTheDocument();
+    },
+  );
+
   it("says in a tooltip what Edit rows is for, and keeps it hidden while the dialog is open", async () => {
     const user = userEvent.setup();
 

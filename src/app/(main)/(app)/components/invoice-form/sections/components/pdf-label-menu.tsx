@@ -141,11 +141,13 @@ export function TaxLabelMenu({ control, className }: TaxLabelMenuProps) {
   const [draft, setDraft] = useState(() => {
     return toDraft(taxLabelText);
   });
-
-  // the label also changes outside the menu, in the items' tax settings and when the
-  // language changes, so a draft that no longer stands for it starts over from it
-  const draftLabel = draft.trim() === "" ? defaultLabel : draft;
-  if (draftLabel !== taxLabelText) {
+  // the label and default the draft last stood for. The label also changes outside the
+  // menu, in the items' tax settings (where it can be empty or padded while typed) and
+  // with the language, so the draft starts over only when one of them moves on. Comparing
+  // the draft with the label instead never settles for an empty or padded label.
+  const [synced, setSynced] = useState({ label: taxLabelText, defaultLabel });
+  if (synced.label !== taxLabelText || synced.defaultLabel !== defaultLabel) {
+    setSynced({ label: taxLabelText, defaultLabel });
     setDraft(toDraft(taxLabelText));
   }
 
@@ -160,8 +162,12 @@ export function TaxLabelMenu({ control, className }: TaxLabelMenuProps) {
               name: field.name,
               onBlur: field.onBlur,
               onChange: (value: string) => {
+                const label = value.trim() === "" ? defaultLabel : value;
+
                 setDraft(value);
-                field.onChange(value.trim() === "" ? defaultLabel : value);
+                // the menu's own write isn't a change from outside, so it keeps the draft
+                setSynced({ label, defaultLabel });
+                field.onChange(label);
               },
               value: draft,
             }}
