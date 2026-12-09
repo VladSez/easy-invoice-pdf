@@ -560,8 +560,10 @@ function StripeTotalsRowsDialog({
   hasTaxRate,
 }: StripeTotalsRowsDialogProps) {
   const labels = useTotalsLabels(control);
-  // the tax switch follows the tax's name as it's renamed here
-  const taxLabelText = useWatch({ control, name: "taxLabelText" }) || "VAT";
+  // the tax switch and the totals' suggestions ("Total excl. GST") follow the tax's name,
+  // trimmed since the items' tax field holds it as typed
+  const taxLabelText =
+    useWatch({ control, name: "taxLabelText" })?.trim() || "VAT";
 
   return (
     <EditRowsDialog
@@ -581,7 +583,13 @@ function StripeTotalsRowsDialog({
       {hasTaxRate ? (
         <>
           <TotalsRowField
-            name={<PdfLabelMenu control={control} target="totalExcludingTax" />}
+            name={
+              <PdfLabelMenu
+                control={control}
+                target="totalExcludingTax"
+                taxLabelText={taxLabelText}
+              />
+            }
             control={control}
             visibilityField="stripeTotalExcludingTaxRowIsVisible"
             switchName="Total excluding tax"
@@ -596,7 +604,13 @@ function StripeTotalsRowsDialog({
         </>
       ) : null}
       <TotalsRowField
-        name={<PdfLabelMenu control={control} target="total" />}
+        name={
+          <PdfLabelMenu
+            control={control}
+            target="total"
+            taxLabelText={taxLabelText}
+          />
+        }
         control={control}
         visibilityField="stripeTotalRowIsVisible"
         switchName="Total"

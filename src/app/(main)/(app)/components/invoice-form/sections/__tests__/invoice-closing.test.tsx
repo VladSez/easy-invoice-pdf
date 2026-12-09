@@ -299,6 +299,36 @@ describe("InvoiceClosing", () => {
     expect(field).toHaveValue("");
   });
 
+  it("suggests total names with the invoice's own tax name", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness template="stripe" overrides={{ taxLabelText: "GST" }} />);
+
+    const dialog = await openRowsDialog(user);
+
+    for (const [target, chipName, suggestion] of [
+      ["totalExcludingTax", "Total excluding tax", "Total excl. GST"],
+      ["total", "Total", "Total incl. GST"],
+    ]) {
+      await user.click(
+        within(dialog).getByRole("button", {
+          name: `Rename the '${chipName}' label in the PDF`,
+        }),
+      );
+
+      const menu = await screen.findByTestId(`${target}PdfLabelMenu`);
+
+      expect(
+        within(menu).getByRole("button", { name: suggestion }),
+      ).toBeInTheDocument();
+      expect(
+        within(menu).queryByRole("button", { name: /VAT/ }),
+      ).not.toBeInTheDocument();
+
+      await user.keyboard("{Escape}");
+    }
+  });
+
   it.each(["", " VAT "])(
     "opens Edit rows while the items' tax label reads %j, mid-edit",
     async (taxLabelText) => {
