@@ -671,7 +671,9 @@ function EditRowsDialog({ description, children }: EditRowsDialogProps) {
         </TooltipProvider>
       )}
       <DialogContent
-        className="max-w-md sm:max-w-md"
+        // the panel only holds focus until Tab reaches a row, so it draws no outline
+        // of its own around the whole dialog
+        className="max-w-md outline-none sm:max-w-md"
         onCloseAutoFocus={() => {
           isTooltipSuppressedRef.current = true;
         }}
