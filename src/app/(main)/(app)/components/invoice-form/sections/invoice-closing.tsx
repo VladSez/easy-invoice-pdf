@@ -382,7 +382,8 @@ function TotalsCard({
 
   return (
     <div>
-      <dl className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-1 text-sm tabular-nums">
+      <dl className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 pb-1 text-sm tabular-nums">
+        <PaymentRowsHeader control={control} />
         <div className="flex min-h-9 items-center justify-between gap-3">
           <dt className="text-slate-500">Net</dt>
           <dd data-testid="totalNetAmount">
@@ -415,6 +416,99 @@ function TotalsCard({
       </dl>
       {totalError ? <ErrorMessage>{totalError}</ErrorMessage> : null}
     </div>
+  );
+}
+
+/**
+ * The default totals card's header: how many of the lines under the amount to pay are left
+ * out of the PDF, only while any is, and "Edit rows", which opens their settings.
+ */
+function PaymentRowsHeader({ control }: PaymentRowsProps) {
+  const visibility = useWatch({
+    control,
+    name: PAYMENT_ROWS.map((row) => {
+      return row.visibilityField;
+    }),
+  });
+  const hiddenRowCount = visibility.filter((isVisible) => {
+    return !isVisible;
+  }).length;
+
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-200">
+      <p
+        className="text-xs text-slate-500"
+        data-testid="paymentRowsHiddenCount"
+      >
+        {hiddenRowCount > 0
+          ? `${hiddenRowCount} ${hiddenRowCount === 1 ? "row" : "rows"} left out of the PDF`
+          : null}
+      </p>
+      <PaymentRowsDialog control={control} />
+    </div>
+  );
+}
+
+/**
+ * The default template's "Edit rows": the amount to pay and the lines the PDF prints under
+ * it ("Paid", "Left to pay", "Amount in words"), each with its rename chip and, but for the
+ * amount to pay, an "In PDF" switch.
+ */
+function PaymentRowsDialog({ control }: PaymentRowsProps) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="-me-2 gap-1.5 text-[13px] font-normal text-slate-700"
+        >
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          Edit rows
+        </Button>
+      </DialogTrigger>
+      <DialogContent
+        className="max-w-md sm:max-w-md"
+        // focus the dialog, not its first chip, whose tooltip would pop up over the
+        // rows before anything is picked
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) {
+            event.currentTarget.focus();
+          }
+        }}
+      >
+        <DialogHeader className="text-left">
+          <DialogTitle>Totals rows</DialogTitle>
+          <DialogDescription>
+            Paid always reads 0.00, and Left to pay repeats the total.
+          </DialogDescription>
+        </DialogHeader>
+        <ul className="flex flex-col gap-1.5 text-sm">
+          <TotalsRowField
+            name={<PdfLabelMenu control={control} target="amountDue" />}
+            control={control}
+          />
+          {PAYMENT_ROWS.map((row) => {
+            return (
+              <TotalsRowField
+                key={row.target}
+                name={<PdfLabelMenu control={control} target={row.target} />}
+                control={control}
+                visibilityField={row.visibilityField}
+                switchName={row.uiName}
+              />
+            );
+          })}
+        </ul>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button">Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -591,7 +685,7 @@ function StripeTotalsRowsDialog({
           </DialogDescription>
         </DialogHeader>
         <ul className="flex flex-col gap-1.5 text-sm">
-          <StripeTotalsRowField
+          <TotalsRowField
             name={<PdfLabelMenu control={control} target="subtotal" />}
             control={control}
             visibilityField="stripeSubtotalRowIsVisible"
@@ -600,7 +694,7 @@ function StripeTotalsRowsDialog({
           />
           {hasTaxRate ? (
             <>
-              <StripeTotalsRowField
+              <TotalsRowField
                 name={
                   <PdfLabelMenu control={control} target="totalExcludingTax" />
                 }
@@ -608,7 +702,7 @@ function StripeTotalsRowsDialog({
                 visibilityField="stripeTotalExcludingTaxRowIsVisible"
                 switchName="Total excluding tax"
               />
-              <StripeTotalsRowField
+              <TotalsRowField
                 name={<TaxLabelMenu control={control} />}
                 control={control}
                 visibilityField="stripeVatRowsAreVisible"
@@ -617,13 +711,13 @@ function StripeTotalsRowsDialog({
               />
             </>
           ) : null}
-          <StripeTotalsRowField
+          <TotalsRowField
             name={<PdfLabelMenu control={control} target="total" />}
             control={control}
             visibilityField="stripeTotalRowIsVisible"
             switchName="Total"
           />
-          <StripeTotalsRowField
+          <TotalsRowField
             name={
               <PdfLabelMenu
                 control={control}
@@ -645,16 +739,16 @@ function StripeTotalsRowsDialog({
 }
 
 /**
- * One row of the "Edit rows" dialog: its name as a rename chip, like the form's other PDF
- * labels, and its "In PDF" switch. A row without a switch always prints.
+ * One row of either template's "Edit rows" dialog: its name as a rename chip, like the
+ * form's other PDF labels, and its "In PDF" switch. A row without a switch always prints.
  */
-function StripeTotalsRowField({
+function TotalsRowField({
   name,
   control,
   visibilityField,
   switchName,
   tooltip,
-}: StripeTotalsRowFieldProps) {
+}: TotalsRowFieldProps) {
   return (
     <li className="flex min-h-9 items-center justify-between gap-3">
       <span className="min-w-0">{name}</span>
@@ -970,6 +1064,21 @@ const PART_ON_REMOVE: Record<ClosingPart, PartUpdate> = {
   },
 };
 
+/** The default template's lines under the amount to pay, in the PDF's order. */
+const PAYMENT_ROWS = [
+  { target: "paid", uiName: "Paid", visibilityField: "paidRowIsVisible" },
+  {
+    target: "leftToPay",
+    uiName: "Left to pay",
+    visibilityField: "leftToPayRowIsVisible",
+  },
+  {
+    target: "amountInWords",
+    uiName: "Amount in words",
+    visibilityField: "amountInWordsRowIsVisible",
+  },
+] as const;
+
 /** The signature lines, in the PDF's order: received by on the left, issued by on the right. */
 const SIGNERS = [
   {
@@ -1036,7 +1145,7 @@ interface StripeTotalsRowsDialogProps {
   hasTaxRate: boolean;
 }
 
-interface StripeTotalsRowFieldProps {
+interface TotalsRowFieldProps {
   /** The row's rename chip. */
   name: React.ReactNode;
   control: Control<InvoiceData>;
@@ -1045,7 +1154,8 @@ interface StripeTotalsRowFieldProps {
     | "stripeSubtotalRowIsVisible"
     | "stripeTotalExcludingTaxRowIsVisible"
     | "stripeVatRowsAreVisible"
-    | "stripeTotalRowIsVisible";
+    | "stripeTotalRowIsVisible"
+    | (typeof PAYMENT_ROWS)[number]["visibilityField"];
   /** What the switch shows or hides, in the form's words. */
   switchName?: string;
   /** Adds what the row's name doesn't say; the dialog's description covers the repeats. */
@@ -1065,6 +1175,10 @@ type StripeTotalsLabelName =
   | "totalExcludingTax"
   | "total"
   | "amountDue";
+
+interface PaymentRowsProps {
+  control: Control<InvoiceData>;
+}
 
 interface NotesFieldProps {
   control: Control<InvoiceData>;

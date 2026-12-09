@@ -194,6 +194,9 @@ export const INITIAL_INVOICE_DATA = {
   qrCodeData: "",
   qrCodeDescription: "",
   qrCodeIsVisible: true,
+  paidRowIsVisible: true,
+  leftToPayRowIsVisible: true,
+  amountInWordsRowIsVisible: true,
 
   vatTableSummaryIsVisible: true,
   paymentMethodFieldIsVisible: true,
@@ -212,6 +215,12 @@ export const INITIAL_INVOICE_DATA = {
   buyerHeadingLabel: "",
 
   amountDueLabel: "",
+
+  paidLabel: "",
+
+  leftToPayLabel: "",
+
+  amountInWordsLabel: "",
 
   dueDateLabel: "",
   dateOfIssueLabel: "",

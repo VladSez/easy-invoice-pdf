@@ -156,6 +156,29 @@ describe("the total and due date labels", () => {
   });
 });
 
+describe("the lines under the amount to pay in the default template", () => {
+  it("prints all three under the language's labels by default", async () => {
+    const text = await renderText({});
+
+    expect(text).toMatch(/Paid\s*:/);
+    expect(text).toMatch(/Left\s+to\s+pay\s*:/);
+    expect(text).toMatch(/Amount\s+in\s+words\s*:/);
+  });
+
+  it("prints typed labels and leaves out the lines switched off", async () => {
+    const text = await renderText({
+      paidRowIsVisible: false,
+      leftToPayRowIsVisible: false,
+      amountInWordsLabel: "In words",
+    });
+
+    expect(text).not.toMatch(/Paid\s*:/);
+    expect(text).not.toMatch(/Left\s+to\s+pay/);
+    expect(text).not.toContain("Amount in words");
+    expect(text).toMatch(/In\s+words\s*:/);
+  });
+});
+
 describe("the issue date and signature captions", () => {
   it("prints typed wording in the default template", async () => {
     const text = await renderText({
@@ -304,6 +327,12 @@ interface ColumnLabels {
   vatAmountColumnLabel?: string;
   /** A typed gross amount heading. */
   grossAmountColumnLabel?: string;
+  /** A typed label for the default template's "Amount in words" line. */
+  amountInWordsLabel?: string;
+  /** Whether the default template prints its "Paid" line. */
+  paidRowIsVisible?: boolean;
+  /** Whether the default template prints its "Left to pay" line. */
+  leftToPayRowIsVisible?: boolean;
 }
 
 interface BankLabels {

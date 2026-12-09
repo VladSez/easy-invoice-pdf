@@ -74,7 +74,7 @@ function readForm(): InvoiceData {
   return formHandle.getValues();
 }
 
-/** Opens the Stripe totals' "Edit rows" dialog and returns it. */
+/** Opens the totals' "Edit rows" dialog, on either template, and returns it. */
 async function openRowsDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Edit rows" }));
 
@@ -132,14 +132,6 @@ describe("InvoiceClosing", () => {
     );
     expect(screen.getByTestId("totalVatAmount")).toHaveTextContent("92.46 EUR");
     expect(screen.getByTestId("total")).toHaveTextContent("494.46 EUR");
-  });
-
-  it("offers no Edit rows button outside the Stripe template", () => {
-    render(<Harness />);
-
-    expect(
-      screen.queryByRole("button", { name: "Edit rows" }),
-    ).not.toBeInTheDocument();
   });
 
   it("shows the Stripe subtotal, tax and amount due, as short as the default template's", () => {
@@ -555,5 +547,88 @@ describe("InvoiceClosing", () => {
       screen.queryByRole("button", { name: "Payment method" }),
     ).not.toBeInTheDocument();
     expect(getPill("QR code")).toBeInTheDocument();
+  });
+
+  it("lists the lines under the total in Edit rows, each with a rename pill", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness />);
+
+    const dialog = await openRowsDialog(user);
+
+    for (const name of ["Total", "Paid", "Left to pay", "Amount in words"]) {
+      expect(
+        within(dialog).getByRole("button", {
+          name: `Rename the '${name}' label in the PDF`,
+        }),
+      ).toBeInTheDocument();
+    }
+    expect(within(dialog).getByText("Always in PDF")).toBeInTheDocument();
+  });
+
+  it("opens Edit rows with the dialog focused, so no pill's tooltip pops up", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness />);
+
+    const dialog = await openRowsDialog(user);
+
+    expect(dialog).toHaveFocus();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("leaves a line out of the PDF from Edit rows, and the card counts it", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness />);
+
+    expect(screen.getByTestId("paymentRowsHiddenCount")).toBeEmptyDOMElement();
+
+    const dialog = await openRowsDialog(user);
+
+    await user.click(
+      within(dialog).getByRole("switch", { name: "Show Paid in PDF" }),
+    );
+    await user.click(
+      within(dialog).getByRole("switch", { name: "Show Left to pay in PDF" }),
+    );
+
+    expect(readForm().paidRowIsVisible).toBe(false);
+    expect(readForm().leftToPayRowIsVisible).toBe(false);
+    expect(readForm().amountInWordsRowIsVisible).toBe(true);
+    expect(screen.getByTestId("paymentRowsHiddenCount")).toHaveTextContent(
+      "2 rows left out of the PDF",
+    );
+  });
+
+  it("renames a line under the total from its pill in Edit rows", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness />);
+
+    const dialog = await openRowsDialog(user);
+
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'Paid' label in the PDF",
+      }),
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Amount paid" }),
+    );
+
+    expect(readForm().paidLabel).toBe("Amount paid");
+  });
+
+  it("leaves the default template's payment lines out of the Stripe Edit rows", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness template="stripe" />);
+
+    const dialog = await openRowsDialog(user);
+
+    expect(
+      within(dialog).queryByRole("switch", { name: "Show Paid in PDF" }),
+    ).not.toBeInTheDocument();
   });
 });
