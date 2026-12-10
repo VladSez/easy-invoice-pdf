@@ -71,6 +71,8 @@ describe("renderInvoicePdfBuffer", () => {
     expect(text).toContain("INV-2024-001");
     expect(text).toContain("Odwrotne obciążenie");
     expect(text).toContain("NIP");
+    expect(text).toContain(INVOICE_PDF_TRANSLATIONS.pl.dateOfService);
+    expect(text).not.toContain(INVOICE_PDF_TRANSLATIONS.en.dateOfService);
   });
 });
 
@@ -88,6 +90,17 @@ describe("getPolishInvoiceRealData", () => {
     expect(polishInvoiceData.invoiceNumberObject?.value).toBe("INV-2024-001");
     expect(polishInvoiceData.buyer.vatNoLabelText).toBe("NIP");
     expect(polishInvoiceData.seller.vatNoLabelText).toBe("NIP");
+  });
+
+  it("translates the date of sales and service period labels", () => {
+    const polishInvoiceData = getPolishInvoiceRealData(
+      getEnglishInvoiceRealData({ now: nowInTimeZone("Europe/Warsaw") }),
+    );
+
+    expect(polishInvoiceData.dateOfServiceLabelText).toBe(
+      "Data sprzedaży / wykonania usługi",
+    );
+    expect(polishInvoiceData.servicePeriodLabelText).toBe("Okres realizacji");
   });
 
   it("should preserve other invoice fields from English data", () => {
