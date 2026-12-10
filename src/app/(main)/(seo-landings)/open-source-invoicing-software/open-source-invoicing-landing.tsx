@@ -569,11 +569,11 @@ function ShortAnswer() {
   return (
     <section
       aria-labelledby="short-answer"
-      className="mt-7 scroll-mt-24 rounded-2xl bg-[#f3f3f1] px-5 pb-2.5 pt-5 md:px-6"
+      className="mt-7 rounded-2xl bg-[#f3f3f1] px-5 pb-2.5 pt-5 md:px-6"
     >
       <h2
         id="short-answer"
-        className="text-[12.5px] font-semibold text-neutral-500"
+        className="scroll-mt-28 text-[12.5px] font-semibold text-neutral-500"
       >
         Short answer
       </h2>

@@ -50,8 +50,8 @@ export function HeaderClient({
       data-testid="header"
     >
       <div className="flex items-center justify-center">
-        <div className="container h-16 rounded-3xl bg-gradient-to-r from-white/90 to-white/95 px-4 shadow-sm ring-1 ring-stone-200 backdrop-blur-md max-[374px]:px-3 md:px-6">
-          <div className="flex h-full items-center justify-between gap-4 max-[374px]:gap-2">
+        <div className="container h-16 rounded-3xl bg-gradient-to-r from-white/90 to-white/95 px-3 shadow-sm ring-1 ring-stone-200 backdrop-blur-md min-[375px]:px-4 md:px-6">
+          <div className="flex h-full items-center justify-between gap-2 min-[375px]:gap-4">
             {/* App logo  */}
             <Logo
               description={
