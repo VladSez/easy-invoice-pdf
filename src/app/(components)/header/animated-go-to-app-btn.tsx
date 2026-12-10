@@ -21,7 +21,7 @@ export function BlackAnimatedGoToAppBtn({
       data-testid="black-animated-go-to-app-btn"
     >
       <Link href="/" className="flex items-center">
-        <ArrowRightIcon className="mr-2 size-5 animate-pulse-arrow transition-transform group-hover:scale-110" />
+        <ArrowRightIcon className="mr-2 size-5 animate-pulse-arrow transition-transform group-hover:scale-110 max-[374px]:hidden" />
 
         {children}
       </Link>

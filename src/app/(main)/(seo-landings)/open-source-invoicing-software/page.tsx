@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { APP_URL, TWITTER_CREATOR } from "@/config";
 import { OG_IMAGE_URL } from "@/lib/seo/site-entities";
 
+import { OPEN_SOURCE_INVOICING_MARKDOWN_PATH } from "./build-open-source-invoicing-markdown";
 import {
   CHECKED_ON_ISO,
   OPEN_SOURCE_INVOICING_AUTHOR,
@@ -34,7 +35,13 @@ export const metadata: Metadata = {
       url: OPEN_SOURCE_INVOICING_AUTHOR.href,
     },
   ],
-  alternates: { canonical: PAGE_URL },
+  alternates: {
+    canonical: PAGE_URL,
+    // the same article as Markdown, for readers and AI tools that prefer it
+    types: {
+      "text/markdown": `${APP_URL}${OPEN_SOURCE_INVOICING_MARKDOWN_PATH}`,
+    },
+  },
   openGraph: {
     title: OPEN_SOURCE_INVOICING_METADATA.title,
     description: OPEN_SOURCE_INVOICING_METADATA.description,
