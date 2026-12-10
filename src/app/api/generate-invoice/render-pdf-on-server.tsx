@@ -141,8 +141,8 @@ const ENGLISH_INVOICE_PROD_DATA_BASE = {
 
   servicePeriodFieldIsVisible: false,
   dateOfServiceFieldIsVisible: true,
-  servicePeriodLabelText: "Service period",
-  dateOfServiceLabelText: "Date of sales/of executing the service",
+  servicePeriodLabelText: INVOICE_PDF_TRANSLATIONS.en.servicePeriod,
+  dateOfServiceLabelText: INVOICE_PDF_TRANSLATIONS.en.dateOfService,
 
   invoiceType: "Reverse Charge",
   invoiceTypeFieldIsVisible: true,
@@ -304,6 +304,9 @@ export function getPolishInvoiceRealData(englishInvoiceData: InvoiceData) {
     language: "pl",
     // INFO: below we override some field translations for the Polish invoice data
     invoiceType: "Odwrotne obciążenie",
+    // the date labels are stored on the invoice, so the English ones would carry over
+    servicePeriodLabelText: INVOICE_PDF_TRANSLATIONS.pl.servicePeriod,
+    dateOfServiceLabelText: INVOICE_PDF_TRANSLATIONS.pl.dateOfService,
     invoiceNumberObject: {
       label: translateInvoiceNumberLabel({ language: "pl" }),
       value:
