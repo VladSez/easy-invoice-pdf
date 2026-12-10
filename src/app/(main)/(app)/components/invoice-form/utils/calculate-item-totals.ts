@@ -64,8 +64,14 @@ export function calculateItemTotals(
 }
 
 interface CalculateDiscountAmountParams {
-  /** The item whose `discountType` and `discountValue` say what to take off. */
-  item: InvoiceItemData;
+  /**
+   * The item whose `discountType` and `discountValue` say what to take off. The value may be
+   * the string a number input gives back.
+   */
+  item: {
+    discountType: InvoiceItemData["discountType"];
+    discountValue: InvoiceItemData["discountValue"] | string;
+  };
   /** The line before the discount (amount * netPrice), rounded to two decimals. */
   lineAmount: number;
 }
@@ -74,7 +80,7 @@ interface CalculateDiscountAmountParams {
  * The money an item's discount takes off its line, rounded to two decimal places and never
  * more than the line itself.
  */
-function calculateDiscountAmount({
+export function calculateDiscountAmount({
   item,
   lineAmount,
 }: CalculateDiscountAmountParams) {

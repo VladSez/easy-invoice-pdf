@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getCollapsedItemDiscount,
   getCollapsedItemLine,
   getItemErrorMessages,
 } from "../collapsed-item-summary";
@@ -60,6 +61,103 @@ describe("getCollapsedItemLine", () => {
         vat: "",
       }),
     ).toBe("1 pcs × €10.00");
+  });
+});
+
+describe("getCollapsedItemDiscount", () => {
+  const MONEY = {
+    currency: "EUR",
+    numberFormatLocale: "en",
+    template: "stripe",
+  } as const;
+
+  it("shows nothing when the discount takes nothing off", () => {
+    expect(
+      getCollapsedItemDiscount({
+        ...MONEY,
+        discountType: "percentage",
+        discountValue: 0,
+        discountLabel: "",
+        discountAmount: 0,
+        amount: 1,
+        netPrice: 100,
+      }),
+    ).toBeNull();
+  });
+
+  it("names a percentage and the money it takes off", () => {
+    expect(
+      getCollapsedItemDiscount({
+        ...MONEY,
+        discountType: "percentage",
+        discountValue: "12.5",
+        discountLabel: "  ",
+        discountAmount: 250,
+        amount: "2",
+        netPrice: "1000",
+      }),
+    ).toEqual({ label: "Discount", detail: "12.5% · \u2212€250.00" });
+  });
+
+  it("uses the item's own label and leaves the rate out of a fixed amount", () => {
+    expect(
+      getCollapsedItemDiscount({
+        ...MONEY,
+        discountType: "amount",
+        discountValue: 50,
+        discountLabel: "Charitable donation",
+        discountAmount: 50,
+        amount: 1,
+        netPrice: 500,
+      }),
+    ).toEqual({ label: "Charitable donation", detail: "· \u2212€50.00" });
+  });
+
+  // the totals don't recalculate while another item has an error, so a removed discount
+  // keeps its old amount for a while
+  it("shows nothing while the calculated amount lags behind the fields", () => {
+    expect(
+      getCollapsedItemDiscount({
+        ...MONEY,
+        discountType: "percentage",
+        discountValue: 0,
+        discountLabel: "",
+        discountAmount: 200,
+        amount: 2,
+        netPrice: 1000,
+      }),
+    ).toBeNull();
+
+    expect(
+      getCollapsedItemDiscount({
+        ...MONEY,
+        discountType: "percentage",
+        discountValue: 20,
+        discountLabel: "",
+        discountAmount: 200,
+        amount: 2,
+        netPrice: 1000,
+      }),
+    ).toBeNull();
+  });
+
+  it("formats the rate in the invoice's number format", () => {
+    expect(
+      getCollapsedItemDiscount({
+        currency: "EUR",
+        numberFormatLocale: "pl",
+        template: "default",
+        discountType: "percentage",
+        discountValue: 10,
+        discountLabel: "",
+        discountAmount: 200,
+        amount: 2,
+        netPrice: 1000,
+      }),
+    ).toEqual({
+      label: "Discount",
+      detail: expect.stringMatching(/^10% · \u2212200,00\sEUR$/u),
+    });
   });
 });
 
