@@ -179,6 +179,29 @@ describe("the lines under the amount to pay in the default template", () => {
   });
 });
 
+describe("the number column and VAT summary labels", () => {
+  it("prints the language's labels when none was typed", async () => {
+    const text = await renderText({});
+
+    expect(text).toMatch(/\bNo\b/);
+    expect(text).toMatch(/VAT\s+rate/);
+    expect(text).toMatch(/\bTotal\b/);
+  });
+
+  it("prints typed labels in the default template", async () => {
+    const text = await renderText({
+      itemNumberColumnLabel: "Pos.",
+      vatSummaryRateLabel: "Tax band",
+      vatSummaryTotalLabel: "Grand sum",
+    });
+
+    expect(text).toContain("Pos.");
+    expect(text).not.toMatch(/VAT\s+rate/);
+    expect(text).toMatch(/Tax\s+band/);
+    expect(text).toMatch(/Grand\s+sum/);
+  });
+});
+
 describe("the issue date and signature captions", () => {
   it("prints typed wording in the default template", async () => {
     const text = await renderText({
@@ -285,6 +308,9 @@ async function renderText({ template = "default", ...labels }: ColumnLabels) {
     dateOfIssueLabel: "",
     personAuthorizedToReceiveLabel: "",
     personAuthorizedToIssueLabel: "",
+    itemNumberColumnLabel: "",
+    vatSummaryRateLabel: "",
+    vatSummaryTotalLabel: "",
     nameColumnLabel: "",
     quantityColumnLabel: "",
     unitColumnLabel: "",
@@ -313,6 +339,12 @@ interface ColumnLabels {
   personAuthorizedToReceiveLabel?: string;
   /** A typed caption under the "issued by" signature line. */
   personAuthorizedToIssueLabel?: string;
+  /** A typed number column heading. */
+  itemNumberColumnLabel?: string;
+  /** A typed heading over the VAT summary's rates. */
+  vatSummaryRateLabel?: string;
+  /** A typed label for the VAT summary's last row. */
+  vatSummaryTotalLabel?: string;
   /** A typed name heading. */
   nameColumnLabel?: string;
   /** A typed quantity heading. */

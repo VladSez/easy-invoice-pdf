@@ -227,6 +227,9 @@ export const INITIAL_INVOICE_DATA = {
   personAuthorizedToReceiveLabel: "",
   personAuthorizedToIssueLabel: "",
   invoiceNumberLabel: "",
+  itemNumberColumnLabel: "",
+  vatSummaryRateLabel: "",
+  vatSummaryTotalLabel: "",
 
   nameColumnLabel: "",
 

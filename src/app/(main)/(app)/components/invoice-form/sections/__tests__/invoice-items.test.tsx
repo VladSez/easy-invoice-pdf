@@ -2044,3 +2044,90 @@ describe("InvoiceItems collapsing", () => {
     expect(screen.getByRole("group", { name: "Item 3" })).toBeInTheDocument();
   });
 });
+
+/** Opens the "Show in PDF" card's Edit dialog and returns it. */
+async function openPdfOptionsDialog(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Edit" }));
+
+  return await screen.findByRole("dialog", {
+    name: "Number column and VAT summary table",
+  });
+}
+
+describe("InvoiceItems 'Show in PDF' Edit dialog", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renames the number column heading and the summary's rate and total", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openPdfOptionsDialog(user);
+
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'No' column in the PDF",
+      }),
+    );
+    await user.type(
+      await screen.findByRole("textbox", { name: "Heading in the PDF" }),
+      "#{Enter}",
+    );
+
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'Total' label in the PDF",
+      }),
+    );
+    await user.type(
+      await screen.findByRole("textbox", { name: "Label in the PDF" }),
+      "Sum{Enter}",
+    );
+
+    expect(
+      within(dialog).getByRole("button", {
+        name: "Rename the '#' column in the PDF",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'VAT rate' column in the PDF",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'Sum' label in the PDF",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shares its switches with the card", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openPdfOptionsDialog(user);
+
+    await user.click(
+      within(dialog).getByRole("switch", { name: "VAT summary table" }),
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Done" }));
+
+    expect(
+      screen.getByRole("switch", { name: /^VAT summary table/ }),
+    ).not.toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: /^Number column/ }),
+    ).toBeChecked();
+  });
+
+  it("isn't offered on the Stripe template, which prints neither part", () => {
+    renderInvoiceItems({ itemCount: 1, template: "stripe" });
+
+    expect(
+      screen.queryByRole("button", { name: "Edit" }),
+    ).not.toBeInTheDocument();
+  });
+});

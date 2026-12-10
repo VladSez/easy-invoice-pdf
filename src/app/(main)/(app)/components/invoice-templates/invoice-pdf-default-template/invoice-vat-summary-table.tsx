@@ -1,11 +1,11 @@
 import { Text, View } from "@react-pdf/renderer/lib/react-pdf.browser";
 
-import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
 import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 
 import type { PDF_DEFAULT_TEMPLATE_STYLES } from ".";
 import { formatAmountChunks } from "../../../utils/format-amount";
 import { getAmountColumnLabels } from "../../../utils/item-column-labels";
+import { getPdfLabel } from "../../../utils/pdf-labels";
 import {
   CELL_HYPHENATION_PENALTY,
   hyphenateCellWord,
@@ -35,18 +35,13 @@ export function InvoiceVATSummaryTable({
   invoiceTotalChunks: string[];
   styles: typeof PDF_DEFAULT_TEMPLATE_STYLES;
 }) {
-  const language = invoiceData.language;
   const numberFormatLocale = resolveNumberFormatLocale(invoiceData);
-  const t = INVOICE_PDF_TRANSLATIONS[language];
-
-  /**
-   * Custom tax label text i.e. "VAT", "Sales Tax", "IVA", "GST", etc.
-   */
-  const taxLabelText = invoiceData.taxLabelText || "VAT";
-
-  const vatRateColumnLabel = t.vatSummaryTable.vatRate({
-    customTaxLabel: taxLabelText,
+  // the user's own heading and total row label, or the language's ("VAT rate", "Total")
+  const vatRateColumnLabel = getPdfLabel({
+    invoiceData,
+    label: "vatSummaryRate",
   });
+  const totalRowLabel = getPdfLabel({ invoiceData, label: "vatSummaryTotal" });
   // each amount's heading is the user's own, or the language's short one ("Net", "Gross")
   const netColumnLabel = getAmountColumnLabels({
     invoiceData,
@@ -230,7 +225,7 @@ export function InvoiceVATSummaryTable({
           <Text
             style={[styles.tableCell, { textAlign: "right", marginRight: 2 }]}
           >
-            {t.vatSummaryTable.total}
+            {totalRowLabel}
           </Text>
         </View>
         {/* Net */}

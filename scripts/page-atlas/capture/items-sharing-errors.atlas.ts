@@ -104,6 +104,41 @@ test("rename the name, net and tax amount columns", async ({ page, atlas }) => {
   }
 });
 
+test("rename the number column and summary table", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  const section = page.getByTestId("invoice-items-section");
+  const edit = section.getByRole("button", { name: "Edit", exact: true });
+
+  await edit.scrollIntoViewIfNeeded();
+  await edit.click();
+
+  const dialog = page.getByRole("dialog", {
+    name: "Number column and VAT summary table",
+  });
+
+  await expect(dialog).toBeVisible();
+  await atlas.snap("editor/pdf-options-dialog");
+
+  await atlas.editAndWait(async () => {
+    await dialog.getByTestId("itemNumberPdfLabelButton").click();
+    await page
+      .getByTestId("itemNumberPdfLabelMenu")
+      .getByRole("button", { name: "#", exact: true })
+      .click();
+    await page.keyboard.press("Escape");
+    await dialog.getByTestId("vatSummaryTotalPdfLabelButton").click();
+    await page
+      .getByTestId("vatSummaryTotalPdfLabelMenu")
+      .getByRole("button", { name: "Sum", exact: true })
+      .click();
+    await page.keyboard.press("Escape");
+    await dialog.getByRole("button", { name: "Done" }).click();
+  });
+  await expect(dialog).toBeHidden();
+  await atlas.snap("editor/pdf-options-renamed", { scrollTo: edit });
+});
+
 test("reset the tax label", async ({ page, atlas }) => {
   await atlas.openEditor();
 

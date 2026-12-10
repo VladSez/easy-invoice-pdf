@@ -23,6 +23,7 @@ import {
   DeleteInvoiceItemDialog,
   type ItemPendingDeletion,
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/delete-invoice-item-dialog";
+import { EditRowsDialog } from "@/app/(main)/(app)/components/invoice-form/sections/components/edit-rows-dialog";
 import { ItemAmountsCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/item-amounts-card";
 import {
   ItemCustomColumns,
@@ -1037,21 +1038,28 @@ function TaxRateChips({
   );
 }
 
-/** The invoice-wide switches for the items table, grouped under "Show in PDF". */
+/**
+ * The invoice-wide switches for the items table, grouped under "Show in PDF", with an
+ * "Edit" button whose dialog also renames what the number column and the summary table
+ * print. Hiding is the common action, so the switches stay on the card.
+ */
 function PdfOptionsCard({ control, taxLabelText }: PdfOptionsCardProps) {
   const headingId = useId();
 
   return (
     <section
       aria-labelledby={headingId}
-      className="mt-4 flex flex-col rounded-lg border px-4 pb-1 pt-3"
+      className="mt-4 flex flex-col rounded-lg border px-4 pb-1 pt-2"
     >
-      <h3
-        id={headingId}
-        className="mb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500"
-      >
-        Show in PDF
-      </h3>
+      <div className="mb-1 flex min-h-9 items-center justify-between gap-3">
+        <h3
+          id={headingId}
+          className="text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500"
+        >
+          Show in PDF
+        </h3>
+        <PdfOptionsDialog control={control} taxLabelText={taxLabelText} />
+      </div>
       <PdfOptionRow
         control={control}
         name="items.0.invoiceItemNumberIsVisible"
@@ -1066,6 +1074,106 @@ function PdfOptionsCard({ control, taxLabelText }: PdfOptionsCardProps) {
         isLast
       />
     </section>
+  );
+}
+
+/**
+ * The card's "Edit": the number column's heading and the summary table's rate heading and
+ * total row, each a rename chip under its part's switch. The summary's amount headings are
+ * the items' own, renamed on item 1, so they aren't repeated here.
+ */
+function PdfOptionsDialog({ control, taxLabelText }: PdfOptionsCardProps) {
+  const [isNumberColumnVisible, isSummaryVisible] = useWatch({
+    control,
+    name: ["items.0.invoiceItemNumberIsVisible", "vatTableSummaryIsVisible"],
+  });
+
+  return (
+    <EditRowsDialog
+      title={`Number column and ${taxLabelText} summary table`}
+      tooltip={`Rename or hide the number column and ${taxLabelText} summary table`}
+      triggerLabel="Edit"
+      description={`The summary’s Net, ${taxLabelText} and Gross follow the amount headings on item 1.`}
+    >
+      <PdfOptionsDialogGroup
+        control={control}
+        name="items.0.invoiceItemNumberIsVisible"
+        label="Number column"
+        isVisible={isNumberColumnVisible ?? true}
+      >
+        <PdfOptionsDialogLabel name="Heading">
+          <PdfLabelMenu control={control} target="itemNumber" />
+        </PdfOptionsDialogLabel>
+      </PdfOptionsDialogGroup>
+      <PdfOptionsDialogGroup
+        control={control}
+        name="vatTableSummaryIsVisible"
+        label={`${taxLabelText} summary table`}
+        isVisible={isSummaryVisible ?? true}
+        isLast
+      >
+        <PdfOptionsDialogLabel name="Rate column">
+          <PdfLabelMenu
+            control={control}
+            target="vatSummaryRate"
+            taxLabelText={taxLabelText}
+          />
+        </PdfOptionsDialogLabel>
+        <PdfOptionsDialogLabel name="Total row">
+          <PdfLabelMenu control={control} target="vatSummaryTotal" />
+        </PdfOptionsDialogLabel>
+      </PdfOptionsDialogGroup>
+    </EditRowsDialog>
+  );
+}
+
+/** One part of the PDF in the dialog: its name and switch, then its renamable labels. */
+function PdfOptionsDialogGroup({
+  control,
+  name,
+  label,
+  isVisible,
+  isLast = false,
+  children,
+}: PdfOptionsDialogGroupProps) {
+  const id = useId();
+
+  return (
+    <li
+      className={cn(
+        "flex flex-col pb-1.5",
+        !isLast && "border-b border-slate-100",
+      )}
+    >
+      <div className="flex min-h-10 items-center justify-between gap-3">
+        <Label
+          htmlFor={id}
+          className="min-w-0 cursor-pointer font-medium [overflow-wrap:anywhere]"
+        >
+          {label}
+        </Label>
+        <PdfOptionSwitch control={control} name={name} id={id} />
+      </div>
+      {/* the labels stay editable while the part is off, faded like other hidden fields */}
+      <div
+        className={cn(
+          "flex flex-col transition-opacity duration-150",
+          !isVisible && "opacity-50",
+        )}
+      >
+        {children}
+      </div>
+    </li>
+  );
+}
+
+/** A renamable label of one part, named in the form's words beside its chip. */
+function PdfOptionsDialogLabel({ name, children }: PdfOptionsDialogLabelProps) {
+  return (
+    <div className="flex min-h-9 items-center justify-between gap-3 ps-3">
+      <span className="shrink-0 text-xs text-slate-500">{name}</span>
+      <span className="min-w-0">{children}</span>
+    </div>
   );
 }
 
@@ -1096,29 +1204,36 @@ function PdfOptionRow({
           {description}
         </span>
       </Label>
-      <Controller
-        name={name}
-        control={control}
-        render={({ field: { value, onChange, ...field } }) => {
-          return (
-            <Switch
-              {...field}
-              id={id}
-              className="shrink-0"
-              checked={value}
-              onCheckedChange={(checked) => {
-                onChange(checked);
-                trackEvent({
-                  event: PDF_OPTION_TOGGLE_EVENT[name],
-                  data: { is_visible: checked },
-                });
-              }}
-              size="sm"
-            />
-          );
-        }}
-      />
+      <PdfOptionSwitch control={control} name={name} id={id} />
     </div>
+  );
+}
+
+/** The switch for one of the card's options, on the card and in its dialog alike. */
+function PdfOptionSwitch({ control, name, id }: PdfOptionSwitchProps) {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field: { value, onChange, ...field } }) => {
+        return (
+          <Switch
+            {...field}
+            id={id}
+            className="shrink-0"
+            checked={value}
+            onCheckedChange={(checked) => {
+              onChange(checked);
+              trackEvent({
+                event: PDF_OPTION_TOGGLE_EVENT[name],
+                data: { is_visible: checked },
+              });
+            }}
+            size="sm"
+          />
+        );
+      }}
+    />
   );
 }
 
@@ -1141,7 +1256,7 @@ const COMMON_TAX_RATES = [
 const PDF_OPTION_TOGGLE_EVENT = {
   "items.0.invoiceItemNumberIsVisible": "item_number_column_toggle",
   vatTableSummaryIsVisible: "vat_summary_table_toggle",
-} as const satisfies Record<PdfOptionRowProps["name"], string>;
+} as const satisfies Record<PdfOptionField, string>;
 
 const COMMON_UNITS = ["service", "hours", "days", "pcs"] as const;
 
@@ -1349,12 +1464,45 @@ interface PdfOptionsCardProps {
 
 interface PdfOptionRowProps {
   control: Control<InvoiceData>;
-  name: "items.0.invoiceItemNumberIsVisible" | "vatTableSummaryIsVisible";
+  name: PdfOptionField;
   label: string;
   description: string;
   /** Drops the divider under the last row. */
   isLast?: boolean;
 }
+
+interface PdfOptionsDialogGroupProps {
+  control: Control<InvoiceData>;
+  /** The switch that leaves the part out of the PDF. */
+  name: PdfOptionField;
+  /** The part's name, which also toggles its switch. */
+  label: string;
+  /** Whether the part prints, which fades its labels while it doesn't. */
+  isVisible: boolean;
+  /** Drops the divider under the last group. */
+  isLast?: boolean;
+  /** The part's renamable labels, each a `PdfOptionsDialogLabel`. */
+  children: React.ReactNode;
+}
+
+interface PdfOptionsDialogLabelProps {
+  /** What the label is, in the form's words ("Heading", "Total row"). */
+  name: string;
+  /** Its rename chip. */
+  children: React.ReactNode;
+}
+
+interface PdfOptionSwitchProps {
+  control: Control<InvoiceData>;
+  name: PdfOptionField;
+  /** Ties the switch to the visible label that names it. */
+  id: string;
+}
+
+/** The invoice-wide switches the "Show in PDF" card holds. */
+type PdfOptionField =
+  | "items.0.invoiceItemNumberIsVisible"
+  | "vatTableSummaryIsVisible";
 
 interface GetHeadingMenuArgs {
   /** Which column the menu renames. */

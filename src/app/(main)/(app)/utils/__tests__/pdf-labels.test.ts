@@ -19,6 +19,9 @@ const NO_TYPED_LABELS = {
   personAuthorizedToReceiveLabel: "",
   personAuthorizedToIssueLabel: "",
   invoiceNumberLabel: "",
+  itemNumberColumnLabel: "",
+  vatSummaryRateLabel: "",
+  vatSummaryTotalLabel: "",
 };
 
 describe("getPdfLabel", () => {
@@ -285,5 +288,67 @@ describe("invoice number label", () => {
         label: "invoiceNumber",
       }),
     ).toBe("Invoice #");
+  });
+});
+
+describe("number column and VAT summary labels", () => {
+  const invoiceData = {
+    ...NO_TYPED_LABELS,
+    language: "en",
+    template: "default",
+  } as const;
+
+  it("prints the PDF language's headings, the rate named by the tax label", () => {
+    expect(getPdfLabel({ invoiceData, label: "itemNumber" })).toBe("No");
+    expect(getPdfLabel({ invoiceData, label: "vatSummaryRate" })).toBe(
+      "VAT rate",
+    );
+    expect(
+      getPdfLabel({
+        invoiceData: { ...invoiceData, taxLabelText: "GST" },
+        label: "vatSummaryRate",
+      }),
+    ).toBe("GST rate");
+    expect(getPdfLabel({ invoiceData, label: "vatSummaryTotal" })).toBe(
+      "Total",
+    );
+    expect(
+      getPdfLabel({
+        invoiceData: { ...invoiceData, language: "pl" },
+        label: "itemNumber",
+      }),
+    ).toBe("lp.");
+  });
+
+  it("uses the typed labels, trimmed", () => {
+    const renamed = {
+      ...invoiceData,
+      itemNumberColumnLabel: " # ",
+      vatSummaryRateLabel: "Rate",
+      vatSummaryTotalLabel: " Sum ",
+    };
+
+    expect(getPdfLabel({ invoiceData: renamed, label: "itemNumber" })).toBe(
+      "#",
+    );
+    expect(getPdfLabel({ invoiceData: renamed, label: "vatSummaryRate" })).toBe(
+      "Rate",
+    );
+    expect(
+      getPdfLabel({ invoiceData: renamed, label: "vatSummaryTotal" }),
+    ).toBe("Sum");
+  });
+
+  it("gives the rate heading's default with the invoice's tax label", () => {
+    expect(
+      getDefaultPdfLabel({
+        invoiceData: {
+          language: "en",
+          template: "default",
+          taxLabelText: "GST",
+        },
+        label: "vatSummaryRate",
+      }),
+    ).toBe("GST rate");
   });
 });

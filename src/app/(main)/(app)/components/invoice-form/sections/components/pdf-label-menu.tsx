@@ -85,7 +85,7 @@ export function PdfLabelMenu({
 
   const defaultLabel = isPdfLabel(target)
     ? getDefaultPdfLabel({
-        invoiceData: { language, template },
+        invoiceData: { language, template, taxLabelText },
         label: target,
       })
     : getDefaultItemColumnLabel({
@@ -642,6 +642,9 @@ function getEnglishSuggestions({
       "Authorized signature",
       "Seller signature",
     ],
+    itemNumber: ["#", "Item", "Pos."],
+    vatSummaryRate: ["Rate", "Tax rate"],
+    vatSummaryTotal: ["Sum", "Totals"],
   } satisfies Record<PdfLabelTarget, string[]>;
 
   // a tax label of "Tax" would otherwise offer "Tax" twice, and the Stripe template's
@@ -718,6 +721,15 @@ export function getPdfLabelUiName({
     case "personAuthorizedToIssue": {
       return "Issued by";
     }
+    case "itemNumber": {
+      return "No";
+    }
+    case "vatSummaryRate": {
+      return `${taxLabelText || "VAT"} rate`;
+    }
+    case "vatSummaryTotal": {
+      return "Total";
+    }
     case "name": {
       return "Name";
     }
@@ -790,6 +802,15 @@ function getDialogDescription(target: PdfLabelTarget) {
     case "personAuthorizedToIssue": {
       return "The caption under the “issued by” signature line in the PDF.";
     }
+    case "itemNumber": {
+      return "The heading over the item numbers in the PDF\u2019s items table.";
+    }
+    case "vatSummaryRate": {
+      return "The heading over the rates in the PDF\u2019s summary table.";
+    }
+    case "vatSummaryTotal": {
+      return "Its label on the last row of the PDF\u2019s summary table.";
+    }
   }
 
   if (isPdfLabel(target)) {
@@ -809,6 +830,11 @@ function isPdfLabel(target: PdfLabelTarget): target is PdfLabel {
 function getNoun(target: PdfLabelTarget) {
   if (target === "seller" || target === "buyer") {
     return "heading";
+  }
+
+  // headings over a column of the items table or the summary table
+  if (target === "itemNumber" || target === "vatSummaryRate") {
+    return "column";
   }
 
   return isPdfLabel(target) ? "label" : "column";
@@ -886,7 +912,7 @@ interface PdfLabelMenuProps {
   target: PdfLabelTarget;
   /**
    * The invoice's tax label, for the default heading and the suggestions that name it.
-   * Only the columns use it.
+   * Only the columns and the summary table's rate heading use it.
    */
   taxLabelText?: string;
   /**
