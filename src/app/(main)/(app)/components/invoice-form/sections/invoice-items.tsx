@@ -1,5 +1,5 @@
-import { Copy, Minus, Plus, Trash2 } from "lucide-react";
-import { memo, useId, useRef, useState } from "react";
+import { ChevronsDownUp, Copy, Minus, Plus, Trash2 } from "lucide-react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import {
   type Control,
   Controller,
@@ -18,6 +18,7 @@ import {
   hiddenInPdfClassName,
   inputErrorClassName,
 } from "@/app/(main)/(app)/components/invoice-form/common";
+import { CollapsedInvoiceItem } from "@/app/(main)/(app)/components/invoice-form/sections/components/collapsed-invoice-item";
 import {
   DeleteInvoiceItemDialog,
   type ItemPendingDeletion,
@@ -33,6 +34,10 @@ import {
   PdfLabelMenu,
   getPdfLabelUiName,
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
+import {
+  readCollapsedItemIndexes,
+  saveCollapsedItemIndexes,
+} from "@/app/(main)/(app)/utils/collapsed-items-storage";
 import { getDefaultTaxLabel } from "@/app/(main)/(app)/utils/default-tax-label";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import type { FieldColumn } from "@/app/(main)/(app)/utils/item-column-labels";
@@ -81,8 +86,54 @@ export const InvoiceItems = memo(function InvoiceItems({
     useState<ItemPendingDeletion | null>(null);
   const addItemButtonRef = useRef<HTMLButtonElement>(null);
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
+  // keyed by the field array's ids, so an item stays folded when one above it is deleted,
+  // and an added or duplicated item (a new id) starts open. The ids are made fresh on
+  // load, so storage keeps positions, mapped back to ids here
+  const [collapsedItemIds, setCollapsedItemIds] = useState<ReadonlySet<string>>(
+    () => {
+      return new Set(
+        readCollapsedItemIndexes().flatMap((index) => {
+          const fieldId = fields[index]?.id;
+
+          return fieldId ? [fieldId] : [];
+        }),
+      );
+    },
+  );
+
+  // positions shift when an item is added, duplicated or deleted, so they're saved
+  // from the current list whenever it or the folded set changes
+  useEffect(() => {
+    saveCollapsedItemIndexes(
+      fields.flatMap((field, index) => {
+        return collapsedItemIds.has(field.id) ? [index] : [];
+      }),
+    );
+  }, [fields, collapsedItemIds]);
   const hasReachedItemLimit = fields.length >= MAX_INVOICE_ITEMS;
   const canDeleteItems = fields.length > 1;
+  const isAnyItemOpen = fields.some((field) => {
+    return !collapsedItemIds.has(field.id);
+  });
+
+  // the toggle being clicked unmounts, so focus moves to its counterpart, which shares its id
+  const toggleItem = ({ fieldId, isCollapsed }: ToggleItemArgs) => {
+    setCollapsedItemIds((previous) => {
+      const next = new Set(previous);
+
+      if (isCollapsed) {
+        next.add(fieldId);
+      } else {
+        next.delete(fieldId);
+      }
+
+      return next;
+    });
+
+    requestAnimationFrame(() => {
+      document.getElementById(getItemToggleId(fieldId))?.focus();
+    });
+  };
   // the headings typed for the PDF also name the fields, so the form reads like the PDF
   const typedColumnLabels = useWatch({
     control,
@@ -171,10 +222,53 @@ export const InvoiceItems = memo(function InvoiceItems({
 
   return (
     <>
+      {/* with one item there is nothing to fold away */}
+      {fields.length > 1 ? (
+        <ItemsOverview
+          control={control}
+          itemCount={fields.length}
+          currency={currency}
+          numberFormatLocale={numberFormatLocale}
+          template={template}
+          isAnyItemOpen={isAnyItemOpen}
+          onToggleAll={() => {
+            setCollapsedItemIds(
+              isAnyItemOpen
+                ? new Set(
+                    fields.map((field) => {
+                      return field.id;
+                    }),
+                  )
+                : new Set(),
+            );
+          }}
+        />
+      ) : null}
+
       {fields.map((field, index) => {
         const isFirstItem = index === 0;
         const itemNumber = index + 1;
         const itemErrors = errors.items?.[index];
+        const toggleId = getItemToggleId(field.id);
+
+        if (collapsedItemIds.has(field.id)) {
+          return (
+            <CollapsedInvoiceItem
+              key={field.id}
+              control={control}
+              index={index}
+              toggleId={toggleId}
+              itemErrors={itemErrors}
+              currency={currency}
+              numberFormatLocale={numberFormatLocale}
+              template={template}
+              taxLabelText={taxLabelText}
+              onExpand={() => {
+                toggleItem({ fieldId: field.id, isCollapsed: false });
+              }}
+            />
+          );
+        }
 
         // every template prints the unit and tax columns, so their switches show on both
         const showColumnSwitches = isFirstItem;
@@ -196,11 +290,30 @@ export const InvoiceItems = memo(function InvoiceItems({
             </Legend>
 
             <div className="flex flex-col gap-5">
-              <div className="-mt-1 mb-1.5 flex justify-end gap-2">
+              {/* a size container: in the narrow desktop column (about 210px at 1024 to
+                  1440px) three labelled buttons don't fit, so Duplicate and Delete drop to
+                  their icons there; their aria-labels already name them */}
+              <div className="mb-1.5 mt-1.5 flex justify-end gap-2 [container-type:inline-size]">
+                {/* a labelled button beside Duplicate and Delete, rather than a chevron on
+                    the legend, so it reads as something that can be pressed */}
+                <Button
+                  id={toggleId}
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-1.5 border-gray-300 px-2.5 text-xs font-normal text-slate-700 shadow-none max-md:h-7 max-md:px-2"
+                  aria-label={`Collapse Invoice Item ${itemNumber}`}
+                  aria-expanded={true}
+                  onClick={() => {
+                    toggleItem({ fieldId: field.id, isCollapsed: true });
+                  }}
+                >
+                  <ChevronsDownUp className="size-3.5" />
+                  Collapse
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 gap-1.5 border-gray-300 px-2.5 text-[13px] font-normal text-slate-700 shadow-none max-md:h-7 max-md:px-2 max-md:text-xs"
+                  className="h-8 gap-1.5 border-gray-300 px-2.5 text-xs font-normal text-slate-700 shadow-none max-md:h-7 max-md:px-2"
                   disabled={hasReachedItemLimit}
                   aria-label={`Duplicate Invoice Item ${itemNumber}`}
                   onClick={() => {
@@ -218,13 +331,15 @@ export const InvoiceItems = memo(function InvoiceItems({
                   }}
                 >
                   <Copy className="size-3.5" />
-                  Duplicate
+                  <span className="hidden [@container(min-width:18rem)]:inline">
+                    Duplicate
+                  </span>
                 </Button>
                 {canDeleteItems ? (
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5 border-red-200 px-2.5 text-[13px] font-normal text-red-700 shadow-none hover:border-red-300 hover:bg-red-50 hover:text-red-700 max-md:h-7 max-md:px-2 max-md:text-xs"
+                    className="h-8 gap-1.5 border-red-200 px-2.5 text-xs font-normal text-red-700 shadow-none hover:border-red-300 hover:bg-red-50 hover:text-red-700 max-md:h-7 max-md:px-2"
                     aria-label={`Delete Invoice Item ${itemNumber}`}
                     onClick={(event) => {
                       // Radix returns focus to its `Trigger` on close, and this dialog is
@@ -240,7 +355,9 @@ export const InvoiceItems = memo(function InvoiceItems({
                     }}
                   >
                     <Trash2 className="size-3.5" />
-                    Delete
+                    <span className="hidden [@container(min-width:18rem)]:inline">
+                      Delete
+                    </span>
                   </Button>
                 ) : null}
               </div>
@@ -630,6 +747,55 @@ export const InvoiceItems = memo(function InvoiceItems({
     </>
   );
 });
+
+/**
+ * The count and gross total of every item, with the button that folds or opens them all:
+ * a long list collapses to one line per item in one click.
+ */
+function ItemsOverview({
+  control,
+  itemCount,
+  currency,
+  numberFormatLocale,
+  template,
+  isAnyItemOpen,
+  onToggleAll,
+}: ItemsOverviewProps) {
+  const items = useWatch({ control, name: "items" });
+
+  const grossTotal = items.reduce((sum, item) => {
+    // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- amounts can come back as strings at runtime, the schema type says number
+    return sum + (Number(item.preTaxAmount) || 0);
+  }, 0);
+
+  return (
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <p className="text-sm tabular-nums text-slate-600">
+        {itemCount} items ·{" "}
+        {formatMoneyForTemplate({
+          amount: grossTotal,
+          currency,
+          numberFormatLocale,
+          template,
+        })}
+      </p>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={onToggleAll}
+        className="relative h-8 shrink-0 border-gray-300 px-2.5 text-[13px] font-normal text-slate-700 shadow-none after:absolute after:-inset-y-1.5 after:inset-x-0"
+      >
+        {isAnyItemOpen ? "Collapse all" : "Expand all"}
+      </Button>
+    </div>
+  );
+}
+
+/** The id both of an item's toggles share: the open card's legend and the folded card. */
+function getItemToggleId(fieldId: string) {
+  return `invoice-item-toggle-${fieldId}`;
+}
 
 /** A field's label, with its "In PDF" switch on the right when it has one. */
 function FieldHeader({
@@ -1113,6 +1279,24 @@ interface UnitPricePreviewProps {
   numberFormatLocale: SupportedNumberFormatLocale;
   template: InvoiceData["template"];
   language: SupportedLanguages;
+}
+
+interface ToggleItemArgs {
+  /** The field array's id for the item, which outlives index changes. */
+  fieldId: string;
+  /** Whether the item ends up folded. */
+  isCollapsed: boolean;
+}
+
+interface ItemsOverviewProps {
+  control: Control<InvoiceData>;
+  itemCount: number;
+  currency: SupportedCurrencies;
+  numberFormatLocale: SupportedNumberFormatLocale;
+  template: InvoiceData["template"];
+  /** Whether at least one item is open, which makes the button "Collapse all". */
+  isAnyItemOpen: boolean;
+  onToggleAll: () => void;
 }
 
 interface FieldHeaderProps {

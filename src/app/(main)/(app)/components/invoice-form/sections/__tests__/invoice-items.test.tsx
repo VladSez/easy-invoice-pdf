@@ -1838,3 +1838,209 @@ describe("InvoiceItems - resetting the tax label", () => {
     expect(taxLabel).toHaveValue("TVA");
   });
 });
+
+describe("InvoiceItems collapsing", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    // folded positions are remembered, and would fold items in other tests
+    localStorage.clear();
+  });
+
+  it("remembers folded items across a reload", async () => {
+    const user = userEvent.setup();
+
+    const { unmount } = renderInvoiceItems({ itemCount: 3 });
+
+    await user.click(
+      screen.getByRole("button", { name: "Collapse Invoice Item 2" }),
+    );
+    unmount();
+
+    renderInvoiceItems({ itemCount: 3 });
+
+    expect(getItemFieldsets()).toHaveLength(2);
+    expect(
+      screen.queryByRole("group", { name: "Item 2" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows an invalid discount again after the item is folded and reopened", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({
+      itemCount: 2,
+      itemOverrides: { discountValue: -5 },
+      itemNames: { 0: "First", 1: "Second" },
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Collapse Invoice Item 1" }),
+    );
+    await user.click(screen.getByRole("button", { name: /First/ }));
+
+    const item = screen.getByRole("group", { name: "Item 1" });
+
+    expect(
+      within(item).getByRole("spinbutton", { name: "Discount value" }),
+    ).toHaveValue(-5);
+    expect(
+      within(item).queryByRole("button", { name: "Add discount" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the right items folded after one above them is deleted", async () => {
+    const user = userEvent.setup();
+
+    const { unmount } = renderInvoiceItems({
+      itemCount: 3,
+      itemNames: { 0: "First", 1: "Second", 2: "Third" },
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Collapse Invoice Item 3" }),
+    );
+    await user.click(getDeleteItemButton(1));
+    await user.click(
+      within(getDialog()).getByRole("button", { name: /delete/i }),
+    );
+
+    expect(screen.getByRole("button", { name: /Third/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    unmount();
+
+    renderInvoiceItems({
+      itemCount: 2,
+      itemNames: { 0: "Second", 1: "Third" },
+    });
+
+    expect(screen.getByRole("button", { name: /Third/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(screen.getByRole("group", { name: "Item 1" })).toBeInTheDocument();
+  });
+
+  it("ignores a stored value it can't read", () => {
+    localStorage.setItem("EASY_INVOICE_COLLAPSED_ITEMS", "{not json");
+
+    renderInvoiceItems({ itemCount: 2 });
+
+    expect(getItemFieldsets()).toHaveLength(2);
+  });
+
+  it("folds an item to its name, amount and line, and opens it again", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({
+      itemCount: 2,
+      itemNames: { 1: "Code review for the payments module" },
+      template: "stripe",
+    });
+
+    const toggle = screen.getByRole("button", {
+      name: "Collapse Invoice Item 2",
+    });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(toggle);
+
+    expect(getItemFieldsets()).toHaveLength(1);
+    const row = screen.getByRole("button", {
+      name: /Code review for the payments module/,
+    });
+    expect(row).toHaveAttribute("aria-expanded", "false");
+    expect(row).toHaveTextContent("€247.23");
+    expect(row).toHaveTextContent("2 pcs × €100.50 · VAT 23%");
+    // focus follows the toggle that replaced the one clicked
+    await vi.waitFor(() => {
+      expect(row).toHaveFocus();
+    });
+
+    await user.click(row);
+
+    expect(getItemFieldsets()).toHaveLength(2);
+    await vi.waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Collapse Invoice Item 2" }),
+      ).toHaveFocus();
+    });
+  });
+
+  it("collapses and expands every item, with the count and total beside", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 3, template: "stripe" });
+
+    expect(screen.getByText("3 items · €741.69")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Collapse all" }));
+
+    expect(screen.queryAllByRole("group", { name: /^Item \d+$/ })).toHaveLength(
+      0,
+    );
+    expect(screen.getAllByRole("button", { name: /Product A/ })).toHaveLength(
+      3,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Expand all" }));
+
+    expect(getItemFieldsets()).toHaveLength(3);
+  });
+
+  it("has no Collapse all with a single item", () => {
+    renderInvoiceItems({ itemCount: 1 });
+
+    expect(
+      screen.queryByRole("button", { name: "Collapse all" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lists a folded item's errors in place of its amount", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({
+      itemCount: 2,
+      errors: {
+        items: [
+          undefined,
+          {
+            netPrice: { type: "custom", message: "Unit price is required" },
+            vat: { type: "custom", message: "VAT rate is required" },
+          },
+        ],
+      } as FieldErrors<InvoiceData>,
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Collapse Invoice Item 2" }),
+    );
+
+    const row = screen.getByRole("button", { name: /Product A/ });
+    expect(row).toHaveTextContent("—");
+    expect(within(row).getByText("Unit price is required")).toBeInTheDocument();
+    expect(within(row).getByText("VAT rate is required")).toBeInTheDocument();
+  });
+
+  it("opens a new item even when the others are folded", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 2 });
+
+    await user.click(screen.getByRole("button", { name: "Collapse all" }));
+    expect(
+      screen.queryByRole("button", { name: "Duplicate Invoice Item 1" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(getAddInvoiceItemButton());
+
+    expect(getItemFieldsets()).toHaveLength(1);
+    expect(screen.getByRole("group", { name: "Item 3" })).toBeInTheDocument();
+  });
+});

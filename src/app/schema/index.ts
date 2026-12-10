@@ -2285,6 +2285,14 @@ export type AccordionState = z.infer<typeof accordionSchema>;
 
 export const ACCORDION_STATE_LOCAL_STORAGE_KEY = "EASY_INVOICE_ACCORDION_STATE";
 
+/**
+ * The positions of the invoice items folded in the form, so a long list stays short
+ * across reloads. Positions rather than ids: the form's item ids are made fresh on load.
+ */
+export const collapsedItemsSchema = z.array(z.number().int().nonnegative());
+
+export const COLLAPSED_ITEMS_LOCAL_STORAGE_KEY = "EASY_INVOICE_COLLAPSED_ITEMS";
+
 export const MOBILE_TABS_VALUES = ["invoice-form", "invoice-preview"] as const;
 export const DEFAULT_MOBILE_TAB = MOBILE_TABS_VALUES[0];
 
@@ -2345,6 +2353,7 @@ export const LOCAL_STORAGE_KEYS = [
   PDF_DATA_LOCAL_STORAGE_KEY,
   METADATA_LOCAL_STORAGE_KEY,
   ACCORDION_STATE_LOCAL_STORAGE_KEY,
+  COLLAPSED_ITEMS_LOCAL_STORAGE_KEY,
   SELLERS_LOCAL_STORAGE_KEY,
   BUYERS_LOCAL_STORAGE_KEY,
   CTA_TOAST_STORAGE_KEY,

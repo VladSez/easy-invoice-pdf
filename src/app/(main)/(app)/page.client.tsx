@@ -14,6 +14,7 @@ import { InvoicePageHeader } from "@/app/(main)/(app)/components/invoice-page-he
 import { InvoicePdfInstanceProvider } from "@/app/(main)/(app)/contexts/invoice-pdf-instance-context";
 import { InvoicePageLoadingSkeleton } from "@/app/(main)/(app)/loading";
 import { getAppStorageItem } from "@/app/(main)/(app)/utils/app-local-storage";
+import { saveCollapsedItemIndexes } from "@/app/(main)/(app)/utils/collapsed-items-storage";
 import {
   ensureAppMetadata,
   updateAppMetadata,
@@ -296,6 +297,10 @@ export function AppPageClient({
         const updatedJson = handleInvoiceNumberBreakingChange(decompressedKeys);
 
         const validatedDataFromURL = invoiceSchema.parse(updatedJson);
+
+        // folds are saved by position for the invoice last edited here; a shared
+        // invoice's items are other items, so it opens with every item showing
+        saveCollapsedItemIndexes([]);
 
         debugLog(
           "[useEffect] [initialize invoice data from ** URL **] validatedDataFromURL",
