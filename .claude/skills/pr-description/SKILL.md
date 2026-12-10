@@ -63,7 +63,8 @@ EasyInvoicePDF is a Next.js app that renders the invoice PDF in the browser. Mos
      Then repeat the attachment count and the `](./` check before cleaning up.
 
    - Run each `gh` command as its own Bash call, with no `&&`, `;` or `sleep` chains: chained `gh pr` commands get blocked.
-   - Leave the media folder where it is: the scratchpad is cleared with the session, so there is no `rm -rf` step (it gets blocked). If any upload failed, say which file failed, and retry with `gh pr edit --attach`.
+   - If any upload failed, say which file failed, and retry with `gh pr edit --attach` before cleaning up.
+   - A media folder in the scratchpad is cleared with the session, so leave it. A `mktemp -d` folder is not: once every upload is confirmed, delete it with `rm -r "<media>"` as its own Bash call (an `rm -rf` chained to other commands gets blocked). If that call is refused, give the user the folder's path in your report so they can delete it.
 8. **Report** the PR URL, and what the reviewer should look at first.
 
 ## Title
