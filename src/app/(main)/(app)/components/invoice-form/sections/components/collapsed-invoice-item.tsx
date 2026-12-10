@@ -161,17 +161,28 @@ export function CollapsedInvoiceItem({
                     })}
                   </span>
                   {/* the line above shows the price before the discount, so without this
-                  the amount beside the name wouldn't add up */}
+                  the amount beside the name wouldn't add up. Set like the open item's green
+                  discount row, its amount on the right under the item's total */}
                   {discount ? (
                     <span
                       data-testid={`collapsedItemDiscount${index}`}
-                      className="mt-0.5 flex max-w-full gap-1 self-start rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs tabular-nums text-slate-700"
+                      className="flex items-start justify-between gap-3 text-xs font-semibold tabular-nums"
                     >
-                      {/* a long label gives way first, so the amount always shows */}
-                      <span title={discount.label} className="min-w-0 truncate">
-                        {discount.label}
+                      {/* a long label gives way first, so the rate and amount always show */}
+                      <span className="flex min-w-0 gap-1 text-emerald-800">
+                        <span
+                          title={discount.label}
+                          className="min-w-0 truncate"
+                        >
+                          {discount.label}
+                        </span>
+                        {discount.rate ? (
+                          <span className="shrink-0">{discount.rate}</span>
+                        ) : null}
                       </span>
-                      <span className="shrink-0">{discount.detail}</span>
+                      <span className="shrink-0 text-emerald-700">
+                        {discount.amount}
+                      </span>
                     </span>
                   ) : null}
                 </>

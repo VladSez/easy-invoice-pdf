@@ -92,10 +92,11 @@ interface GetCollapsedItemDiscountArgs {
 }
 
 /**
- * The discount pill under a collapsed item's line, in two parts: the name ("Discount", or
- * the item's own label) and what it takes off ("10% · −€200.00", or "· −€50.00" for a fixed
- * amount). They are kept apart so a long label can be cut short without losing the amount.
- * `null` when the discount takes nothing off, so an item without one shows no pill.
+ * The discount line under a collapsed item's line, in three parts: the name ("Discount", or
+ * the item's own label), the rate ("10%", or `null` for a fixed amount) and what it takes
+ * off ("−€200.00"). They are kept apart so a long label can be cut short without losing the
+ * rate or the amount. `null` when the discount takes nothing off, so an item without one
+ * shows no line.
  *
  * Also `null` while `discountAmount` lags behind the fields: the totals don't recalculate
  * while any item on the invoice has an error, so a just-removed discount would otherwise
@@ -134,14 +135,15 @@ export function getCollapsedItemDiscount({
     template,
   })}`;
 
-  if (discountType !== "percentage") return { label, detail: `· ${money}` };
+  if (discountType !== "percentage")
+    return { label, rate: null, amount: money };
 
-  const percent = formatDiscountPercent({
+  const rate = formatDiscountPercent({
     value: parseDiscountValue(discountValue),
     numberFormatLocale,
   });
 
-  return { label, detail: `${percent} · ${money}` };
+  return { label, rate, amount: money };
 }
 
 /**
