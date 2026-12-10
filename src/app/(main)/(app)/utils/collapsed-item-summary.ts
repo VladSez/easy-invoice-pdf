@@ -2,11 +2,13 @@ import type { FieldError } from "react-hook-form";
 
 import { formatAmount } from "@/app/(main)/(app)/utils/format-amount";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
-import type {
-  InvoiceData,
-  InvoiceItemData,
-  SupportedCurrencies,
-  SupportedNumberFormatLocale,
+import { formatDiscountPercent } from "@/app/(main)/(app)/utils/item-discount";
+import {
+  type InvoiceData,
+  type InvoiceItemData,
+  type SupportedCurrencies,
+  type SupportedNumberFormatLocale,
+  parseDiscountValue,
 } from "@/app/schema";
 
 interface GetCollapsedItemLineArgs {
@@ -68,6 +70,57 @@ export function getCollapsedItemLine({
   return vatText
     ? `${quantityWithUnit} × ${price} · ${tax}`
     : `${quantityWithUnit} × ${price}`;
+}
+
+interface GetCollapsedItemDiscountArgs {
+  /** Whether the discount is a percentage of the line or a fixed amount. */
+  discountType: InvoiceItemData["discountType"];
+  /** The discount as the form holds it: a number input may give back a string. */
+  discountValue: InvoiceItemData["discountValue"] | string;
+  /** The item's own name for the discount; "Discount" when empty. */
+  discountLabel: string | undefined;
+  /** The money the discount takes off the line, as the totals calculated it. */
+  discountAmount: InvoiceItemData["discountAmount"];
+  currency: SupportedCurrencies;
+  numberFormatLocale: SupportedNumberFormatLocale;
+  template: InvoiceData["template"];
+}
+
+/**
+ * The discount pill under a collapsed item's line, in two parts: the name ("Discount", or
+ * the item's own label) and what it takes off ("10% · −€200.00", or "· −€50.00" for a fixed
+ * amount). They are kept apart so a long label can be cut short without losing the amount.
+ * `null` when the discount takes nothing off, so an item without one shows no pill.
+ */
+export function getCollapsedItemDiscount({
+  discountType,
+  discountValue,
+  discountLabel,
+  discountAmount,
+  currency,
+  numberFormatLocale,
+  template,
+}: GetCollapsedItemDiscountArgs) {
+  // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- the form may hold a string here at runtime
+  const takenOff = Number(discountAmount) || 0;
+  if (takenOff <= 0) return null;
+
+  const label = discountLabel?.trim() || "Discount";
+  const money = `−${formatMoneyForTemplate({
+    amount: takenOff,
+    currency,
+    numberFormatLocale,
+    template,
+  })}`;
+
+  if (discountType !== "percentage") return { label, detail: `· ${money}` };
+
+  const percent = formatDiscountPercent({
+    value: parseDiscountValue(discountValue),
+    numberFormatLocale,
+  });
+
+  return { label, detail: `${percent} · ${money}` };
 }
 
 /**

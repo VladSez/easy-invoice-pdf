@@ -2,6 +2,7 @@ import { ChevronRight, CircleAlert } from "lucide-react";
 import { type Control, useWatch } from "react-hook-form";
 
 import {
+  getCollapsedItemDiscount,
   getCollapsedItemLine,
   getItemErrorMessages,
 } from "@/app/(main)/(app)/utils/collapsed-item-summary";
@@ -33,7 +34,18 @@ export function CollapsedInvoiceItem({
   taxLabelText,
   onExpand,
 }: CollapsedInvoiceItemProps) {
-  const [name, amount, unit, netPrice, vat, preTaxAmount] = useWatch({
+  const [
+    name,
+    amount,
+    unit,
+    netPrice,
+    vat,
+    preTaxAmount,
+    discountType,
+    discountValue,
+    discountLabel,
+    discountAmount,
+  ] = useWatch({
     control,
     name: [
       `items.${index}.name`,
@@ -42,12 +54,25 @@ export function CollapsedInvoiceItem({
       `items.${index}.netPrice`,
       `items.${index}.vat`,
       `items.${index}.preTaxAmount`,
+      `items.${index}.discountType`,
+      `items.${index}.discountValue`,
+      `items.${index}.discountLabel`,
+      `items.${index}.discountAmount`,
     ],
   });
 
   const errorMessages = getItemErrorMessages(itemErrors);
   const hasErrors = errorMessages.length > 0;
   const trimmedName = name?.trim();
+  const discount = getCollapsedItemDiscount({
+    discountType,
+    discountValue,
+    discountLabel,
+    discountAmount,
+    currency,
+    numberFormatLocale,
+    template,
+  });
 
   return (
     <div data-item-card={index} className="mb-4">
@@ -120,18 +145,34 @@ export function CollapsedInvoiceItem({
                   </span>
                 </span>
               ) : (
-                <span className="text-xs tabular-nums text-slate-500">
-                  {getCollapsedItemLine({
-                    amount,
-                    unit,
-                    netPrice,
-                    vat,
-                    taxLabelText,
-                    currency,
-                    numberFormatLocale,
-                    template,
-                  })}
-                </span>
+                <>
+                  <span className="text-xs tabular-nums text-slate-500">
+                    {getCollapsedItemLine({
+                      amount,
+                      unit,
+                      netPrice,
+                      vat,
+                      taxLabelText,
+                      currency,
+                      numberFormatLocale,
+                      template,
+                    })}
+                  </span>
+                  {/* the line above shows the price before the discount, so without this
+                  the amount beside the name wouldn't add up */}
+                  {discount ? (
+                    <span
+                      data-testid={`collapsedItemDiscount${index}`}
+                      className="mt-0.5 flex max-w-full gap-1 self-start rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs tabular-nums text-slate-700"
+                    >
+                      {/* a long label gives way first, so the amount always shows */}
+                      <span title={discount.label} className="min-w-0 truncate">
+                        {discount.label}
+                      </span>
+                      <span className="shrink-0">{discount.detail}</span>
+                    </span>
+                  ) : null}
+                </>
               )}
             </span>
           </button>
