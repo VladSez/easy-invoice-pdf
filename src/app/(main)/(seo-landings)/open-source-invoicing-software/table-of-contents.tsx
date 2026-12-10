@@ -1,12 +1,7 @@
 "use client";
 
 import { ArrowUp, ChevronDown } from "lucide-react";
-import {
-  type ReactNode,
-  useCallback,
-  useRef,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -20,8 +15,6 @@ export interface TableOfContentsEntry {
 
 interface TableOfContentsProps {
   entries: readonly TableOfContentsEntry[];
-  /** What sits under "Back to top" in the rail, such as the "Summarize with AI" links. */
-  children?: ReactNode;
 }
 
 /**
@@ -34,7 +27,7 @@ interface TableOfContentsProps {
  * its stretch of the rail darken over 150ms. A tool's entry also keeps "The tools" dark,
  * so the reader sees both where they are and in which part.
  */
-export function TableOfContents({ entries, children }: TableOfContentsProps) {
+export function TableOfContents({ entries }: TableOfContentsProps) {
   const activeId = useActiveId(entries);
 
   const activeIndex = entries.findIndex((entry) => {
@@ -89,7 +82,6 @@ export function TableOfContents({ entries, children }: TableOfContentsProps) {
         </ol>
       </nav>
       <BackToTop className="mt-5" />
-      {children}
     </aside>
   );
 }

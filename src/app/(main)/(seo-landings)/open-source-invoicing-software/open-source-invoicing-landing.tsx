@@ -108,10 +108,7 @@ export function OpenSourceInvoicingLanding() {
                 <Byline />
                 <ArticleActions />
               </div>
-              <SummarizeWithAi
-                variant="row"
-                className="mt-5 min-[1180px]:hidden"
-              />
+              <SummarizeWithAi className="mt-5" />
               <ShortAnswer />
               <KeyFacts />
               <MobileTableOfContents entries={TOC} />
@@ -279,9 +276,7 @@ export function OpenSourceInvoicingLanding() {
 
             {/* the rail has no place in the one-column grid, where the "On this page" card stands in */}
             <div className="hidden pt-8 [grid-area:toc] md:pt-12 min-[1180px]:block">
-              <TableOfContents entries={TOC}>
-                <SummarizeWithAi variant="rail" />
-              </TableOfContents>
+              <TableOfContents entries={TOC} />
             </div>
           </article>
         </main>

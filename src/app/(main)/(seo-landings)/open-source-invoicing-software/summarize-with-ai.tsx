@@ -10,40 +10,21 @@ import { OPEN_SOURCE_INVOICING_SLUG } from "./compared-tools";
  * "Summarize with AI": one link per assistant that opens it with a prompt to read this
  * article and say whether it's worth reading in full, as cal.com's blog does.
  *
- * Two layouts: a wrapping row under the byline on phones and narrow windows, and a list in
- * the right-hand rail under the contents on wide screens.
+ * A wrapping row under the byline at every width, so readers see it before they start.
  *
  * The prompt carries the production URL, since an assistant can't read a local or
  * preview address. Each click is tracked with the assistant's name, to see whether anyone
  * uses the row at all.
  */
-export function SummarizeWithAi({ variant, className }: SummarizeWithAiProps) {
-  const isRail = variant === "rail";
-
+export function SummarizeWithAi({ className }: SummarizeWithAiProps) {
   return (
     <div
-      className={cn(
-        isRail
-          ? "mt-6 border-t border-neutral-200 pt-5"
-          : "flex flex-wrap items-center gap-x-4 gap-y-2",
-        className,
-      )}
+      className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", className)}
     >
-      <p
-        className={cn(
-          "text-neutral-500",
-          isRail ? "text-[12.5px] font-semibold" : "text-sm",
-        )}
-      >
-        Summarize with AI
-      </p>
+      <p className="text-sm text-neutral-500">Summarize with AI</p>
       <ul
         aria-label="Summarize with AI"
-        className={cn(
-          isRail
-            ? "-ml-2 mt-2 flex flex-col"
-            : "-mx-2 flex flex-wrap items-center gap-1",
-        )}
+        className="-mx-2 flex flex-wrap items-center gap-1"
       >
         {ASSISTANTS.map((assistant) => {
           return (
@@ -56,12 +37,7 @@ export function SummarizeWithAi({ variant, className }: SummarizeWithAiProps) {
                   href={`${assistant.url}${encodeURIComponent(PROMPT)}`}
                   target="_blank"
                   rel="noopener"
-                  className={cn(
-                    "inline-flex items-center gap-2 rounded-lg px-2 font-medium transition-colors duration-100 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950",
-                    isRail
-                      ? "h-8 text-[13.5px] text-neutral-600"
-                      : "h-8 text-sm text-neutral-700",
-                  )}
+                  className="inline-flex h-8 items-center gap-2 rounded-lg px-2 text-sm font-medium text-neutral-700 transition-colors duration-100 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
                 >
                   <svg
                     aria-hidden="true"
@@ -84,8 +60,6 @@ export function SummarizeWithAi({ variant, className }: SummarizeWithAiProps) {
 }
 
 interface SummarizeWithAiProps {
-  /** `row` under the byline, `rail` in the right-hand column under the contents. */
-  variant: "row" | "rail";
   className?: string;
 }
 
