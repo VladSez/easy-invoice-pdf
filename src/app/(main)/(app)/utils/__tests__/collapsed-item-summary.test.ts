@@ -96,7 +96,11 @@ describe("getCollapsedItemDiscount", () => {
         amount: "2",
         netPrice: "1000",
       }),
-    ).toEqual({ label: "Discount", detail: "12.5% · \u2212€250.00" });
+    ).toEqual({
+      label: "Discount",
+      rate: "12.5%",
+      amount: "\u2212€250.00",
+    });
   });
 
   it("uses the item's own label and leaves the rate out of a fixed amount", () => {
@@ -110,7 +114,11 @@ describe("getCollapsedItemDiscount", () => {
         amount: 1,
         netPrice: 500,
       }),
-    ).toEqual({ label: "Charitable donation", detail: "· \u2212€50.00" });
+    ).toEqual({
+      label: "Charitable donation",
+      rate: null,
+      amount: "\u2212€50.00",
+    });
   });
 
   // the totals don't recalculate while another item has an error, so a removed discount
@@ -156,7 +164,8 @@ describe("getCollapsedItemDiscount", () => {
       }),
     ).toEqual({
       label: "Discount",
-      detail: expect.stringMatching(/^10% · \u2212200,00\sEUR$/u),
+      rate: "10%",
+      amount: expect.stringMatching(/^\u2212200,00\sEUR$/u),
     });
   });
 });
