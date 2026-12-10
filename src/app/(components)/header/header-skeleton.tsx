@@ -12,8 +12,8 @@ export function HeaderSkeleton() {
   return (
     <header className="sticky top-4 z-50 w-full px-2 md:px-6">
       <div className="flex items-center justify-center">
-        <div className="container h-16 rounded-3xl bg-gradient-to-r from-white/90 to-white/95 px-4 shadow-sm ring-1 ring-stone-200 backdrop-blur-md md:px-6">
-          <div className="flex h-full items-center justify-between gap-4">
+        <div className="container h-16 rounded-3xl bg-gradient-to-r from-white/90 to-white/95 px-3 shadow-sm ring-1 ring-stone-200 backdrop-blur-md min-[375px]:px-4 md:px-6">
+          <div className="flex h-full items-center justify-between gap-2 min-[375px]:gap-4">
             {/* Placeholder for the app logo */}
             <div>
               <div className="flex items-center gap-1.5 md:gap-2">
@@ -50,7 +50,7 @@ export function HeaderSkeleton() {
               </div>
 
               {/* CTA button, which is tighter on mobile (`px-3 sm:px-8`) */}
-              <Skeleton className="h-10 w-[116px] rounded-lg sm:w-[156px]" />
+              <Skeleton className="h-10 w-[88px] rounded-lg min-[375px]:w-[116px] sm:w-[156px]" />
 
               {/* Mobile menu toggle */}
               <div className="relative lg:hidden">

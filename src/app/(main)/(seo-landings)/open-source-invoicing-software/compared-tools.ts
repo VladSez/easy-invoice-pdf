@@ -22,6 +22,16 @@ export const CHECKED_ON_ISO = "2026-12-04";
 /** When the guide first went up, for `datePublished`. */
 export const PUBLISHED_ON_ISO = "2026-12-04";
 
+/** The same day, as the byline and the line under the author card show it. */
+export const PUBLISHED_ON = "4 December 2026";
+
+/**
+ * When the facts were last checked, if that's after {@link PUBLISHED_ON}: the byline and
+ * the line under the author card show "Updated" only then.
+ */
+export const UPDATED_ON: string | null =
+  (CHECKED_ON as string) === PUBLISHED_ON ? null : CHECKED_ON;
+
 export interface ComparedTool {
   /** The tool's anchor on the page, which the table and the contents list link to. */
   id: string;
@@ -532,6 +542,8 @@ export const OPEN_SOURCE_INVOICING_AUTHOR = {
   name: "Vlad Sazonau",
   role: "Founder of EasyInvoicePDF",
   href: "/founder",
+  /** Where "Suggest a correction" under the article writes to. */
+  email: "vlad@mail.easyinvoicepdf.com",
 } as const;
 
 export const OPEN_SOURCE_INVOICING_METADATA = {
@@ -548,6 +560,34 @@ export const OPEN_SOURCE_INVOICING_HEADLINE =
 
 export const OPEN_SOURCE_INVOICING_DEK =
   "From a PDF maker that runs in your browser to billing systems you host yourself: the license, the free limits and the latest release of each.";
+
+/**
+ * The pages the facts came from, for "Sources" at the end: each tool's GitHub repository
+ * (license and releases) and its own site (hosted plan and prices), ours first, then A to Z.
+ */
+export function getSources() {
+  return getDisplayOrder().flatMap((tool) => {
+    const repository = {
+      title: `${tool.name}: license and releases`,
+      url: `https://github.com/${tool.repo}`,
+      publisher: "GitHub",
+    };
+
+    // Crater's site is its repository, so it gets one entry
+    if (tool.site.startsWith("github.com/")) {
+      return [repository];
+    }
+
+    return [
+      repository,
+      {
+        title: `${tool.name}: website and pricing`,
+        url: `https://${tool.site}`,
+        publisher: tool.site,
+      },
+    ];
+  });
+}
 
 /** The tool with this id. Every id in this file names one, so this never misses. */
 export function getComparedTool(id: ComparedToolId) {

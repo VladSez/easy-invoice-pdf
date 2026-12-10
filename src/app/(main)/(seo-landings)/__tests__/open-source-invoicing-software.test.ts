@@ -3,9 +3,15 @@ import { describe, expect, it } from "vitest";
 import { JSON_LD_IDS } from "@/lib/seo/json-ld-ids";
 
 import {
+  buildOpenSourceInvoicingMarkdown,
+  getOpenSourceInvoicingReadingMinutes,
+} from "../open-source-invoicing-software/build-open-source-invoicing-markdown";
+import {
   COMPARED_TOOLS,
   getDisplayOrder,
+  getSources,
   OPEN_SOURCE_INVOICING_FAQ,
+  OPEN_SOURCE_INVOICING_HEADLINE,
   PICK_BY_JOB,
 } from "../open-source-invoicing-software/compared-tools";
 import { buildOpenSourceInvoicingJsonLd } from "../open-source-invoicing-software/open-source-invoicing-json-ld";
@@ -143,5 +149,72 @@ describe("open source invoicing guide", () => {
 
     expect(linkedToApp).toHaveLength(1);
     expect(linkedToApp[0]?.item.name).toBe("EasyInvoicePDF");
+  });
+
+  it("builds the Markdown copy with frontmatter and every section of the page", () => {
+    const markdown = buildOpenSourceInvoicingMarkdown();
+
+    expect(markdown).toMatch(/^---\ntitle: ".+"\n/);
+    expect(markdown).toContain(
+      "url: https://easyinvoicepdf.com/open-source-invoicing-software",
+    );
+    expect(markdown).toContain(`# ${OPEN_SOURCE_INVOICING_HEADLINE}`);
+
+    for (const heading of [
+      "## What we found",
+      "## How we checked",
+      "## Open source invoicing software compared",
+      "## How to choose open source invoicing software",
+      "## Which one to pick",
+      "## Tools we left out",
+      "## Questions people ask",
+      "## Sources",
+    ]) {
+      expect(markdown).toContain(`\n${heading}\n`);
+    }
+
+    getDisplayOrder().forEach((tool, index) => {
+      expect(markdown).toContain(`### ${String(index + 1)}. ${tool.name}`);
+    });
+  });
+
+  it("puts one table row per tool in the Markdown, each with seven cells", () => {
+    const rows = buildOpenSourceInvoicingMarkdown()
+      .split("\n")
+      .filter((line) => {
+        return /^\| (?!Tool |---)/.test(line);
+      });
+
+    expect(rows).toHaveLength(COMPARED_TOOLS.length);
+
+    for (const row of rows) {
+      // a pipe inside a cell is escaped, so it doesn't split the row
+      expect(row.split(/(?<!\\)\|/).length - 2).toBe(7);
+    }
+  });
+
+  it("estimates a reading time in whole minutes", () => {
+    const minutes = getOpenSourceInvoicingReadingMinutes();
+
+    expect(Number.isInteger(minutes)).toBe(true);
+    expect(minutes).toBeGreaterThanOrEqual(5);
+    expect(minutes).toBeLessThanOrEqual(30);
+  });
+
+  it("cites every tool's repository once, with HTTPS links and no repeats", () => {
+    const sources = getSources();
+    const urls = sources.map((source) => {
+      return source.url;
+    });
+
+    expect(new Set(urls).size).toBe(urls.length);
+
+    for (const tool of COMPARED_TOOLS) {
+      expect(urls).toContain(`https://github.com/${tool.repo}`);
+    }
+
+    for (const url of urls) {
+      expect(url).toMatch(/^https:\/\/[^/]+\.[a-z]+/);
+    }
   });
 });

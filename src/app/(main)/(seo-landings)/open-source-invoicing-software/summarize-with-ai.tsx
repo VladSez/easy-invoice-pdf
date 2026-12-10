@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { TrackClick } from "@/components/track-click";
 import { PROD_WEBSITE_URL } from "@/config";
+import { cn } from "@/lib/utils";
 
 import { OPEN_SOURCE_INVOICING_SLUG } from "./compared-tools";
 
@@ -9,17 +10,21 @@ import { OPEN_SOURCE_INVOICING_SLUG } from "./compared-tools";
  * "Summarize with AI": one link per assistant that opens it with a prompt to read this
  * article and say whether it's worth reading in full, as cal.com's blog does.
  *
+ * A wrapping row under the byline at every width, so readers see it before they start.
+ *
  * The prompt carries the production URL, since an assistant can't read a local or
  * preview address. Each click is tracked with the assistant's name, to see whether anyone
  * uses the row at all.
  */
-export function SummarizeWithAi() {
+export function SummarizeWithAi({ className }: SummarizeWithAiProps) {
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+    <div
+      className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", className)}
+    >
       <p className="text-sm text-neutral-500">Summarize with AI</p>
       <ul
         aria-label="Summarize with AI"
-        className="-mx-2 flex flex-wrap items-center justify-center gap-1"
+        className="-mx-2 flex flex-wrap items-center gap-1"
       >
         {ASSISTANTS.map((assistant) => {
           return (
@@ -52,6 +57,10 @@ export function SummarizeWithAi() {
       </ul>
     </div>
   );
+}
+
+interface SummarizeWithAiProps {
+  className?: string;
 }
 
 const ARTICLE_URL = `${PROD_WEBSITE_URL}/${OPEN_SOURCE_INVOICING_SLUG}`;
