@@ -160,6 +160,30 @@ test("stripe template", async ({ page, atlas }) => {
     await topLine.getByRole("button", { name: "Indigo" }).click();
   });
   await atlas.snap("stripe/indigo", { scrollTo: topLine });
+
+  // the PDF prints Total excluding tax and the tax rows only for a numeric rate
+  await atlas.editAndWait(async () => {
+    await page.locator("#itemNetPrice0").fill("1000");
+    await page.locator("#itemVat0").fill("8");
+  });
+
+  const editRows = page.getByRole("button", { name: "Edit rows" });
+
+  await atlas.snap("stripe/totals", { scrollTo: editRows });
+
+  await editRows.click();
+  const rowsDialog = page.getByRole("dialog", { name: "Totals rows" });
+
+  await atlas.snap("stripe/totals-rows-dialog");
+
+  await atlas.editAndWait(async () => {
+    await rowsDialog
+      .getByRole("switch", { name: "Show Total excluding tax in PDF" })
+      .click();
+    await rowsDialog.getByRole("switch", { name: "Show Total in PDF" }).click();
+    await rowsDialog.getByRole("button", { name: "Done" }).click();
+  });
+  await atlas.snap("stripe/totals-rows-hidden", { scrollTo: editRows });
 });
 
 // The copy below the editor is server-rendered per route: switching the template in the

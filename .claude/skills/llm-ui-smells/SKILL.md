@@ -132,6 +132,6 @@ The agent that built the UI is the worst judge of it: it already decided each ch
 
 ## Reporting
 
-- **In the PR:** the `pr-description` skill puts a `UI smells` line in the reviewer block's Risks: what the review removed, what it flagged that you kept and why, or "none found".
+- **In the PR:** the `pr-description` skill puts a `## UI smells review` list in the PR body, above the collapsed reviewer block: one bullet for each thing the review removed, each thing it flagged that you kept and why, or "None found".
 - **In chat:** mention it only when you removed something the user would notice ("dropped the pulsing 'Saved' badge — saving never stops, so it said nothing"). Don't report a clean pass.
 - **Outside the change:** name smells in untouched code as a follow-up instead of fixing them silently.

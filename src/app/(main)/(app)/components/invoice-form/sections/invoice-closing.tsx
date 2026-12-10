@@ -1,4 +1,5 @@
-import { Fragment, memo, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { Fragment, memo, useRef, useState } from "react";
 import {
   type Control,
   Controller,
@@ -14,18 +15,40 @@ import {
 } from "@/app/(main)/(app)/components/invoice-form/common";
 import { AddPillButton } from "@/app/(main)/(app)/components/invoice-form/sections/components/add-pill-button";
 import { InPdfSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
-import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
+import {
+  PdfLabelMenu,
+  TaxLabelMenu,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { SignaturePad } from "@/app/(main)/(app)/components/invoice-form/sections/components/signature-pad";
+import { formatAmount } from "@/app/(main)/(app)/utils/format-amount";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
-import type {
-  InvoiceData,
-  SupportedCurrencies,
-  SupportedNumberFormatLocale,
+import { getDefaultPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
+import {
+  type InvoiceData,
+  type SupportedCurrencies,
+  type SupportedNumberFormatLocale,
 } from "@/app/schema";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
@@ -311,7 +334,11 @@ export const InvoiceClosing = memo(function InvoiceClosing({
   );
 });
 
-/** Net, tax and the invoice total, the total large since it's the number that's paid. */
+/**
+ * Subtotal, tax and the invoice total, the total large since it's the number that's paid.
+ * Both templates show the same card with the same fixed names; only its header differs,
+ * whose "Edit rows" renames and hides the rows each template's PDF prints.
+ */
 function TotalsCard({
   control,
   currency,
@@ -340,32 +367,36 @@ function TotalsCard({
 
   return (
     <div>
-      <dl className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-1 text-sm tabular-nums">
-        <div className="flex min-h-9 items-center justify-between gap-3">
-          <dt className="text-slate-500">Net</dt>
-          <dd data-testid="totalNetAmount">
-            {formatMoney(sumOf("netAmount"))}
-          </dd>
-        </div>
-        <div className="flex min-h-9 items-center justify-between gap-3">
-          {/* wraps, so a long unbroken tax name can't push its amount out */}
-          <dt className="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
-            {taxLabelText}
-          </dt>
-          <dd className="shrink-0" data-testid="totalVatAmount">
-            {formatMoney(sumOf("vatAmount"))}
-          </dd>
-        </div>
+      <dl className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 pb-1 text-sm tabular-nums">
+        {template === "stripe" ? (
+          <StripeTotalsHeader
+            control={control}
+            // the PDF prints "Total excluding tax" and the tax rows only for a numeric rate
+            hasTaxRate={items.some((item) => {
+              return isNumericTaxRate(item.vat);
+            })}
+          />
+        ) : (
+          <PaymentRowsHeader
+            control={control}
+            numberFormatLocale={numberFormatLocale}
+          />
+        )}
+        {/* fixed names, the same in every language and after any rename: the PDF's own
+            names live in Edit rows */}
+        <TotalsRow
+          name="Subtotal"
+          amount={formatMoney(sumOf("netAmount"))}
+          amountTestId="totalNetAmount"
+        />
+        {/* shown even when no item has a tax rate, as in the default template */}
+        <TotalsRow
+          name={taxLabelText}
+          amount={formatMoney(sumOf("vatAmount"))}
+          amountTestId="totalVatAmount"
+        />
         <div className="flex min-h-12 items-center justify-between gap-3 border-t border-slate-200">
-          {/* the PDF's "To pay" (or "Amount Due"), renamed from here */}
-          {/* takes the row's free width, so the label doesn't shrink to a letter */}
-          <dt className="min-w-0 flex-1 font-semibold">
-            <PdfLabelMenu
-              control={control}
-              target="amountDue"
-              className="text-[13px] font-medium"
-            />
-          </dt>
+          <dt className="min-w-0 font-medium">Total</dt>
           <dd className="shrink-0 text-lg font-bold" data-testid="total">
             {formatMoney(total)}
           </dd>
@@ -374,6 +405,408 @@ function TotalsCard({
       {totalError ? <ErrorMessage>{totalError}</ErrorMessage> : null}
     </div>
   );
+}
+
+/**
+ * The default totals card's header: how many of the lines under the amount to pay are left
+ * out of the PDF, only while any is, and "Edit rows", which opens their settings.
+ */
+function PaymentRowsHeader({ control, numberFormatLocale }: PaymentRowsProps) {
+  const visibility = useWatch({
+    control,
+    name: PAYMENT_ROWS.map((row) => {
+      return row.visibilityField;
+    }),
+  });
+  const hiddenRowCount = visibility.filter((isVisible) => {
+    return !isVisible;
+  }).length;
+
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-200">
+      <p
+        className="text-xs text-slate-500"
+        data-testid="paymentRowsHiddenCount"
+      >
+        {hiddenRowCount > 0
+          ? `${hiddenRowCount} ${hiddenRowCount === 1 ? "row" : "rows"} left out of the PDF`
+          : null}
+      </p>
+      <PaymentRowsDialog
+        control={control}
+        numberFormatLocale={numberFormatLocale}
+      />
+    </div>
+  );
+}
+
+/**
+ * The default template's "Edit rows": the amount to pay and the lines the PDF prints under
+ * it ("Paid", "Left to pay", "Amount in words"), each with its rename chip and, but for the
+ * amount to pay, an "In PDF" switch.
+ */
+function PaymentRowsDialog({ control, numberFormatLocale }: PaymentRowsProps) {
+  const labels = useTotalsLabels(control);
+  // written as the PDF writes it: "0,00" on a German invoice
+  const zero = formatAmount({ amount: 0, numberFormatLocale });
+
+  return (
+    <EditRowsDialog
+      description={`Paid always reads ${zero}, and Left to pay repeats the total.`}
+    >
+      <TotalsRowField
+        name={
+          <PdfLabelMenu
+            control={control}
+            target="amountDue"
+            // the PDF's own name for it ("To pay"), which the card calls "Total"
+            uiLabel={labels.amountDueUiName}
+          />
+        }
+        control={control}
+      />
+      {PAYMENT_ROWS.map((row) => {
+        return (
+          <TotalsRowField
+            key={row.target}
+            name={<PdfLabelMenu control={control} target={row.target} />}
+            control={control}
+            visibilityField={row.visibilityField}
+            switchName={row.uiName}
+          />
+        );
+      })}
+    </EditRowsDialog>
+  );
+}
+
+/**
+ * The Stripe totals card's header: how many of its PDF's totals rows are left out, only
+ * while any is, and "Edit rows", the one place for every totals row the PDF prints: each
+ * one's name, and a switch that leaves it out ("Total excluding tax" and "Total" always
+ * repeat another amount, and the subtotal and tax rows aren't needed on every invoice).
+ */
+function StripeTotalsHeader({ control, hasTaxRate }: StripeTotalsHeaderProps) {
+  const [
+    isSubtotalVisible = true,
+    isTotalExcludingTaxVisible = true,
+    areVatRowsVisible = true,
+    isTotalVisible = true,
+  ] = useWatch({
+    control,
+    name: [
+      "stripeSubtotalRowIsVisible",
+      "stripeTotalExcludingTaxRowIsVisible",
+      "stripeVatRowsAreVisible",
+      "stripeTotalRowIsVisible",
+    ],
+  });
+
+  // the rows the PDF can print here; Amount Due always prints
+  const rowVisibility = hasTaxRate
+    ? [isSubtotalVisible, isTotalExcludingTaxVisible, areVatRowsVisible]
+    : [isSubtotalVisible];
+  const hiddenRowCount = [...rowVisibility, isTotalVisible].filter(
+    (isVisible) => {
+      return !isVisible;
+    },
+  ).length;
+
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3 border-b border-slate-200">
+      {/* only worth saying while rows are off */}
+      <p className="text-xs text-slate-500">
+        {hiddenRowCount > 0
+          ? `${hiddenRowCount} ${hiddenRowCount === 1 ? "row" : "rows"} left out of the PDF`
+          : null}
+      </p>
+      <StripeTotalsRowsDialog control={control} hasTaxRate={hasTaxRate} />
+    </div>
+  );
+}
+
+/**
+ * "Edit rows": a dialog with every totals row the Stripe PDF prints, each with a field
+ * that renames it and, but for the amount due, an "In PDF" switch. The tax row's name is
+ * the invoice's tax label, so renaming it here renames the tax everywhere.
+ */
+function StripeTotalsRowsDialog({
+  control,
+  hasTaxRate,
+}: StripeTotalsRowsDialogProps) {
+  const labels = useTotalsLabels(control);
+  // the tax switch and the totals' suggestions ("Total excl. GST") follow the tax's name,
+  // trimmed since the items' tax field holds it as typed
+  const taxLabelText =
+    useWatch({ control, name: "taxLabelText" })?.trim() || "VAT";
+
+  return (
+    <EditRowsDialog
+      description={
+        hasTaxRate
+          ? `${labels.totalExcludingTax} repeats ${labels.subtotal}, and ${labels.total} repeats ${labels.amountDue}.`
+          : `${labels.total} repeats ${labels.amountDue}.`
+      }
+    >
+      <TotalsRowField
+        name={<PdfLabelMenu control={control} target="subtotal" />}
+        control={control}
+        visibilityField="stripeSubtotalRowIsVisible"
+        switchName="Subtotal"
+        tooltip="The items added up before tax."
+      />
+      {hasTaxRate ? (
+        <>
+          <TotalsRowField
+            name={
+              <PdfLabelMenu
+                control={control}
+                target="totalExcludingTax"
+                taxLabelText={taxLabelText}
+              />
+            }
+            control={control}
+            visibilityField="stripeTotalExcludingTaxRowIsVisible"
+            switchName="Total excluding tax"
+          />
+          <TotalsRowField
+            name={<TaxLabelMenu control={control} />}
+            control={control}
+            visibilityField="stripeVatRowsAreVisible"
+            switchName={taxLabelText}
+            tooltip="One row for each taxed item."
+          />
+        </>
+      ) : null}
+      <TotalsRowField
+        name={
+          <PdfLabelMenu
+            control={control}
+            target="total"
+            taxLabelText={taxLabelText}
+          />
+        }
+        control={control}
+        visibilityField="stripeTotalRowIsVisible"
+        switchName="Total"
+      />
+      <TotalsRowField
+        name={
+          <PdfLabelMenu
+            control={control}
+            target="amountDue"
+            // the PDF's own name for it ("Amount Due"), which the card calls "Total"
+            uiLabel={labels.amountDueUiName}
+          />
+        }
+        control={control}
+      />
+    </EditRowsDialog>
+  );
+}
+
+/**
+ * Either template's "Edit rows": an outlined button on the totals card, with a tooltip
+ * saying what it's for, opening the "Totals rows" dialog of rename chips and "In PDF"
+ * switches.
+ */
+function EditRowsDialog({ description, children }: EditRowsDialogProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+
+  // closing the dialog hands focus back to the button, which would pop the tooltip up
+  // again; it waits until the pointer or focus leaves
+  const isTooltipSuppressedRef = useRef(false);
+
+  // the button names the dialog; the tooltip says what it's for. Phones get none, as
+  // there is no hover and the dialog's description says it
+  const isPhone = useIsPhoneWidth() ?? false;
+
+  // outlined, so it reads as a button on the grey card rather than a label
+  const triggerButton = (
+    <DialogTrigger asChild>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="gap-1.5 px-2.5 text-[13px] font-normal text-slate-700"
+      >
+        <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+        Edit rows
+      </Button>
+    </DialogTrigger>
+  );
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      {isPhone ? (
+        triggerButton
+      ) : (
+        // its own provider, for the delay: the app's opens tooltips at once, which
+        // would flash as the pointer crosses the card
+        <TooltipProvider delayDuration={500}>
+          <Tooltip
+            open={isTooltipOpen && !isOpen}
+            onOpenChange={(nextOpen) => {
+              if (nextOpen && isTooltipSuppressedRef.current) return;
+
+              setIsTooltipOpen(nextOpen);
+            }}
+          >
+            <TooltipTrigger
+              asChild
+              onPointerLeave={() => {
+                isTooltipSuppressedRef.current = false;
+              }}
+              onBlur={() => {
+                isTooltipSuppressedRef.current = false;
+              }}
+            >
+              {triggerButton}
+            </TooltipTrigger>
+            <TooltipContent side="top" className="px-2 py-1 text-xs">
+              Rename or hide totals rows
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      )}
+      <DialogContent
+        // the panel only holds focus until Tab reaches a row, so it draws no outline
+        // of its own around the whole dialog
+        className="max-w-md outline-none sm:max-w-md"
+        onCloseAutoFocus={() => {
+          isTooltipSuppressedRef.current = true;
+        }}
+        // focus the dialog, not its first chip, whose tooltip would pop up over the
+        // rows before anything is picked
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) {
+            event.currentTarget.focus();
+          }
+        }}
+      >
+        <DialogHeader className="text-left">
+          <DialogTitle>Totals rows</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <ul className="flex flex-col gap-1.5 text-sm">{children}</ul>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button">Done</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * One row of either template's "Edit rows" dialog: its name as a rename chip, like the
+ * form's other PDF labels, and its "In PDF" switch. A row without a switch always prints.
+ */
+function TotalsRowField({
+  name,
+  control,
+  visibilityField,
+  switchName,
+  tooltip,
+}: TotalsRowFieldProps) {
+  return (
+    <li className="flex min-h-9 items-center justify-between gap-3">
+      <span className="min-w-0">{name}</span>
+      {visibilityField ? (
+        <InPdfSwitch
+          control={control}
+          name={visibilityField}
+          ariaLabel={`Show ${switchName} in PDF`}
+          tooltip={tooltip}
+          testId={visibilityField}
+        />
+      ) : (
+        <span className="whitespace-nowrap text-xs text-slate-500">
+          Always in PDF
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** One row of the totals card: its name and its amount. */
+function TotalsRow({ name, amount, amountTestId }: TotalsRowProps) {
+  return (
+    <div className="flex min-h-9 items-center justify-between gap-3">
+      {/* wraps, so a long unbroken name can't push its amount out */}
+      <dt className="min-w-0 text-slate-500 [overflow-wrap:anywhere]">
+        {name}
+      </dt>
+      <dd className="shrink-0" data-testid={amountTestId}>
+        {amount}
+      </dd>
+    </div>
+  );
+}
+
+/**
+ * The totals rows' names as the PDF prints them: the typed one, or the PDF
+ * language's default, which `defaults` also gives for the fields' placeholders.
+ */
+function useTotalsLabels(control: Control<InvoiceData>) {
+  const [
+    language,
+    template,
+    subtotalLabel,
+    totalExcludingTaxLabel,
+    totalLabel,
+    amountDueLabel,
+  ] = useWatch({
+    control,
+    name: [
+      "language",
+      "template",
+      "subtotalLabel",
+      "totalExcludingTaxLabel",
+      "totalLabel",
+      "amountDueLabel",
+    ],
+  });
+
+  const getDefault = (label: StripeTotalsLabelName) => {
+    return getDefaultPdfLabel({ invoiceData: { language, template }, label });
+  };
+  const defaults = {
+    subtotal: getDefault("subtotal"),
+    totalExcludingTax: getDefault("totalExcludingTax"),
+    total: getDefault("total"),
+    amountDue: getDefault("amountDue"),
+  };
+  // the amount to pay's pill in Edit rows: the template's English PDF name ("To pay",
+  // "Amount Due"), in English like the dialog's other pills whatever the invoice language
+  const amountDueUiName = getDefaultPdfLabel({
+    invoiceData: { language: "en", template },
+    label: "amountDue",
+  });
+
+  return {
+    defaults,
+    subtotal: subtotalLabel?.trim() || defaults.subtotal,
+    totalExcludingTax:
+      totalExcludingTaxLabel?.trim() || defaults.totalExcludingTax,
+    total: totalLabel?.trim() || defaults.total,
+    amountDue: amountDueLabel?.trim() || defaults.amountDue,
+    amountDueUiName,
+  };
+}
+
+/**
+ * Whether an item's tax rate is a number, as the schema reads it. The form holds what was
+ * typed, so "8" is still text here until the invoice is parsed.
+ */
+function isNumericTaxRate(vat: unknown) {
+  if (typeof vat === "number") return true;
+  if (typeof vat !== "string" || vat.trim() === "") return false;
+
+  return !Number.isNaN(Number(vat.trim()));
 }
 
 /** The invoice's notes, always shown, with their own "In PDF" switch. */
@@ -601,6 +1034,21 @@ const PART_ON_REMOVE: Record<ClosingPart, PartUpdate> = {
   },
 };
 
+/** The default template's lines under the amount to pay, in the PDF's order. */
+const PAYMENT_ROWS = [
+  { target: "paid", uiName: "Paid", visibilityField: "paidRowIsVisible" },
+  {
+    target: "leftToPay",
+    uiName: "Left to pay",
+    visibilityField: "leftToPayRowIsVisible",
+  },
+  {
+    target: "amountInWords",
+    uiName: "Amount in words",
+    visibilityField: "amountInWordsRowIsVisible",
+  },
+] as const;
+
 /** The signature lines, in the PDF's order: received by on the left, issued by on the right. */
 const SIGNERS = [
   {
@@ -645,6 +1093,62 @@ interface TotalsCardProps {
   numberFormatLocale: SupportedNumberFormatLocale;
   taxLabelText: string;
   totalError: string | undefined;
+}
+
+interface StripeTotalsHeaderProps {
+  control: Control<InvoiceData>;
+  /** Whether any item has a numeric tax rate, without which the PDF prints no tax rows. */
+  hasTaxRate: boolean;
+}
+
+interface StripeTotalsRowsDialogProps {
+  control: Control<InvoiceData>;
+  /** Whether any item has a numeric tax rate, without which the PDF prints no tax rows. */
+  hasTaxRate: boolean;
+}
+
+interface TotalsRowFieldProps {
+  /** The row's rename chip. */
+  name: React.ReactNode;
+  control: Control<InvoiceData>;
+  /** The setting that shows or hides the row; none for a row that always prints. */
+  visibilityField?:
+    | "stripeSubtotalRowIsVisible"
+    | "stripeTotalExcludingTaxRowIsVisible"
+    | "stripeVatRowsAreVisible"
+    | "stripeTotalRowIsVisible"
+    | (typeof PAYMENT_ROWS)[number]["visibilityField"];
+  /** What the switch shows or hides, in the form's words. */
+  switchName?: string;
+  /** Adds what the row's name doesn't say; the dialog's description covers the repeats. */
+  tooltip?: string;
+}
+
+interface TotalsRowProps {
+  /** The row's name on the card. */
+  name: string;
+  /** The row's amount, formatted. */
+  amount: string;
+  amountTestId?: string;
+}
+
+type StripeTotalsLabelName =
+  | "subtotal"
+  | "totalExcludingTax"
+  | "total"
+  | "amountDue";
+
+interface EditRowsDialogProps {
+  /** The dialog's line under its title: which rows repeat or say little. */
+  description: React.ReactNode;
+  /** The dialog's rows, each a `TotalsRowField`. */
+  children: React.ReactNode;
+}
+
+interface PaymentRowsProps {
+  control: Control<InvoiceData>;
+  /** The invoice's number format, resolved against its language. */
+  numberFormatLocale: SupportedNumberFormatLocale;
 }
 
 interface NotesFieldProps {

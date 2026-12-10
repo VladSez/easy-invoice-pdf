@@ -6,8 +6,10 @@ import { INVOICE_PDF_TRANSLATIONS } from "../pdf-i18n-translations/pdf-translati
 /**
  * A label the PDF prints outside the items table: the seller's and buyer's headings
  * ("Seller" / "Buyer", the Stripe template's "Bill to"), the amount to pay ("To pay",
- * "Amount Due"), the payment due date ("Payment date", "Date due"), the issue date, the
- * Stripe template's invoice number and the captions under the signature lines. It is the user's
+ * "Amount Due"), the Stripe template's other totals rows ("Subtotal", "Total"), the
+ * default template's lines under the amount to pay ("Paid", "Left to pay", "Amount in
+ * words"), the payment due date ("Payment date", "Date due"), the issue date, the Stripe
+ * template's invoice number and the captions under the signature lines. It is the user's
  * typed label, or the template's own in the PDF language, so an untouched invoice stays
  * translated.
  */
@@ -32,6 +34,16 @@ export function getPdfLabel({ invoiceData, label }: GetPdfLabelArgs) {
     case "amountDue": {
       return isStripe ? t.stripe.amountDue : t.paymentTotals.toPay;
     }
+    // the totals rows only the Stripe template prints
+    case "subtotal": {
+      return t.stripe.subtotal;
+    }
+    case "totalExcludingTax": {
+      return t.stripe.totalExcludingTax;
+    }
+    case "total": {
+      return t.stripe.total;
+    }
     case "dueDate": {
       return isStripe ? t.stripe.dateDue : t.paymentInfo.paymentDate;
     }
@@ -42,6 +54,16 @@ export function getPdfLabel({ invoiceData, label }: GetPdfLabelArgs) {
     // number's own label (`invoiceNumberObject.label`)
     case "invoiceNumber": {
       return t.stripe.invoiceNumber;
+    }
+    // only the default template prints the lines under the amount to pay
+    case "paid": {
+      return t.paymentTotals.paid;
+    }
+    case "leftToPay": {
+      return t.paymentTotals.leftToPay;
+    }
+    case "amountInWords": {
+      return t.paymentTotals.amountInWords;
     }
     // only the default template prints the signature lines
     case "personAuthorizedToReceive": {
@@ -135,6 +157,12 @@ export const PDF_LABEL_TEXT_FIELDS = {
   seller: "sellerHeadingLabel",
   buyer: "buyerHeadingLabel",
   amountDue: "amountDueLabel",
+  subtotal: "subtotalLabel",
+  totalExcludingTax: "totalExcludingTaxLabel",
+  total: "totalLabel",
+  paid: "paidLabel",
+  leftToPay: "leftToPayLabel",
+  amountInWords: "amountInWordsLabel",
   dueDate: "dueDateLabel",
   dateOfIssue: "dateOfIssueLabel",
   invoiceNumber: "invoiceNumberLabel",
@@ -146,6 +174,12 @@ const NO_TYPED_LABELS = {
   sellerHeadingLabel: "",
   buyerHeadingLabel: "",
   amountDueLabel: "",
+  subtotalLabel: "",
+  totalExcludingTaxLabel: "",
+  totalLabel: "",
+  paidLabel: "",
+  leftToPayLabel: "",
+  amountInWordsLabel: "",
   dueDateLabel: "",
   dateOfIssueLabel: "",
   invoiceNumberLabel: "",

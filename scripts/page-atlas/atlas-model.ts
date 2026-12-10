@@ -202,6 +202,11 @@ const APP_STATES = {
   "editor/contacts-imported": { title: "Sellers & buyers imported" },
   "stripe/default": { title: "Stripe template" },
   "stripe/indigo": { title: "Indigo top line" },
+  "stripe/totals": { title: "Totals: subtotal, tax and amount due" },
+  "stripe/totals-rows-dialog": {
+    title: "Edit rows: rename and pick the totals rows",
+  },
+  "stripe/totals-rows-hidden": { title: "Repeated totals rows left out" },
   "stripe/invoice-number-label-menu": {
     title: "Rename the PDF's label for the invoice number",
   },
@@ -704,7 +709,7 @@ export const FLOWS = [
     title: "Template and logo",
     area: "templates",
     summary:
-      "The Stripe template lives at /stripe-template and adds a top line color. Its invoice number label and Amount column can be renamed. Logos are JPEG, PNG or WebP under 3MB.",
+      "The Stripe template lives at /stripe-template and adds a top line color. Its invoice number label and Amount column can be renamed, and each row of its totals renamed or left out. Logos are JPEG, PNG or WebP under 3MB.",
     roots: [
       {
         state: "editor/default",
@@ -721,6 +726,22 @@ export const FLOWS = [
               {
                 state: "stripe/amount-heading-menu",
                 via: "Pencil on Amount column in the PDF",
+              },
+              {
+                state: "stripe/totals",
+                via: "Give an item a VAT rate, scroll to the totals",
+                next: [
+                  {
+                    state: "stripe/totals-rows-dialog",
+                    via: "Edit rows",
+                    next: [
+                      {
+                        state: "stripe/totals-rows-hidden",
+                        via: "Switch off Total excluding tax and Total, Done",
+                      },
+                    ],
+                  },
+                ],
               },
               {
                 state: "stripe/seo-content",
