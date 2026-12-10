@@ -69,6 +69,8 @@ export function CollapsedInvoiceItem({
     discountValue,
     discountLabel,
     discountAmount,
+    amount,
+    netPrice,
     currency,
     numberFormatLocale,
     template,

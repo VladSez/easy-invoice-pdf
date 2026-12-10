@@ -79,6 +79,8 @@ describe("getCollapsedItemDiscount", () => {
         discountValue: 0,
         discountLabel: "",
         discountAmount: 0,
+        amount: 1,
+        netPrice: 100,
       }),
     ).toBeNull();
   });
@@ -91,6 +93,8 @@ describe("getCollapsedItemDiscount", () => {
         discountValue: "12.5",
         discountLabel: "  ",
         discountAmount: 250,
+        amount: "2",
+        netPrice: "1000",
       }),
     ).toEqual({ label: "Discount", detail: "12.5% · \u2212€250.00" });
   });
@@ -103,8 +107,38 @@ describe("getCollapsedItemDiscount", () => {
         discountValue: 50,
         discountLabel: "Charitable donation",
         discountAmount: 50,
+        amount: 1,
+        netPrice: 500,
       }),
     ).toEqual({ label: "Charitable donation", detail: "· \u2212€50.00" });
+  });
+
+  // the totals don't recalculate while another item has an error, so a removed discount
+  // keeps its old amount for a while
+  it("shows nothing while the calculated amount lags behind the fields", () => {
+    expect(
+      getCollapsedItemDiscount({
+        ...MONEY,
+        discountType: "percentage",
+        discountValue: 0,
+        discountLabel: "",
+        discountAmount: 200,
+        amount: 2,
+        netPrice: 1000,
+      }),
+    ).toBeNull();
+
+    expect(
+      getCollapsedItemDiscount({
+        ...MONEY,
+        discountType: "percentage",
+        discountValue: 20,
+        discountLabel: "",
+        discountAmount: 200,
+        amount: 2,
+        netPrice: 1000,
+      }),
+    ).toBeNull();
   });
 
   it("formats the rate in the invoice's number format", () => {
@@ -117,6 +151,8 @@ describe("getCollapsedItemDiscount", () => {
         discountValue: 10,
         discountLabel: "",
         discountAmount: 200,
+        amount: 2,
+        netPrice: 1000,
       }),
     ).toEqual({
       label: "Discount",
