@@ -1,6 +1,6 @@
 ---
 name: pr-description
-description: Open or update a pull request for EasyInvoicePDF with a title and description in the house style. That means a summary up top, a clickable table of contents, benefit-grouped sections a reader can scan, before/after screenshots captured from headless Chrome (plus an MP4 + GIF when the change is in the editor or core logic), a mermaid diagram, a risk read and a technical overview. Media is uploaded with gh --attach and then deleted locally. Use this whenever the user says "open a PR", "create a PR", "make a pull request", "write the PR description", "draft the PR", "describe this PR", "PR title", "pr body", "update the PR description", "ship this as a PR", or asks what a PR for this branch should look like, even if they don't mention screenshots.
+description: Open or update an EasyInvoicePDF pull request in the house style, with a summary, before/after screenshots (plus a clip for editor changes), a mermaid diagram and a collapsed risk and technical review. Use whenever the user asks to open, create, draft, describe or update a PR, its title or its body, even without mentioning screenshots.
 user-invocable: true
 ---
 
@@ -40,29 +40,30 @@ EasyInvoicePDF is a Next.js app that renders the invoice PDF in the browser. Mos
 
    ```bash
    git push -u origin HEAD
-   gh pr create --base main --title "<title>" --body-file "$MEDIA/body.md" \
-     --attach "$MEDIA/after.png" --attach "$MEDIA/before.png" \
-     --attach "$MEDIA/<clip>.mp4" --attach "$MEDIA/<clip>.gif"
+   gh pr create --base main --title "<title>" --body-file "<media>/body.md" \
+     --attach "<media>/after.png" --attach "<media>/before.png" \
+     --attach "<media>/<clip>.mp4" --attach "<media>/<clip>.gif"
    ```
 
    - If the branch already has a PR (`gh pr view --json number,url`), use `gh pr edit <number> --title … --body-file … --attach …` instead.
    - Pass every referenced file once, and nothing else: no scenario JSONs, no check frames. gh rewrites each local reference to the uploaded URL. Any file you attach but don't reference is appended to the end of the body.
-   - The alt text written in the Markdown is kept, so a plain `--attach "$MEDIA/after.png"` is enough. Skip the `#alt` suffix and its quoting.
+   - The alt text written in the Markdown is kept, so a plain `--attach "<media>/after.png"` is enough. Skip the `#alt` suffix and its quoting.
 
 7. **Verify, then clean up.**
    - Count the uploaded files: `gh pr view --json body -q .body | grep -oE 'https://github\.com/user-attachments/assets/[A-Za-z0-9-]+' | sort -u | wc -l`. It should equal the number of files you attached. It matches whole URLs, once each, so a prose mention of the host or an image used twice doesn't skew it; `grep -c` would count lines, and a before/after table puts two images on one line.
    - Also check that no `](./` local paths remain.
-   - Open the PR page and check that the mermaid diagram renders. A parse error shows "Unable to render rich display" in its place. To fix it, edit the **live** body, never `$MEDIA/body.md`: that file still holds the `./` paths, and sending it without `--attach` swaps the uploaded URLs back to broken local links.
+   - Open the PR page and check that the mermaid diagram renders. A parse error shows "Unable to render rich display" in its place. To fix it, edit the **live** body, never `<media>/body.md`: that file still holds the `./` paths, and sending it without `--attach` swaps the uploaded URLs back to broken local links.
 
      ```bash
-     gh pr view --json body -q .body > "$MEDIA/live-body.md"
+     gh pr view --json body -q .body > "<media>/live-body.md"
      # fix the mermaid fence in live-body.md (see the diagram rules under "What every body carries")
-     gh pr edit <number> --body-file "$MEDIA/live-body.md"
+     gh pr edit <number> --body-file "<media>/live-body.md"
      ```
 
      Then repeat the attachment count and the `](./` check before cleaning up.
 
-   - Only then run `rm -rf "$MEDIA"`. If any upload failed, keep the folder, say which file failed, and retry with `gh pr edit --attach`.
+   - Run each `gh` command as its own Bash call, with no `&&`, `;` or `sleep` chains: chained `gh pr` commands get blocked.
+   - Leave the media folder where it is: the scratchpad is cleared with the session, so there is no `rm -rf` step (it gets blocked). If any upload failed, say which file failed, and retry with `gh pr edit --attach`.
 8. **Report** the PR URL, and what the reviewer should look at first.
 
 ## Title
@@ -213,29 +214,32 @@ A fresh-eyes review against the `llm-ui-smells` checklist:
 - Point it at a running dev server with `--url`. (`--dir` serves a static folder instead; it is not used for this app.)
 - It writes PNGs at 2x, and turns each recording into an MP4 and a GIF.
 
-**Set up a media folder** outside the repo, so nothing gets committed by accident:
+**Set up a media folder** outside the repo, so nothing gets committed by accident. Use `pr-media` inside your session's scratchpad directory (or, without one, a folder `mktemp -d` made), and create it once:
 
 ```bash
-MEDIA=$(mktemp -d)/pr-media && mkdir -p "$MEDIA/scenarios" "$MEDIA/checks"
+mkdir -p "<media>/scenarios" "<media>/checks"
 ```
 
-Scenarios go in `$MEDIA/scenarios/`, and frames you extract to check a clip go in `$MEDIA/checks/`. Only media the body references sits at the top level, which keeps the attach list obvious.
+`<media>` in every command of this skill stands for that folder's **absolute path, written out literally**. Each Bash call starts a fresh shell, so a `MEDIA=…` variable set in one call is gone in the next, and a command that starts with `MEDIA=…` or `M=…` is blocked by the permission check. Write the path out instead.
+
+Scenarios go in `<media>/scenarios/`, and frames you extract to check a clip go in `<media>/checks/`. Only media the body references sits at the top level, which keeps the attach list obvious.
 
 **After** shots come from this checkout's dev server. Port 3000 is often another session's or worktree's server, so check first: `lsof -iTCP:3000 -sTCP:LISTEN -n -P`, then compare that process's working directory (`lsof -p <pid> | grep cwd`) with this checkout. If it's not this checkout, start one on another port with `PORT=3100 pnpm dev` (run it in the background), and wait until it answers.
 
 ```bash
-node .claude/skills/pr-description/scripts/capture.mjs --url http://localhost:3100 --scenario "$MEDIA/scenarios/after.json" --out "$MEDIA"
+node .claude/skills/pr-description/scripts/capture.mjs --url http://localhost:3100 --scenario "<media>/scenarios/after.json" --out "<media>"
 ```
 
-**Before** shots come from `origin/main` (fetched in step 1), run from a throwaway worktree on its own port. A fresh worktree has no `.env.local`, so copy it in (and `.env.keys`, if the main checkout has one):
+**Before** shots come from `origin/main` (fetched in step 1), run from a throwaway worktree on its own port. `<base>` is that worktree's absolute path, written out literally like `<media>` (for example `base` next to `pr-media` in the scratchpad). A fresh worktree has no `.env.local`, so copy it in (and `.env.keys`, if the main checkout has one). Run each line as its own Bash call:
 
 ```bash
-BASE=$(mktemp -d)/base && git worktree add --detach "$BASE" origin/main
-cp "$(git rev-parse --show-toplevel)"/.env.local "$BASE"/ 2>/dev/null
-(cd "$BASE" && pnpm install --frozen-lockfile && PORT=3101 pnpm dev)   # in the background
-node .claude/skills/pr-description/scripts/capture.mjs --url http://localhost:3101 --scenario "$MEDIA/scenarios/before.json" --out "$MEDIA"
+git worktree add --detach "<base>" origin/main
+cp "<this checkout>/.env.local" "<base>/"
+pnpm --dir "<base>" install --frozen-lockfile
+PORT=3101 pnpm --dir "<base>" dev   # in the background
+node .claude/skills/pr-description/scripts/capture.mjs --url http://localhost:3101 --scenario "<media>/scenarios/before.json" --out "<media>"
 # stop that dev server, then:
-git worktree remove --force "$BASE"
+git worktree remove --force "<base>"
 ```
 
 If `.env.local` lives only in the main checkout and is encrypted with dotenvx, the worktree needs the same private key; when that's not available, fall back to `--url https://easyinvoicepdf.com` for the before shots. Production deploys from `main`, but say in the PR that the before shots came from production, and expect them to lag by any unreleased commits.
@@ -299,7 +303,7 @@ The selectors above are placeholders: read the components for the real ones, or 
 - Keep clips to 3–6 seconds of the one action that matters. The script prints each file's size and warns over GitHub's 10 MB limit. If you get the warning, shorten the clip, or lower `gifWidth` and `gifFps` on the record step (defaults 720 and 12).
 - `--recorder native` records a steady 60 fps, but only at 1x. Keep the default recorder here, where sharp text matters more than smooth motion; reach for native only for an animation-heavy change. If Chrome lacks the recording call, the script warns and uses the default recorder.
 
-**Look at every image before using it.** Open the PNGs, and pull a few frames from each MP4 into `$MEDIA/checks/`, for example `ffmpeg -ss 1 -i "$MEDIA/clip.mp4" -frames:v 1 "$MEDIA/checks/clip-1s.png"`. A screenshot of the wrong state is worse than none. Anything odd you spot is a finding for the user (step 5).
+**Look at every image before using it.** Open the PNGs, and pull a few frames from each MP4 into `<media>/checks/`, for example `ffmpeg -ss 1 -i "<media>/clip.mp4" -frames:v 1 "<media>/checks/clip-1s.png"`. A screenshot of the wrong state is worse than none. Anything odd you spot is a finding for the user (step 5).
 
 ### When a video earns its place
 

@@ -118,10 +118,9 @@ Dialogs sit at `z-[101]`, alert dialogs at `z-[200]` and tooltips at `z-[300]` (
 - Unit tests (vitest) live in `__tests__/` folders next to the code, `dir: ./src`. Node is the default environment; DOM tests opt in with a `// @vitest-environment happy-dom` first line.
 - E2E (Playwright) is in `e2e/`. There is **no `webServer`** — start `pnpm dev` (or point `BASE_URL` at a deployment) first.
 - PDF assertions download the file and rasterize it with `pdfjs-dist` (`e2e/utils/render-pdf-on-canvas.ts`, `e2e/utils/pdf-download.ts`); snapshots are compared only on the Desktop Chrome project and were generated on macOS, which is why CI uses `macos-14`. Timezone is forced to `Europe/Warsaw` everywhere.
-- Import `test` from `e2e/utils/extended-playwright-test.ts` (gives a per-test `downloadDir` fixture); it must stay exported under the name `test` for the Playwright lint plugin.
 - If e2e is flaky locally, use `pnpm e2e:not-flaky` (2 workers).
 - Prefer a unit test over an e2e test whenever the behaviour can be covered in `src/` — e2e runs are expensive, see [Commands](#commands).
-- Not every test runs on every project. `Desktop Chrome` runs everything. `Mobile Safari` skips tests tagged `@desktop-only`; `Mobile Chrome` runs only tests tagged `@mobile-chrome`; `Desktop Firefox` and `Desktop Safari` run only their `@*-smoke` tags. Tag a new test `@desktop-only` when the browser makes no difference to it (content, SEO and HTTP checks) or when its point is a PDF snapshot that compares only on `Desktop Chrome` (the `expectPdfScreenshot` default). A snapshot test that passes `snapshotProject` to compare on another project must not be `@desktop-only`, or that project never runs it. Tag it `@mobile-chrome` when it covers a flow that only exists on a phone, such as the edit and preview tabs. Put the tag at the end of the title (`test("downloads the PDF @desktop-only", ...)`), not in a `{ tag }` option: the option makes the formatter re-indent the whole test body.
+- Writing or changing an e2e test: `e2e/CLAUDE.md` has the import and per-project tag rules.
 
 ## Screen atlas
 

@@ -22,7 +22,7 @@ The one-line test for every element you add:
 
 Skip it for changes nobody can see: types, tests, server-only code, tooling.
 
-It sits alongside the other UI skills, not in place of them: `better-ui`, `make-interfaces-feel-better` and `emil-design-eng` say how to do a detail well; this skill says whether the detail should exist at all. For prose (docs, changelog, PR bodies) `unslop` and `writing-guidelines` cover the same ground for writing.
+It sits alongside the other UI skills, not in place of them: `better-ui`, `make-interfaces-feel-better` and `emil-design-eng` say how to do a detail well; this skill says whether the detail should exist at all. For prose (docs, changelog, PR bodies) `writing-guidelines` covers the same ground for writing. (`unslop` does too, but only the user can run it, as `/unslop`.)
 
 ## Why models produce slop
 
@@ -120,7 +120,7 @@ Run this over every screen and string the change touches.
 The agent that built the UI is the worst judge of it: it already decided each choice looked right, and the habits this skill targets feel normal from the inside. So the final check runs in a separate agent that sees the change and this checklist, not the conversation that produced it.
 
 1. **Capture the changed screens first** whenever the change is visual (layout, colour, containers, icons, motion), at desktop and phone width, from this checkout's dev server. Some smells (gradients, card nesting, density) show only when rendered. A copy-only change can go without.
-2. Spawn one `general-purpose` agent with the `Agent` tool. Give it:
+2. Spawn one `general-purpose` agent with the `Agent` tool, with `model: "sonnet"`: a checklist review of a diff doesn't need the costliest model. Give it:
    - the list of UI files the change touched, and how to see the whole change, committed or not: `git diff origin/main` (the working tree against the base, so uncommitted edits to tracked files are included; `origin/main...HEAD` would miss them), plus **untracked files** (`git status --short`, lines starting `??`) read directly, since a new file is in no diff;
    - the path to this skill, with the instruction to read it and judge the change against [The smells](#the-smells) and the [checklist](#checklist);
    - the screenshot paths from step 1;
