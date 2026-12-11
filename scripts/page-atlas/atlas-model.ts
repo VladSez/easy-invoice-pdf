@@ -151,6 +151,12 @@ const APP_STATES = {
   "editor/vat-heading-menu": {
     title: "Rename the VAT amount column",
   },
+  "editor/pdf-options-dialog": {
+    title: "Show in PDF: rename the number column and summary table",
+  },
+  "editor/pdf-options-renamed": {
+    title: "Number column and summary total renamed in the PDF",
+  },
   "editor/tax-label-custom": {
     title: "Tax label edited, with a reset to the language's default",
   },
@@ -478,7 +484,7 @@ export const FLOWS = [
     title: "Items and discounts",
     area: "items",
     summary:
-      "Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, and an edited tax label resets to the invoice language's own. Deleting an item asks first.",
+      "Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, and an edited tax label resets to the invoice language's own. The Show in PDF card's Edit renames the number column and the summary table's rate and total. Deleting an item asks first.",
     roots: [
       {
         state: "editor/items",
@@ -496,6 +502,16 @@ export const FLOWS = [
           {
             state: "editor/tax-label-custom",
             via: "Tax label GST",
+          },
+          {
+            state: "editor/pdf-options-dialog",
+            via: "Edit on the Show in PDF card",
+            next: [
+              {
+                state: "editor/pdf-options-renamed",
+                via: "Number heading #, Total row Sum, Done",
+              },
+            ],
           },
           {
             state: "editor/name-heading-menu",
