@@ -222,8 +222,12 @@ export function InvoiceVATSummaryTable({
       */}
       <View style={styles.tableRow}>
         <View style={[styles.tableCol, VAT_RATE_COLUMN_WIDTH]}>
+          {/* a typed label can be far longer than "Total", so it breaks like the
+              headings rather than running out of the 60pt cell */}
           <Text
             style={[styles.tableCell, { textAlign: "right", marginRight: 2 }]}
+            hyphenationCallback={hyphenateCellWord}
+            hyphenationPenalty={CELL_HYPHENATION_PENALTY}
           >
             {totalRowLabel}
           </Text>

@@ -202,6 +202,17 @@ describe("the number column and VAT summary labels", () => {
   });
 });
 
+describe("a long VAT summary total label", () => {
+  it("breaks inside its cell rather than printing on one line", async () => {
+    const longLabel = "W".repeat(40);
+    const text = await renderText({ vatSummaryTotalLabel: longLabel });
+
+    // on one line it would run far past the 60pt rate column
+    expect(text).not.toContain(longLabel);
+    expect(text.replace(/[\s-]/g, "")).toContain(longLabel);
+  });
+});
+
 describe("the issue date and signature captions", () => {
   it("prints typed wording in the default template", async () => {
     const text = await renderText({

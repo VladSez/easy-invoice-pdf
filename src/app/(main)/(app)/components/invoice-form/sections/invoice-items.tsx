@@ -1206,8 +1206,13 @@ function PdfOptionsDialogGroup({
 function PdfOptionsDialogLabel({ name, children }: PdfOptionsDialogLabelProps) {
   return (
     <div className="flex min-h-9 items-center justify-between gap-3 ps-3">
-      <span className="shrink-0 text-xs text-slate-500">{name}</span>
-      <span className="min-w-0">{children}</span>
+      {/* wraps, so a long tax name ("VAT column" with a 50-letter tax label) can't
+          push the chip out of the dialog */}
+      <span className="min-w-0 flex-1 text-xs text-slate-500 [overflow-wrap:anywhere]">
+        {name}
+      </span>
+      {/* capped, so a long renamed label can't squeeze "Rate column" into "colum-n" */}
+      <span className="min-w-0 max-w-[65%]">{children}</span>
     </div>
   );
 }

@@ -109,8 +109,14 @@ export function EditRowsDialog({
         }}
       >
         <DialogHeader className="text-left">
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          {/* both can hold the tax label, up to 50 letters without a space, which
+              would otherwise widen the dialog past the screen */}
+          <DialogTitle className="[overflow-wrap:anywhere]">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="[overflow-wrap:anywhere]">
+            {description}
+          </DialogDescription>
         </DialogHeader>
         <ul className="flex flex-col gap-1.5 text-sm">{children}</ul>
         <DialogFooter>
