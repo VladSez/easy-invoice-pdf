@@ -96,6 +96,8 @@ export function EditRowsDialog({
         // the panel only holds focus until Tab reaches a row, so it draws no outline
         // of its own around the whole dialog
         className="max-w-md outline-none sm:max-w-md"
+        // without a description, says so, or Radix warns that one is missing
+        {...(description ? {} : { "aria-describedby": undefined })}
         onCloseAutoFocus={() => {
           isTooltipSuppressedRef.current = true;
         }}
@@ -114,9 +116,11 @@ export function EditRowsDialog({
           <DialogTitle className="[overflow-wrap:anywhere]">
             {title}
           </DialogTitle>
-          <DialogDescription className="[overflow-wrap:anywhere]">
-            {description}
-          </DialogDescription>
+          {description ? (
+            <DialogDescription className="[overflow-wrap:anywhere]">
+              {description}
+            </DialogDescription>
+          ) : null}
         </DialogHeader>
         <ul className="flex flex-col gap-1.5 text-sm">{children}</ul>
         <DialogFooter>
@@ -136,8 +140,9 @@ interface EditRowsDialogProps {
   tooltip: string;
   /** The button's text; "Edit rows" unless given. */
   triggerLabel?: string;
-  /** The dialog's line under its title: which rows repeat or say little. */
-  description: React.ReactNode;
+  /** The dialog's line under its title: which rows repeat or say little. Optional, for a
+   *  dialog whose rows explain themselves or carry their own notes. */
+  description?: React.ReactNode;
   /** The dialog's rows, as list items. */
   children: React.ReactNode;
 }

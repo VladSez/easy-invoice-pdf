@@ -107,6 +107,10 @@ export function PdfLabelMenu({
             field={toLabelField(field)}
             uiLabel={uiLabel ?? getPdfLabelUiName({ target, taxLabelText })}
             defaultLabel={defaultLabel}
+            // the VAT summary's amount chips share their field with the items table,
+            // where an empty field prints another default ("Net amount" for "Net"), so
+            // picking "Net" saves "Net" and both tables say it
+            storesDefaultAsTyped={defaultLabelFromProps !== undefined}
             noun={getNoun(target)}
             dialogDescription={getDialogDescription(target)}
             // suggestions are English words, so only an English invoice gets them
@@ -259,6 +263,7 @@ function PdfLabelChipMenu({
   field,
   uiLabel,
   defaultLabel,
+  storesDefaultAsTyped = false,
   noun,
   dialogDescription,
   suggestions,
@@ -349,6 +354,7 @@ function PdfLabelChipMenu({
       field={field}
       noun={noun}
       defaultLabel={defaultLabel}
+      storesDefaultAsTyped={storesDefaultAsTyped}
       suggestions={suggestions}
       maxLength={maxLength}
       isDialog={isPhone}
@@ -447,6 +453,7 @@ function HeadingFields({
   field,
   noun,
   defaultLabel,
+  storesDefaultAsTyped,
   suggestions,
   maxLength,
   isDialog,
@@ -513,7 +520,8 @@ function HeadingFields({
         >
           {suggestions.map((suggestion) => {
             // the default is stored as empty, so it stays translated
-            const isDefault = suggestion === defaultLabel;
+            const isDefault =
+              !storesDefaultAsTyped && suggestion === defaultLabel;
             const isPressed = isDefault
               ? value.trim() === ""
               : value.trim() === suggestion;
@@ -981,6 +989,11 @@ interface PdfLabelChipMenuProps {
   uiLabel: string;
   /** The label an empty field prints, in the invoice's language. */
   defaultLabel: string;
+  /**
+   * Saves the default's chip as typed text instead of emptying the field, where the
+   * field is shared with a table that prints another default for it.
+   */
+  storesDefaultAsTyped?: boolean;
   /** What the chip and dialog call the thing renamed. */
   noun: "heading" | "label" | "column";
   /** The phone dialog's line under its title. */
@@ -1022,6 +1035,8 @@ interface HeadingFieldsProps {
   noun: PdfLabelChipMenuProps["noun"];
   /** The heading an empty field prints, in the invoice's language. */
   defaultLabel: string;
+  /** Saves the default's chip as typed text rather than emptying the field. */
+  storesDefaultAsTyped: boolean;
   /** Headings offered as one-tap chips; empty when the invoice isn't in English. */
   suggestions: string[];
   /** The longest label the field takes. */

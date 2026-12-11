@@ -1,4 +1,4 @@
-import { ChevronsDownUp, Copy, Minus, Plus, Trash2 } from "lucide-react";
+import { ChevronsDownUp, Copy, Info, Minus, Plus, Trash2 } from "lucide-react";
 import { memo, useEffect, useId, useRef, useState } from "react";
 import {
   type Control,
@@ -1103,7 +1103,6 @@ function PdfOptionsDialog({ control, taxLabelText }: PdfOptionsCardProps) {
       title={`Number column and ${taxLabelText} summary table`}
       tooltip={`Rename or hide the number column and ${taxLabelText} summary table`}
       triggerLabel="Edit"
-      description={`Renaming Net, ${taxLabelText} or Gross here also renames the items’ amount columns.`}
     >
       <PdfOptionsDialogGroup
         control={control}
@@ -1121,6 +1120,15 @@ function PdfOptionsDialog({ control, taxLabelText }: PdfOptionsCardProps) {
         label={`${taxLabelText} summary table`}
         isVisible={isSummaryVisible ?? true}
         isLast
+        note={
+          <span>
+            <strong className="font-semibold">Net</strong>,{" "}
+            <strong className="font-semibold">{taxLabelText}</strong> and{" "}
+            <strong className="font-semibold">Gross</strong> share their names
+            with the items’ amount columns, so renaming one here renames it
+            there too.
+          </span>
+        }
       >
         <PdfOptionsDialogLabel name="Rate column">
           <PdfLabelMenu
@@ -1169,6 +1177,7 @@ function PdfOptionsDialogGroup({
   label,
   isVisible,
   isLast = false,
+  note,
   children,
 }: PdfOptionsDialogGroupProps) {
   const id = useId();
@@ -1189,6 +1198,17 @@ function PdfOptionsDialogGroup({
         </Label>
         <PdfOptionSwitch control={control} name={name} id={id} />
       </div>
+      {/* not faded with the labels: it still holds while the part is off, as the
+          shared names print in the items table either way */}
+      {note ? (
+        <p className="mb-1 ms-3 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-[13px] leading-[18px] text-blue-900 [overflow-wrap:anywhere]">
+          <Info
+            className="mt-px size-4 shrink-0 text-blue-700"
+            aria-hidden="true"
+          />
+          {note}
+        </p>
+      ) : null}
       {/* the labels stay editable while the part is off, faded like other hidden fields */}
       <div
         className={cn(
@@ -1521,6 +1541,8 @@ interface PdfOptionsDialogGroupProps {
   isVisible: boolean;
   /** Drops the divider under the last group. */
   isLast?: boolean;
+  /** A note under the switch, on what renaming the part's labels also changes. */
+  note?: React.ReactNode;
   /** The part's renamable labels, each a `PdfOptionsDialogLabel`. */
   children: React.ReactNode;
 }
