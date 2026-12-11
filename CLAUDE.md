@@ -113,17 +113,22 @@ There are **two root layouts**, both rendering the shared `<html>`/`<body>` shel
 
 Dialogs sit at `z-[101]`, alert dialogs at `z-[200]` and tooltips at `z-[300]` (`src/components/ui/`). When you put a tooltip, popover or dropdown inside a dialog, or a dialog inside another overlay, open it in the browser and check that it shows above the dialog, not under its backdrop. Popovers and dropdowns default to `z-50`, so inside a dialog they need a higher `z-` class (see `pdf-label-menu.tsx`). Fix the layer in the shared component when every use of it is affected, rather than overriding it at each call site.
 
-### Long text and small screens
+### Overflow: long text and small screens
 
-Users can type long labels: up to 70 characters for a PDF label, 50 for the tax label, often as one unbroken word, and the tax label flows into titles, row names and suggestions. So when you add or change a dialog, popover, card or chip that shows user text, check it with the worst case before calling it done:
+Any UI change, on any page (the editor, dialogs, popovers, toasts, the landing and SEO pages, about, changelog), is checked for overflow before it's called done. Two things push layouts past their edges here:
 
-- **Fill every field it shows to its schema maximum** (the `.max()` in `src/app/schema/index.ts`), with no spaces, e.g. `"W".repeat(70)`. Seed it through `localStorage` (`EASY_INVOICE_PDF_DATA`) and reload; if the form shows the defaults instead, the data failed validation (the console says `Failed to load saved invoice data`), so fix the value that's over its limit.
-- **Open it at phone width (375–470px) and desktop (1280px)**, since the rename menus are a dialog on phones and a popover on desktop.
-- **Measure, don't eyeball:** the surface's `scrollWidth` must equal its `clientWidth`, no element may stick out past its edges, and a popover must end inside the viewport with its buttons reachable.
-- **Typical fixes:** `min-w-0` plus `[overflow-wrap:anywhere]` on text in a flex row, `min-h-*` instead of a fixed `h-*` on chips that hold text, and `max-h-[var(--radix-popover-content-available-height)] overflow-y-auto` on popovers. In the PDF, give a cell holding a typed label `hyphenationCallback={hyphenateCellWord}`.
-- **Then check the normal case still looks the same**, with short labels.
+- **Long text.** Users type labels up to 70 characters (the tax label 50), often as one unbroken word, and the tax label flows into titles, row names and suggestions. The site is translated into 13 languages, and German, Dutch or Polish copy runs much longer than English.
+- **Narrow screens.** Phones from 320px wide, and the editor's own narrow column on desktop.
 
-Restore the user's saved invoice afterwards; back it up before seeding.
+How to check:
+
+- **Open every page or component you touched at 320px, 375px, 768px and 1280px** (`resize_window` in the browser pane). Dialogs and popovers can differ by width: the rename menus are a dialog on phones and a popover on desktop.
+- **Use the worst-case content.** In the editor, fill every field the change shows to its schema maximum (the `.max()` in `src/app/schema/index.ts`) with no spaces, e.g. `"W".repeat(70)`, by seeding `EASY_INVOICE_PDF_DATA` in `localStorage` and reloading; if the form shows the defaults, the data failed validation (the console says `Failed to load saved invoice data`), so fix the value over its limit. On translated pages, check the longest locale as well as English (`/de/about`, for instance).
+- **Measure, don't eyeball.** The page must not scroll sideways (`document.documentElement.scrollWidth <= innerWidth`); each dialog, popover, card and table must have `scrollWidth === clientWidth` with no child sticking out past its edges; a popover must end inside the viewport with its buttons reachable; buttons and nav links must not wrap into broken shapes or get clipped. Ignore what's meant to sit off screen, such as marquees and decorative glows.
+- **Typical fixes:** `min-w-0` plus `[overflow-wrap:anywhere]` on text in a flex or grid cell, `min-h-*` instead of a fixed `h-*` on anything that holds text, `flex-wrap` on rows of buttons, and `max-h-[var(--radix-popover-content-available-height)] overflow-y-auto` on popovers. In the PDF, give a cell holding a typed label `hyphenationCallback={hyphenateCellWord}`.
+- **Then check the normal case still looks the same**, with real content at desktop width.
+
+Back up the user's saved invoice before seeding test data, and restore it afterwards.
 
 ## Testing
 
