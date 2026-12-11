@@ -113,6 +113,18 @@ There are **two root layouts**, both rendering the shared `<html>`/`<body>` shel
 
 Dialogs sit at `z-[101]`, alert dialogs at `z-[200]` and tooltips at `z-[300]` (`src/components/ui/`). When you put a tooltip, popover or dropdown inside a dialog, or a dialog inside another overlay, open it in the browser and check that it shows above the dialog, not under its backdrop. Popovers and dropdowns default to `z-50`, so inside a dialog they need a higher `z-` class (see `pdf-label-menu.tsx`). Fix the layer in the shared component when every use of it is affected, rather than overriding it at each call site.
 
+### Long text and small screens
+
+Users can type long labels: up to 70 characters for a PDF label, 50 for the tax label, often as one unbroken word, and the tax label flows into titles, row names and suggestions. So when you add or change a dialog, popover, card or chip that shows user text, check it with the worst case before calling it done:
+
+- **Fill every field it shows to its schema maximum** (the `.max()` in `src/app/schema/index.ts`), with no spaces, e.g. `"W".repeat(70)`. Seed it through `localStorage` (`EASY_INVOICE_PDF_DATA`) and reload; if the form shows the defaults instead, the data failed validation (the console says `Failed to load saved invoice data`), so fix the value that's over its limit.
+- **Open it at phone width (375–470px) and desktop (1280px)**, since the rename menus are a dialog on phones and a popover on desktop.
+- **Measure, don't eyeball:** the surface's `scrollWidth` must equal its `clientWidth`, no element may stick out past its edges, and a popover must end inside the viewport with its buttons reachable.
+- **Typical fixes:** `min-w-0` plus `[overflow-wrap:anywhere]` on text in a flex row, `min-h-*` instead of a fixed `h-*` on chips that hold text, and `max-h-[var(--radix-popover-content-available-height)] overflow-y-auto` on popovers. In the PDF, give a cell holding a typed label `hyphenationCallback={hyphenateCellWord}`.
+- **Then check the normal case still looks the same**, with short labels.
+
+Restore the user's saved invoice afterwards; back it up before seeding.
+
 ## Testing
 
 - Unit tests (vitest) live in `__tests__/` folders next to the code, `dir: ./src`. Node is the default environment; DOM tests opt in with a `// @vitest-environment happy-dom` first line.
