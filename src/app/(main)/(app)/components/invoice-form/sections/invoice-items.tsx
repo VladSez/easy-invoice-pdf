@@ -41,7 +41,11 @@ import {
 } from "@/app/(main)/(app)/utils/collapsed-items-storage";
 import { getDefaultTaxLabel } from "@/app/(main)/(app)/utils/default-tax-label";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
-import type { FieldColumn } from "@/app/(main)/(app)/utils/item-column-labels";
+import {
+  type AmountColumn,
+  type FieldColumn,
+  getDefaultVatSummaryColumnLabel,
+} from "@/app/(main)/(app)/utils/item-column-labels";
 import {
   type InvoiceData,
   type InvoiceItemData,
@@ -1078,14 +1082,20 @@ function PdfOptionsCard({ control, taxLabelText }: PdfOptionsCardProps) {
 }
 
 /**
- * The card's "Edit": the number column's heading and the summary table's rate heading and
- * total row, each a rename chip under its part's switch. The summary's amount headings are
- * the items' own, renamed on item 1, so they aren't repeated here.
+ * The card's "Edit": the number column's heading and the summary table's headings and
+ * total row, each a rename chip under its part's switch. The summary's Net, tax and Gross
+ * headings are the items' amount headings, so their chips rename the same fields as item
+ * 1's pencils and the two tables can't drift apart; only an empty heading differs, each
+ * table printing its own default ("Net" here, "Net amount" over the items).
  */
 function PdfOptionsDialog({ control, taxLabelText }: PdfOptionsCardProps) {
-  const [isNumberColumnVisible, isSummaryVisible] = useWatch({
+  const [isNumberColumnVisible, isSummaryVisible, language] = useWatch({
     control,
-    name: ["items.0.invoiceItemNumberIsVisible", "vatTableSummaryIsVisible"],
+    name: [
+      "items.0.invoiceItemNumberIsVisible",
+      "vatTableSummaryIsVisible",
+      "language",
+    ],
   });
 
   return (
@@ -1093,7 +1103,7 @@ function PdfOptionsDialog({ control, taxLabelText }: PdfOptionsCardProps) {
       title={`Number column and ${taxLabelText} summary table`}
       tooltip={`Rename or hide the number column and ${taxLabelText} summary table`}
       triggerLabel="Edit"
-      description={`The summary’s Net, ${taxLabelText} and Gross follow the amount headings on item 1.`}
+      description={`Renaming Net, ${taxLabelText} or Gross here also renames the items’ amount columns.`}
     >
       <PdfOptionsDialogGroup
         control={control}
@@ -1119,6 +1129,31 @@ function PdfOptionsDialog({ control, taxLabelText }: PdfOptionsCardProps) {
             taxLabelText={taxLabelText}
           />
         </PdfOptionsDialogLabel>
+        {SUMMARY_AMOUNT_COLUMNS.map((column) => {
+          // what an empty heading prints, in the PDF's language ("Netto")
+          const defaultLabel = getDefaultVatSummaryColumnLabel({
+            invoiceData: { language, taxLabelText },
+            column,
+          });
+          // the form's own name for it, in English like the dialog's other chips
+          const uiLabel = getDefaultVatSummaryColumnLabel({
+            invoiceData: { language: "en", taxLabelText },
+            column,
+          });
+
+          return (
+            <PdfOptionsDialogLabel key={column} name={`${uiLabel} column`}>
+              <PdfLabelMenu
+                control={control}
+                target={column}
+                taxLabelText={taxLabelText}
+                uiLabel={uiLabel}
+                defaultLabel={defaultLabel}
+                testIdPrefix={`vatSummary${column[0].toUpperCase()}${column.slice(1)}`}
+              />
+            </PdfOptionsDialogLabel>
+          );
+        })}
         <PdfOptionsDialogLabel name="Total row">
           <PdfLabelMenu control={control} target="vatSummaryTotal" />
         </PdfOptionsDialogLabel>
@@ -1498,6 +1533,13 @@ interface PdfOptionSwitchProps {
   /** Ties the switch to the visible label that names it. */
   id: string;
 }
+
+/** The summary's amount columns, in its order. */
+const SUMMARY_AMOUNT_COLUMNS = [
+  "net",
+  "vat",
+  "gross",
+] as const satisfies readonly AmountColumn[];
 
 /** The invoice-wide switches the "Show in PDF" card holds. */
 type PdfOptionField =

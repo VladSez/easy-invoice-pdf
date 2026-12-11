@@ -4,6 +4,7 @@ import {
   getAmountColumnLabels,
   getDefaultItemColumnLabel,
   getFieldColumnLabel,
+  getDefaultVatSummaryColumnLabel,
 } from "../item-column-labels";
 
 const NO_TYPED_HEADINGS = {
@@ -258,5 +259,21 @@ describe("the Stripe template's Amount column", () => {
     expect(getFieldColumnLabel({ invoiceData, column: "stripeAmount" })).toBe(
       "Amount",
     );
+  });
+});
+
+describe("getDefaultVatSummaryColumnLabel", () => {
+  it("gives the summary's short headings, the tax one named by the tax label", () => {
+    const invoiceData = { language: "en", taxLabelText: "GST" } as const;
+
+    expect(
+      getDefaultVatSummaryColumnLabel({ invoiceData, column: "net" }),
+    ).toBe("Net");
+    expect(
+      getDefaultVatSummaryColumnLabel({ invoiceData, column: "vat" }),
+    ).toBe("GST");
+    expect(
+      getDefaultVatSummaryColumnLabel({ invoiceData, column: "gross" }),
+    ).toBe("Gross");
   });
 });

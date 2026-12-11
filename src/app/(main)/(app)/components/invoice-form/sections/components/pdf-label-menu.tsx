@@ -76,6 +76,8 @@ export function PdfLabelMenu({
   target,
   taxLabelText = "VAT",
   uiLabel,
+  defaultLabel: defaultLabelFromProps,
+  testIdPrefix,
   className,
 }: PdfLabelMenuProps) {
   const [language, template] = useWatch({
@@ -83,15 +85,17 @@ export function PdfLabelMenu({
     name: ["language", "template"],
   });
 
-  const defaultLabel = isPdfLabel(target)
-    ? getDefaultPdfLabel({
-        invoiceData: { language, template, taxLabelText },
-        label: target,
-      })
-    : getDefaultItemColumnLabel({
-        invoiceData: { language, template, taxLabelText },
-        column: target,
-      });
+  const defaultLabel =
+    defaultLabelFromProps ??
+    (isPdfLabel(target)
+      ? getDefaultPdfLabel({
+          invoiceData: { language, template, taxLabelText },
+          label: target,
+        })
+      : getDefaultItemColumnLabel({
+          invoiceData: { language, template, taxLabelText },
+          column: target,
+        }));
 
   return (
     <Controller
@@ -111,7 +115,7 @@ export function PdfLabelMenu({
                 ? getEnglishSuggestions({ target, defaultLabel, taxLabelText })
                 : []
             }
-            testIdPrefix={target}
+            testIdPrefix={testIdPrefix ?? target}
             analyticsTarget={target}
             language={language}
             className={className}
@@ -920,6 +924,13 @@ interface PdfLabelMenuProps {
    * e.g. "Amount Due" for the Stripe template's amount due rather than "Total".
    */
   uiLabel?: string;
+  /**
+   * What an empty field prints, where the place the chip sits prints another default
+   * than the column's own, e.g. the VAT summary's "Net" for the items' "Net amount".
+   */
+  defaultLabel?: string;
+  /** Prefixes the chip's and menu's test ids; the target unless given. */
+  testIdPrefix?: string;
   /** Restyles the label button, e.g. to match a form field's label. */
   className?: string;
 }

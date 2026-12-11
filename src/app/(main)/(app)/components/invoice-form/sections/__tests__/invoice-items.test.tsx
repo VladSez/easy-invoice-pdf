@@ -2103,6 +2103,31 @@ describe("InvoiceItems 'Show in PDF' Edit dialog", () => {
     ).toBeInTheDocument();
   });
 
+  it("renames the summary's Net together with item 1's Net amount column", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openPdfOptionsDialog(user);
+
+    // the summary's own default, shorter than the items table's
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'Net' column in the PDF",
+      }),
+    );
+    await user.type(
+      await screen.findByRole("textbox", { name: "Heading in the PDF" }),
+      "Subtotal{Enter}",
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Done" }));
+
+    // item 1's pencil renames the same field
+    expect(screen.getByTestId("netPdfLabelButton")).toHaveAccessibleName(
+      "Rename the 'Subtotal' column in the PDF",
+    );
+  });
+
   it("shares its switches with the card", async () => {
     const user = userEvent.setup();
 
