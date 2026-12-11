@@ -123,12 +123,12 @@ Any UI change, on any page (the editor, dialogs, popovers, toasts, the landing a
 How to check:
 
 - **Open every page or component you touched at 320px, 375px, 768px and 1280px** (`resize_window` in the browser pane). Dialogs and popovers can differ by width: the rename menus are a dialog on phones and a popover on desktop.
-- **Use the worst-case content.** In the editor, fill every field the change shows to its schema maximum (the `.max()` in `src/app/schema/index.ts`) with no spaces, e.g. `"W".repeat(70)`, by seeding `EASY_INVOICE_PDF_DATA` in `localStorage` and reloading; if the form shows the defaults, the data failed validation (the console says `Failed to load saved invoice data`), so fix the value over its limit. On translated pages, check the longest locale as well as English (`/de/about`, for instance).
+- **Use the worst-case content.** In the editor, fill every field the change shows to its schema maximum (the `.max()` in `src/app/schema/index.ts`) with no spaces, e.g. `"W".repeat(70)`, by seeding `EASY_INVOICE_PDF_DATA` in `localStorage` and reloading at a URL without `?data=` (a share link there wins over `localStorage`, so you'd test the shared invoice instead); if the form shows the defaults, the data failed validation (the console says `Failed to load saved invoice data`), so fix the value over its limit. On translated pages, check the longest locale as well as English (`/de/about`, for instance).
 - **Measure, don't eyeball.** The page must not scroll sideways (`document.documentElement.scrollWidth <= innerWidth`); each dialog, popover, card and table must have `scrollWidth === clientWidth` with no child sticking out past its edges; a popover must end inside the viewport with its buttons reachable; buttons and nav links must not wrap into broken shapes or get clipped. Ignore what's meant to sit off screen, such as marquees and decorative glows.
 - **Typical fixes:** `min-w-0` plus `[overflow-wrap:anywhere]` on text in a flex or grid cell, `min-h-*` instead of a fixed `h-*` on anything that holds text, `flex-wrap` on rows of buttons, and `max-h-[var(--radix-popover-content-available-height)] overflow-y-auto` on popovers. In the PDF, give a cell holding a typed label `hyphenationCallback={hyphenateCellWord}`.
 - **Then check the normal case still looks the same**, with real content at desktop width.
 
-Back up the user's saved invoice before seeding test data, and restore it afterwards.
+Back up the user's saved invoice before seeding test data, and restore it afterwards: stop editing, wait out the form's 500ms save debounce, then write the backup and reload (without `?data=`) in the same step. Otherwise the test invoice still open in the form can save over the restored one.
 
 ## Testing
 
