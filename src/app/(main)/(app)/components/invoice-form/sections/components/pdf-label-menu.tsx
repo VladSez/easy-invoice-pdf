@@ -373,7 +373,9 @@ function PdfLabelChipMenu({
           className="top-4 flex max-h-[calc(100dvh-2rem)] translate-y-0 flex-col gap-0 overflow-hidden p-0 data-[state=open]:![--tw-enter-translate-y:-0.5rem] data-[state=closed]:![--tw-exit-translate-y:-0.5rem] [&>button:last-child]:top-3.5"
           data-testid={`${testIdPrefix}PdfLabelMenu`}
         >
-          <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left">
+          {/* the title and hint can hold the tax label, up to 50 letters without a
+              space, which would otherwise widen the dialog past the screen */}
+          <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left [overflow-wrap:anywhere]">
             <DialogTitle className="text-base">
               Rename the {lowerCaseWords(uiLabel)} {noun}
             </DialogTitle>
@@ -425,8 +427,10 @@ function PdfLabelChipMenu({
         // the popover is a dialog; the phone one is named by its title, this one by its label
         aria-label={`Rename the ${lowerCaseWords(uiLabel)} ${noun}`}
         // above the seller dialog (z-[101]) when the chip sits in it; the popover's own
-        // z-50 would put the menu behind it
-        className="z-[102] flex w-72 flex-col gap-3 p-3"
+        // z-50 would put the menu behind it. Capped at the room Radix finds on its
+        // side, so a menu made tall by long suggestions scrolls instead of running off
+        // the screen with its Done button
+        className="z-[102] flex max-h-[var(--radix-popover-content-available-height)] w-72 flex-col gap-3 overflow-y-auto p-3"
         data-testid={`${testIdPrefix}PdfLabelMenu`}
         onCloseAutoFocus={() => {
           isTooltipSuppressedRef.current = true;
@@ -493,7 +497,10 @@ function HeadingFields({
             onDone();
           }}
         />
-        <p id={helpId} className="text-xs text-slate-500">
+        <p
+          id={helpId}
+          className="text-xs text-slate-500 [overflow-wrap:anywhere]"
+        >
           Leave empty to use “{defaultLabel}” in the invoice&apos;s language.
         </p>
       </div>
@@ -502,7 +509,7 @@ function HeadingFields({
         <div
           role="group"
           aria-label={`Suggested ${fieldName.toLowerCase()}s`}
-          className="flex flex-wrap gap-1.5"
+          className="flex min-w-0 flex-wrap gap-1.5"
         >
           {suggestions.map((suggestion) => {
             // the default is stored as empty, so it stays translated
@@ -521,7 +528,9 @@ function HeadingFields({
                   field.onChange(isDefault ? "" : suggestion);
                 }}
                 className={cn(
-                  "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:text-sm",
+                  // a minimum height rather than a fixed one, so a suggestion built from
+                  // a long tax label wraps onto more lines instead of leaving the menu
+                  "min-h-[26px] max-w-full rounded-[13px] px-2.5 py-1 text-left text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:min-h-9 max-md:rounded-[18px] max-md:text-sm",
                   isPressed
                     ? "bg-slate-900 text-white"
                     : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
