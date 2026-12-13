@@ -1686,6 +1686,48 @@ export const invoiceObjectSchema = z.object({
     .default(""),
 
   /**
+   * The heading of the items table's number column, in the default template ("No", "lp.").
+   * Empty prints the PDF language's own heading, so it stays translated.
+   */
+  itemNumberColumnLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The heading of the VAT summary table's rate column, in the default template ("VAT
+   * rate"). Empty prints the PDF language's own heading, named by the tax label.
+   */
+  vatSummaryRateLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Column heading must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
+   * The label of the VAT summary table's last row, in the default template ("Total").
+   * Empty prints the PDF language's own label.
+   */
+  vatSummaryTotalLabel: z
+    .string()
+    .max(
+      MAX_PDF_LABEL_LENGTH,
+      `Label must not exceed ${MAX_PDF_LABEL_LENGTH} characters`,
+    )
+    .trim()
+    .optional()
+    .default(""),
+
+  /**
    * The label before the invoice number in the Stripe template ("Invoice number"). Empty
    * prints the PDF language's own label, so it stays translated. The default template
    * prints `invoiceNumberObject.label` there instead.

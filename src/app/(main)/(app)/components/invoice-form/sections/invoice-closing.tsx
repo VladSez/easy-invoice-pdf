@@ -1,5 +1,4 @@
-import { SlidersHorizontal } from "lucide-react";
-import { Fragment, memo, useRef, useState } from "react";
+import { Fragment, memo, useState } from "react";
 import {
   type Control,
   Controller,
@@ -14,6 +13,7 @@ import {
   hiddenInPdfClassName,
 } from "@/app/(main)/(app)/components/invoice-form/common";
 import { AddPillButton } from "@/app/(main)/(app)/components/invoice-form/sections/components/add-pill-button";
+import { EditRowsDialog } from "@/app/(main)/(app)/components/invoice-form/sections/components/edit-rows-dialog";
 import { InPdfSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
 import {
   PdfLabelMenu,
@@ -29,26 +29,9 @@ import {
   type SupportedNumberFormatLocale,
 } from "@/app/schema";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
@@ -452,6 +435,8 @@ function PaymentRowsDialog({ control, numberFormatLocale }: PaymentRowsProps) {
 
   return (
     <EditRowsDialog
+      title="Totals rows"
+      tooltip="Rename or hide totals rows"
       description={`Paid always reads ${zero}, and Left to pay repeats the total.`}
     >
       <TotalsRowField
@@ -542,6 +527,8 @@ function StripeTotalsRowsDialog({
 
   return (
     <EditRowsDialog
+      title="Totals rows"
+      tooltip="Rename or hide totals rows"
       description={
         hasTaxRate
           ? `${labels.totalExcludingTax} repeats ${labels.subtotal}, and ${labels.total} repeats ${labels.amountDue}.`
@@ -602,102 +589,6 @@ function StripeTotalsRowsDialog({
         control={control}
       />
     </EditRowsDialog>
-  );
-}
-
-/**
- * Either template's "Edit rows": an outlined button on the totals card, with a tooltip
- * saying what it's for, opening the "Totals rows" dialog of rename chips and "In PDF"
- * switches.
- */
-function EditRowsDialog({ description, children }: EditRowsDialogProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
-
-  // closing the dialog hands focus back to the button, which would pop the tooltip up
-  // again; it waits until the pointer or focus leaves
-  const isTooltipSuppressedRef = useRef(false);
-
-  // the button names the dialog; the tooltip says what it's for. Phones get none, as
-  // there is no hover and the dialog's description says it
-  const isPhone = useIsPhoneWidth() ?? false;
-
-  // outlined, so it reads as a button on the grey card rather than a label
-  const triggerButton = (
-    <DialogTrigger asChild>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="gap-1.5 px-2.5 text-[13px] font-normal text-slate-700"
-      >
-        <SlidersHorizontal className="size-3.5" aria-hidden="true" />
-        Edit rows
-      </Button>
-    </DialogTrigger>
-  );
-
-  return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      {isPhone ? (
-        triggerButton
-      ) : (
-        // its own provider, for the delay: the app's opens tooltips at once, which
-        // would flash as the pointer crosses the card
-        <TooltipProvider delayDuration={500}>
-          <Tooltip
-            open={isTooltipOpen && !isOpen}
-            onOpenChange={(nextOpen) => {
-              if (nextOpen && isTooltipSuppressedRef.current) return;
-
-              setIsTooltipOpen(nextOpen);
-            }}
-          >
-            <TooltipTrigger
-              asChild
-              onPointerLeave={() => {
-                isTooltipSuppressedRef.current = false;
-              }}
-              onBlur={() => {
-                isTooltipSuppressedRef.current = false;
-              }}
-            >
-              {triggerButton}
-            </TooltipTrigger>
-            <TooltipContent side="top" className="px-2 py-1 text-xs">
-              Rename or hide totals rows
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      )}
-      <DialogContent
-        // the panel only holds focus until Tab reaches a row, so it draws no outline
-        // of its own around the whole dialog
-        className="max-w-md outline-none sm:max-w-md"
-        onCloseAutoFocus={() => {
-          isTooltipSuppressedRef.current = true;
-        }}
-        // focus the dialog, not its first chip, whose tooltip would pop up over the
-        // rows before anything is picked
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          if (event.currentTarget instanceof HTMLElement) {
-            event.currentTarget.focus();
-          }
-        }}
-      >
-        <DialogHeader className="text-left">
-          <DialogTitle>Totals rows</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <ul className="flex flex-col gap-1.5 text-sm">{children}</ul>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button">Done</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 
@@ -1137,13 +1028,6 @@ type StripeTotalsLabelName =
   | "totalExcludingTax"
   | "total"
   | "amountDue";
-
-interface EditRowsDialogProps {
-  /** The dialog's line under its title: which rows repeat or say little. */
-  description: React.ReactNode;
-  /** The dialog's rows, each a `TotalsRowField`. */
-  children: React.ReactNode;
-}
 
 interface PaymentRowsProps {
   control: Control<InvoiceData>;

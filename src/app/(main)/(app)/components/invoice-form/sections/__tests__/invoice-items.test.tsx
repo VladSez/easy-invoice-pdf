@@ -2044,3 +2044,183 @@ describe("InvoiceItems collapsing", () => {
     expect(screen.getByRole("group", { name: "Item 3" })).toBeInTheDocument();
   });
 });
+
+/** Opens the "Show in PDF" card's Edit dialog and returns it. */
+async function openPdfOptionsDialog(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Edit" }));
+
+  return await screen.findByRole("dialog", {
+    name: "Number column and VAT summary table",
+  });
+}
+
+describe("InvoiceItems 'Show in PDF' Edit dialog", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("renames the number column heading and the summary's rate and total", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openPdfOptionsDialog(user);
+
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'No' column in the PDF",
+      }),
+    );
+    await user.type(
+      await screen.findByRole("textbox", { name: "Heading in the PDF" }),
+      "#{Enter}",
+    );
+
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'Total' label in the PDF",
+      }),
+    );
+    await user.type(
+      await screen.findByRole("textbox", { name: "Label in the PDF" }),
+      "Sum{Enter}",
+    );
+
+    expect(
+      within(dialog).getByRole("button", {
+        name: "Rename the '#' column in the PDF",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'VAT rate' column in the PDF",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'Sum' label in the PDF",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("renames the summary's Net together with item 1's Net amount column", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openPdfOptionsDialog(user);
+
+    // the summary's own default, shorter than the items table's
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Rename the 'Net' column in the PDF",
+      }),
+    );
+    await user.type(
+      await screen.findByRole("textbox", { name: "Heading in the PDF" }),
+      "Subtotal{Enter}",
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Done" }));
+
+    // item 1's pencil renames the same field
+    expect(screen.getByTestId("netPdfLabelButton")).toHaveAccessibleName(
+      "Rename the 'Subtotal' column in the PDF",
+    );
+  });
+
+  it("saves the summary's 'Net' suggestion for both tables", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openPdfOptionsDialog(user);
+    const openNetMenu = async (name: string) => {
+      await user.click(within(dialog).getByRole("button", { name }));
+      return await screen.findByRole("group", { name: "Suggested headings" });
+    };
+
+    await user.click(
+      within(await openNetMenu("Rename the 'Net' column in the PDF")).getByRole(
+        "button",
+        { name: "Subtotal" },
+      ),
+    );
+    await user.keyboard("{Enter}");
+
+    // "Net" is the summary's own default, but the field is shared, so picking it saves
+    // the word rather than emptying the field and leaving "Net Amount" in the items
+    await user.click(
+      within(
+        await openNetMenu("Rename the 'Subtotal' column in the PDF"),
+      ).getByRole("button", { name: "Net" }),
+    );
+    await user.keyboard("{Enter}");
+    await user.click(within(dialog).getByRole("button", { name: "Done" }));
+
+    expect(screen.getByTestId("netPdfLabelButton")).toHaveAccessibleName(
+      "Rename the 'Net' column in the PDF",
+    );
+  });
+
+  it("notes the shared names under the summary's switch, also while it is off", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openPdfOptionsDialog(user);
+    const note = within(dialog).getByText(
+      /share their names with the items’ amount columns/,
+    );
+    expect(note).toHaveTextContent(
+      "Net, VAT and Gross share their names with the items’ amount columns",
+    );
+
+    // under the summary's switch, before its labels, rather than under the title
+    const summarySwitch = within(dialog).getByRole("switch", {
+      name: "VAT summary table",
+    });
+    expect(
+      summarySwitch.compareDocumentPosition(note) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      note.compareDocumentPosition(
+        within(dialog).getByRole("button", {
+          name: "Rename the 'Net' column in the PDF",
+        }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await user.click(summarySwitch);
+
+    expect(note).toBeVisible();
+  });
+
+  it("shares its switches with the card", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openPdfOptionsDialog(user);
+
+    await user.click(
+      within(dialog).getByRole("switch", { name: "VAT summary table" }),
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Done" }));
+
+    expect(
+      screen.getByRole("switch", { name: /^VAT summary table/ }),
+    ).not.toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: /^Number column/ }),
+    ).toBeChecked();
+  });
+
+  it("isn't offered on the Stripe template, which prints neither part", () => {
+    renderInvoiceItems({ itemCount: 1, template: "stripe" });
+
+    expect(
+      screen.queryByRole("button", { name: "Edit" }),
+    ).not.toBeInTheDocument();
+  });
+});
