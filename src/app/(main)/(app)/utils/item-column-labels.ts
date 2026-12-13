@@ -111,6 +111,22 @@ export function getDefaultItemColumnLabel({
   return label.split(SOFT_HYPHEN).join("").replace(/\s+/g, " ").trim();
 }
 
+/**
+ * The VAT summary's default heading for an amount as plain text ("Net", "Gross"), shorter
+ * than the items table's, for the form to show what an empty heading prints there.
+ */
+export function getDefaultVatSummaryColumnLabel({
+  invoiceData,
+  column,
+}: GetDefaultVatSummaryColumnLabelArgs) {
+  const label = getAmountColumnLabels({
+    invoiceData: { ...invoiceData, ...NO_TYPED_LABELS },
+    column,
+  }).vatSummary;
+
+  return label.split(SOFT_HYPHEN).join("").replace(/\s+/g, " ").trim();
+}
+
 /** Whether a column is one of the three amounts, which the VAT summary also heads. */
 export function isAmountColumn(column: ItemColumn): column is AmountColumn {
   return column === "net" || column === "vat" || column === "gross";
@@ -207,6 +223,13 @@ interface GetDefaultItemColumnLabelArgs {
   invoiceData: Pick<InvoiceData, "language" | "template" | "taxLabelText">;
   /** Which column's default heading to describe. */
   column: ItemColumn;
+}
+
+interface GetDefaultVatSummaryColumnLabelArgs {
+  /** The invoice's language and tax label; any typed heading is ignored. */
+  invoiceData: Pick<InvoiceData, "language" | "taxLabelText">;
+  /** Which amount's default heading to describe. */
+  column: AmountColumn;
 }
 
 interface AmountColumnLabels {

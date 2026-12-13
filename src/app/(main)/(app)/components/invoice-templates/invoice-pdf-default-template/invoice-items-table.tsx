@@ -15,6 +15,7 @@ import {
   hasAnyItemDiscount,
   hasItemDiscount,
 } from "../../../utils/item-discount";
+import { getPdfLabel } from "../../../utils/pdf-labels";
 import {
   CELL_HYPHENATION_PENALTY,
   hyphenateCellWord,
@@ -68,16 +69,29 @@ export function InvoiceItemsTable({
   const namedColumnExtraFlex = styles.colCustomNamed.flex - styles.colGTU.flex;
   // the narrowest name one named column leaves next to a discount
   const minNameFlex = styles.colNameWithDiscount.flex - namedColumnExtraFlex;
+  const customColumnsNameFlex =
+    namedCustomColumnCount > 0
+      ? Math.max(
+          baseNameFlex - namedCustomColumnCount * namedColumnExtraFlex,
+          Math.min(baseNameFlex, minNameFlex),
+        )
+      : baseNameFlex;
+
+  // the number column is only wide enough for "No" and "lp."; a heading the user typed
+  // ("Pos.", "Item") gets room so it doesn't hyphenate letter by letter, again out of the
+  // item name. An untouched heading keeps the old width.
+  const isNumberColumnRenamed =
+    isInvoiceItemNumberVisible &&
+    (invoiceData.itemNumberColumnLabel?.trim() ?? "") !== "";
+  const numberColumnStyle = isNumberColumnRenamed
+    ? styles.colNoRenamed
+    : styles.colNo;
+  const nameFlex = isNumberColumnRenamed
+    ? customColumnsNameFlex - (styles.colNoRenamed.flex - styles.colNo.flex)
+    : customColumnsNameFlex;
   const nameColumnStyle = [
     hasDiscountColumn ? styles.colNameWithDiscount : styles.colName,
-    namedCustomColumnCount > 0
-      ? {
-          flex: Math.max(
-            baseNameFlex - namedCustomColumnCount * namedColumnExtraFlex,
-            Math.min(baseNameFlex, minNameFlex),
-          ),
-        }
-      : {},
+    nameFlex === baseNameFlex ? {} : { flex: nameFlex },
   ];
 
   /**
@@ -133,13 +147,13 @@ export function InvoiceItemsTable({
         <View style={[styles.tableRow, { borderTopWidth: 1 }]} fixed>
           {/* Number column */}
           {isInvoiceItemNumberVisible ? (
-            <View style={[styles.tableCol, styles.colNo, styles.center]}>
+            <View style={[styles.tableCol, numberColumnStyle, styles.center]}>
               <Text
                 style={styles.tableCellBold}
                 hyphenationCallback={hyphenateCellWord}
                 hyphenationPenalty={CELL_HYPHENATION_PENALTY}
               >
-                {t.invoiceItemsTable.no}
+                {getPdfLabel({ invoiceData, label: "itemNumber" })}
               </Text>
             </View>
           ) : null}
@@ -361,7 +375,7 @@ export function InvoiceItemsTable({
             >
               {/* Number */}
               {isInvoiceItemNumberVisible ? (
-                <View style={[styles.tableCol, styles.colNo]}>
+                <View style={[styles.tableCol, numberColumnStyle]}>
                   <Text style={styles.tableCell}>{index + 1}.</Text>
                 </View>
               ) : null}

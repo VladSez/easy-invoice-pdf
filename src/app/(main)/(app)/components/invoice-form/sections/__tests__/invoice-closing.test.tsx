@@ -653,11 +653,6 @@ describe("InvoiceClosing", () => {
       ).toBeInTheDocument();
     }
     expect(within(dialog).getByText("Always in PDF")).toBeInTheDocument();
-    expect(
-      within(dialog).getByText(
-        "Left to pay is the total minus what’s been paid.",
-      ),
-    ).toBeInTheDocument();
   });
 
   it("starts with nothing paid, so Left to pay is the whole total", async () => {

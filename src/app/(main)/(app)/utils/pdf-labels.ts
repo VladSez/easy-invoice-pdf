@@ -9,7 +9,9 @@ import { INVOICE_PDF_TRANSLATIONS } from "../pdf-i18n-translations/pdf-translati
  * "Amount Due"), the Stripe template's other totals rows ("Subtotal", "Total"), the
  * default template's lines under the amount to pay ("Paid", "Left to pay", "Amount in
  * words"), the payment due date ("Payment date", "Date due"), the issue date, the Stripe
- * template's invoice number and the captions under the signature lines. It is the user's
+ * template's invoice number, the captions under the signature lines, and the default
+ * template's number column heading ("No") and VAT summary rate heading and total row
+ * ("VAT rate", "Total"). It is the user's
  * typed label, or the template's own in the PDF language, so an untouched invoice stays
  * translated.
  */
@@ -71,6 +73,18 @@ export function getPdfLabel({ invoiceData, label }: GetPdfLabelArgs) {
     }
     case "personAuthorizedToIssue": {
       return t.personAuthorizedToIssue;
+    }
+    // only the default template prints the number column and the VAT summary table
+    case "itemNumber": {
+      return t.invoiceItemsTable.no;
+    }
+    case "vatSummaryRate": {
+      return t.vatSummaryTable.vatRate({
+        customTaxLabel: invoiceData.taxLabelText || "VAT",
+      });
+    }
+    case "vatSummaryTotal": {
+      return t.vatSummaryTable.total;
     }
   }
 }
@@ -168,6 +182,9 @@ export const PDF_LABEL_TEXT_FIELDS = {
   invoiceNumber: "invoiceNumberLabel",
   personAuthorizedToReceive: "personAuthorizedToReceiveLabel",
   personAuthorizedToIssue: "personAuthorizedToIssueLabel",
+  itemNumber: "itemNumberColumnLabel",
+  vatSummaryRate: "vatSummaryRateLabel",
+  vatSummaryTotal: "vatSummaryTotalLabel",
 } as const satisfies Record<string, keyof InvoiceData>;
 
 const NO_TYPED_LABELS = {
@@ -185,24 +202,35 @@ const NO_TYPED_LABELS = {
   invoiceNumberLabel: "",
   personAuthorizedToReceiveLabel: "",
   personAuthorizedToIssueLabel: "",
+  itemNumberColumnLabel: "",
+  vatSummaryRateLabel: "",
+  vatSummaryTotalLabel: "",
 } as const satisfies Record<(typeof PDF_LABEL_TEXT_FIELDS)[PdfLabel], string>;
 
 /** A label outside the items table that the user can rename. */
 export type PdfLabel = keyof typeof PDF_LABEL_TEXT_FIELDS;
 
 interface GetPdfLabelArgs {
-  /** The invoice's language, template and typed labels. */
+  /**
+   * The invoice's language, template and typed labels, and its tax label, which names the
+   * VAT summary's rate heading ("GST rate").
+   */
   invoiceData: Pick<
     InvoiceData,
     "language" | "template" | (typeof PDF_LABEL_TEXT_FIELDS)[PdfLabel]
-  >;
+  > &
+    Partial<Pick<InvoiceData, "taxLabelText">>;
   /** Which label to resolve. */
   label: PdfLabel;
 }
 
 interface GetDefaultPdfLabelArgs {
-  /** The invoice's language and template; any typed label is ignored. */
-  invoiceData: Pick<InvoiceData, "language" | "template">;
+  /**
+   * The invoice's language and template, and its tax label for the VAT summary's rate
+   * heading; any typed label is ignored.
+   */
+  invoiceData: Pick<InvoiceData, "language" | "template"> &
+    Partial<Pick<InvoiceData, "taxLabelText">>;
   /** Which label's default to describe. */
   label: PdfLabel;
 }

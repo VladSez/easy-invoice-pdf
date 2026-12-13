@@ -129,6 +129,7 @@ export const PDF_DEFAULT_TEMPLATE_STYLES = StyleSheet.create({
   },
   // styles for specific column widths for invoice items table
   colNo: { flex: 0.45 }, // smallest width for numbers
+  colNoRenamed: { flex: 0.9 }, // a typed number heading ("Pos.", "Item"), see InvoiceItemsTable
   colName: { flex: 4.8 }, // larger width for text
   colNameWithDiscount: { flex: 3.2 }, // gives up exactly the discount column's width, so no other column narrows
   colGTU: { flex: 0.9 }, // small width for codes

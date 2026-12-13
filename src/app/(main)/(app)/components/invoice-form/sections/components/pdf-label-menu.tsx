@@ -76,6 +76,8 @@ export function PdfLabelMenu({
   target,
   taxLabelText = "VAT",
   uiLabel,
+  defaultLabel: defaultLabelFromProps,
+  testIdPrefix,
   className,
 }: PdfLabelMenuProps) {
   const [language, template] = useWatch({
@@ -83,15 +85,17 @@ export function PdfLabelMenu({
     name: ["language", "template"],
   });
 
-  const defaultLabel = isPdfLabel(target)
-    ? getDefaultPdfLabel({
-        invoiceData: { language, template },
-        label: target,
-      })
-    : getDefaultItemColumnLabel({
-        invoiceData: { language, template, taxLabelText },
-        column: target,
-      });
+  const defaultLabel =
+    defaultLabelFromProps ??
+    (isPdfLabel(target)
+      ? getDefaultPdfLabel({
+          invoiceData: { language, template, taxLabelText },
+          label: target,
+        })
+      : getDefaultItemColumnLabel({
+          invoiceData: { language, template, taxLabelText },
+          column: target,
+        }));
 
   return (
     <Controller
@@ -103,6 +107,10 @@ export function PdfLabelMenu({
             field={toLabelField(field)}
             uiLabel={uiLabel ?? getPdfLabelUiName({ target, taxLabelText })}
             defaultLabel={defaultLabel}
+            // the VAT summary's amount chips share their field with the items table,
+            // where an empty field prints another default ("Net amount" for "Net"), so
+            // picking "Net" saves "Net" and both tables say it
+            storesDefaultAsTyped={defaultLabelFromProps !== undefined}
             noun={getNoun(target)}
             dialogDescription={getDialogDescription(target)}
             // suggestions are English words, so only an English invoice gets them
@@ -111,7 +119,7 @@ export function PdfLabelMenu({
                 ? getEnglishSuggestions({ target, defaultLabel, taxLabelText })
                 : []
             }
-            testIdPrefix={target}
+            testIdPrefix={testIdPrefix ?? target}
             analyticsTarget={target}
             language={language}
             className={className}
@@ -255,6 +263,7 @@ function PdfLabelChipMenu({
   field,
   uiLabel,
   defaultLabel,
+  storesDefaultAsTyped = false,
   noun,
   dialogDescription,
   suggestions,
@@ -345,6 +354,7 @@ function PdfLabelChipMenu({
       field={field}
       noun={noun}
       defaultLabel={defaultLabel}
+      storesDefaultAsTyped={storesDefaultAsTyped}
       suggestions={suggestions}
       maxLength={maxLength}
       isDialog={isPhone}
@@ -369,7 +379,9 @@ function PdfLabelChipMenu({
           className="top-4 flex max-h-[calc(100dvh-2rem)] translate-y-0 flex-col gap-0 overflow-hidden p-0 data-[state=open]:![--tw-enter-translate-y:-0.5rem] data-[state=closed]:![--tw-exit-translate-y:-0.5rem] [&>button:last-child]:top-3.5"
           data-testid={`${testIdPrefix}PdfLabelMenu`}
         >
-          <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left">
+          {/* the title and hint can hold the tax label, up to 50 letters without a
+              space, which would otherwise widen the dialog past the screen */}
+          <DialogHeader className="shrink-0 border-b border-slate-200 px-5 py-4 text-left [overflow-wrap:anywhere]">
             <DialogTitle className="text-base">
               Rename the {lowerCaseWords(uiLabel)} {noun}
             </DialogTitle>
@@ -421,8 +433,10 @@ function PdfLabelChipMenu({
         // the popover is a dialog; the phone one is named by its title, this one by its label
         aria-label={`Rename the ${lowerCaseWords(uiLabel)} ${noun}`}
         // above the seller dialog (z-[101]) when the chip sits in it; the popover's own
-        // z-50 would put the menu behind it
-        className="z-[102] flex w-72 flex-col gap-3 p-3"
+        // z-50 would put the menu behind it. Capped at the room Radix finds on its
+        // side, so a menu made tall by long suggestions scrolls instead of running off
+        // the screen with its Done button
+        className="z-[102] flex max-h-[var(--radix-popover-content-available-height)] w-72 flex-col gap-3 overflow-y-auto p-3"
         data-testid={`${testIdPrefix}PdfLabelMenu`}
         onCloseAutoFocus={() => {
           isTooltipSuppressedRef.current = true;
@@ -439,6 +453,7 @@ function HeadingFields({
   field,
   noun,
   defaultLabel,
+  storesDefaultAsTyped,
   suggestions,
   maxLength,
   isDialog,
@@ -489,7 +504,10 @@ function HeadingFields({
             onDone();
           }}
         />
-        <p id={helpId} className="text-xs text-slate-500">
+        <p
+          id={helpId}
+          className="text-xs text-slate-500 [overflow-wrap:anywhere]"
+        >
           Leave empty to use “{defaultLabel}” in the invoice&apos;s language.
         </p>
       </div>
@@ -498,11 +516,12 @@ function HeadingFields({
         <div
           role="group"
           aria-label={`Suggested ${fieldName.toLowerCase()}s`}
-          className="flex flex-wrap gap-1.5"
+          className="flex min-w-0 flex-wrap gap-1.5"
         >
           {suggestions.map((suggestion) => {
             // the default is stored as empty, so it stays translated
-            const isDefault = suggestion === defaultLabel;
+            const isDefault =
+              !storesDefaultAsTyped && suggestion === defaultLabel;
             const isPressed = isDefault
               ? value.trim() === ""
               : value.trim() === suggestion;
@@ -517,7 +536,9 @@ function HeadingFields({
                   field.onChange(isDefault ? "" : suggestion);
                 }}
                 className={cn(
-                  "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:text-sm",
+                  // a minimum height rather than a fixed one, so a suggestion built from
+                  // a long tax label wraps onto more lines instead of leaving the menu
+                  "min-h-[26px] max-w-full rounded-[13px] px-2.5 py-1 text-left text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:min-h-9 max-md:rounded-[18px] max-md:text-sm",
                   isPressed
                     ? "bg-slate-900 text-white"
                     : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
@@ -642,6 +663,9 @@ function getEnglishSuggestions({
       "Authorized signature",
       "Seller signature",
     ],
+    itemNumber: ["#", "Item", "Pos."],
+    vatSummaryRate: ["Rate", "Tax rate"],
+    vatSummaryTotal: ["Sum", "Totals"],
   } satisfies Record<PdfLabelTarget, string[]>;
 
   // a tax label of "Tax" would otherwise offer "Tax" twice, and the Stripe template's
@@ -718,6 +742,15 @@ export function getPdfLabelUiName({
     case "personAuthorizedToIssue": {
       return "Issued by";
     }
+    case "itemNumber": {
+      return "No";
+    }
+    case "vatSummaryRate": {
+      return `${taxLabelText || "VAT"} rate`;
+    }
+    case "vatSummaryTotal": {
+      return "Total";
+    }
     case "name": {
       return "Name";
     }
@@ -790,6 +823,15 @@ function getDialogDescription(target: PdfLabelTarget) {
     case "personAuthorizedToIssue": {
       return "The caption under the “issued by” signature line in the PDF.";
     }
+    case "itemNumber": {
+      return "The heading over the item numbers in the PDF\u2019s items table.";
+    }
+    case "vatSummaryRate": {
+      return "The heading over the rates in the PDF\u2019s summary table.";
+    }
+    case "vatSummaryTotal": {
+      return "Its label on the last row of the PDF\u2019s summary table.";
+    }
   }
 
   if (isPdfLabel(target)) {
@@ -809,6 +851,11 @@ function isPdfLabel(target: PdfLabelTarget): target is PdfLabel {
 function getNoun(target: PdfLabelTarget) {
   if (target === "seller" || target === "buyer") {
     return "heading";
+  }
+
+  // headings over a column of the items table or the summary table
+  if (target === "itemNumber" || target === "vatSummaryRate") {
+    return "column";
   }
 
   return isPdfLabel(target) ? "label" : "column";
@@ -886,7 +933,7 @@ interface PdfLabelMenuProps {
   target: PdfLabelTarget;
   /**
    * The invoice's tax label, for the default heading and the suggestions that name it.
-   * Only the columns use it.
+   * Only the columns and the summary table's rate heading use it.
    */
   taxLabelText?: string;
   /**
@@ -894,6 +941,13 @@ interface PdfLabelMenuProps {
    * e.g. "Amount Due" for the Stripe template's amount due rather than "Total".
    */
   uiLabel?: string;
+  /**
+   * What an empty field prints, where the place the chip sits prints another default
+   * than the column's own, e.g. the VAT summary's "Net" for the items' "Net amount".
+   */
+  defaultLabel?: string;
+  /** Prefixes the chip's and menu's test ids; the target unless given. */
+  testIdPrefix?: string;
   /** Restyles the label button, e.g. to match a form field's label. */
   className?: string;
 }
@@ -935,6 +989,11 @@ interface PdfLabelChipMenuProps {
   uiLabel: string;
   /** The label an empty field prints, in the invoice's language. */
   defaultLabel: string;
+  /**
+   * Saves the default's chip as typed text instead of emptying the field, where the
+   * field is shared with a table that prints another default for it.
+   */
+  storesDefaultAsTyped?: boolean;
   /** What the chip and dialog call the thing renamed. */
   noun: "heading" | "label" | "column";
   /** The phone dialog's line under its title. */
@@ -976,6 +1035,8 @@ interface HeadingFieldsProps {
   noun: PdfLabelChipMenuProps["noun"];
   /** The heading an empty field prints, in the invoice's language. */
   defaultLabel: string;
+  /** Saves the default's chip as typed text rather than emptying the field. */
+  storesDefaultAsTyped: boolean;
   /** Headings offered as one-tap chips; empty when the invoice isn't in English. */
   suggestions: string[];
   /** The longest label the field takes. */
