@@ -177,6 +177,59 @@ describe("the lines under the amount to pay in the default template", () => {
     expect(text).not.toContain("Amount in words");
     expect(text).toMatch(/In\s+words\s*:/);
   });
+
+  it("prints nothing paid and the whole total left when no amount was paid", async () => {
+    const text = await renderPdfText({ ...SERVER_PDF_MOCK_INVOICE_DATA });
+
+    expect(text).toMatch(/Paid\s*:\s*0\.00\s+EUR/);
+    expect(text).toMatch(/Left\s+to\s+pay\s*:\s*10,000\.00\s+EUR/);
+    expect(text).toMatch(/ten\s+thousand\s+EUR\s+00\/100/i);
+  });
+
+  it("takes the paid amount off the total for Left to pay", async () => {
+    const text = await renderPdfText({
+      ...SERVER_PDF_MOCK_INVOICE_DATA,
+      paidAmount: 2500.5,
+    });
+
+    expect(text).toMatch(/Paid\s*:\s*2,500\.50\s+EUR/);
+    expect(text).toMatch(/Left\s+to\s+pay\s*:\s*7,499\.50\s+EUR/);
+    // the words still spell out the total until told otherwise
+    expect(text).toMatch(/ten\s+thousand\s+EUR\s+00\/100/i);
+  });
+
+  it("spells out what's left to pay when picked", async () => {
+    const text = await renderPdfText({
+      ...SERVER_PDF_MOCK_INVOICE_DATA,
+      paidAmount: 2500.5,
+      amountInWordsSource: "leftToPay",
+    });
+
+    expect(text).toMatch(
+      /seven\s+thousand\s+four\s+hundred\s+and\s+ninety-nine\s+EUR\s+50\/100/i,
+    );
+    expect(text).not.toMatch(/ten\s+thousand\s+EUR/i);
+  });
+
+  it("leaves nothing to pay, not a negative amount, when more than the total was paid", async () => {
+    const text = await renderPdfText({
+      ...SERVER_PDF_MOCK_INVOICE_DATA,
+      paidAmount: 12_000,
+    });
+
+    expect(text).toMatch(/Left\s+to\s+pay\s*:\s*0\.00\s+EUR/);
+  });
+
+  it("still takes a hidden paid amount off the total", async () => {
+    const text = await renderPdfText({
+      ...SERVER_PDF_MOCK_INVOICE_DATA,
+      paidAmount: 1000,
+      paidRowIsVisible: false,
+    });
+
+    expect(text).not.toMatch(/Paid\s*:/);
+    expect(text).toMatch(/Left\s+to\s+pay\s*:\s*9,000\.00\s+EUR/);
+  });
 });
 
 describe("the issue date and signature captions", () => {

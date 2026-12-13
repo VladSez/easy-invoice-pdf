@@ -2206,12 +2206,45 @@ export const invoiceObjectSchema = z.object({
   qrCodeIsVisible: z.boolean().default(true),
 
   /**
-   * Whether the default template prints the lines under the amount to pay: "Paid" (always
-   * zero), "Left to pay" (always the total) and the amount in words.
+   * Whether the default template prints the lines under the amount to pay: "Paid",
+   * "Left to pay" (the total minus what's been paid) and the amount in words.
    */
   paidRowIsVisible: z.boolean().default(true),
   leftToPayRowIsVisible: z.boolean().default(true),
   amountInWordsRowIsVisible: z.boolean().default(true),
+  /**
+   * Default template specific: what's already been paid of the total, printed on the "Paid"
+   * line and taken off the total for "Left to pay". Empty or missing means nothing paid,
+   * which is how every invoice saved before this field printed.
+   */
+  paidAmount: z
+    .preprocess(
+      // the form's number field sends "" once it's cleared, which means nothing paid
+      (raw) => {
+        if (raw === null) return undefined;
+        if (typeof raw === "string" && raw.trim() === "") return undefined;
+
+        return raw;
+      },
+      z.coerce
+        .number()
+        .nonnegative("Paid must not be negative")
+        .max(1_000_000_000_000, "Paid must not exceed 1 trillion")
+        .optional(),
+    )
+    .describe(
+      "Default template specific field. The amount already paid (0 when missing)",
+    ),
+  /**
+   * Default template specific: which amount the "Amount in words" line spells out, the
+   * total to pay or what's left to pay. Missing means the total, as before this field.
+   */
+  amountInWordsSource: z
+    .enum(["total", "leftToPay"])
+    .optional()
+    .describe(
+      "Default template specific field. Which amount the amount in words spells out (the total when missing)",
+    ),
 
   personAuthorizedToReceiveName: z
     .string()

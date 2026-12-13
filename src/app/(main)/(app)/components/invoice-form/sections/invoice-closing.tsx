@@ -20,8 +20,15 @@ import {
   TaxLabelMenu,
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { SignaturePad } from "@/app/(main)/(app)/components/invoice-form/sections/components/signature-pad";
-import { formatAmount } from "@/app/(main)/(app)/utils/format-amount";
+import {
+  formatAmount,
+  formatAmountInWordsWithCurrency,
+} from "@/app/(main)/(app)/utils/format-amount";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
+import {
+  getLeftToPay,
+  readAmount,
+} from "@/app/(main)/(app)/utils/get-left-to-pay";
 import { getDefaultPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import {
   type InvoiceData,
@@ -41,6 +48,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MoneyInput } from "@/components/ui/money-input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Tooltip,
@@ -51,6 +59,10 @@ import {
 import { useIsPhoneWidth } from "@/hooks/use-media-query";
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
+import {
+  getAmountInWords,
+  getNumberFractionalPart,
+} from "@/utils/invoice.utils";
 
 /**
  * Everything under the items: the totals, the notes, and the optional parts of the PDF's
@@ -379,6 +391,7 @@ function TotalsCard({
         ) : (
           <PaymentRowsHeader
             control={control}
+            currency={currency}
             numberFormatLocale={numberFormatLocale}
           />
         )}
@@ -411,7 +424,11 @@ function TotalsCard({
  * The default totals card's header: how many of the lines under the amount to pay are left
  * out of the PDF, only while any is, and "Edit rows", which opens their settings.
  */
-function PaymentRowsHeader({ control, numberFormatLocale }: PaymentRowsProps) {
+function PaymentRowsHeader({
+  control,
+  currency,
+  numberFormatLocale,
+}: PaymentRowsProps) {
   const visibility = useWatch({
     control,
     name: PAYMENT_ROWS.map((row) => {
@@ -434,6 +451,7 @@ function PaymentRowsHeader({ control, numberFormatLocale }: PaymentRowsProps) {
       </p>
       <PaymentRowsDialog
         control={control}
+        currency={currency}
         numberFormatLocale={numberFormatLocale}
       />
     </div>
@@ -443,17 +461,29 @@ function PaymentRowsHeader({ control, numberFormatLocale }: PaymentRowsProps) {
 /**
  * The default template's "Edit rows": the amount to pay and the lines the PDF prints under
  * it ("Paid", "Left to pay", "Amount in words"), each with its rename chip and, but for the
- * amount to pay, an "In PDF" switch.
+ * amount to pay, an "In PDF" switch. Paid takes the amount already paid, Left to pay shows
+ * the total minus it, and Amount in words picks which of the two it spells out.
  */
-function PaymentRowsDialog({ control, numberFormatLocale }: PaymentRowsProps) {
+function PaymentRowsDialog({
+  control,
+  currency,
+  numberFormatLocale,
+}: PaymentRowsProps) {
   const labels = useTotalsLabels(control);
-  // written as the PDF writes it: "0,00" on a German invoice
-  const zero = formatAmount({ amount: 0, numberFormatLocale });
+  const [total, paidAmount, isPaidVisible = true] = useWatch({
+    control,
+    name: ["total", "paidAmount", "paidRowIsVisible"],
+  });
+  const leftToPay = getLeftToPay({ total, paidAmount });
+  const hasPaidAmount = readAmount(paidAmount) > 0;
+
+  // written as the PDF writes it: "10 329,80 EUR" on a German invoice
+  const formatPdfMoney = (amount: number) => {
+    return `${formatAmount({ amount, numberFormatLocale })} ${currency}`;
+  };
 
   return (
-    <EditRowsDialog
-      description={`Paid always reads ${zero}, and Left to pay repeats the total.`}
-    >
+    <EditRowsDialog description="Left to pay is the total minus what’s been paid.">
       <TotalsRowField
         name={
           <PdfLabelMenu
@@ -465,18 +495,163 @@ function PaymentRowsDialog({ control, numberFormatLocale }: PaymentRowsProps) {
         }
         control={control}
       />
-      {PAYMENT_ROWS.map((row) => {
-        return (
-          <TotalsRowField
-            key={row.target}
-            name={<PdfLabelMenu control={control} target={row.target} />}
-            control={control}
-            visibilityField={row.visibilityField}
-            switchName={row.uiName}
-          />
-        );
-      })}
+      <TotalsRowField
+        name={<PdfLabelMenu control={control} target="paid" />}
+        control={control}
+        visibilityField="paidRowIsVisible"
+        switchName="Paid"
+      >
+        <PaidAmountField control={control} currency={currency} />
+        {/* a hidden Paid line still comes off the total, or the PDF's sums wouldn't add up */}
+        {!isPaidVisible && hasPaidAmount ? (
+          <p className="text-xs text-slate-500">
+            Left to pay still takes it off the total.
+          </p>
+        ) : null}
+      </TotalsRowField>
+      <TotalsRowField
+        name={<PdfLabelMenu control={control} target="leftToPay" />}
+        control={control}
+        visibilityField="leftToPayRowIsVisible"
+        switchName="Left to pay"
+      >
+        <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 text-[13px]">
+          <span className="text-slate-500">Total minus paid</span>
+          <span
+            className="font-semibold tabular-nums"
+            data-testid="leftToPayAmount"
+          >
+            {formatPdfMoney(leftToPay)}
+          </span>
+        </div>
+      </TotalsRowField>
+      <TotalsRowField
+        name={<PdfLabelMenu control={control} target="amountInWords" />}
+        control={control}
+        visibilityField="amountInWordsRowIsVisible"
+        switchName="Amount in words"
+      >
+        <AmountInWordsSourceField
+          control={control}
+          currency={currency}
+          leftToPay={leftToPay}
+        />
+      </TotalsRowField>
     </EditRowsDialog>
+  );
+}
+
+/** The Paid row's amount: what's already been paid of the total, in the invoice currency. */
+function PaidAmountField({ control, currency }: PaidAmountFieldProps) {
+  return (
+    <Controller
+      name="paidAmount"
+      control={control}
+      render={({ field, fieldState }) => {
+        return (
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+              <Label
+                htmlFor="paidAmount"
+                className="text-[13px] font-normal text-slate-500"
+              >
+                Amount paid
+              </Label>
+              <div className="w-52 max-w-full">
+                <MoneyInput
+                  {...field}
+                  // a saved invoice from before the field has none, which reads as nothing paid
+                  value={field.value ?? ""}
+                  id="paidAmount"
+                  currency={currency}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  inputMode="decimal"
+                  className={cn(
+                    "h-9 w-full text-right tabular-nums max-md:text-base",
+                    fieldState.error ? "border-red-500" : null,
+                  )}
+                  dataTestId="paidAmount"
+                />
+              </div>
+            </div>
+            {fieldState.error?.message ? (
+              <ErrorMessage>{fieldState.error.message}</ErrorMessage>
+            ) : null}
+          </div>
+        );
+      }}
+    />
+  );
+}
+
+/**
+ * Which amount the "Amount in words" line spells out, the total to pay or what's left to
+ * pay, with the words as the PDF prints them underneath.
+ */
+function AmountInWordsSourceField({
+  control,
+  currency,
+  leftToPay,
+}: AmountInWordsSourceFieldProps) {
+  const [total, language, source = "total"] = useWatch({
+    control,
+    name: ["total", "language", "amountInWordsSource"],
+  });
+
+  const amount = source === "leftToPay" ? leftToPay : readAmount(total);
+  const words = formatAmountInWordsWithCurrency({
+    amountInWords: getAmountInWords({ amount, language }),
+    currency,
+    fractionalPart: getNumberFractionalPart(amount),
+  });
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Controller
+        name="amountInWordsSource"
+        control={control}
+        render={({ field }) => {
+          const checked = field.value ?? "total";
+
+          return (
+            <fieldset className="flex flex-wrap items-center gap-2">
+              <legend className="float-left me-1 text-[13px] text-slate-500">
+                Spells out
+              </legend>
+              {AMOUNT_IN_WORDS_SOURCES.map((option) => {
+                return (
+                  <label key={option.value} className="relative">
+                    <input
+                      type="radio"
+                      name={field.name}
+                      value={option.value}
+                      checked={checked === option.value}
+                      onChange={() => {
+                        field.onChange(option.value);
+                      }}
+                      onBlur={field.onBlur}
+                      className="peer sr-only"
+                      data-testid={`amountInWordsSource-${option.value}`}
+                    />
+                    <span className="inline-flex h-7 cursor-pointer items-center rounded-full border border-slate-200 bg-white px-3 text-[13px] text-slate-700 transition-colors hover:bg-slate-50 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-slate-400 peer-focus-visible:ring-offset-1 max-md:h-9">
+                      {option.label}
+                    </span>
+                  </label>
+                );
+              })}
+            </fieldset>
+          );
+        }}
+      />
+      <p
+        className="rounded-md bg-slate-50 px-2.5 py-2 text-[13px] leading-[18px] text-slate-700 [overflow-wrap:anywhere]"
+        data-testid="amountInWordsPreview"
+      >
+        {words}
+      </p>
+    </div>
   );
 }
 
@@ -711,9 +886,10 @@ function TotalsRowField({
   visibilityField,
   switchName,
   tooltip,
+  children,
 }: TotalsRowFieldProps) {
-  return (
-    <li className="flex min-h-9 items-center justify-between gap-3">
+  const row = (
+    <>
       <span className="min-w-0">{name}</span>
       {visibilityField ? (
         <InPdfSwitch
@@ -728,7 +904,18 @@ function TotalsRowField({
           Always in PDF
         </span>
       )}
+    </>
+  );
+
+  return children ? (
+    <li className="flex flex-col gap-1.5 border-t border-slate-100 pb-1.5 pt-1.5">
+      <div className="flex min-h-9 items-center justify-between gap-3">
+        {row}
+      </div>
+      <div className="flex flex-col gap-1.5 ps-3">{children}</div>
     </li>
+  ) : (
+    <li className="flex min-h-9 items-center justify-between gap-3">{row}</li>
   );
 }
 
@@ -1049,6 +1236,12 @@ const PAYMENT_ROWS = [
   },
 ] as const;
 
+/** The amounts the "Amount in words" line can spell out, in the form's words. */
+const AMOUNT_IN_WORDS_SOURCES = [
+  { value: "total", label: "To pay" },
+  { value: "leftToPay", label: "Left to pay" },
+] as const;
+
 /** The signature lines, in the PDF's order: received by on the left, issued by on the right. */
 const SIGNERS = [
   {
@@ -1122,6 +1315,8 @@ interface TotalsRowFieldProps {
   switchName?: string;
   /** Adds what the row's name doesn't say; the dialog's description covers the repeats. */
   tooltip?: string;
+  /** The row's own fields under its name, such as the paid amount. */
+  children?: React.ReactNode;
 }
 
 interface TotalsRowProps {
@@ -1147,8 +1342,21 @@ interface EditRowsDialogProps {
 
 interface PaymentRowsProps {
   control: Control<InvoiceData>;
+  currency: SupportedCurrencies;
   /** The invoice's number format, resolved against its language. */
   numberFormatLocale: SupportedNumberFormatLocale;
+}
+
+interface PaidAmountFieldProps {
+  control: Control<InvoiceData>;
+  currency: SupportedCurrencies;
+}
+
+interface AmountInWordsSourceFieldProps {
+  control: Control<InvoiceData>;
+  currency: SupportedCurrencies;
+  /** The total minus what's been paid, which the words spell out when picked. */
+  leftToPay: number;
 }
 
 interface NotesFieldProps {
