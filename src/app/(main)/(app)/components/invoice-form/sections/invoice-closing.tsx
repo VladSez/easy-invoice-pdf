@@ -529,6 +529,7 @@ function PaymentRowsDialog({
           control={control}
           currency={currency}
           leftToPay={leftToPay}
+          hasPaidAmount={hasPaidAmount}
         />
       </TotalsRowField>
     </EditRowsDialog>
@@ -592,12 +593,14 @@ function PaidAmountField({ control, currency, warning }: PaidAmountFieldProps) {
 
 /**
  * Which amount the "Amount in words" line spells out, the total to pay or what's left to
- * pay, with the words as the PDF prints them underneath.
+ * pay, with the words as the PDF prints them underneath. The choice shows only once
+ * something is paid: until then both amounts are the total, so it would change nothing.
  */
 function AmountInWordsSourceField({
   control,
   currency,
   leftToPay,
+  hasPaidAmount,
 }: AmountInWordsSourceFieldProps) {
   const [total, language, source = "total"] = useWatch({
     control,
@@ -613,42 +616,44 @@ function AmountInWordsSourceField({
 
   return (
     <div className="flex flex-col gap-2">
-      <Controller
-        name="amountInWordsSource"
-        control={control}
-        render={({ field }) => {
-          const checked = field.value ?? "total";
+      {hasPaidAmount ? (
+        <Controller
+          name="amountInWordsSource"
+          control={control}
+          render={({ field }) => {
+            const checked = field.value ?? "total";
 
-          return (
-            <fieldset className="flex flex-wrap items-center gap-2">
-              <legend className="float-left me-1 text-[13px] text-slate-500">
-                Spells out
-              </legend>
-              {AMOUNT_IN_WORDS_SOURCES.map((option) => {
-                return (
-                  <label key={option.value} className="relative">
-                    <input
-                      type="radio"
-                      name={field.name}
-                      value={option.value}
-                      checked={checked === option.value}
-                      onChange={() => {
-                        field.onChange(option.value);
-                      }}
-                      onBlur={field.onBlur}
-                      className="peer sr-only"
-                      data-testid={`amountInWordsSource-${option.value}`}
-                    />
-                    <span className="inline-flex h-7 cursor-pointer items-center rounded-full border border-slate-200 bg-white px-3 text-[13px] text-slate-700 transition-colors hover:bg-slate-50 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-slate-400 peer-focus-visible:ring-offset-1 max-md:h-9">
-                      {option.label}
-                    </span>
-                  </label>
-                );
-              })}
-            </fieldset>
-          );
-        }}
-      />
+            return (
+              <fieldset className="flex flex-wrap items-center gap-2">
+                <legend className="float-left me-1 text-[13px] text-slate-500">
+                  Spells out
+                </legend>
+                {AMOUNT_IN_WORDS_SOURCES.map((option) => {
+                  return (
+                    <label key={option.value} className="relative">
+                      <input
+                        type="radio"
+                        name={field.name}
+                        value={option.value}
+                        checked={checked === option.value}
+                        onChange={() => {
+                          field.onChange(option.value);
+                        }}
+                        onBlur={field.onBlur}
+                        className="peer sr-only"
+                        data-testid={`amountInWordsSource-${option.value}`}
+                      />
+                      <span className="inline-flex h-7 cursor-pointer items-center rounded-full border border-slate-200 bg-white px-3 text-[13px] text-slate-700 transition-colors hover:bg-slate-50 peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-slate-400 peer-focus-visible:ring-offset-1 max-md:h-9">
+                        {option.label}
+                      </span>
+                    </label>
+                  );
+                })}
+              </fieldset>
+            );
+          }}
+        />
+      ) : null}
       <p
         className="rounded-md bg-slate-50 px-2.5 py-2 text-[13px] leading-[18px] text-slate-700 [overflow-wrap:anywhere]"
         data-testid="amountInWordsPreview"
@@ -1262,6 +1267,8 @@ interface AmountInWordsSourceFieldProps {
   currency: SupportedCurrencies;
   /** The total minus what's been paid, which the words spell out when picked. */
   leftToPay: number;
+  /** Whether anything is paid, without which both amounts are the total. */
+  hasPaidAmount: boolean;
 }
 
 interface NotesFieldProps {

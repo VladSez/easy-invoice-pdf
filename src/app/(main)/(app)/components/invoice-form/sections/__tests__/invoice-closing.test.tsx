@@ -756,6 +756,28 @@ describe("InvoiceClosing", () => {
     expect(within(dialog).getByText(hint)).toBeInTheDocument();
   });
 
+  it("offers the Spells out choice only once something is paid", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness overrides={{ total: 500 }} />);
+
+    const dialog = await openRowsDialog(user);
+
+    // with nothing paid, both amounts are the total, so there is nothing to pick
+    expect(
+      within(dialog).queryByRole("group", { name: "Spells out" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByTestId("amountInWordsPreview"),
+    ).toHaveTextContent(/^five hundred EUR\s00\/100$/);
+
+    await user.type(within(dialog).getByLabelText("Amount paid"), "100");
+
+    expect(
+      within(dialog).getByRole("group", { name: "Spells out" }),
+    ).toBeInTheDocument();
+  });
+
   it("spells out the total by default, and what's left once picked", async () => {
     const user = userEvent.setup();
 
