@@ -712,6 +712,33 @@ describe("InvoiceClosing", () => {
     );
   });
 
+  it("warns under Amount paid while it's more than the total", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness />);
+
+    const dialog = await openRowsDialog(user);
+    const amountPaid = within(dialog).getByLabelText("Amount paid");
+
+    await user.type(amountPaid, "494.46");
+
+    // paying exactly the total is fine
+    expect(
+      within(dialog).queryByTestId("paidAmountWarning"),
+    ).not.toBeInTheDocument();
+
+    await user.clear(amountPaid);
+    await user.type(amountPaid, "500");
+
+    expect(within(dialog).getByTestId("paidAmountWarning")).toHaveTextContent(
+      "More than the total of 494.46 EUR.",
+    );
+    expect(amountPaid).toHaveAccessibleDescription(
+      "More than the total of 494.46 EUR.",
+    );
+    // a warning, not an error: the amount is still stored
+    expect(Number(readForm().paidAmount)).toBe(500);
+  });
   it("says a paid amount still counts while its line is left out", async () => {
     const user = userEvent.setup();
     const hint = "Left to pay still takes it off the total.";

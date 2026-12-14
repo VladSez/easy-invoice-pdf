@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { formatAmount } from "../format-amount";
-import { getLeftToPay } from "../get-left-to-pay";
+import { getLeftToPay, isPaidOverTotal } from "../get-left-to-pay";
 
 describe("getLeftToPay", () => {
   it("is the whole total when nothing was paid", () => {
@@ -40,5 +40,23 @@ describe("getLeftToPay", () => {
       "0.01",
     );
     expect(getLeftToPay({ total: 1, paidAmount: 0.005 })).toBe(0.99);
+  });
+});
+
+describe("isPaidOverTotal", () => {
+  it("is false for nothing paid, part of the total or exactly the total", () => {
+    expect(isPaidOverTotal({ total: 100, paidAmount: undefined })).toBe(false);
+    expect(isPaidOverTotal({ total: 100, paidAmount: 40 })).toBe(false);
+    expect(isPaidOverTotal({ total: 100, paidAmount: "100" })).toBe(false);
+  });
+
+  it("is true once more than the total was paid", () => {
+    expect(isPaidOverTotal({ total: 100, paidAmount: 100.01 })).toBe(true);
+    expect(isPaidOverTotal({ total: 4800, paidAmount: 20_000 })).toBe(true);
+  });
+
+  it("compares to the cent, as the PDF prints both", () => {
+    // 100.004 prints as 100.00, the same as the total
+    expect(isPaidOverTotal({ total: 100, paidAmount: 100.004 })).toBe(false);
   });
 });

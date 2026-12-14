@@ -27,6 +27,7 @@ import {
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import {
   getLeftToPay,
+  isPaidOverTotal,
   readAmount,
 } from "@/app/(main)/(app)/utils/get-left-to-pay";
 import { getDefaultPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
@@ -484,7 +485,17 @@ function PaymentRowsDialog({
         visibilityField="paidRowIsVisible"
         switchName="Paid"
       >
-        <PaidAmountField control={control} currency={currency} />
+        <PaidAmountField
+          control={control}
+          currency={currency}
+          // allowed, since a later change to the items can lower the total under it, but
+          // worth flagging: the PDF would print more paid than there was to pay
+          warning={
+            isPaidOverTotal({ total, paidAmount })
+              ? `More than the total of ${formatPdfMoney(readAmount(total))}.`
+              : undefined
+          }
+        />
         {/* a hidden Paid line still comes off the total, or the PDF's sums wouldn't add up */}
         {!isPaidVisible && hasPaidAmount ? (
           <p className="text-xs text-slate-500">
@@ -525,7 +536,7 @@ function PaymentRowsDialog({
 }
 
 /** The Paid row's amount: what's already been paid of the total, in the invoice currency. */
-function PaidAmountField({ control, currency }: PaidAmountFieldProps) {
+function PaidAmountField({ control, currency, warning }: PaidAmountFieldProps) {
   return (
     <Controller
       name="paidAmount"
@@ -551,9 +562,11 @@ function PaidAmountField({ control, currency }: PaidAmountFieldProps) {
                   step="0.01"
                   min="0"
                   inputMode="decimal"
+                  aria-describedby={warning ? "paidAmountWarning" : undefined}
                   className={cn(
                     "h-9 w-full text-right tabular-nums max-md:text-base",
                     fieldState.error ? "border-red-500" : null,
+                    warning && !fieldState.error ? "border-amber-500" : null,
                   )}
                   dataTestId="paidAmount"
                 />
@@ -561,6 +574,14 @@ function PaidAmountField({ control, currency }: PaidAmountFieldProps) {
             </div>
             {fieldState.error?.message ? (
               <ErrorMessage>{fieldState.error.message}</ErrorMessage>
+            ) : warning ? (
+              <p
+                id="paidAmountWarning"
+                className="mt-1.5 text-end text-xs text-amber-700 [overflow-wrap:anywhere]"
+                data-testid="paidAmountWarning"
+              >
+                {warning}
+              </p>
             ) : null}
           </div>
         );
@@ -1232,6 +1253,8 @@ interface PaymentRowsProps {
 interface PaidAmountFieldProps {
   control: Control<InvoiceData>;
   currency: SupportedCurrencies;
+  /** Shown under the field, such as when more was paid than the total. */
+  warning?: string;
 }
 
 interface AmountInWordsSourceFieldProps {

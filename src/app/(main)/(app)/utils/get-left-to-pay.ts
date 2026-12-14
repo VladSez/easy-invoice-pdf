@@ -17,6 +17,14 @@ export function getLeftToPay({ total, paidAmount }: GetLeftToPayArgs) {
   return Math.max(0, roundToCents(totalInCents - paidInCents));
 }
 
+/**
+ * Whether more was paid than the invoice's total, compared to the cent as the PDF prints
+ * both, so a payment that prints the same as the total doesn't count as more.
+ */
+export function isPaidOverTotal({ total, paidAmount }: GetLeftToPayArgs) {
+  return roundToCents(readAmount(paidAmount)) > roundToCents(readAmount(total));
+}
+
 /** A typed or saved amount as a number, with anything unreadable as zero. */
 export function readAmount(value: unknown) {
   const amount = Number(value);
