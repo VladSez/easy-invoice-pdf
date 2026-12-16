@@ -1,5 +1,6 @@
 import { View, Text } from "@react-pdf/renderer/lib/react-pdf.browser";
 
+import { getLeftToPay } from "@/app/(main)/(app)/utils/get-left-to-pay";
 import { getPdfLabel } from "@/app/(main)/(app)/utils/pdf-labels";
 import { type InvoiceData, resolveNumberFormatLocale } from "@/app/schema";
 import {
@@ -27,13 +28,22 @@ export function InvoicePaymentTotals({
   styles: typeof PDF_DEFAULT_TEMPLATE_STYLES;
 }) {
   const language = invoiceData.language;
+  const numberFormatLocale = resolveNumberFormatLocale(invoiceData);
 
-  const invoiceTotalInWords = getAmountInWords({
-    amount: invoiceData?.total ?? 0,
+  const total = invoiceData?.total ?? 0;
+  const paidAmount = invoiceData.paidAmount ?? 0;
+  const leftToPay = getLeftToPay({ total, paidAmount });
+
+  // the total, as before there was a paid amount, unless the words should say what's left
+  const amountSpelledOut =
+    invoiceData.amountInWordsSource === "leftToPay" ? leftToPay : total;
+
+  const amountInWords = getAmountInWords({
+    amount: amountSpelledOut,
     language,
   });
 
-  const fractionalPart = getNumberFractionalPart(invoiceData?.total ?? 0);
+  const fractionalPart = getNumberFractionalPart(amountSpelledOut);
 
   const currency = invoiceData.currency;
 
@@ -50,18 +60,19 @@ export function InvoicePaymentTotals({
   const { paidRowIsVisible, leftToPayRowIsVisible, amountInWordsRowIsVisible } =
     invoiceData;
 
-  /**
-   * Nothing is ever paid up front, so the paid line is a hardcoded zero -- but it still has
-   * to be punctuated like every other number on the invoice, or a Polish invoice reads
-   * "0.00 EUR" one line above "3 300,00 EUR".
-   */
-  const formattedZero = formatAmount({
-    amount: 0,
-    numberFormatLocale: resolveNumberFormatLocale(invoiceData),
+  // punctuated like every other number on the invoice, or a Polish invoice reads
+  // "0.00 EUR" one line above "3 300,00 EUR"
+  const formattedPaid = formatAmount({
+    amount: paidAmount,
+    numberFormatLocale,
+  });
+  const formattedLeftToPay = formatAmount({
+    amount: leftToPay,
+    numberFormatLocale,
   });
 
   const amountInWordsWithCurrency = formatAmountInWordsWithCurrency({
-    amountInWords: invoiceTotalInWords,
+    amountInWords,
     currency,
     fractionalPart,
   });
@@ -87,7 +98,7 @@ export function InvoicePaymentTotals({
         <Text style={styles.fontSize7}>
           {getLabel("paid")}:{" "}
           <Text style={[styles.boldText, styles.fontSize8]}>
-            {formattedZero} {currency}
+            {formattedPaid} {currency}
           </Text>
         </Text>
       ) : null}
@@ -96,7 +107,7 @@ export function InvoicePaymentTotals({
         <Text style={[styles.boldText, styles.fontSize7]}>
           {getLabel("leftToPay")}:{" "}
           <Text style={[styles.boldText, styles.fontSize8]}>
-            {formattedInvoiceTotal} {currency}
+            {formattedLeftToPay} {currency}
           </Text>
         </Text>
       ) : null}

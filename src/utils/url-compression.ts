@@ -92,6 +92,8 @@ export const INVOICE_KEY_COMPRESSION_MAP = {
   paidRowIsVisible: "pv",
   leftToPayRowIsVisible: "lv",
   amountInWordsRowIsVisible: "av",
+  paidAmount: "pa",
+  amountInWordsSource: "ws",
 
   personAuthorizedToReceiveName: "6",
   personAuthorizedToReceiveFieldIsVisible: "v",

@@ -653,25 +653,154 @@ describe("InvoiceClosing", () => {
       ).toBeInTheDocument();
     }
     expect(within(dialog).getByText("Always in PDF")).toBeInTheDocument();
-    expect(
-      within(dialog).getByText(
-        "Paid always reads 0.00, and Left to pay repeats the total.",
-      ),
-    ).toBeInTheDocument();
   });
 
-  it("writes Paid's zero in the invoice's number format", async () => {
+  it("starts with nothing paid, so Left to pay is the whole total", async () => {
     const user = userEvent.setup();
 
-    render(<Harness numberFormatLocale="de" />);
+    render(<Harness />);
 
     const dialog = await openRowsDialog(user);
 
+    expect(within(dialog).getByLabelText("Amount paid")).toHaveValue(null);
+    expect(within(dialog).getByTestId("leftToPayAmount")).toHaveTextContent(
+      "494.46 EUR",
+    );
+  });
+
+  it("takes the amount paid off the total for Left to pay", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness />);
+
+    const dialog = await openRowsDialog(user);
+
+    await user.type(within(dialog).getByLabelText("Amount paid"), "94.46");
+
+    expect(Number(readForm().paidAmount)).toBe(94.46);
+    expect(within(dialog).getByTestId("leftToPayAmount")).toHaveTextContent(
+      "400.00 EUR",
+    );
+  });
+
+  it("writes Left to pay in the invoice's number format", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Harness
+        numberFormatLocale="de"
+        overrides={{ total: 12_494.46, paidAmount: 94.46 }}
+      />,
+    );
+
+    const dialog = await openRowsDialog(user);
+
+    expect(within(dialog).getByTestId("leftToPayAmount")).toHaveTextContent(
+      "12.400,00 EUR",
+    );
+  });
+
+  it("leaves nothing to pay, not a negative amount, when more than the total was paid", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness overrides={{ paidAmount: 1000 }} />);
+
+    const dialog = await openRowsDialog(user);
+
+    expect(within(dialog).getByTestId("leftToPayAmount")).toHaveTextContent(
+      "0.00 EUR",
+    );
+  });
+
+  it("warns under Amount paid while it's more than the total", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness />);
+
+    const dialog = await openRowsDialog(user);
+    const amountPaid = within(dialog).getByLabelText("Amount paid");
+
+    await user.type(amountPaid, "494.46");
+
+    // paying exactly the total is fine
     expect(
-      within(dialog).getByText(
-        "Paid always reads 0,00, and Left to pay repeats the total.",
-      ),
+      within(dialog).queryByTestId("paidAmountWarning"),
+    ).not.toBeInTheDocument();
+
+    await user.clear(amountPaid);
+    await user.type(amountPaid, "500");
+
+    expect(within(dialog).getByTestId("paidAmountWarning")).toHaveTextContent(
+      "More than the total of 494.46 EUR.",
+    );
+    expect(amountPaid).toHaveAccessibleDescription(
+      "More than the total of 494.46 EUR.",
+    );
+    // a warning, not an error: the amount is still stored
+    expect(Number(readForm().paidAmount)).toBe(500);
+  });
+  it("says a paid amount still counts while its line is left out", async () => {
+    const user = userEvent.setup();
+    const hint = "Left to pay still takes it off the total.";
+
+    render(<Harness overrides={{ paidAmount: 100 }} />);
+
+    const dialog = await openRowsDialog(user);
+
+    expect(within(dialog).queryByText(hint)).not.toBeInTheDocument();
+
+    await user.click(
+      within(dialog).getByRole("switch", { name: "Show Paid in PDF" }),
+    );
+
+    expect(within(dialog).getByText(hint)).toBeInTheDocument();
+  });
+
+  it("offers the Spells out choice only once something is paid", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness overrides={{ total: 500 }} />);
+
+    const dialog = await openRowsDialog(user);
+
+    // with nothing paid, both amounts are the total, so there is nothing to pick
+    expect(
+      within(dialog).queryByRole("group", { name: "Spells out" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByTestId("amountInWordsPreview"),
+    ).toHaveTextContent(/^five hundred EUR\s00\/100$/);
+
+    await user.type(within(dialog).getByLabelText("Amount paid"), "100");
+
+    expect(
+      within(dialog).getByRole("group", { name: "Spells out" }),
     ).toBeInTheDocument();
+  });
+
+  it("spells out the total by default, and what's left once picked", async () => {
+    const user = userEvent.setup();
+
+    render(<Harness overrides={{ total: 500, paidAmount: 100 }} />);
+
+    const dialog = await openRowsDialog(user);
+    const spellsOut = within(dialog).getByRole("group", { name: "Spells out" });
+
+    expect(
+      within(spellsOut).getByRole("radio", { name: "To pay" }),
+    ).toBeChecked();
+    expect(
+      within(dialog).getByTestId("amountInWordsPreview"),
+    ).toHaveTextContent(/^five hundred EUR\s00\/100$/);
+
+    await user.click(
+      within(spellsOut).getByRole("radio", { name: "Left to pay" }),
+    );
+
+    expect(readForm().amountInWordsSource).toBe("leftToPay");
+    expect(
+      within(dialog).getByTestId("amountInWordsPreview"),
+    ).toHaveTextContent(/^four hundred EUR\s00\/100$/);
   });
 
   it("opens Edit rows with the dialog focused, so no pill's tooltip pops up", async () => {
