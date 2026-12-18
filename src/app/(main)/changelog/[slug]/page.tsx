@@ -32,6 +32,16 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const entries = await getChangelogEntries();
+
+  // `getChangelogFiles` answers a failed directory read with an empty list. With
+  // `dynamicParams = false` that would publish a build where every post is a 404, so an
+  // empty catalog fails the build instead.
+  if (entries.length === 0) {
+    throw new Error(
+      "[changelog] No changelog posts found while generating static params; refusing to build without them.",
+    );
+  }
+
   return entries.map((entry) => {
     return {
       slug: entry.slug,
