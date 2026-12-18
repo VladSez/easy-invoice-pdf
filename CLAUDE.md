@@ -14,6 +14,7 @@ Package manager is **pnpm** (pinned via corepack). `save-exact=true` and a 5-day
 
 - Stage only the files the task changed (no `git add -A` over a tree that holds someone else's work), and write Conventional Commit messages.
 - Commits fire the husky pre-commit hook (see [Commands](#commands)), which can take a minute and rewrites files via `oxfmt`. Let it run; never skip it with `--no-verify`.
+- Before every push, run `pnpm format:check`, `pnpm lint`, `pnpm type-check`, `pnpm knip` and `pnpm vitest --run`, and check that `git status` is clean after the commit: anything still staged or modified there didn't make it into what you're pushing.
 - Open or update every PR with the `pr-description` skill (`.claude/skills/pr-description/`), against `main`. It writes the title and body in the house style (summary, screenshots and a clip of the change, a diagram, and a collapsed block of risks and the technical overview) and attaches the media through `gh`.
 - Merge only when every check is green, with a squash merge (the only method the repo allows). Never force-push and never rewrite pushed history.
 - Leave staging you did not cause alone: don't `git reset` or unstage files to tidy up.
@@ -63,7 +64,7 @@ pnpm e2e e2e/invoice-form.test.ts --project="Desktop Chrome" -g "adds an item"
 
 **Run as few e2e tests as possible.** The full suite is slow (CI budgets 85 minutes across four browser projects) and most of that time is spent generating and rasterizing PDFs. Always narrow to the file you touched, and add `--project="Desktop Chrome"` plus `-g "<test name>"` on top of it. Run the whole suite only when a change is broad enough to warrant it, or when the user asks.
 
-The pre-commit hook (`lint-staged.config.js`) runs `type-check:fast`, `lint`, `zizmor`, `knip`, `vitest --run` and `format` on _any_ staged change, so keep all of those green.
+The pre-commit hook (`.husky/pre-commit` → `lint-staged.config.js`) runs `format`, `type-check`, `lint`, `knip` and `vitest --run` on _any_ staged change, plus `zizmor` when a workflow changes, so keep all of those green. It must stay a **pre-commit** hook: git reads the index again only after pre-commit, so files `oxfmt` rewrites in a later hook (such as `commit-msg`) are staged but left out of the commit.
 
 Env vars come from `.env.local`, which may be encrypted with [dotenvx](https://dotenvx.com/) (check for `encrypted:` values; the private key then lives in the OS keychain or a gitignored `.env.keys`). The `dev`, `build`, `start`, `type-check` and `lint` scripts decrypt it through `pnpm with-env <cmd>` (`dotenvx run --strict`, which stops on a decryption failure), so use those and never bare `next ...`, which would read the raw `encrypted:` strings. If the file is encrypted, change values with `pnpm exec dotenvx set KEY value -f .env.local` rather than editing it, then restart `pnpm dev` — Next's env hot-reload re-reads the encrypted file, so new keys arrive as ciphertext and changed ones stay stale until restart. Don't put `NODE_ENV` in it — `dotenvx run` would inject it into `next dev`/`next start`.
 
