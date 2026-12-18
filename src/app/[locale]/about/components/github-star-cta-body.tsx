@@ -41,12 +41,17 @@ export async function GithubStarCtaMarketingPageBody() {
           </svg>
           <span>Star on GitHub</span>
         </div>
-        <div className="mx-2 h-4 w-[1px] bg-slate-300" />
-        <div className="flex items-center gap-1 text-slate-50 transition-colors group-hover:text-white">
-          <span className="font-medium tabular-nums">
-            {gitHubStarCountFormatted}
-          </span>
-        </div>
+        {/* an unknown count (GitHub unreachable at build and refresh) is left out */}
+        {gitHubStarCountFormatted ? (
+          <>
+            <div className="mx-2 h-4 w-[1px] bg-slate-300" />
+            <div className="flex items-center gap-1 text-slate-50 transition-colors group-hover:text-white">
+              <span className="font-medium tabular-nums">
+                {gitHubStarCountFormatted}
+              </span>
+            </div>
+          </>
+        ) : null}
       </a>
     </div>
   );
