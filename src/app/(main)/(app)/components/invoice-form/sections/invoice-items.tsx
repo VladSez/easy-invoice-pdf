@@ -1629,8 +1629,10 @@ interface PdfOptionsDialogLabelProps {
   children: React.ReactNode;
 }
 
-interface PdfOptionSwitchProps
-  extends Omit<PdfOptionSwitchControlProps, "descriptionId"> {
+interface PdfOptionSwitchProps extends Omit<
+  PdfOptionSwitchControlProps,
+  "descriptionId"
+> {
   /** Says what the switch shows, on hover or focus. */
   tooltip: string;
   /**
