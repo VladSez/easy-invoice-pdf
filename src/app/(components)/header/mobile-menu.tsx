@@ -11,7 +11,6 @@ import { GithubIcon } from "@/components/etc/github-logo";
 import { Button } from "@/components/ui/button";
 import { GITHUB_URL } from "@/config";
 import { cn } from "@/lib/utils";
-import { githubStarCountFormatter } from "@/utils/number-formatter";
 
 import { LanguageSwitcher } from "./language-switcher";
 
@@ -19,7 +18,8 @@ interface MobileMenuSharedProps {
   locale: Locale;
   translations: HeaderProps["translations"];
   hideLanguageSwitcher?: boolean;
-  githubStarsCount: number;
+  /** The formatted star count ("1.1k"), empty to show none. */
+  githubStarsLabel: string;
 }
 
 interface MobileMenuPanelProps extends MobileMenuSharedProps {
@@ -46,15 +46,11 @@ export function MobileMenuPanel({
   locale,
   translations,
   hideLanguageSwitcher,
-  githubStarsCount = 0,
+  githubStarsLabel,
 }: MobileMenuPanelProps) {
   const pathname = usePathname();
   const titleId = useId();
   const descriptionId = useId();
-
-  const gitHubStarCountFormatted = githubStarCountFormatter
-    .format(githubStarsCount)
-    .toLowerCase();
 
   const isHowItWorksActive = pathname === "/how-it-works";
   const isChangelogActive = pathname === "/changelog";
@@ -158,12 +154,12 @@ export function MobileMenuPanel({
             <GithubIcon className="size-5 transition-all duration-300 group-hover:fill-current" />
             {translations.navLinks.githubCTA}
 
-            {githubStarsCount > 0 ? (
+            {githubStarsLabel ? (
               <>
                 <div className="mx-0.5 h-4 w-[1px] bg-slate-300" />
                 <StarIcon className="size-5 fill-yellow-400 text-yellow-600 transition-all duration-300 group-hover:fill-yellow-300 group-hover:text-yellow-500" />
                 <span className="text-sm font-semibold tabular-nums text-slate-800">
-                  {gitHubStarCountFormatted}
+                  {githubStarsLabel}
                 </span>
               </>
             ) : (

@@ -10,7 +10,7 @@ import {
   STATIC_ASSETS_URL,
   TWITTER_CREATOR,
 } from "@/config";
-import { getGithubStarsCount } from "@/lib/github-stars-count";
+import { fetchDailyGithubStarsCount } from "@/lib/fetch-daily-github-stars-count";
 import { getIsIndexableEnvironment } from "@/lib/seo/indexing-utils";
 import {
   HOME_PAGE_DESCRIPTION,
@@ -19,6 +19,7 @@ import {
   STRIPE_OG_IMAGE_URL,
 } from "@/lib/seo/site-entities";
 import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
+import { formatGithubStarCount } from "@/utils/number-formatter";
 
 import { APP_PAGE_FAQ } from "./app-page-faq";
 import { APP_PAGE_TITLE } from "./app-page-heading";
@@ -38,11 +39,11 @@ import { AppPageClient } from "./page.client";
  * The invoice generator, shared by `/` (default template) and `/stripe-template`.
  *
  * Deliberately free of request-bound APIs (`searchParams`, `headers()`, `cookies()`), so
- * both routes are prerendered once at build time (the GitHub star count is read at build
- * time too, see `getGithubStarsCount`) instead of rendered per request. Everything that depends
+ * both routes are prerendered instead of rendered per request, and regenerated at most once
+ * a day for the GitHub star count (`fetchDailyGithubStarsCount`). Everything that depends
  * on the URL -- the template, a shared `?data=` invoice -- is read on the client.
  */
-export function InvoiceAppPage({
+export async function InvoiceAppPage({
   template,
 }: {
   /** The template the route opens with. */
@@ -56,7 +57,9 @@ export function InvoiceAppPage({
 
   const isIndexableEnvironment = getIsIndexableEnvironment();
 
-  const githubStarsCount = getGithubStarsCount();
+  const githubStarsLabel = formatGithubStarCount(
+    await fetchDailyGithubStarsCount(),
+  );
 
   return (
     <CTAToastProvider>
@@ -74,7 +77,7 @@ export function InvoiceAppPage({
           <InvoicePageLoadingSkeleton template={template} isPageHeading />
         }
       >
-        <AppPageClient githubStarsCount={githubStarsCount} />
+        <AppPageClient githubStarsLabel={githubStarsLabel} />
       </Suspense>
       <TemplateSeoContentSwap routeTemplate={template}>
         {TEMPLATE_SEO_CONTENT[template]}

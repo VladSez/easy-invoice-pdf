@@ -5,7 +5,6 @@ import { Star } from "lucide-react";
 import { GITHUB_URL } from "@/config";
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
-import { githubStarCountFormatter } from "@/utils/number-formatter";
 
 import { GithubIcon } from "./etc/github-logo";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
@@ -15,14 +14,11 @@ const handleStarClick = () => {
 };
 
 export function GitHubStarCTA({
-  githubStarsCount = 0,
+  githubStarsLabel,
 }: {
-  githubStarsCount: number;
+  /** The formatted star count ("1.1k", see `formatGithubStarCount`), empty to show none. */
+  githubStarsLabel: string;
 }) {
-  const gitHubStarCountFormatted = githubStarCountFormatter
-    .format(githubStarsCount)
-    .toLowerCase();
-
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -43,14 +39,14 @@ export function GitHubStarCTA({
               {/* Star icon - hidden by default, scales up and fades in on hover to replace GitHub icon */}
               <Star className="absolute inset-0 size-4 scale-[0.25] fill-yellow-400 text-yellow-400 opacity-0 blur-[4px] transition-[opacity,transform,filter] duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 group-hover:blur-0" />
             </span>
-            {githubStarsCount > 0 ? (
+            {githubStarsLabel ? (
               <>
                 <span
                   className={cn(
                     "text-center text-sm font-medium tabular-nums text-slate-50",
                   )}
                 >
-                  {gitHubStarCountFormatted}
+                  {githubStarsLabel}
                 </span>
               </>
             ) : (

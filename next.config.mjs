@@ -23,7 +23,8 @@ await loadTsFileViaJiti.import("./src/env");
  * Next.js gives a route the lowest revalidate in its tree, that one fetch put every page
  * on a 4-hour ISR timer: each new star count rewrote ~0.5-1.3 MB per page in Vercel's ISR
  * cache. Read here, outside the render tree, the pages are fully static and the count
- * refreshes with every deployment.
+ * refreshes with every deployment. (The invoice editor and the about pages refresh it
+ * daily on their own, see `src/lib/fetch-daily-github-stars-count.ts`.)
  *
  * Next.js evaluates this config in more than one process during a build; the value is
  * stored on `process.env`, which the build workers inherit, so GitHub is asked only once.

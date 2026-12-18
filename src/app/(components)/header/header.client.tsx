@@ -10,7 +10,6 @@ import { GithubIcon } from "@/components/etc/github-logo";
 import { Button } from "@/components/ui/button";
 import { GITHUB_URL } from "@/config";
 import { cn } from "@/lib/utils";
-import { githubStarCountFormatter } from "@/utils/number-formatter";
 
 import { LanguageSwitcher } from "./language-switcher";
 import { Logo } from "./logo";
@@ -25,24 +24,20 @@ const desktopNavLinkClass =
  * @param locale - Current locale for language/region
  * @param translations - Translation object for current locale
  * @param hideLanguageSwitcher - Optional flag to hide language switcher (defaults to false)
- * @param githubStarsCount - Number of GitHub stars to display
+ * @param githubStarsLabel - The formatted star count ("1.1k"), empty to show none
  */
 export function HeaderClient({
   locale = "en",
   translations = defaultTranslations,
   hideLanguageSwitcher = true,
-  githubStarsCount,
+  githubStarsLabel,
 }: Omit<HeaderProps, "translations" | "locale" | "hideLanguageSwitcher"> & {
   locale?: HeaderProps["locale"];
   translations?: HeaderProps["translations"];
   hideLanguageSwitcher?: HeaderProps["hideLanguageSwitcher"];
-  githubStarsCount: number;
+  githubStarsLabel: string;
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const gitHubStarCountFormatted = githubStarCountFormatter
-    .format(githubStarsCount)
-    .toLowerCase();
 
   return (
     <header
@@ -80,12 +75,12 @@ export function HeaderClient({
                   <GithubIcon className="size-4 fill-slate-800 transition-all duration-300 group-hover:fill-current" />
                   {translations.navLinks.github}
 
-                  {githubStarsCount > 0 ? (
+                  {githubStarsLabel ? (
                     <>
                       <div className="mx-0.5 h-4 w-[1px] bg-slate-300" />
                       <StarIcon className="size-4 fill-yellow-400 text-yellow-600 transition-all duration-300 group-hover:fill-yellow-300 group-hover:text-yellow-600/80" />
                       <span className="text-sm font-semibold tabular-nums text-slate-800">
-                        {gitHubStarCountFormatted}
+                        {githubStarsLabel}
                       </span>
                     </>
                   ) : (
@@ -159,7 +154,7 @@ export function HeaderClient({
           locale={locale}
           translations={translations}
           hideLanguageSwitcher={hideLanguageSwitcher}
-          githubStarsCount={githubStarsCount}
+          githubStarsLabel={githubStarsLabel}
         />
       ) : null}
     </header>

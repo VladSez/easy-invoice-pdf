@@ -111,9 +111,10 @@ There are **two root layouts**, both rendering the shared `<html>`/`<body>` shel
 
 ### Static rendering and the Vercel bill
 
-Every page is prerendered once at build time and served from the CDN, with no time-based ISR: the route table from `pnpm build` must show no `Revalidate` column. Keep it that way, since ISR writes and regeneration renders are billed per page:
+Every page is prerendered at build time and served from the CDN. The only time-based ISR is a 24-hour window on the invoice editor (`/`, `/stripe-template`) and the `/[locale]/about` pages, for the GitHub star count (`fetchDailyGithubStarsCount`); in the `pnpm build` route table no other route may show a `Revalidate` value. Keep it that way, since ISR writes and regeneration renders are billed per page:
 
 - **No `fetch` with `next.revalidate` (or `export const revalidate`) in a page's tree.** Next.js gives a route the lowest revalidate anywhere in it, so one such fetch in a shared component puts every page that renders it on a timer. Data a page needs at build time is read in `next.config.mjs` and inlined, like the GitHub star count (`src/lib/github-stars-count.ts`).
+- **An ISR page only gets a new write when its output changes**, so pass client components the value as shown, not the raw data: the star count goes over as `"1.1k"` (`formatGithubStarCount`), which changes every ~100 stars, not with every star.
 - **No request-bound APIs** (`headers()`, `cookies()`, `searchParams`) in layouts or pages; read the URL on the client instead.
 - **Dynamic routes with a finite set of params** set `dynamicParams = false`, so an unknown param is a plain 404, not an on-demand render.
 - **Keep large markup out of the HTML and RSC payload.** Each prerendered page is stored twice (HTML and RSC) and every inline SVG is repeated in both; logos and other large static art go through `<img>` (see `final-project-logo.tsx`, `project-logo.tsx`).
