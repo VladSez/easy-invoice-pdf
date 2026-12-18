@@ -1069,12 +1069,14 @@ function PdfOptionsCard({ control, taxLabelText }: PdfOptionsCardProps) {
         name="items.0.invoiceItemNumberIsVisible"
         label="Number column"
         description="Numbers each item 1, 2, 3…"
+        tooltip="Show the number column in the PDF"
       />
       <PdfOptionRow
         control={control}
         name="vatTableSummaryIsVisible"
         label={`${taxLabelText} summary table`}
         description={`Net, ${taxLabelText} and total per rate, under the items`}
+        tooltip={`Show the ${taxLabelText} summary table in the PDF`}
         isLast
       />
     </section>
@@ -1108,6 +1110,7 @@ function PdfOptionsDialog({ control, taxLabelText }: PdfOptionsCardProps) {
         control={control}
         name="items.0.invoiceItemNumberIsVisible"
         label="Number column"
+        tooltip="Show the number column in the PDF"
         isVisible={isNumberColumnVisible ?? true}
       >
         <PdfOptionsDialogLabel name="Heading">
@@ -1118,6 +1121,7 @@ function PdfOptionsDialog({ control, taxLabelText }: PdfOptionsCardProps) {
         control={control}
         name="vatTableSummaryIsVisible"
         label={`${taxLabelText} summary table`}
+        tooltip={`Show the ${taxLabelText} summary table in the PDF`}
         isVisible={isSummaryVisible ?? true}
         isLast
         note={
@@ -1175,6 +1179,7 @@ function PdfOptionsDialogGroup({
   control,
   name,
   label,
+  tooltip,
   isVisible,
   isLast = false,
   note,
@@ -1196,7 +1201,13 @@ function PdfOptionsDialogGroup({
         >
           {label}
         </Label>
-        <PdfOptionSwitch control={control} name={name} id={id} />
+        <PdfOptionSwitch
+          control={control}
+          name={name}
+          id={id}
+          tooltip={tooltip}
+          inPdfLabelFor={label}
+        />
       </div>
       {/* not faded with the labels: it still holds while the part is off, as the
           shared names print in the items table either way */}
@@ -1243,6 +1254,7 @@ function PdfOptionRow({
   name,
   label,
   description,
+  tooltip,
   isLast = false,
 }: PdfOptionRowProps) {
   const id = useId();
@@ -1264,13 +1276,70 @@ function PdfOptionRow({
           {description}
         </span>
       </Label>
-      <PdfOptionSwitch control={control} name={name} id={id} />
+      <PdfOptionSwitch
+        control={control}
+        name={name}
+        id={id}
+        tooltip={tooltip}
+      />
     </div>
   );
 }
 
-/** The switch for one of the card's options, on the card and in its dialog alike. */
-function PdfOptionSwitch({ control, name, id }: PdfOptionSwitchProps) {
+/**
+ * The switch for one of the card's options, on the card and in its dialog alike, with a
+ * tooltip saying what it shows. In the dialog it reads "In PDF" beside it, like the
+ * totals rows' switches; hovering either the switch or that label opens the tooltip.
+ */
+function PdfOptionSwitch({
+  control,
+  name,
+  id,
+  tooltip,
+  inPdfLabelFor,
+}: PdfOptionSwitchProps) {
+  const descriptionId = useId();
+
+  return (
+    <CustomTooltip
+      trigger={
+        <div className="inline-flex shrink-0 items-center gap-1.5">
+          <PdfOptionSwitchControl
+            control={control}
+            name={name}
+            id={id}
+            descriptionId={descriptionId}
+            // named by its part alone, not "… In PDF" as both labels would make it
+            ariaLabel={inPdfLabelFor}
+          />
+          {inPdfLabelFor ? (
+            <Label
+              htmlFor={id}
+              className="cursor-pointer whitespace-nowrap text-xs font-normal text-slate-600"
+            >
+              In PDF
+            </Label>
+          ) : null}
+          {/* the tooltip describes the wrapper, which can't take focus, so the switch
+              points at this copy of its text instead */}
+          <span id={descriptionId} className="sr-only">
+            {tooltip}
+          </span>
+        </div>
+      }
+      content={tooltip}
+    />
+  );
+}
+
+/** The switch itself, bound to its field and tracked on every toggle. */
+function PdfOptionSwitchControl({
+  control,
+  name,
+  id,
+  ariaLabel,
+  descriptionId,
+}: PdfOptionSwitchControlProps) {
   return (
     <Controller
       name={name}
@@ -1280,6 +1349,8 @@ function PdfOptionSwitch({ control, name, id }: PdfOptionSwitchProps) {
           <Switch
             {...field}
             id={id}
+            aria-label={ariaLabel}
+            aria-describedby={descriptionId}
             className="shrink-0"
             checked={value}
             onCheckedChange={(checked) => {
@@ -1527,6 +1598,8 @@ interface PdfOptionRowProps {
   name: PdfOptionField;
   label: string;
   description: string;
+  /** Says what the switch shows, on hover or focus. */
+  tooltip: string;
   /** Drops the divider under the last row. */
   isLast?: boolean;
 }
@@ -1537,6 +1610,8 @@ interface PdfOptionsDialogGroupProps {
   name: PdfOptionField;
   /** The part's name, which also toggles its switch. */
   label: string;
+  /** Says what the part's switch shows, on hover or focus. */
+  tooltip: string;
   /** Whether the part prints, which fades its labels while it doesn't. */
   isVisible: boolean;
   /** Drops the divider under the last group. */
@@ -1554,11 +1629,28 @@ interface PdfOptionsDialogLabelProps {
   children: React.ReactNode;
 }
 
-interface PdfOptionSwitchProps {
+interface PdfOptionSwitchProps extends Omit<
+  PdfOptionSwitchControlProps,
+  "descriptionId"
+> {
+  /** Says what the switch shows, on hover or focus. */
+  tooltip: string;
+  /**
+   * The part's name, to add an "In PDF" label after the switch as the dialogs' switches
+   * have; the switch keeps this name, so the label doesn't join it.
+   */
+  inPdfLabelFor?: string;
+}
+
+interface PdfOptionSwitchControlProps {
   control: Control<InvoiceData>;
   name: PdfOptionField;
   /** Ties the switch to the visible label that names it. */
   id: string;
+  /** Overrides the name the labels give it, where more than one points at it. */
+  ariaLabel?: string;
+  /** The element holding the tooltip's text, read out as the switch's description. */
+  descriptionId?: string;
 }
 
 /** The summary's amount columns, in its order. */

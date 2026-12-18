@@ -41,17 +41,9 @@ export function InPdfSwitch({
 }: InPdfSwitchProps) {
   const generatedId = useId();
   const id = idFromProps ?? generatedId;
+  const descriptionId = useId();
 
-  const inPdfLabel = (
-    <Label
-      htmlFor={id}
-      className="cursor-pointer whitespace-nowrap text-xs font-normal text-slate-600"
-    >
-      In PDF
-    </Label>
-  );
-
-  return (
+  const inPdfSwitch = (
     <div className="inline-flex shrink-0 items-center gap-1.5">
       <Controller
         name={name}
@@ -66,17 +58,33 @@ export function InPdfSwitch({
               onCheckedChange={onChange}
               size="sm"
               aria-label={ariaLabel}
+              aria-describedby={tooltip ? descriptionId : undefined}
               data-testid={testId}
             />
           );
         }}
       />
+      <Label
+        htmlFor={id}
+        className="cursor-pointer whitespace-nowrap text-xs font-normal text-slate-600"
+      >
+        In PDF
+      </Label>
+      {/* the tooltip describes the wrapper, which can't take focus, so the switch
+          points at this copy of its text instead */}
       {tooltip ? (
-        <CustomTooltip trigger={inPdfLabel} content={tooltip} />
-      ) : (
-        inPdfLabel
-      )}
+        <span id={descriptionId} className="sr-only">
+          {tooltip}
+        </span>
+      ) : null}
     </div>
+  );
+
+  // the switch and its label share the tooltip, so hovering or focusing either opens it
+  return tooltip ? (
+    <CustomTooltip trigger={inPdfSwitch} content={tooltip} />
+  ) : (
+    inPdfSwitch
   );
 }
 

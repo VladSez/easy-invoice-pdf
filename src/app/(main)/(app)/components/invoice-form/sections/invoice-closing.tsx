@@ -811,7 +811,8 @@ function TotalsRowField({
           control={control}
           name={visibilityField}
           ariaLabel={`Show ${switchName} in PDF`}
-          tooltip={tooltip}
+          // a row without its own explanation says what the switch does
+          tooltip={tooltip ?? `Show the "${switchName}" row in the PDF`}
           testId={visibilityField}
         />
       ) : (
@@ -1228,7 +1229,7 @@ interface TotalsRowFieldProps {
     | (typeof PAYMENT_ROWS)[number]["visibilityField"];
   /** What the switch shows or hides, in the form's words. */
   switchName?: string;
-  /** Adds what the row's name doesn't say; the dialog's description covers the repeats. */
+  /** The switch's tooltip, where the row needs more than "Show the "<row>" row in the PDF". */
   tooltip?: string;
   /** The row's own fields under its name, such as the paid amount. */
   children?: React.ReactNode;
