@@ -1298,6 +1298,8 @@ function PdfOptionSwitch({
   tooltip,
   inPdfLabelFor,
 }: PdfOptionSwitchProps) {
+  const descriptionId = useId();
+
   return (
     <CustomTooltip
       trigger={
@@ -1306,6 +1308,7 @@ function PdfOptionSwitch({
             control={control}
             name={name}
             id={id}
+            descriptionId={descriptionId}
             // named by its part alone, not "… In PDF" as both labels would make it
             ariaLabel={inPdfLabelFor}
           />
@@ -1317,6 +1320,11 @@ function PdfOptionSwitch({
               In PDF
             </Label>
           ) : null}
+          {/* the tooltip describes the wrapper, which can't take focus, so the switch
+              points at this copy of its text instead */}
+          <span id={descriptionId} className="sr-only">
+            {tooltip}
+          </span>
         </div>
       }
       content={tooltip}
@@ -1330,6 +1338,7 @@ function PdfOptionSwitchControl({
   name,
   id,
   ariaLabel,
+  descriptionId,
 }: PdfOptionSwitchControlProps) {
   return (
     <Controller
@@ -1341,6 +1350,7 @@ function PdfOptionSwitchControl({
             {...field}
             id={id}
             aria-label={ariaLabel}
+            aria-describedby={descriptionId}
             className="shrink-0"
             checked={value}
             onCheckedChange={(checked) => {
@@ -1619,7 +1629,8 @@ interface PdfOptionsDialogLabelProps {
   children: React.ReactNode;
 }
 
-interface PdfOptionSwitchProps extends PdfOptionSwitchControlProps {
+interface PdfOptionSwitchProps
+  extends Omit<PdfOptionSwitchControlProps, "descriptionId"> {
   /** Says what the switch shows, on hover or focus. */
   tooltip: string;
   /**
@@ -1636,6 +1647,8 @@ interface PdfOptionSwitchControlProps {
   id: string;
   /** Overrides the name the labels give it, where more than one points at it. */
   ariaLabel?: string;
+  /** The element holding the tooltip's text, read out as the switch's description. */
+  descriptionId?: string;
 }
 
 /** The summary's amount columns, in its order. */

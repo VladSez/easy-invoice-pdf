@@ -35,9 +35,10 @@ function TooltipContent({
       <TooltipPrimitive.Content
         sideOffset={sideOffset}
         // above every modal layer (dialogs at z-[101], alert dialogs at z-[200]), so a
-        // tooltip on a control inside a dialog opens over it rather than under its overlay
+        // tooltip on a control inside a dialog opens over it rather than under its overlay;
+        // a long unbroken word (a 50-letter tax label) wraps instead of running out of it
         className={cn(
-          "relative isolate z-[300] max-w-[280px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-950 animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-50",
+          "relative isolate z-[300] max-w-[280px] rounded-lg [overflow-wrap:anywhere] border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-950 animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-50",
           className,
         )}
         {...props}
