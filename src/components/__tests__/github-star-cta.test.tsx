@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { GITHUB_URL } from "@/config";
+import { formatGithubStarCount } from "@/utils/number-formatter";
 
 import { GitHubStarCTA } from "../github-star-cta";
 import { TooltipProvider } from "../ui/tooltip";
@@ -18,10 +19,14 @@ vi.mock("@/lib/analytics/track-event", () => {
 
 import { trackEvent } from "@/lib/analytics/track-event";
 
+// The server formats the count (`formatGithubStarCount`) and passes only the label, so
+// these cases cover the formatting and the component together.
 function renderGitHubStarCTA(githubStarsCount: number) {
   return render(
     <TooltipProvider delayDuration={0}>
-      <GitHubStarCTA githubStarsCount={githubStarsCount} />
+      <GitHubStarCTA
+        githubStarsLabel={formatGithubStarCount(githubStarsCount)}
+      />
     </TooltipProvider>,
   );
 }

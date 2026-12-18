@@ -61,6 +61,7 @@ export default function AboutPage() {
             termsOfServiceLinkText,
           }}
           hideLanguageSwitcher={false}
+          refreshStarsDaily
         />
 
         <main>

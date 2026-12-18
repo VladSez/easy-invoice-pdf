@@ -96,9 +96,10 @@ function replaceUrlQuery(params: URLSearchParams) {
  * @returns The rendered invoice application page with form, preview, and controls
  */
 export function AppPageClient({
-  githubStarsCount,
+  githubStarsLabel,
 }: {
-  githubStarsCount: number;
+  /** The formatted star count ("1.1k"), empty to show none. */
+  githubStarsLabel: string;
 }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -912,7 +913,7 @@ export function AppPageClient({
         </main>
       </InvoicePdfInstanceProvider>
       <div className="fixed right-1.5 top-1.5 z-50 duration-500 animate-in fade-in slide-in-from-top-4">
-        <GitHubStarCTA githubStarsCount={githubStarsCount} />
+        <GitHubStarCTA githubStarsLabel={githubStarsLabel} />
       </div>
     </TooltipProvider>
   );

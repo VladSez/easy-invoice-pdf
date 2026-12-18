@@ -1,7 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
-import { fetchGithubStars } from "@/actions/fetch-github-stars";
 import { Footer } from "@/app/(components)/footer";
 import { Header } from "@/app/(components)/header";
 import {
@@ -23,6 +22,7 @@ import { TrackClick } from "@/components/track-click";
 import { Button } from "@/components/ui/button";
 import { YouTubeEmbed } from "@/components/youtube-embed";
 import { GITHUB_URL } from "@/config";
+import { getGithubStarsCount } from "@/lib/github-stars-count";
 import { cn } from "@/lib/utils";
 import { githubStarCountFormatter } from "@/utils/number-formatter";
 
@@ -43,10 +43,10 @@ interface SeoStoryLandingProps {
  * The drawings are HTML rather than screenshots, so they stay sharp at any width, can
  * leave out whatever the step isn't about, and cost nothing to load.
  */
-export async function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
+export function SeoStoryLanding({ definition }: SeoStoryLandingProps) {
   const { hero, story } = definition;
 
-  const githubStars = await fetchGithubStars();
+  const githubStars = getGithubStarsCount();
 
   // a failed fetch reports 0 stars, which is better left unsaid than printed
   const proofPoints =

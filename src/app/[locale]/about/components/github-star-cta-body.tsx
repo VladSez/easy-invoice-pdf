@@ -1,19 +1,17 @@
-import { fetchGithubStars } from "@/actions/fetch-github-stars";
 import { GITHUB_URL } from "@/config";
-import { githubStarCountFormatter } from "@/utils/number-formatter";
+import { fetchDailyGithubStarsCount } from "@/lib/fetch-daily-github-stars-count";
+import { formatGithubStarCount } from "@/utils/number-formatter";
 
 /**
  * Server component that renders a GitHub star CTA button for the marketing/about page.
- * Fetches the current GitHub star count and displays it alongside a call-to-action.
+ * Shows the GitHub star count (refreshed once a day) alongside a call-to-action.
  *
  * @returns A styled button linking to the GitHub repository with star count
  */
 export async function GithubStarCtaMarketingPageBody() {
-  const githubStarsCount = await fetchGithubStars();
-
-  const gitHubStarCountFormatted = githubStarCountFormatter
-    .format(githubStarsCount)
-    .toLowerCase();
+  const gitHubStarCountFormatted = formatGithubStarCount(
+    await fetchDailyGithubStarsCount(),
+  );
 
   return (
     <div className="">
@@ -43,12 +41,17 @@ export async function GithubStarCtaMarketingPageBody() {
           </svg>
           <span>Star on GitHub</span>
         </div>
-        <div className="mx-2 h-4 w-[1px] bg-slate-300" />
-        <div className="flex items-center gap-1 text-slate-50 transition-colors group-hover:text-white">
-          <span className="font-medium tabular-nums">
-            {gitHubStarCountFormatted}
-          </span>
-        </div>
+        {/* an unknown count (GitHub unreachable at build and refresh) is left out */}
+        {gitHubStarCountFormatted ? (
+          <>
+            <div className="mx-2 h-4 w-[1px] bg-slate-300" />
+            <div className="flex items-center gap-1 text-slate-50 transition-colors group-hover:text-white">
+              <span className="font-medium tabular-nums">
+                {gitHubStarCountFormatted}
+              </span>
+            </div>
+          </>
+        ) : null}
       </a>
     </div>
   );
