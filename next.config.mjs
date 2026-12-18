@@ -14,6 +14,56 @@ const loadTsFileViaJiti = createJiti(import.meta.filename);
 // (jiti v2 deprecated the callable form in favour of `.import()`)
 await loadTsFileViaJiti.import("./src/env");
 
+/**
+ * The repository's star count, read once per build (and once per `next dev` start) and
+ * inlined as `process.env.GITHUB_STARS_COUNT` (see `env` below, read by
+ * `src/lib/github-stars-count.ts`).
+ *
+ * It used to be a `fetch` with `next: { revalidate: 14_400 }` in the header, and since
+ * Next.js gives a route the lowest revalidate in its tree, that one fetch put every page
+ * on a 4-hour ISR timer: each new star count rewrote ~0.5-1.3 MB per page in Vercel's ISR
+ * cache. Read here, outside the render tree, the pages are fully static and the count
+ * refreshes with every deployment.
+ *
+ * Next.js evaluates this config in more than one process during a build; the value is
+ * stored on `process.env`, which the build workers inherit, so GitHub is asked only once.
+ * Setting `GITHUB_STARS_COUNT` yourself skips the request.
+ *
+ * @returns {Promise<string>} the star count, or "0" when GitHub cannot be reached (the
+ * UI leaves a zero count out)
+ */
+async function readGithubStarsCount() {
+  try {
+    const res = await fetch(
+      "https://api.github.com/repos/VladSez/easy-invoice-pdf",
+      {
+        headers: process.env.GITHUB_TOKEN
+          ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
+          : {},
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+
+    if (!res.ok) {
+      console.warn(
+        `⚠️ Could not read the GitHub star count (status ${res.status}); showing none.`,
+      );
+      return "0";
+    }
+
+    const data = /** @type {{ stargazers_count?: number }} */ (
+      await res.json()
+    );
+
+    return String(data.stargazers_count ?? 0);
+  } catch (error) {
+    console.warn("⚠️ Could not read the GitHub star count:", error);
+    return "0";
+  }
+}
+
+process.env.GITHUB_STARS_COUNT ??= await readGithubStarsCount();
+
 // Validate all i18n files, that are used to translate the /about page
 async function validatei18nAndInvoicePDFTranslationFiles() {
   // Validates our custom translations object against the schema, that is used to translate PDF fields, invoice items table, etc.
@@ -141,6 +191,8 @@ const nextConfig = {
   // client code read it.
   env: {
     NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "",
+    // read once per build above; only server components read it
+    GITHUB_STARS_COUNT: process.env.GITHUB_STARS_COUNT,
   },
   // pdfjs-dist ships untranspiled ES2022 (static init blocks, private static
   // methods). Next does not compile node_modules, so the chunk reaches the
@@ -270,8 +322,16 @@ export default withSentryConfig(withNextIntl(withMDX(nextConfig)), {
   // For all available options, see:
   // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
 
-  // Upload a larger set of source maps for prettier stack traces (increases build time)
-  widenClientFileUpload: true,
+  // Source maps only go to Sentry from production builds. Preview builds are ~80% of all
+  // builds and their traffic is mostly the e2e suite; their uploads (two bundles, ~12 s)
+  // were what pushed a preview build past the minute Vercel bills build time by.
+  sourcemaps: {
+    disable: process.env.VERCEL_ENV !== "production",
+  },
+
+  // Off: under Turbopack it only adds Next's own `main-*` chunks to the upload, which made
+  // the upload slower without making our own stack traces any more readable.
+  widenClientFileUpload: false,
 
   bundleSizeOptimizations: {
     // Automatically tree-shake Sentry logger statements to reduce bundle size

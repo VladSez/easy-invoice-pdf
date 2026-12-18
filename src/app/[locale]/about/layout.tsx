@@ -14,6 +14,11 @@ import { OG_IMAGE_URL } from "@/lib/seo/site-entities";
 import type EnMessages from "../../../../messages/en.json";
 import { AboutJsonLd } from "./about-json-ld";
 
+// The locales are a fixed list (`generateStaticParams` in the `[locale]` root layout), so an
+// unknown one (`/xx/about`) is a 404 straight away rather than rendered on demand and
+// cached as a new ISR entry. `getValidatedLocale` below still guards the same case.
+export const dynamicParams = false;
+
 // Add metadata to make sure search engines can index the page
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getValidatedLocale();

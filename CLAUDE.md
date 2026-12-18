@@ -106,8 +106,17 @@ Two templates under `src/app/(main)/(app)/components/invoice-templates/`: `invoi
 There are **two root layouts**, both rendering the shared `<html>`/`<body>` shell from `src/app/(components)/root-document.tsx` (navigating between them is a full page load):
 
 - `src/app/(main)/` — root layout for the unprefixed, English-only routes. `(app)/` is the invoice generator itself, served at `/`; `(seo-landings)/` are data-driven landing pages (content in `seo-landing-definitions.ts`, pages built by `seo-landing-route.tsx` — add a slug to `SEO_LANDING_SLUGS` plus a directory, don't hand-write the page); `changelog/` renders MDX posts from `content/` via `@next/mdx`; plus `founder/`, `how-it-works/`, `tos/` and `not-found.tsx`.
-- `src/app/[locale]/` — root layout for the localized `/about` page and catch-all. Because nothing sits above it, `locale` is a **root param**: `src/i18n/request.ts` reads it with `next/root-params`, so components use `useLocale()`/`getLocale()` and never `setRequestLocale()` or `params.locale`. Unknown locales fall back to the default in `request.ts`; `about/layout.tsx` turns them into a 404. The about page is prerendered per locale: `generateStaticParams` in the `[locale]` layout plus `dynamic = "force-static"` in `about/layout.tsx`, which is what lets the root document's `headers()`-based device detection run at build time (the same pattern as `/changelog`, `/tos`, ...).
+- `src/app/[locale]/` — root layout for the localized `/about` page and catch-all. Because nothing sits above it, `locale` is a **root param**: `src/i18n/request.ts` reads it with `next/root-params`, so components use `useLocale()`/`getLocale()` and never `setRequestLocale()` or `params.locale`. Unknown locales fall back to the default in `request.ts`; `about/layout.tsx` turns them into a 404 (`dynamicParams = false` there, plus `getValidatedLocale`). The about page is prerendered per locale by `generateStaticParams` in the `[locale]` layout.
 - `src/app/api/generate-invoice/` — Bearer-token + Upstash rate-limited route that renders a PDF server-side, emails it (Resend) and uploads it to Google Drive. Scheduled by the Trigger.dev task in `src/trigger/monthly-recurring-invoice.ts`.
+
+### Static rendering and the Vercel bill
+
+Every page is prerendered once at build time and served from the CDN, with no time-based ISR: the route table from `pnpm build` must show no `Revalidate` column. Keep it that way, since ISR writes and regeneration renders are billed per page:
+
+- **No `fetch` with `next.revalidate` (or `export const revalidate`) in a page's tree.** Next.js gives a route the lowest revalidate anywhere in it, so one such fetch in a shared component puts every page that renders it on a timer. Data a page needs at build time is read in `next.config.mjs` and inlined, like the GitHub star count (`src/lib/github-stars-count.ts`).
+- **No request-bound APIs** (`headers()`, `cookies()`, `searchParams`) in layouts or pages; read the URL on the client instead.
+- **Dynamic routes with a finite set of params** set `dynamicParams = false`, so an unknown param is a plain 404, not an on-demand render.
+- **Keep large markup out of the HTML and RSC payload.** Each prerendered page is stored twice (HTML and RSC) and every inline SVG is repeated in both; logos and other large static art go through `<img>` (see `final-project-logo.tsx`, `project-logo.tsx`).
 
 ### Layering of overlays
 

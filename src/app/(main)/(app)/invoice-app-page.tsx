@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { type ReactNode, Suspense } from "react";
 import { preconnect } from "react-dom";
 
-import { fetchGithubStars } from "@/actions/fetch-github-stars";
 import { Footer } from "@/app/(components)/footer";
 import type { SupportedTemplates } from "@/app/schema";
 import {
@@ -11,6 +10,7 @@ import {
   STATIC_ASSETS_URL,
   TWITTER_CREATOR,
 } from "@/config";
+import { getGithubStarsCount } from "@/lib/github-stars-count";
 import { getIsIndexableEnvironment } from "@/lib/seo/indexing-utils";
 import {
   HOME_PAGE_DESCRIPTION,
@@ -38,11 +38,11 @@ import { AppPageClient } from "./page.client";
  * The invoice generator, shared by `/` (default template) and `/stripe-template`.
  *
  * Deliberately free of request-bound APIs (`searchParams`, `headers()`, `cookies()`), so
- * both routes are prerendered and revalidated in the background (every 4 hours, the
- * `fetchGithubStars` revalidate) instead of rendered per request. Everything that depends
+ * both routes are prerendered once at build time (the GitHub star count is read at build
+ * time too, see `getGithubStarsCount`) instead of rendered per request. Everything that depends
  * on the URL -- the template, a shared `?data=` invoice -- is read on the client.
  */
-export async function InvoiceAppPage({
+export function InvoiceAppPage({
   template,
 }: {
   /** The template the route opens with. */
@@ -56,7 +56,7 @@ export async function InvoiceAppPage({
 
   const isIndexableEnvironment = getIsIndexableEnvironment();
 
-  const githubStarsCount = await fetchGithubStars();
+  const githubStarsCount = getGithubStarsCount();
 
   return (
     <CTAToastProvider>

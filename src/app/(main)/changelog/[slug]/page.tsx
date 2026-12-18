@@ -26,6 +26,10 @@ type ChangelogPageProps = PageProps<"/changelog/[slug]">;
 // 1. getChangelogEntries fetches all changelog entry objects (each has slug)
 // 2. map each entry to { slug } param object, used for static route generation
 // Next.js builds all these routes statically for SEO, fast load, etc.
+// Every post is known at build time (`generateStaticParams`), so an unknown slug is a 404
+// straight away rather than rendered on demand and cached as a new ISR entry.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const entries = await getChangelogEntries();
   return entries.map((entry) => {

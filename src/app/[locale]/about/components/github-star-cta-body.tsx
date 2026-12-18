@@ -1,15 +1,15 @@
-import { fetchGithubStars } from "@/actions/fetch-github-stars";
 import { GITHUB_URL } from "@/config";
+import { getGithubStarsCount } from "@/lib/github-stars-count";
 import { githubStarCountFormatter } from "@/utils/number-formatter";
 
 /**
  * Server component that renders a GitHub star CTA button for the marketing/about page.
- * Fetches the current GitHub star count and displays it alongside a call-to-action.
+ * Shows the GitHub star count (read at build time) alongside a call-to-action.
  *
  * @returns A styled button linking to the GitHub repository with star count
  */
-export async function GithubStarCtaMarketingPageBody() {
-  const githubStarsCount = await fetchGithubStars();
+export function GithubStarCtaMarketingPageBody() {
+  const githubStarsCount = getGithubStarsCount();
 
   const gitHubStarCountFormatted = githubStarCountFormatter
     .format(githubStarsCount)
