@@ -42,16 +42,7 @@ export function InPdfSwitch({
   const generatedId = useId();
   const id = idFromProps ?? generatedId;
 
-  const inPdfLabel = (
-    <Label
-      htmlFor={id}
-      className="cursor-pointer whitespace-nowrap text-xs font-normal text-slate-600"
-    >
-      In PDF
-    </Label>
-  );
-
-  return (
+  const inPdfSwitch = (
     <div className="inline-flex shrink-0 items-center gap-1.5">
       <Controller
         name={name}
@@ -71,12 +62,20 @@ export function InPdfSwitch({
           );
         }}
       />
-      {tooltip ? (
-        <CustomTooltip trigger={inPdfLabel} content={tooltip} />
-      ) : (
-        inPdfLabel
-      )}
+      <Label
+        htmlFor={id}
+        className="cursor-pointer whitespace-nowrap text-xs font-normal text-slate-600"
+      >
+        In PDF
+      </Label>
     </div>
+  );
+
+  // the switch and its label share the tooltip, so hovering or focusing either opens it
+  return tooltip ? (
+    <CustomTooltip trigger={inPdfSwitch} content={tooltip} />
+  ) : (
+    inPdfSwitch
   );
 }
 
