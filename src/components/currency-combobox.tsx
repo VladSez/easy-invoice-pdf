@@ -49,6 +49,7 @@ export function CurrencyCombobox({
   const [highlightedValue, setHighlightedValue] = useState("");
 
   const listRef = useRef<HTMLDivElement>(null);
+  const commandRef = useRef<HTMLDivElement>(null);
 
   /**
    * Effect: Scrolls the currently selected currency into view when the combobox popover is opened (better UX).
@@ -143,10 +144,25 @@ export function CurrencyCombobox({
         </PopoverTrigger>
         <PopoverContent
           id={`${id}-listbox`}
-          className="w-full min-w-[var(--radix-popper-anchor-width)] border border-slate-300 p-0"
+          // shrinks the list, never the search box, when there's less room than the
+          // full list needs, so the box can't end up past the screen's edge
+          className="flex max-h-[var(--radix-popover-content-available-height)] w-full min-w-[var(--radix-popper-anchor-width)] flex-col border border-slate-300 p-0"
           align="start"
+          // on a phone, focusing the search box pops up the keyboard, which leaves
+          // too little room below the trigger: the list flips above it and the box
+          // ends up off screen. Focus the list instead and let a tap on the box
+          // open the keyboard. The list's root handles the arrow keys and Enter, so
+          // an attached keyboard can still pick a currency straight away
+          onOpenAutoFocus={(event) => {
+            if (!window.matchMedia(COARSE_POINTER_QUERY).matches) return;
+
+            event.preventDefault();
+            commandRef.current?.focus();
+          }}
         >
           <Command
+            ref={commandRef}
+            className="min-h-0"
             loop
             value={highlightedValue}
             onValueChange={setHighlightedValue}
@@ -155,7 +171,7 @@ export function CurrencyCombobox({
               placeholder="Search currency..."
               onValueChange={scrollListToTop}
             />
-            <CommandList ref={listRef}>
+            <CommandList ref={listRef} className="min-h-0">
               <CommandEmpty>No currencies found.</CommandEmpty>
               {CURRENCY_COMBOBOX_GROUPS.map((group) => {
                 return (
@@ -200,3 +216,6 @@ export function CurrencyCombobox({
     </>
   );
 }
+
+/** Matches devices whose main pointer is a finger, i.e. phones and tablets. */
+const COARSE_POINTER_QUERY = "(pointer: coarse)";
