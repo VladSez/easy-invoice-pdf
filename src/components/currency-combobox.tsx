@@ -49,6 +49,7 @@ export function CurrencyCombobox({
   const [highlightedValue, setHighlightedValue] = useState("");
 
   const listRef = useRef<HTMLDivElement>(null);
+  const commandRef = useRef<HTMLDivElement>(null);
 
   /**
    * Effect: Scrolls the currently selected currency into view when the combobox popover is opened (better UX).
@@ -150,17 +151,17 @@ export function CurrencyCombobox({
           // on a phone, focusing the search box pops up the keyboard, which leaves
           // too little room below the trigger: the list flips above it and the box
           // ends up off screen. Focus the list instead and let a tap on the box
-          // open the keyboard
+          // open the keyboard. The list's root handles the arrow keys and Enter, so
+          // an attached keyboard can still pick a currency straight away
           onOpenAutoFocus={(event) => {
             if (!window.matchMedia(COARSE_POINTER_QUERY).matches) return;
 
             event.preventDefault();
-            if (event.currentTarget instanceof HTMLElement) {
-              event.currentTarget.focus();
-            }
+            commandRef.current?.focus();
           }}
         >
           <Command
+            ref={commandRef}
             className="min-h-0"
             loop
             value={highlightedValue}

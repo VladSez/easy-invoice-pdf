@@ -39,10 +39,23 @@ describe("CurrencyCombobox", () => {
   it("leaves the search box unfocused on a touch device, so the keyboard stays down", async () => {
     mockPointer("touch");
 
-    const { popover, searchBox } = await openPicker();
+    const { searchBox } = await openPicker();
 
     expect(searchBox).not.toHaveFocus();
-    expect(popover).toHaveFocus();
+    expect(document.querySelector("[cmdk-root]")).toHaveFocus();
+  });
+
+  it("still picks a currency with an attached keyboard on a touch device", async () => {
+    mockPointer("touch");
+    const onChange = vi.fn();
+    render(<CurrencyCombobox id="currency" value="EUR" onChange={onChange} />);
+
+    await userEvent.click(screen.getByRole("combobox"));
+    await screen.findByPlaceholderText("Search currency...");
+    // EUR is highlighted on open, and USD comes right after it
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+
+    expect(onChange).toHaveBeenCalledWith("USD");
   });
 
   it("focuses the search box with a mouse, so typing filters right away", async () => {
