@@ -10,8 +10,11 @@ import {
   DEFAULT_MOBILE_TAB,
   MOBILE_TABS_VALUES,
 } from "@/app/schema";
+import { XLogoIcon } from "@/components/etc/x-logo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CustomTooltip } from "@/components/ui/tooltip";
+import { TWITTER_URL } from "@/config";
+import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
 import { useAppMetadata } from "../hooks/use-app-metadata";
@@ -92,7 +95,7 @@ const TAB_INVOICE_FORM = MOBILE_TABS_VALUES[0];
 const TAB_INVOICE_PREVIEW = MOBILE_TABS_VALUES[1];
 
 /**
- * "Made by Vlad Sazonau" with the avatar, linking to `/founder`.
+ * "Made by Vlad Sazonau" with the avatar, linking to `/founder`, next to "Follow me on X".
  *
  * The mobile dock and the desktop column render the same credit; before this they held two
  * copies of the same markup, differing only in a shade of grey and a top margin.
@@ -101,27 +104,41 @@ function FounderCredit({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-1.5 text-xs text-zinc-700 duration-500 animate-in fade-in slide-in-from-bottom-2",
+        "flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-zinc-700 duration-500 animate-in fade-in slide-in-from-bottom-2",
         className,
       )}
     >
-      <a href={"/founder"}>
-        <img
-          src="https://ik.imagekit.io/fl2lbswwo/avatar.jpeg?updatedAt=1757456439459"
-          alt="Vlad Sazonau"
-          className="size-6 rounded-full"
-          height="24"
-          width="24"
-          loading="lazy"
-          decoding="async"
-        />
-      </a>
-      <span>
-        Made by{" "}
-        <a href={"/founder"} className="underline hover:text-black">
-          Vlad Sazonau
+      <div className="flex items-center gap-1.5">
+        <a href={"/founder"}>
+          <img
+            src="https://ik.imagekit.io/fl2lbswwo/avatar.jpeg?updatedAt=1757456439459"
+            alt="Vlad Sazonau"
+            className="size-6 rounded-full"
+            height="24"
+            width="24"
+            loading="lazy"
+            decoding="async"
+          />
         </a>
-      </span>
+        <span>
+          Made by{" "}
+          <a href={"/founder"} className="underline hover:text-black">
+            Vlad Sazonau
+          </a>
+        </span>
+      </div>
+      <a
+        href={TWITTER_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => {
+          trackEvent({ event: "follow_on_x_clicked" });
+        }}
+        className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 text-slate-900 shadow-sm transition-[background-color,border-color,transform] duration-200 hover:border-slate-400/50 hover:bg-slate-50 active:scale-[0.96] lg:h-[26px]"
+      >
+        <XLogoIcon className="size-3" />
+        Follow me on X
+      </a>
     </div>
   );
 }

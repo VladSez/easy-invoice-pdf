@@ -26,6 +26,16 @@ test.describe("how it works", () => {
   });
 });
 
+test("winter snow", async ({ page, atlas }) => {
+  // every other state is captured with Reduced Motion on, which turns the snow off
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.setSystemTime(new Date("2026-12-24T12:00:00Z"));
+  await atlas.openEditor();
+
+  await expect(page.getByTestId("snowfall")).toBeAttached();
+  await atlas.snap("editor/snow");
+});
+
 test.describe("edit and download", () => {
   test.use({ storageState: atlasStorageState({ isSupportToastDue: true }) });
 

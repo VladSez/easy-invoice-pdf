@@ -45,6 +45,8 @@ import {
 
 import { InvoiceClientPage } from "./components";
 import { getCannotShareInvoiceReason } from "./components/share-invoice-button";
+import { SnowToggle } from "./components/snow/snow-toggle";
+import { Snowfall } from "./components/snow/snowfall";
 import { useInAppBrowserNotice } from "./hooks/use-in-app-browser-notice";
 import { generateQrCodeDataUrl } from "./utils/generate-qr-code-data-url";
 import { handleInvoiceNumberBreakingChange } from "./utils/invoice-number-breaking-change";
@@ -888,8 +890,14 @@ export function AppPageClient({
         invoiceData={invoiceDataState}
         qrCodeDataUrl={qrCodeDataUrl}
       >
-        <main className="flex flex-col items-center justify-start bg-gray-100 pb-4 sm:p-4 md:justify-center lg:min-h-screen">
-          <div className="w-full max-w-[62rem] bg-white p-3 shadow-lg sm:mb-0 sm:rounded-lg sm:p-6 sm:pb-1 min-[1400px]:max-w-7xl 2xl:max-w-[1480px]">
+        <main className="relative flex flex-col items-center justify-start bg-gray-100 pb-4 sm:p-4 md:justify-center lg:min-h-screen">
+          {/* On desktop it snows around the card, never over the form or the PDF */}
+          {isDesktop ? <Snowfall className="inset-0 size-full" /> : null}
+          <div className="relative isolate w-full max-w-[62rem] bg-white p-3 shadow-lg sm:mb-0 sm:rounded-lg sm:p-6 sm:pb-1 min-[1400px]:max-w-7xl 2xl:max-w-[1480px]">
+            {/* A phone has no room around the card, so there it snows behind the header */}
+            {isMobile ? (
+              <Snowfall className="inset-x-0 top-0 -z-10 h-[104px] w-full [mask-image:linear-gradient(to_bottom,black_70%,transparent)]" />
+            ) : null}
             <InvoicePageHeader
               cannotShareReason={cannotShareReason}
               handleShareInvoice={handleShareInvoice}
@@ -912,7 +920,8 @@ export function AppPageClient({
           </div>
         </main>
       </InvoicePdfInstanceProvider>
-      <div className="fixed right-1.5 top-1.5 z-50 duration-500 animate-in fade-in slide-in-from-top-4">
+      <div className="fixed right-1.5 top-1.5 z-50 flex items-start gap-1 duration-500 animate-in fade-in slide-in-from-top-4 max-[359px]:flex-col-reverse max-[359px]:items-end lg:gap-1.5">
+        <SnowToggle />
         <GitHubStarCTA githubStarsLabel={githubStarsLabel} />
       </div>
     </TooltipProvider>

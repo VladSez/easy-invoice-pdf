@@ -2415,6 +2415,9 @@ export const METADATA_LOCAL_STORAGE_KEY = "EASY_INVOICE_METADATA";
 /** When the CTA toast was last shown, as an epoch-milliseconds string. */
 export const CTA_TOAST_STORAGE_KEY = "EASY_INVOICE_CTA_LAST_SHOWN_AT";
 
+/** Whether the visitor left the winter snow `on` or `off`; absent until they choose. */
+export const SNOW_STORAGE_KEY = "EASY_INVOICE_SNOW";
+
 /**
  * Every key the app is allowed to write to `localStorage`.
  *
@@ -2432,6 +2435,7 @@ export const LOCAL_STORAGE_KEYS = [
   SELLERS_LOCAL_STORAGE_KEY,
   BUYERS_LOCAL_STORAGE_KEY,
   CTA_TOAST_STORAGE_KEY,
+  SNOW_STORAGE_KEY,
 ] as const;
 
 export type LocalStorageKey = (typeof LOCAL_STORAGE_KEYS)[number];
