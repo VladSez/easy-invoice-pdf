@@ -232,7 +232,7 @@ export const GITHUB_URL = "https://github.com/VladSez/easy-invoice-pdf";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/vlad-sazonau/";
 
 export const TWITTER_URL = "https://x.com/vladsazonau";
-export const TWITTER_CREATOR = "@vlad_sazonau";
+export const TWITTER_CREATOR = "@vladsazonau";
 
 export const PRODUCT_TWITTER_URL = "https://x.com/EasyInvoicePDF";
 
