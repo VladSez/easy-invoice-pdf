@@ -34,6 +34,13 @@ test("winter snow", async ({ page, atlas }) => {
 
   await expect(page.getByTestId("snowfall")).toBeAttached();
   await atlas.snap("editor/snow");
+
+  // the snowman stands on the desktop PDF preview
+  if (!atlas.isPhone) {
+    await page.getByRole("button", { name: "Snowman" }).click();
+    await expect(page.getByTestId("snowman-sign")).toBeVisible();
+    await atlas.snap("editor/snowman-sign");
+  }
 });
 
 test.describe("edit and download", () => {

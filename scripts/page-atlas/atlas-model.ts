@@ -106,6 +106,10 @@ const APP_STATES = {
   "editor/loading": { title: "PDF still generating" },
   "editor/default": { title: "Default invoice" },
   "editor/snow": { title: "Snow in December and January" },
+  "editor/snowman-sign": {
+    title: "Snowman with a holiday sign",
+    only: "desktop",
+  },
   "editor/edited": { title: "Edited invoice, PDF regenerated" },
   "editor/seo-content": { title: "About the tool, below the editor" },
   "editor/seo-template-chooser": { title: "Classic or Stripe?" },
@@ -302,12 +306,15 @@ export const FLOWS = [
     title: "Winter snow",
     area: "editor",
     summary:
-      "In December and January it snows around the card (behind the header on a phone), unless the visitor turned it off or asked for less motion.",
+      "In December and January it snows around the card, with a snowman standing on the PDF preview (on a phone, just snow behind the header), unless the visitor turned it off or asked for less motion.",
     roots: [
       {
         state: "editor/snow",
         via: "Open / in December or January",
-        next: [{ state: "editor/default", via: "Turn off snow" }],
+        next: [
+          { state: "editor/snowman-sign", via: "Click the snowman" },
+          { state: "editor/default", via: "Turn off snow" },
+        ],
       },
     ],
   },

@@ -78,6 +78,39 @@ const config: Config = {
           "0%, 49%": { opacity: "1" },
           "50%, 100%": { opacity: "0" },
         },
+        // The snowman's routine: all but the blink share one 30s timeline, each move with a
+        // slot of its own. It is pixel art, so every move steps by whole pixels. Inside the
+        // drawing 1px is one of its pixels; the hop and the walk move all of it, 3px for each.
+        "snowman-hop": {
+          "0%, 10.5%, 12%, 100%": { transform: "none" },
+          "10%, 11.5%": { transform: "translateY(-3px)" },
+        },
+        "snowman-walk": getSnowmanWalkKeyframes(),
+        // the last two are for the walk: it looks where it is going
+        "snowman-look": {
+          "0%, 26%, 30%, 61%, 98%, 100%": { transform: "none" },
+          "22%, 89%": { transform: "translateX(-1px)" },
+          "27%, 52%": { transform: "translateX(1px)" },
+        },
+        // the resting forearm points down; mirrored, it points up
+        "snowman-wave": {
+          "0%, 51%, 100%": { transform: "none" },
+          "42%, 45%, 48%": { transform: "translateY(19px) scaleY(-1)" },
+          "43.5%, 46.5%, 49.5%": { transform: "translateY(20px) scaleY(-1)" },
+        },
+        "snowman-hat": {
+          "0%, 68%, 100%": { transform: "none" },
+          "62%, 67.5%": { transform: "translateY(-1px)" },
+          "62.5%": { transform: "translateY(-2px)" },
+        },
+        "snowman-scarf": {
+          "0%, 81.5%, 84.5%, 87.5%, 100%": { transform: "none" },
+          "80%, 83%, 86%": { transform: "translateX(1px)" },
+        },
+        "snowman-blink": {
+          "0%, 63%, 100%": { opacity: "1" },
+          "60%": { opacity: "0" },
+        },
         "accordion-down": {
           from: {
             height: "0",
@@ -156,6 +189,13 @@ const config: Config = {
         },
       },
       animation: {
+        "snowman-hop": "snowman-hop 30s steps(1, end) infinite",
+        "snowman-walk": "snowman-walk 30s steps(1, end) infinite",
+        "snowman-look": "snowman-look 30s steps(1, end) infinite",
+        "snowman-wave": "snowman-wave 30s steps(1, end) infinite",
+        "snowman-hat": "snowman-hat 30s steps(1, end) infinite",
+        "snowman-scarf": "snowman-scarf 30s steps(1, end) infinite",
+        "snowman-blink": "snowman-blink 4s steps(1, end) infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         heartbeat: "heartbeat 3s ease-in-out infinite 5s", // 3s = duration of animation, infinite = repeat forever, 5s = delay before starting animation,
@@ -177,3 +217,26 @@ const config: Config = {
   ],
 };
 export default config;
+
+/** The snowman's walk: 12 of its pixels to the right, and later back, bobbing on every other step. */
+function getSnowmanWalkKeyframes() {
+  const steps = 12;
+  const stepLength = 0.75;
+  const pixelSize = 3;
+  const keyframes: Record<string, { transform: string }> = {
+    "0%, 100%": { transform: "none" },
+  };
+
+  for (let step = 1; step <= steps; step += 1) {
+    const lift = step % 2 === 0 ? 0 : -pixelSize;
+
+    keyframes[`${52 + (step - 1) * stepLength}%`] = {
+      transform: `translate(${step * pixelSize}px, ${lift}px)`,
+    };
+    keyframes[`${89 + (step - 1) * stepLength}%`] = {
+      transform: `translate(${(steps - step) * pixelSize}px, ${lift}px)`,
+    };
+  }
+
+  return keyframes;
+}

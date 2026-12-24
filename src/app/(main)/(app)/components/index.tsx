@@ -23,6 +23,7 @@ import { InvoiceForm } from "./invoice-form";
 import { InvoicePDFDownloadLink } from "./invoice-pdf-download-link";
 import { MobileFormScrollContainer } from "./mobile-form-scroll-container";
 import { ShareInvoiceButton } from "./share-invoice-button";
+import { Snowman } from "./snow/snowman";
 
 const DesktopPDFViewerModuleLoading = () => {
   return (
@@ -441,6 +442,8 @@ export function InvoiceClientPage({
                 ) : null}
               </div>
             </div>
+            {/* Walks on the preview, in the gap between the header links and the buttons */}
+            <Snowman className="absolute bottom-full left-[62px]" />
             <PdfViewer isMobile={false} />
             <div
               className="absolute -bottom-6 right-0 text-right text-xs text-zinc-800"
