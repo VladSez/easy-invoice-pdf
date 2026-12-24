@@ -32,8 +32,10 @@ export function SnowToggle() {
           aria-pressed={isOn}
           data-testid="snow-toggle"
           className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm transition-[color,background-color,transform] duration-200 ease-out hover:bg-slate-50 active:scale-[0.96] lg:size-9",
-            isOn ? "text-slate-900" : "text-slate-500",
+            "flex size-8 shrink-0 items-center justify-center rounded-full border shadow-sm transition-[color,background-color,border-color,transform] duration-200 ease-out active:scale-[0.96] lg:size-9",
+            isOn
+              ? "border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100"
+              : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50",
           )}
         >
           <SnowflakeIcon className="size-4" aria-hidden="true" />
