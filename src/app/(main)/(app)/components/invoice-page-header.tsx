@@ -8,12 +8,12 @@ import { APP_PAGE_HEADING } from "@/app/(main)/(app)/app-page-heading";
 import { HowItWorksVideoDialog } from "@/app/(main)/(app)/components/how-it-works-video-dialog";
 import { InvoicePDFDownloadLink } from "@/app/(main)/(app)/components/invoice-pdf-download-link";
 import { ShareInvoiceButton } from "@/app/(main)/(app)/components/share-invoice-button";
-import { ChristmasTree } from "@/app/(main)/(app)/components/snow/christmas-tree";
+import { FrozenTitle } from "@/app/(main)/(app)/components/snow/frozen-title";
+import { StarOnGithubLink } from "@/app/(main)/(app)/components/star-on-github-link";
 import { type InvoiceData } from "@/app/schema";
-import { GithubIcon } from "@/components/etc/github-logo";
 import { ProjectLogo } from "@/components/etc/project-logo";
 import { CustomTooltip } from "@/components/ui/tooltip";
-import { DISCORD_COMMUNITY_URL, GITHUB_URL } from "@/config";
+import { DISCORD_COMMUNITY_URL } from "@/config";
 import { trackEvent } from "@/lib/analytics/track-event";
 
 /**
@@ -51,10 +51,7 @@ export function InvoicePageHeader({
           <div className="flex items-center">
             <ProjectLogo className="h-8 w-8" />
             <ProjectLogoDescription
-              titleDecoration={
-                // under 360px it would touch the GitHub button in the corner
-                <ChristmasTree className="absolute bottom-[5px] left-full ml-1 max-[359px]:hidden" />
-              }
+              title={<FrozenTitle />}
               description={
                 <h1 className="text-balance text-[12px] text-slate-700 sm:text-[13px]">
                   {APP_PAGE_HEADING[invoiceDataState.template]}
@@ -155,22 +152,7 @@ function ProjectInfoLinks() {
         </a>
         <span className="h-3 w-px bg-slate-500" aria-hidden="true" />
 
-        <div className="relative overflow-hidden">
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative flex items-center gap-1.5 overflow-visible rounded-full border border-slate-200 bg-white px-3 py-1 text-xs shadow-sm transition-[colors,transform,border-color] duration-200 hover:border-slate-400/50 hover:bg-slate-50 hover:text-black active:scale-[0.96]"
-          >
-            <div className="border-glow-mask z-10" aria-hidden="true">
-              <div className="border-glow-shine animate-rotate-shine" />
-            </div>
-            <GithubIcon className="size-4 transition-[transform,fill] duration-200 group-hover:scale-105 group-hover:fill-blue-600" />
-            <span className="transition-colors duration-200 group-hover:text-blue-600">
-              Star on GitHub
-            </span>
-          </a>
-        </div>
+        <StarOnGithubLink />
       </div>
 
       <HowItWorksVideoDialog
