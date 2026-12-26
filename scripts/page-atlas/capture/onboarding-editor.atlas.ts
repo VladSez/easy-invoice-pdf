@@ -27,7 +27,7 @@ test.describe("how it works", () => {
 });
 
 test("winter snow", async ({ page, atlas }) => {
-  // every other state is captured with Reduced Motion on, which turns the snow off
+  // every other state is captured with Reduced Motion on, which turns the decorations off
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.clock.setSystemTime(new Date("2026-12-24T12:00:00Z"));
   await atlas.openEditor();
@@ -41,6 +41,14 @@ test("winter snow", async ({ page, atlas }) => {
     await expect(page.getByTestId("snowman-sign")).toBeVisible();
     await atlas.snap("editor/snowman-sign");
   }
+
+  await page.getByTestId("snow-toggle").click();
+  await expect(page.getByTestId("snowfall")).not.toBeAttached();
+  await expect(page.getByTestId("title-frost")).toBeAttached();
+  // away from the button, so its tooltip closes
+  await page.mouse.move(0, 0);
+  await expect(page.getByRole("tooltip")).toBeHidden();
+  await atlas.snap("editor/snow-off");
 });
 
 test.describe("edit and download", () => {

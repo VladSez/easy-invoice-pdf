@@ -9,7 +9,10 @@ import {
 import { SNOW_STORAGE_KEY } from "@/app/schema";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 
-/** `unavailable` hides the snow and its toggle altogether. */
+/**
+ * `off` hides the snowflakes and the snowman; `unavailable` hides every winter decoration
+ * and the toggle.
+ */
 type SnowState = "on" | "off" | "unavailable";
 
 /** It snows in December and January, on the visitor's own clock. */
@@ -35,6 +38,14 @@ export function useSnow(): SnowState {
   );
 
   return prefersReducedMotion === false ? snow : "unavailable";
+}
+
+/**
+ * Whether the decorations that stay when the snow is turned off are up: the ice in the header
+ * and the Christmas tree. True in the snow season, unless Reduced Motion is on.
+ */
+export function useIsWinter() {
+  return useSnow() !== "unavailable";
 }
 
 /** Turns the snow on or off, and remembers it for the next visit. */

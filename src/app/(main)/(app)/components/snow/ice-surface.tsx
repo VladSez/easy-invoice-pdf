@@ -1,16 +1,16 @@
 import { Icicle } from "./icicle";
 
 /**
- * Glints, cracks and icicles that turn a pill-shaped button into a block of ice. It goes
- * inside the button, behind the label, so the button must be `relative isolate`.
+ * Glints, cracks and icicles that turn a button or a tooltip into a block of ice. It goes
+ * inside, behind the label, so the element must be `relative isolate`.
  */
-export function ButtonIce() {
+export function IceSurface() {
   return (
     <svg
       viewBox="0 0 127 26"
       preserveAspectRatio="none"
       aria-hidden="true"
-      data-testid="button-ice"
+      data-testid="ice-surface"
       // over the 1px border too
       className="pointer-events-none absolute -left-px -top-px -z-10 h-[calc(100%+2px)] w-[calc(100%+2px)] overflow-visible fill-none"
     >
@@ -32,7 +32,7 @@ export function ButtonIce() {
   );
 }
 
-/** Short enough to end above the form's card, 10px below the button. */
+/** Short enough to end above the form's card, 10px below the GitHub button. */
 const ICICLES = [
   { x: 19, length: 3.6 },
   { x: 23, length: 2.6 },

@@ -1,12 +1,12 @@
-import { ButtonIce } from "@/app/(main)/(app)/components/snow/button-ice";
-import { useSnow } from "@/app/(main)/(app)/components/snow/use-snow";
+import { IceSurface } from "@/app/(main)/(app)/components/snow/ice-surface";
+import { useIsWinter } from "@/app/(main)/(app)/components/snow/use-snow";
 import { GithubIcon } from "@/components/etc/github-logo";
 import { GITHUB_URL } from "@/config";
 import { cn } from "@/lib/utils";
 
-/** The header's link to the repository, a block of ice while it snows. */
+/** The header's link to the repository, a block of ice in winter. */
 export function StarOnGithubLink() {
-  const isFrozen = useSnow() === "on";
+  const isFrozen = useIsWinter();
 
   return (
     // the glow is wider than the pill, the icicles hang below it
@@ -23,7 +23,7 @@ export function StarOnGithubLink() {
         )}
       >
         {isFrozen ? (
-          <ButtonIce />
+          <IceSurface />
         ) : (
           <div className="border-glow-mask z-10" aria-hidden="true">
             <div className="border-glow-shine animate-rotate-shine" />
