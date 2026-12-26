@@ -1,13 +1,12 @@
 module.exports = {
-  // Run type-check, lint, security check, knip, format, and vitest on all changes to files
+  // Run format, type-check and vitest on all changes to files (plus the security check when a
+  // workflow changes). Lint and knip are left to CI, to keep commits quick
   // https://github.com/okonet/lint-staged
   "*": (stagedFiles) => {
     const tasks = [
       // Format first: everything below then verifies what actually gets committed.
       `pnpm run format`,
       `pnpm run type-check`,
-      `pnpm run lint`,
-      `pnpm run knip`,
       `pnpm run vitest --run --reporter=verbose`,
     ];
 
