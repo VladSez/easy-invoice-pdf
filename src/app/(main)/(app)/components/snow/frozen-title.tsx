@@ -15,7 +15,15 @@ export function FrozenTitle() {
   const isFrozen = useIsWinter();
 
   return (
-    <p className="relative w-fit whitespace-nowrap text-xl font-bold text-slate-800 lg:text-2xl">
+    // `will-change-transform` keeps the frozen title on its own layer all the time. Otherwise iOS
+    // lays it out in layers differently while the snow falls behind it, and the ice and the tree,
+    // which sit at fractions of a pixel, jump by up to a pixel each time the snow is toggled
+    <p
+      className={cn(
+        "relative w-fit whitespace-nowrap text-xl font-bold text-slate-800 lg:text-2xl",
+        isFrozen ? "will-change-transform" : "",
+      )}
+    >
       <span
         className={cn(
           isFrozen
@@ -26,8 +34,10 @@ export function FrozenTitle() {
         {TITLE}
       </span>
       {isFrozen ? <TitleFrost /> : null}
-      {/* under 360px it would touch the GitHub button in the corner */}
-      <ChristmasTree className="absolute bottom-[3px] left-full ml-1 max-[359px]:hidden" />
+      {/* Starts on a whole pixel, which can't be rounded two ways as the title's width can;
+          browsers without `round()` keep `left-full`.
+          Under 360px it would touch the GitHub button in the corner */}
+      <ChristmasTree className="absolute bottom-[3px] left-full ml-1 supports-[left:round(up,1px,1px)]:left-[round(up,100%,1px)] max-[359px]:hidden" />
     </p>
   );
 }

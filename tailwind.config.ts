@@ -80,10 +80,10 @@ const config: Config = {
         },
         // The snowman's routine: all but the blink share one 30s timeline, each move with a
         // slot of its own. It is pixel art, so every move steps by whole pixels. Inside the
-        // drawing 1px is one of its pixels; the hop and the walk move all of it, 3px for each.
+        // drawing 1px is one of its pixels; the hop and the walk move all of it, 2.5px for each.
         "snowman-hop": {
           "0%, 10.5%, 12%, 100%": { transform: "none" },
-          "10%, 11.5%": { transform: "translateY(-3px)" },
+          "10%, 11.5%": { transform: "translateY(-2.5px)" },
         },
         "snowman-walk": getSnowmanWalkKeyframes(),
         // the last two are for the walk: it looks where it is going
@@ -114,6 +114,11 @@ const config: Config = {
         "tree-twinkle": {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.25" },
+        },
+        // the flakes in the snow button's globe, from above the glass to its floor,
+        // in steps of 90ms like the snow on the page, which saves repaints
+        "snow-globe-fall": {
+          to: { transform: "translateY(36px)" },
         },
         "accordion-down": {
           from: {
@@ -203,6 +208,7 @@ const config: Config = {
         "tree-twinkle": "tree-twinkle 2.4s steps(1, end) infinite",
         // half a cycle ahead, so the two sets of lights take turns
         "tree-twinkle-offset": "tree-twinkle 2.4s steps(1, end) -1.2s infinite",
+        "snow-globe-fall": "snow-globe-fall 5s steps(55, end) infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         heartbeat: "heartbeat 3s ease-in-out infinite 5s", // 3s = duration of animation, infinite = repeat forever, 5s = delay before starting animation,
@@ -229,7 +235,7 @@ export default config;
 function getSnowmanWalkKeyframes() {
   const steps = 12;
   const stepLength = 0.75;
-  const pixelSize = 3;
+  const pixelSize = 2.5;
   const keyframes: Record<string, { transform: string }> = {
     "0%, 100%": { transform: "none" },
   };
