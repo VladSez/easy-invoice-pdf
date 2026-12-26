@@ -34,9 +34,10 @@ export function FrozenTitle() {
         {TITLE}
       </span>
       {isFrozen ? <TitleFrost /> : null}
-      {/* Starts on a whole pixel, which can't be rounded two ways as the title's width can.
+      {/* Starts on a whole pixel, which can't be rounded two ways as the title's width can;
+          browsers without `round()` keep `left-full`.
           Under 360px it would touch the GitHub button in the corner */}
-      <ChristmasTree className="absolute bottom-[3px] left-[round(up,100%,1px)] ml-1 max-[359px]:hidden" />
+      <ChristmasTree className="absolute bottom-[3px] left-full ml-1 supports-[left:round(up,1px,1px)]:left-[round(up,100%,1px)] max-[359px]:hidden" />
     </p>
   );
 }

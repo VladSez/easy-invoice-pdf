@@ -85,7 +85,7 @@ describe("SnowToggle", () => {
     expect(localStorage.getItem(SNOW_STORAGE_KEY)).toBe("on");
   });
 
-  it("snows inside the globe only while the snow is on", async () => {
+  it("should snow inside the globe only while the snow is on", async () => {
     await renderToggle();
     expect(screen.getAllByTestId("globe-flake").length).toBeGreaterThan(0);
 
