@@ -39,13 +39,13 @@ describe("frozen header", () => {
       </>,
     );
     expect(screen.getByTestId("title-frost")).toBeTruthy();
-    expect(screen.getByTestId("button-ice")).toBeTruthy();
+    expect(screen.getByTestId("ice-surface")).toBeTruthy();
 
     act(() => {
       setIsSnowOn(false);
     });
     expect(screen.getByTestId("title-frost")).toBeTruthy();
-    expect(screen.getByTestId("button-ice")).toBeTruthy();
+    expect(screen.getByTestId("ice-surface")).toBeTruthy();
   });
 
   it("is not frozen for visitors who prefer reduced motion", () => {
@@ -58,7 +58,7 @@ describe("frozen header", () => {
     );
 
     expect(screen.queryByTestId("title-frost")).toBeNull();
-    expect(screen.queryByTestId("button-ice")).toBeNull();
+    expect(screen.queryByTestId("ice-surface")).toBeNull();
   });
 
   it("is not frozen outside the snow season", () => {
@@ -71,7 +71,7 @@ describe("frozen header", () => {
     );
 
     expect(screen.queryByTestId("title-frost")).toBeNull();
-    expect(screen.queryByTestId("button-ice")).toBeNull();
+    expect(screen.queryByTestId("ice-surface")).toBeNull();
   });
 
   it("puts ice on every letter without repeating the title in the page's text", () => {

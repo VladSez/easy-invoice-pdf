@@ -1,11 +1,10 @@
 "use client";
 
-import { SnowflakeIcon } from "lucide-react";
-
 import { CustomTooltip } from "@/components/ui/tooltip";
 import { trackEvent } from "@/lib/analytics/track-event";
-import { cn } from "@/lib/utils";
 
+import { IceSurface } from "./ice-surface";
+import { SnowGlobe } from "./snow-globe";
 import { setIsSnowOn, useSnow } from "./use-snow";
 
 /** Turns the snowflakes and the snowman on and off. Renders nothing when snow is unavailable. */
@@ -31,17 +30,18 @@ export function SnowToggle() {
           aria-label="Snow"
           aria-pressed={isOn}
           data-testid="snow-toggle"
-          className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-full border shadow-sm transition-[color,background-color,border-color,transform] duration-200 ease-out active:scale-[0.96] lg:size-9",
-            isOn
-              ? "border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100"
-              : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50",
-          )}
+          className="group size-8 shrink-0 rounded-full transition-transform duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-[0.96] lg:size-9"
         >
-          <SnowflakeIcon className="size-4" aria-hidden="true" />
+          <SnowGlobe isOn={isOn} />
         </button>
       }
-      content={isOn ? "Hide snow and snowman" : "Show snow and snowman"}
+      className="border-sky-300 bg-gradient-to-b from-sky-50 to-sky-200"
+      content={
+        <>
+          <IceSurface />
+          {isOn ? "Hide snow and snowman" : "Show snow and snowman"}
+        </>
+      }
     />
   );
 }

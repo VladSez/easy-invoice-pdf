@@ -1,4 +1,4 @@
-import { ButtonIce } from "@/app/(main)/(app)/components/snow/button-ice";
+import { IceSurface } from "@/app/(main)/(app)/components/snow/ice-surface";
 import { useIsWinter } from "@/app/(main)/(app)/components/snow/use-snow";
 import { GithubIcon } from "@/components/etc/github-logo";
 import { GITHUB_URL } from "@/config";
@@ -23,7 +23,7 @@ export function StarOnGithubLink() {
         )}
       >
         {isFrozen ? (
-          <ButtonIce />
+          <IceSurface />
         ) : (
           <div className="border-glow-mask z-10" aria-hidden="true">
             <div className="border-glow-shine animate-rotate-shine" />
