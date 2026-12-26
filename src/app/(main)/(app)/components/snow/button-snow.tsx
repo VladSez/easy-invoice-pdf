@@ -42,21 +42,22 @@ export function ButtonSnow() {
 }
 
 /**
- * They keep to the two ends of the button: next to a digit, a flake reads as
- * punctuation. A negative delay starts a flake partway down.
+ * They keep to the two ends of the button: next to a digit, a flake reads as punctuation.
+ * Whole pixels only, as the browser squashes a flake of 1.6px to a sliver. A negative delay
+ * starts a flake partway down.
  */
 const FLAKES = [
   {
     left: 5,
-    width: 1.6,
-    height: 1.6,
+    width: 2,
+    height: 2,
     animationDuration: "3.6s",
     animationDelay: "0s",
   },
   {
     left: 10,
-    width: 2.2,
-    height: 2.2,
+    width: 3,
+    height: 3,
     animationDuration: "4.4s",
     animationDelay: "-1.7s",
   },
@@ -68,9 +69,9 @@ const FLAKES = [
     animationDelay: "-0.8s",
   },
   {
-    right: 3,
-    width: 1.6,
-    height: 1.6,
+    right: 8,
+    width: 2,
+    height: 2,
     animationDuration: "3.7s",
     animationDelay: "-2.2s",
   },
