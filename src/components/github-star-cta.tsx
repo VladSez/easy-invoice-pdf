@@ -15,14 +15,18 @@ const handleStarClick = () => {
   trackEvent({ event: "github_star_cta_clicked" });
 };
 
-/** The GitHub button in the corner of the editor. While it snows, it is a snow globe. */
+/**
+ * The GitHub button in the corner of the editor. In winter it is a snow globe; turning the snow
+ * off stops the snow falling inside, and the rest of the look stays.
+ */
 export function GitHubStarCTA({
   githubStarsLabel,
 }: {
   /** The formatted star count ("1.1k", see `formatGithubStarCount`), empty to show none. */
   githubStarsLabel: string;
 }) {
-  const isSnowing = useSnow() === "on";
+  const snow = useSnow();
+  const isWinter = snow !== "unavailable";
 
   return (
     <Tooltip>
@@ -33,7 +37,7 @@ export function GitHubStarCTA({
           rel="noopener noreferrer"
           className={cn(
             "group relative isolate inline-flex h-8 items-center overflow-hidden rounded-full bg-black text-sm font-medium text-white shadow-sm shadow-black/10 transition-[transform,opacity] duration-200 ease-out hover:opacity-95 active:scale-[0.96] lg:h-9",
-            isSnowing
+            isWinter
               ? "bg-gradient-to-b from-slate-900 to-[#1e3a5f]"
               : "bg-gradient-to-r from-stone-800 via-stone-900 to-stone-950",
           )}
@@ -41,7 +45,7 @@ export function GitHubStarCTA({
           aria-label="Star project on GitHub"
           data-testid="github-star-cta-button"
         >
-          {isSnowing ? <ButtonSnow /> : null}
+          {isWinter ? <ButtonSnow isFalling={snow === "on"} /> : null}
           <span className="flex items-center gap-1.5 px-4">
             {/* Icon container with relative positioning for layered animation */}
             <span className="relative size-4">

@@ -2,7 +2,12 @@
  * Snow falling and settling inside a dark, pill-shaped button. It goes inside the button,
  * behind the label, so the button must be `relative isolate overflow-hidden`.
  */
-export function ButtonSnow() {
+export function ButtonSnow({
+  isFalling,
+}: {
+  /** Without it, only the settled snow shows. */
+  isFalling: boolean;
+}) {
   return (
     <span
       aria-hidden="true"
@@ -10,15 +15,18 @@ export function ButtonSnow() {
       className="pointer-events-none absolute inset-0 -z-10"
     >
       {/* No Reduced Motion fallback, as there is no snow then */}
-      {FLAKES.map((flake) => {
-        return (
-          <span
-            key={flake.animationDelay}
-            className="absolute top-0 animate-button-snow-fall rounded-full bg-white"
-            style={flake}
-          />
-        );
-      })}
+      {isFalling
+        ? FLAKES.map((flake) => {
+            return (
+              <span
+                key={flake.animationDelay}
+                data-testid="button-flake"
+                className="absolute top-0 animate-button-snow-fall rounded-full bg-white"
+                style={flake}
+              />
+            );
+          })
+        : null}
       {/* The drift: stretched to the button's width, which depends on the label */}
       <svg
         viewBox="0 0 82 8"
