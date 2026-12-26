@@ -32,12 +32,14 @@ export function GitHubStarCTA({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
+        {/* `will-change-transform`: on its own layer all the time, like the snow toggle beside it,
+            so neither button's press makes Safari re-snap the other one by a pixel */}
         <a
           href={GITHUB_URL}
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            "group relative isolate inline-flex h-8 items-center overflow-hidden rounded-full bg-black text-sm font-medium text-white shadow-sm shadow-black/10 transition-[transform,opacity] duration-200 ease-out hover:opacity-95 active:scale-[0.96] lg:h-9",
+            "group relative isolate inline-flex h-8 items-center overflow-hidden rounded-full bg-black text-sm font-medium text-white shadow-sm shadow-black/10 transition-[transform,opacity] duration-200 ease-out will-change-transform hover:opacity-95 active:scale-[0.96] lg:h-9",
             isWinter
               ? "bg-gradient-to-b from-slate-900 to-[#1e3a5f]"
               : "bg-gradient-to-r from-stone-800 via-stone-900 to-stone-950",

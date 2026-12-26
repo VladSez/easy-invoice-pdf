@@ -33,13 +33,16 @@ export function SnowToggle() {
       side="bottom"
       onOpenChange={handleTooltipOpenChange}
       trigger={
+        // `will-change-transform` keeps the button on its own layer all the time. Otherwise
+        // Safari gives it one only while the press shrinks it, and the corner sits at a
+        // fractional x, so the star button beside it snaps a pixel right and back on every tap
         <button
           type="button"
           onClick={handleClick}
           aria-label="Snow"
           aria-pressed={isOn}
           data-testid="snow-toggle"
-          className="group size-8 shrink-0 rounded-full transition-transform duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-[0.96] lg:size-9"
+          className="group size-8 shrink-0 rounded-full transition-transform duration-200 ease-out will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 active:scale-[0.96] lg:size-9"
         >
           <SnowGlobe isOn={isOn} />
         </button>
