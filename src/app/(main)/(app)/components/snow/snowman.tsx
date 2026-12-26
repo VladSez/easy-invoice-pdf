@@ -5,6 +5,7 @@ import { useState } from "react";
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
+import { Pixels } from "./pixels";
 import { useSnow } from "./use-snow";
 
 /**
@@ -69,7 +70,7 @@ function SnowmanDrawing({ sign }: { sign: readonly string[] | null }) {
       height={ROWS * PIXEL_SIZE}
       shapeRendering="crispEdges"
       aria-hidden="true"
-      // the arms, the lifted hat and the sign reach outside the drawing's box
+      // the arms, the hat and the sign reach outside the drawing's box
       className="animate-snowman-hop overflow-visible"
     >
       {/* Catches the clicks between the arms and the body */}
@@ -84,7 +85,7 @@ function SnowmanDrawing({ sign }: { sign: readonly string[] | null }) {
         </g>
       </g>
       <g className="animate-snowman-hat">
-        <Pixels rows={HAT} />
+        <Pixels rows={SANTA_HAT} top={-1} left={-1} />
       </g>
       <Pixels rows={LEFT_ARM} top={9} left={-2} />
       <Pixels rows={RIGHT_SHOULDER} top={9} left={12} />
@@ -114,7 +115,7 @@ function Sign({ lines }: { lines: readonly string[] }) {
         x={14}
         y={SIGN_BOTTOM}
         width={1}
-        height={13}
+        height={14}
         className="fill-amber-900"
       />
       <rect
@@ -157,32 +158,6 @@ function getHolidayGreeting(date: Date) {
     : ["Merry Christmas &", "Happy New Year!"];
 }
 
-interface PixelsProps {
-  /** One letter per pixel, see {@link PIXEL_CLASS_NAMES}; a dot is see-through. */
-  rows: readonly string[];
-  /** The row and column of the first pixel. */
-  top?: number;
-  left?: number;
-}
-
-function Pixels({ rows, top = 0, left = 0 }: PixelsProps) {
-  return rows.flatMap((row, y) => {
-    // a run of same-coloured pixels needs only one `<rect>`
-    return Array.from(row.matchAll(/([a-z])\1*/g), ({ 0: run, index }) => {
-      return (
-        <rect
-          key={`${index}-${y}`}
-          x={left + index}
-          y={top + y}
-          width={run.length}
-          height={1}
-          className={PIXEL_CLASS_NAMES[run.charAt(0)]}
-        />
-      );
-    });
-  });
-}
-
 /** CSS pixels per pixel of the drawing. */
 const PIXEL_SIZE = 3;
 
@@ -190,7 +165,15 @@ const COLUMNS = 12;
 
 const ROWS = 15;
 
-const HAT = ["....kkkkk...", "....kkkkk...", "....rrrrr...", "..kkkkkkkkk."];
+/** A Santa hat, its tip folded over so that the pompom hangs beside the head. */
+const SANTA_HAT = [
+  "......rrrr..",
+  "....rrrrrrr.",
+  ".ssrrdrrrrrr",
+  "swwswwwwwwws",
+  "swwssssssss.",
+  ".ss.........",
+];
 
 /** Its first row is the top of the head, seen only while the hat is off. */
 const BODY = [
@@ -223,22 +206,5 @@ const RAISED_FOREARM = [".t", "t."];
 /** The sign's measurements, in pixels of the drawing. Its bottom clears the lifted hat. */
 const SIGN_WIDTH = 38;
 const SIGN_RIGHT = 16;
-const SIGN_BOTTOM = -3;
+const SIGN_BOTTOM = -4;
 const SIGN_LINE_HEIGHT = 4;
-
-const PIXEL_CLASS_NAMES: Record<string, string> = {
-  /** Hat, eyes and buttons */
-  k: "fill-slate-900",
-  /** Hat band */
-  r: "fill-red-600",
-  /** Outline */
-  s: "fill-slate-400",
-  /** Snow */
-  w: "fill-white",
-  /** Carrot nose */
-  o: "fill-amber-500",
-  /** Scarf */
-  g: "fill-green-700",
-  /** Twig arms */
-  t: "fill-amber-900",
-};
