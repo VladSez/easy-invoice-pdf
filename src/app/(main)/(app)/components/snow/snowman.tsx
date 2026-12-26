@@ -159,7 +159,7 @@ function getHolidayGreeting(date: Date) {
 }
 
 /** CSS pixels per pixel of the drawing. */
-const PIXEL_SIZE = 3;
+const PIXEL_SIZE = 2.5;
 
 const COLUMNS = 12;
 
@@ -204,7 +204,7 @@ const RIGHT_FOREARM = ["t.", ".t"];
 const RAISED_FOREARM = [".t", "t."];
 
 /** The sign's measurements, in pixels of the drawing. Its bottom clears the lifted hat. */
-const SIGN_WIDTH = 38;
-const SIGN_RIGHT = 16;
+const SIGN_WIDTH = 46;
+const SIGN_RIGHT = 19;
 const SIGN_BOTTOM = -4;
-const SIGN_LINE_HEIGHT = 4;
+const SIGN_LINE_HEIGHT = 5;

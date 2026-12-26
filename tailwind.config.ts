@@ -80,10 +80,10 @@ const config: Config = {
         },
         // The snowman's routine: all but the blink share one 30s timeline, each move with a
         // slot of its own. It is pixel art, so every move steps by whole pixels. Inside the
-        // drawing 1px is one of its pixels; the hop and the walk move all of it, 3px for each.
+        // drawing 1px is one of its pixels; the hop and the walk move all of it, 2.5px for each.
         "snowman-hop": {
           "0%, 10.5%, 12%, 100%": { transform: "none" },
-          "10%, 11.5%": { transform: "translateY(-3px)" },
+          "10%, 11.5%": { transform: "translateY(-2.5px)" },
         },
         "snowman-walk": getSnowmanWalkKeyframes(),
         // the last two are for the walk: it looks where it is going
@@ -235,7 +235,7 @@ export default config;
 function getSnowmanWalkKeyframes() {
   const steps = 12;
   const stepLength = 0.75;
-  const pixelSize = 3;
+  const pixelSize = 2.5;
   const keyframes: Record<string, { transform: string }> = {
     "0%, 100%": { transform: "none" },
   };
