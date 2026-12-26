@@ -106,6 +106,7 @@ const APP_STATES = {
   "editor/loading": { title: "PDF still generating" },
   "editor/default": { title: "Default invoice" },
   "editor/snow": { title: "Snow in December and January" },
+  "editor/snow-off": { title: "Snow turned off, header still frozen" },
   "editor/snowman-sign": {
     title: "Snowman with a holiday sign",
     only: "desktop",
@@ -306,14 +307,14 @@ export const FLOWS = [
     title: "Winter snow",
     area: "editor",
     summary:
-      "In December and January it snows around the card, with a snowman in a Santa hat standing on the PDF preview (on a phone, no snowman, and the snow falls behind the header). The title is iced over, the Star on GitHub button is a block of ice, and the star count in the corner is a snow globe. Until January 6 a Christmas tree with twinkling lights stands after the title, except on phones under 360px. None of it shows if the visitor turned the snow off or asked for less motion.",
+      "In December and January it snows around the card, with a snowman in a Santa hat standing on the PDF preview (on a phone, no snowman, and the snow falls behind the header). The title is iced over, the Star on GitHub button is a block of ice, and snow falls inside the star count button in the corner. Until January 6 a Christmas tree with twinkling lights stands after the title, except on phones under 360px. The snow globe button beside it hides only the snowflakes, the snowman and the snow in the star count button. None of it shows if the visitor asked for less motion.",
     roots: [
       {
         state: "editor/snow",
         via: "Open / in December or January",
         next: [
           { state: "editor/snowman-sign", via: "Click the snowman" },
-          { state: "editor/default", via: "Turn off snow" },
+          { state: "editor/snow-off", via: "Hide snow and snowman" },
         ],
       },
     ],
