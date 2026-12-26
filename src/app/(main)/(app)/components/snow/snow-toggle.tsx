@@ -41,7 +41,7 @@ export function SnowToggle() {
           <SnowflakeIcon className="size-4" aria-hidden="true" />
         </button>
       }
-      content={isOn ? "Turn off snow" : "Turn on snow"}
+      content={isOn ? "Hide snow and snowman" : "Show snow and snowman"}
     />
   );
 }

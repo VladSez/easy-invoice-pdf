@@ -314,7 +314,7 @@ export const FLOWS = [
         via: "Open / in December or January",
         next: [
           { state: "editor/snowman-sign", via: "Click the snowman" },
-          { state: "editor/snow-off", via: "Turn off snow" },
+          { state: "editor/snow-off", via: "Hide snow and snowman" },
         ],
       },
     ],
