@@ -131,6 +131,11 @@ const config: Config = {
             height: "0",
           },
         },
+        // from above the button down behind the drift at its bottom
+        "button-snow-fall": {
+          from: { transform: "translateY(-4px)" },
+          to: { transform: "translateY(36px)" },
+        },
         heartbeat: {
           "0%": { transform: "scale(1)" },
           "25%": { transform: "scale(1.4)" },
@@ -205,6 +210,7 @@ const config: Config = {
         "tree-twinkle-offset": "tree-twinkle 2.4s steps(1, end) -1.2s infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "button-snow-fall": "button-snow-fall 4s linear infinite",
         heartbeat: "heartbeat 3s ease-in-out infinite 5s", // 3s = duration of animation, infinite = repeat forever, 5s = delay before starting animation,
         "pulse-arrow": "pulse-arrow 5s infinite",
         "star-hover": "star-hover 2s ease-in-out infinite 6s",
