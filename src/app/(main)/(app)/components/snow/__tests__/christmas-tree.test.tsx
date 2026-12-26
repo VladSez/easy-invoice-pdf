@@ -46,9 +46,9 @@ describe("ChristmasTree", () => {
   it.each([
     { date: new Date(2026, 10, 30), isUp: false },
     { date: new Date(2026, 11, 1), isUp: true },
-    { date: new Date(2027, 0, 6, 23, 59), isUp: true },
-    { date: new Date(2027, 0, 7), isUp: false },
-  ])("is up from December to January 6 ($date)", ({ date, isUp }) => {
+    { date: new Date(2027, 0, 10, 23, 59), isUp: true },
+    { date: new Date(2027, 0, 11), isUp: false },
+  ])("is up from December to January 10 ($date)", ({ date, isUp }) => {
     vi.setSystemTime(date);
     render(<ChristmasTree />);
 
