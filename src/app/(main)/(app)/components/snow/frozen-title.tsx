@@ -4,14 +4,15 @@ import { cn } from "@/lib/utils";
 
 import { ChristmasTree } from "./christmas-tree";
 import { Icicle } from "./icicle";
-import { useSnow } from "./use-snow";
+import { useIsWinter } from "./use-snow";
 
 /**
- * The app's name in the header. While it snows the letters are icy blue, with frost on top
- * and icicles below, and at Christmas time a tree stands next to them.
+ * The app's name in the header. In winter the letters are icy blue, with frost on top and
+ * icicles below, and at Christmas time a tree stands next to them. They stay when
+ * the snow is turned off.
  */
 export function FrozenTitle() {
-  const isFrozen = useSnow() === "on";
+  const isFrozen = useIsWinter();
 
   return (
     <p className="relative w-fit whitespace-nowrap text-xl font-bold text-slate-800 lg:text-2xl">

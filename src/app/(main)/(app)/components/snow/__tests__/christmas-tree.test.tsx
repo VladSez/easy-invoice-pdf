@@ -23,22 +23,19 @@ describe("ChristmasTree", () => {
 
   afterEach(() => {
     cleanup();
+    // the choice also lives in the module, where clearing the storage doesn't reach it
+    setIsSnowOn(true);
     localStorage.clear();
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  it("comes and goes with the snow", () => {
+  it("stays up when the snow is turned off", () => {
     render(<ChristmasTree />);
     expect(screen.getByTestId("christmas-tree")).toBeTruthy();
 
     act(() => {
       setIsSnowOn(false);
-    });
-    expect(screen.queryByTestId("christmas-tree")).toBeNull();
-
-    act(() => {
-      setIsSnowOn(true);
     });
     expect(screen.getByTestId("christmas-tree")).toBeTruthy();
   });

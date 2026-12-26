@@ -8,12 +8,15 @@ import { FrozenTitle } from "../frozen-title";
 import { setIsSnowOn } from "../use-snow";
 
 describe("frozen header", () => {
+  let prefersReducedMotion = false;
+
   beforeEach(() => {
+    prefersReducedMotion = false;
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 24));
     vi.spyOn(window, "matchMedia").mockImplementation((media) => {
       return Object.assign(new EventTarget(), {
-        matches: false,
+        matches: prefersReducedMotion,
         media,
       }) as unknown as MediaQueryList;
     });
@@ -21,12 +24,14 @@ describe("frozen header", () => {
 
   afterEach(() => {
     cleanup();
+    // the choice also lives in the module, where clearing the storage doesn't reach it
+    setIsSnowOn(true);
     localStorage.clear();
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  it("freezes and thaws with the snow", () => {
+  it("stays frozen when the snow is turned off", () => {
     render(
       <>
         <FrozenTitle />
@@ -39,14 +44,21 @@ describe("frozen header", () => {
     act(() => {
       setIsSnowOn(false);
     });
-    expect(screen.queryByTestId("title-frost")).toBeNull();
-    expect(screen.queryByTestId("button-ice")).toBeNull();
-
-    act(() => {
-      setIsSnowOn(true);
-    });
     expect(screen.getByTestId("title-frost")).toBeTruthy();
     expect(screen.getByTestId("button-ice")).toBeTruthy();
+  });
+
+  it("is not frozen for visitors who prefer reduced motion", () => {
+    prefersReducedMotion = true;
+    render(
+      <>
+        <FrozenTitle />
+        <StarOnGithubLink />
+      </>,
+    );
+
+    expect(screen.queryByTestId("title-frost")).toBeNull();
+    expect(screen.queryByTestId("button-ice")).toBeNull();
   });
 
   it("is not frozen outside the snow season", () => {

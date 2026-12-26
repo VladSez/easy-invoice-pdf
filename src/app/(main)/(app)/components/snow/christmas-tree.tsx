@@ -5,20 +5,20 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { Pixels } from "./pixels";
-import { useSnow } from "./use-snow";
+import { useIsWinter } from "./use-snow";
 
 /**
- * A pixel-art Christmas tree with twinkling lights. It comes and goes with the snow, and is
- * taken down after Epiphany (January 6). Purely decorative: it takes no clicks and is hidden
- * from assistive tech.
+ * A pixel-art Christmas tree with twinkling lights, up from December until Epiphany
+ * (January 6), also with the snow turned off. Purely decorative: it takes no clicks and is
+ * hidden from assistive tech.
  */
 export function ChristmasTree({ className }: { className?: string }) {
-  const snow = useSnow();
+  const isWinter = useIsWinter();
   const [isUp] = useState(() => {
     return isChristmasTime(new Date());
   });
 
-  return snow === "on" && isUp ? (
+  return isWinter && isUp ? (
     <svg
       viewBox={`0 0 ${COLUMNS} ${TREE.length}`}
       width={COLUMNS * PIXEL_SIZE}
@@ -29,7 +29,7 @@ export function ChristmasTree({ className }: { className?: string }) {
       className={cn("pointer-events-none", className)}
     >
       <Pixels rows={TREE} />
-      {/* No Reduced Motion fallback, as there is no snow then */}
+      {/* No Reduced Motion fallback, as there is no tree then */}
       <g className="animate-tree-twinkle">
         <Pixels rows={LIGHTS} top={4} />
       </g>
@@ -40,7 +40,7 @@ export function ChristmasTree({ className }: { className?: string }) {
   ) : null;
 }
 
-/** The snow lasts until the end of January, the tree doesn't. */
+/** The other decorations last until the end of January, the tree doesn't. */
 function isChristmasTime(date: Date) {
   return date.getMonth() !== 0 || date.getDate() <= 6;
 }

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { setIsSnowOn, useSnow } from "./use-snow";
 
-/** Turns the snow on and off. Renders nothing when snow is unavailable. */
+/** Turns the snowflakes and the snowman on and off. Renders nothing when snow is unavailable. */
 export function SnowToggle() {
   const snow = useSnow();
 
