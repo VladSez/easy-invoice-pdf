@@ -156,21 +156,26 @@ describe("GitHubStarCTA in the snow", () => {
     vi.restoreAllMocks();
   });
 
-  it("should keep the snow globe look but stop the flakes when the snow is turned off", () => {
+  it("should show settled snow but no falling flakes, whether the snow is on or off", () => {
     renderGitHubStarCTA(1100);
     expect(screen.getByTestId("button-snow")).toBeInTheDocument();
-    expect(screen.getAllByTestId("button-flake").length).toBeGreaterThan(0);
+    expect(screen.queryAllByTestId("button-flake")).toHaveLength(0);
 
     act(() => {
       setIsSnowOn(false);
     });
     expect(screen.getByTestId("button-snow")).toBeInTheDocument();
     expect(screen.queryAllByTestId("button-flake")).toHaveLength(0);
+  });
 
-    act(() => {
-      setIsSnowOn(true);
-    });
-    expect(screen.getAllByTestId("button-flake").length).toBeGreaterThan(0);
+  it("should put a Santa hat on the GitHub logo in winter", () => {
+    renderGitHubStarCTA(1100);
+
+    expect(
+      within(screen.getByTestId("github-star-cta-button")).getByTestId(
+        "santa-hat",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("should not be a snow globe outside the snow season", () => {
@@ -178,6 +183,7 @@ describe("GitHubStarCTA in the snow", () => {
     renderGitHubStarCTA(1100);
 
     expect(screen.queryByTestId("button-snow")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("santa-hat")).not.toBeInTheDocument();
   });
 
   it("should not be a snow globe with Reduced Motion on", () => {

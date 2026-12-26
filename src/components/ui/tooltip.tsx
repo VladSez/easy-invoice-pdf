@@ -61,6 +61,8 @@ interface CustomTooltipProps {
   delayDuration?: number;
   showArrow?: boolean;
   popoverOnMobile?: boolean;
+  /** Called when the tooltip (or the popover standing in for it) opens or closes. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 const contentClassName = "max-w-[280px] px-2 py-1 text-xs";
@@ -74,13 +76,14 @@ function CustomTooltip({
   delayDuration = 300,
   showArrow = false,
   popoverOnMobile = false,
+  onOpenChange,
 }: CustomTooltipProps) {
   const isDesktop = useIsDesktop();
   const usePopover = popoverOnMobile && !isDesktop;
 
   if (usePopover) {
     return (
-      <Popover>
+      <Popover onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>{trigger}</PopoverTrigger>
         {content ? (
           <PopoverContent
@@ -96,7 +99,7 @@ function CustomTooltip({
   }
 
   return (
-    <Tooltip delayDuration={delayDuration}>
+    <Tooltip delayDuration={delayDuration} onOpenChange={onOpenChange}>
       <TooltipTrigger asChild>{trigger}</TooltipTrigger>
       {content ? (
         <TooltipContent
