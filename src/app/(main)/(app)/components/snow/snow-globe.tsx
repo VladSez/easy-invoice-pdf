@@ -3,8 +3,8 @@ import { useId } from "react";
 import { Pixels } from "./pixels";
 
 /**
- * The picture on the snow button: a snow globe with the snowman inside. While the snow is on it
- * snows in there too; turned off, the same scene is still and grey. It fills the button.
+ * The picture on the snow button: a snow globe with the snowman inside, in grey while the snow
+ * is off. It fills the button.
  */
 export function SnowGlobe({ isOn }: { isOn: boolean }) {
   const id = useId();
@@ -56,21 +56,6 @@ export function SnowGlobe({ isOn }: { isOn: boolean }) {
         <g transform="translate(11 9) scale(2)" shapeRendering="crispEdges">
           <Pixels rows={isOn ? SNOWMAN : GREY_SNOWMAN} />
         </g>
-        {/* No Reduced Motion fallback, as there is no button then */}
-        {isOn
-          ? FLAKES.map(({ x, radius, delay }) => {
-              return (
-                <circle
-                  key={x}
-                  cx={x}
-                  cy={-1}
-                  r={radius}
-                  className="animate-snow-globe-fall fill-white"
-                  style={{ animationDelay: `${delay}s` }}
-                />
-              );
-            })
-          : null}
       </g>
       <circle
         {...GLASS}
@@ -119,17 +104,4 @@ const GREY_SNOWMAN = [
   "wwwewww",
   "wwwwwww",
   ".wwwww.",
-];
-
-/** Negative delays, so that it is already snowing when the button appears. */
-const FLAKES = [
-  { x: 4.5, radius: 0.9, delay: -1.2 },
-  { x: 7.5, radius: 0.7, delay: -3.4 },
-  { x: 10, radius: 1, delay: -0.3 },
-  { x: 14, radius: 0.7, delay: -4.4 },
-  { x: 19, radius: 0.9, delay: -2.1 },
-  { x: 24, radius: 0.7, delay: -3.8 },
-  { x: 26.5, radius: 1, delay: -0.9 },
-  { x: 29, radius: 0.7, delay: -2.7 },
-  { x: 32, radius: 0.9, delay: -4.8 },
 ];

@@ -115,11 +115,6 @@ const config: Config = {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.25" },
         },
-        // the flakes in the snow button's globe, from above the glass to its floor,
-        // in steps of 90ms like the snow on the page, which saves repaints
-        "snow-globe-fall": {
-          to: { transform: "translateY(36px)" },
-        },
         "accordion-down": {
           from: {
             height: "0",
@@ -208,7 +203,6 @@ const config: Config = {
         "tree-twinkle": "tree-twinkle 2.4s steps(1, end) infinite",
         // half a cycle ahead, so the two sets of lights take turns
         "tree-twinkle-offset": "tree-twinkle 2.4s steps(1, end) -1.2s infinite",
-        "snow-globe-fall": "snow-globe-fall 5s steps(55, end) infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         heartbeat: "heartbeat 3s ease-in-out infinite 5s", // 3s = duration of animation, infinite = repeat forever, 5s = delay before starting animation,
