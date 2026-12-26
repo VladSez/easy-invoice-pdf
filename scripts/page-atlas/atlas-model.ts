@@ -307,7 +307,7 @@ export const FLOWS = [
     title: "Winter snow",
     area: "editor",
     summary:
-      "In December and January it snows around the card, with a snowman in a Santa hat standing on the PDF preview (on a phone, no snowman, and the snow falls behind the header). The title is iced over, the Star on GitHub button is a block of ice, and the star count button in the corner is a snow globe. Until January 6 a Christmas tree with twinkling lights stands after the title, except on phones under 360px. The round snow globe next to the star count hides only the snowflakes, also those in the star count button, and the snowman. None of it shows if the visitor asked for less motion.",
+      "In December and January it snows around the card, with a snowman in a Santa hat standing on the PDF preview (on a phone, no snowman, and the snow falls behind the header). The title is iced over, the Star on GitHub button is a block of ice, and the star count button in the corner has snow settled along its bottom and a Santa hat on its logo. Until January 6 a Christmas tree with twinkling lights stands after the title, except on phones under 360px. The round snow globe next to the star count has a snowman and falling snow inside; clicking it hides only the snowflakes, also those in the globe, and the snowman. None of it shows if the visitor asked for less motion.",
     roots: [
       {
         state: "editor/snow",

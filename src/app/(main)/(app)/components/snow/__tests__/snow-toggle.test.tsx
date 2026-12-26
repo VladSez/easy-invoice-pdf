@@ -85,6 +85,17 @@ describe("SnowToggle", () => {
     expect(localStorage.getItem(SNOW_STORAGE_KEY)).toBe("on");
   });
 
+  it("snows inside the globe only while the snow is on", async () => {
+    await renderToggle();
+    expect(screen.getAllByTestId("globe-flake").length).toBeGreaterThan(0);
+
+    fireEvent.click(getToggle());
+    expect(screen.queryAllByTestId("globe-flake")).toHaveLength(0);
+
+    fireEvent.click(getToggle());
+    expect(screen.getAllByTestId("globe-flake").length).toBeGreaterThan(0);
+  });
+
   // The label is kept from when the tooltip opened, so the closing tooltip doesn't jump when
   // "Hide" becomes the wider "Show"; it must still be fresh the next time it opens
   it("names what a click will do each time its tooltip opens", async () => {
