@@ -32,8 +32,11 @@ const PIXEL_CLASS_NAMES: Record<string, string> = {
   r: "fill-red-600",
   /** The fold in the hat */
   d: "fill-red-800",
-  /** Outline */
+  /** Outline, and the hat and scarf of the grey snowman */
   s: "fill-slate-400",
+  /** The grey snowman's eyes, button and nose */
+  e: "fill-slate-500",
+  n: "fill-slate-300",
   /** Snow, and the hat's trim and pompom */
   w: "fill-white",
   /** Carrot nose, tree star */

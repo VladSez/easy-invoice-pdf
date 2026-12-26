@@ -3,8 +3,8 @@ import { useId } from "react";
 import { Pixels } from "./pixels";
 
 /**
- * The picture on the snow button: a snow globe, with the snowman and falling snow inside while
- * the snow is on. Turned off it is empty and grey. It fills the button.
+ * The picture on the snow button: a snow globe with the snowman inside. While the snow is on it
+ * snows in there too; turned off, the same scene is still and grey. It fills the button.
  */
 export function SnowGlobe({ isOn }: { isOn: boolean }) {
   const id = useId();
@@ -15,8 +15,22 @@ export function SnowGlobe({ isOn }: { isOn: boolean }) {
     <svg viewBox="0 0 36 36" aria-hidden="true" className="size-full">
       <defs>
         <linearGradient id={skyId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" className="[stop-color:theme(colors.sky.400)]" />
-          <stop offset="1" className="[stop-color:theme(colors.sky.200)]" />
+          <stop
+            offset="0"
+            className={
+              isOn
+                ? "[stop-color:theme(colors.sky.400)]"
+                : "[stop-color:theme(colors.slate.300)]"
+            }
+          />
+          <stop
+            offset="1"
+            className={
+              isOn
+                ? "[stop-color:theme(colors.sky.200)]"
+                : "[stop-color:theme(colors.slate.100)]"
+            }
+          />
         </linearGradient>
         <clipPath id={glassId}>
           <circle {...GLASS} />
@@ -27,11 +41,7 @@ export function SnowGlobe({ isOn }: { isOn: boolean }) {
         d="M5.5 30H30.5L32.5 35Q32.6 36 31.5 36H4.5Q3.4 36 3.5 35Z"
         className={isOn ? "fill-amber-900" : "fill-slate-500"}
       />
-      <circle
-        {...GLASS}
-        fill={isOn ? `url(#${skyId})` : undefined}
-        className={isOn ? undefined : "fill-slate-50"}
-      />
+      <circle {...GLASS} fill={`url(#${skyId})`} />
       <g clipPath={`url(#${glassId})`}>
         <ellipse
           cx={18}
@@ -43,13 +53,12 @@ export function SnowGlobe({ isOn }: { isOn: boolean }) {
             isOn ? "fill-white stroke-sky-200" : "fill-white stroke-slate-300"
           }
         />
-        {isOn ? (
-          <>
-            <g transform="translate(11 9) scale(2)" shapeRendering="crispEdges">
-              <Pixels rows={SNOWMAN} />
-            </g>
-            {/* No Reduced Motion fallback, as there is no button then */}
-            {FLAKES.map(({ x, radius, delay }) => {
+        <g transform="translate(11 9) scale(2)" shapeRendering="crispEdges">
+          <Pixels rows={isOn ? SNOWMAN : GREY_SNOWMAN} />
+        </g>
+        {/* No Reduced Motion fallback, as there is no button then */}
+        {isOn
+          ? FLAKES.map(({ x, radius, delay }) => {
               return (
                 <circle
                   key={x}
@@ -60,16 +69,15 @@ export function SnowGlobe({ isOn }: { isOn: boolean }) {
                   style={{ animationDelay: `${delay}s` }}
                 />
               );
-            })}
-          </>
-        ) : null}
+            })
+          : null}
       </g>
       <circle
         {...GLASS}
         className={
           isOn
             ? "fill-none stroke-sky-300 transition-[stroke] duration-200 group-hover:stroke-sky-500"
-            : "fill-none stroke-slate-500 transition-[stroke] duration-200 group-hover:stroke-slate-600"
+            : "fill-none stroke-slate-400 transition-[stroke] duration-200 group-hover:stroke-slate-500"
         }
       />
       {/* light on the glass */}
@@ -95,6 +103,20 @@ const SNOWMAN = [
   ".ggggg.",
   "wwwwwww",
   "wwwkwww",
+  "wwwwwww",
+  ".wwwww.",
+];
+
+/** The same drawing in greys, for when the snow is off. */
+const GREY_SNOWMAN = [
+  "..sss..",
+  ".sssss.",
+  ".wwwww.",
+  ".wewew.",
+  ".wwnnw.",
+  ".sssss.",
+  "wwwwwww",
+  "wwwewww",
   "wwwwwww",
   ".wwwww.",
 ];
