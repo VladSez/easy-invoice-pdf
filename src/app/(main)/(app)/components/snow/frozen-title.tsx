@@ -27,7 +27,7 @@ export function FrozenTitle() {
       </span>
       {isFrozen ? <TitleFrost /> : null}
       {/* under 360px it would touch the GitHub button in the corner */}
-      <ChristmasTree className="absolute bottom-[5px] left-full ml-1 max-[359px]:hidden" />
+      <ChristmasTree className="absolute bottom-[3px] left-full ml-1 max-[359px]:hidden" />
     </p>
   );
 }
