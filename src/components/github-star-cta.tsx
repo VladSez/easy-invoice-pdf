@@ -2,8 +2,6 @@
 
 import { Star } from "lucide-react";
 
-import { ButtonSnow } from "@/app/(main)/(app)/components/snow/button-snow";
-import { useSnow } from "@/app/(main)/(app)/components/snow/use-snow";
 import { GITHUB_URL } from "@/config";
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
@@ -15,15 +13,12 @@ const handleStarClick = () => {
   trackEvent({ event: "github_star_cta_clicked" });
 };
 
-/** The GitHub button in the corner of the editor. While it snows, it is a snow globe. */
 export function GitHubStarCTA({
   githubStarsLabel,
 }: {
   /** The formatted star count ("1.1k", see `formatGithubStarCount`), empty to show none. */
   githubStarsLabel: string;
 }) {
-  const isSnowing = useSnow() === "on";
-
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -31,17 +26,11 @@ export function GitHubStarCTA({
           href={GITHUB_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(
-            "group relative isolate inline-flex h-8 items-center overflow-hidden rounded-full bg-black text-sm font-medium text-white shadow-sm shadow-black/10 transition-[transform,opacity] duration-200 ease-out hover:opacity-95 active:scale-[0.96] lg:h-9",
-            isSnowing
-              ? "bg-gradient-to-b from-slate-900 to-[#1e3a5f]"
-              : "bg-gradient-to-r from-stone-800 via-stone-900 to-stone-950",
-          )}
+          className="group relative inline-flex h-8 items-center overflow-hidden rounded-full bg-black bg-gradient-to-r from-stone-800 via-stone-900 to-stone-950 text-sm font-medium text-white shadow-sm shadow-black/10 transition-[transform,opacity] duration-200 ease-out hover:opacity-95 active:scale-[0.96] lg:h-9"
           onClick={handleStarClick}
           aria-label="Star project on GitHub"
           data-testid="github-star-cta-button"
         >
-          {isSnowing ? <ButtonSnow /> : null}
           <span className="flex items-center gap-1.5 px-4">
             {/* Icon container with relative positioning for layered animation */}
             <span className="relative size-4">

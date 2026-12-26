@@ -2,11 +2,9 @@
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { act } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
-import { setIsSnowOn } from "@/app/(main)/(app)/components/snow/use-snow";
 import { GITHUB_URL } from "@/config";
 import { formatGithubStarCount } from "@/utils/number-formatter";
 
@@ -141,59 +139,3 @@ describe("GitHubStarCTA", () => {
     );
   });
 });
-
-describe("GitHubStarCTA in the snow", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2026, 11, 24));
-    mockPrefersReducedMotion(false);
-  });
-
-  afterEach(() => {
-    cleanup();
-    localStorage.clear();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-  });
-
-  it("should be a snow globe only while the snow is on", () => {
-    renderGitHubStarCTA(1100);
-    expect(screen.getByTestId("button-snow")).toBeInTheDocument();
-    expect(screen.getByTestId("github-star-cta-button")).toHaveTextContent(
-      "1.1k",
-    );
-
-    act(() => {
-      setIsSnowOn(false);
-    });
-    expect(screen.queryByTestId("button-snow")).not.toBeInTheDocument();
-
-    act(() => {
-      setIsSnowOn(true);
-    });
-    expect(screen.getByTestId("button-snow")).toBeInTheDocument();
-  });
-
-  it("should not be a snow globe outside the snow season", () => {
-    vi.setSystemTime(new Date(2027, 1, 1));
-    renderGitHubStarCTA(1100);
-
-    expect(screen.queryByTestId("button-snow")).not.toBeInTheDocument();
-  });
-
-  it("should not be a snow globe with Reduced Motion on", () => {
-    mockPrefersReducedMotion(true);
-    renderGitHubStarCTA(1100);
-
-    expect(screen.queryByTestId("button-snow")).not.toBeInTheDocument();
-  });
-});
-
-function mockPrefersReducedMotion(matches: boolean) {
-  vi.spyOn(window, "matchMedia").mockImplementation((media) => {
-    return Object.assign(new EventTarget(), {
-      matches,
-      media,
-    }) as unknown as MediaQueryList;
-  });
-}
