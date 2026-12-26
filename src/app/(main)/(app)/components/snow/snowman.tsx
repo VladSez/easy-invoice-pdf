@@ -5,14 +5,12 @@ import { useState } from "react";
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
-import { isChristmasTime } from "./is-christmas-time";
 import { Pixels } from "./pixels";
 import { useSnow } from "./use-snow";
 
 /**
- * A pixel-art snowman that keeps the snow company, so it comes and goes with it. It wears a
- * Santa hat at Christmas time and a top hat after that. Clicked, it holds up a sign with a
- * holiday greeting until the next click.
+ * A pixel-art snowman that keeps the snow company, so it comes and goes with it. Clicked, it
+ * holds up a sign with a holiday greeting until the next click.
  */
 export function Snowman({ className }: { className?: string }) {
   const snow = useSnow();
@@ -23,9 +21,6 @@ export function Snowman({ className }: { className?: string }) {
 function SnowmanButton({ className }: { className?: string }) {
   /** The lines on the sign it holds up, `null` while it holds none. */
   const [sign, setSign] = useState<string[] | null>(null);
-  const [hasSantaHat] = useState(() => {
-    return isChristmasTime(new Date());
-  });
 
   const handleClick = () => {
     if (sign) {
@@ -53,7 +48,7 @@ function SnowmanButton({ className }: { className?: string }) {
         // the button itself walks, so its focus ring goes along
         className="block animate-snowman-walk rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
       >
-        <SnowmanDrawing sign={sign} hasSantaHat={hasSantaHat} />
+        <SnowmanDrawing sign={sign} />
       </button>
       <span role="status" className="sr-only">
         {sign?.join(" ")}
@@ -67,13 +62,7 @@ function SnowmanButton({ className }: { className?: string }) {
  * the right, tip its hat, scarf in the wind, walk back (the `snowman-*` keyframes in
  * `tailwind.config.ts`). None of it needs a Reduced Motion fallback, as there is no snow then.
  */
-function SnowmanDrawing({
-  sign,
-  hasSantaHat,
-}: {
-  sign: readonly string[] | null;
-  hasSantaHat: boolean;
-}) {
+function SnowmanDrawing({ sign }: { sign: readonly string[] | null }) {
   return (
     <svg
       viewBox={`0 0 ${COLUMNS} ${ROWS}`}
@@ -95,15 +84,8 @@ function SnowmanDrawing({
           <Pixels rows={EYES} top={5} left={4} />
         </g>
       </g>
-      <g
-        className="animate-snowman-hat"
-        data-testid={hasSantaHat ? "santa-hat" : "top-hat"}
-      >
-        {hasSantaHat ? (
-          <Pixels rows={SANTA_HAT} top={-1} left={-1} />
-        ) : (
-          <Pixels rows={TOP_HAT} />
-        )}
+      <g className="animate-snowman-hat">
+        <Pixels rows={SANTA_HAT} top={-1} left={-1} />
       </g>
       <Pixels rows={LEFT_ARM} top={9} left={-2} />
       <Pixels rows={RIGHT_SHOULDER} top={9} left={12} />
@@ -191,13 +173,6 @@ const SANTA_HAT = [
   "swwswwwwwwws",
   "swwssssssss.",
   ".ss.........",
-];
-
-const TOP_HAT = [
-  "....kkkkk...",
-  "....kkkkk...",
-  "....rrrrr...",
-  "..kkkkkkkkk.",
 ];
 
 /** Its first row is the top of the head, seen only while the hat is off. */

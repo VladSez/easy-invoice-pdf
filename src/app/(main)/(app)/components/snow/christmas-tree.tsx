@@ -4,14 +4,13 @@ import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { isChristmasTime } from "./is-christmas-time";
 import { Pixels } from "./pixels";
 import { useSnow } from "./use-snow";
 
 /**
  * A pixel-art Christmas tree with twinkling lights. It comes and goes with the snow, and is
- * taken down after January 10. Purely decorative: it takes no clicks and is hidden from
- * assistive tech.
+ * taken down after Epiphany (January 6). Purely decorative: it takes no clicks and is hidden
+ * from assistive tech.
  */
 export function ChristmasTree({ className }: { className?: string }) {
   const snow = useSnow();
@@ -39,6 +38,11 @@ export function ChristmasTree({ className }: { className?: string }) {
       </g>
     </svg>
   ) : null;
+}
+
+/** The snow lasts until the end of January, the tree doesn't. */
+function isChristmasTime(date: Date) {
+  return date.getMonth() !== 0 || date.getDate() <= 6;
 }
 
 /** CSS pixels per pixel of the drawing. */

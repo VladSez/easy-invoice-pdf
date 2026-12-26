@@ -54,17 +54,6 @@ describe("Snowman", () => {
     expect(screen.queryByTestId("snowman")).toBeNull();
   });
 
-  it.each([
-    { date: new Date(2026, 11, 1), hat: "santa-hat" },
-    { date: new Date(2027, 0, 10, 23, 59), hat: "santa-hat" },
-    { date: new Date(2027, 0, 11), hat: "top-hat" },
-  ])("wears a Santa hat until January 10 ($date)", ({ date, hat }) => {
-    vi.setSystemTime(date);
-    render(<Snowman />);
-
-    expect(screen.getByTestId(hat)).toBeTruthy();
-  });
-
   it("holds up a holiday sign when clicked, and tracks it once", () => {
     render(<Snowman />);
     const snowman = screen.getByRole("button", { name: "Snowman" });
