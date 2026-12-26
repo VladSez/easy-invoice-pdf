@@ -53,7 +53,10 @@ export function SnowGlobe({ isOn }: { isOn: boolean }) {
             isOn ? "fill-white stroke-sky-200" : "fill-white stroke-slate-300"
           }
         />
-        <g transform="translate(11 9) scale(2)" shapeRendering="crispEdges">
+        <g
+          transform="translate(11.875 11.5) scale(1.75)"
+          shapeRendering="crispEdges"
+        >
           <Pixels rows={isOn ? SNOWMAN : GREY_SNOWMAN} />
         </g>
         {/* No Reduced Motion fallback, as there is no button then */}
