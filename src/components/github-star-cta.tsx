@@ -3,6 +3,7 @@
 import { Star } from "lucide-react";
 
 import { ButtonSnow } from "@/app/(main)/(app)/components/snow/button-snow";
+import { SantaHat } from "@/app/(main)/(app)/components/snow/santa-hat";
 import { useSnow } from "@/app/(main)/(app)/components/snow/use-snow";
 import { GITHUB_URL } from "@/config";
 import { trackEvent } from "@/lib/analytics/track-event";
@@ -16,8 +17,8 @@ const handleStarClick = () => {
 };
 
 /**
- * The GitHub button in the corner of the editor. In winter it is a snow globe; turning the snow
- * off stops the snow falling inside, and the rest of the look stays.
+ * The GitHub button in the corner of the editor. In winter it has snow settled along its
+ * bottom, and a Santa hat takes the place of the star on hover.
  */
 export function GitHubStarCTA({
   githubStarsLabel,
@@ -45,14 +46,18 @@ export function GitHubStarCTA({
           aria-label="Star project on GitHub"
           data-testid="github-star-cta-button"
         >
-          {isWinter ? <ButtonSnow isFalling={snow === "on"} /> : null}
+          {isWinter ? <ButtonSnow /> : null}
           <span className="flex items-center gap-1.5 px-4">
             {/* Icon container with relative positioning for layered animation */}
             <span className="relative size-4">
               {/* GitHub icon - visible by default, fades out and shrinks on hover */}
               <GithubIcon className="absolute inset-0 size-4 fill-white transition-[opacity,transform,filter] duration-200 ease-out group-hover:scale-75 group-hover:opacity-0 group-hover:blur-[4px]" />
-              {/* Star icon - hidden by default, scales up and fades in on hover to replace GitHub icon */}
-              <Star className="absolute inset-0 size-4 scale-[0.25] fill-yellow-400 text-yellow-400 opacity-0 blur-[4px] transition-[opacity,transform,filter] duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 group-hover:blur-0" />
+              {/* Star icon (a Santa hat in winter) - hidden by default, scales up and fades in on hover to replace GitHub icon */}
+              {isWinter ? (
+                <SantaHat className="absolute inset-0 scale-[0.25] opacity-0 blur-[4px] transition-[opacity,transform,filter] duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 group-hover:blur-0" />
+              ) : (
+                <Star className="absolute inset-0 size-4 scale-[0.25] fill-yellow-400 text-yellow-400 opacity-0 blur-[4px] transition-[opacity,transform,filter] duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 group-hover:blur-0" />
+              )}
             </span>
             {githubStarsLabel ? (
               <>

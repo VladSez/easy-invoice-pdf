@@ -1,32 +1,14 @@
 /**
- * Snow falling and settling inside a dark, pill-shaped button. It goes inside the button,
+ * Snow settled at the bottom of a dark, pill-shaped button. It goes inside the button,
  * behind the label, so the button must be `relative isolate overflow-hidden`.
  */
-export function ButtonSnow({
-  isFalling,
-}: {
-  /** Without it, only the settled snow shows. */
-  isFalling: boolean;
-}) {
+export function ButtonSnow() {
   return (
     <span
       aria-hidden="true"
       data-testid="button-snow"
       className="pointer-events-none absolute inset-0 -z-10"
     >
-      {/* No Reduced Motion fallback, as there is no snow then */}
-      {isFalling
-        ? FLAKES.map((flake) => {
-            return (
-              <span
-                key={flake.animationDelay}
-                data-testid="button-flake"
-                className="absolute top-0 animate-button-snow-fall rounded-full bg-white"
-                style={flake}
-              />
-            );
-          })
-        : null}
       {/* The drift: stretched to the button's width, which depends on the label */}
       <svg
         viewBox="0 0 82 8"
@@ -48,39 +30,3 @@ export function ButtonSnow({
     </span>
   );
 }
-
-/**
- * They keep to the two ends of the button: next to a digit, a flake reads as punctuation.
- * Whole pixels only, as the browser squashes a flake of 1.6px to a sliver. A negative delay
- * starts a flake partway down.
- */
-const FLAKES = [
-  {
-    left: 5,
-    width: 2,
-    height: 2,
-    animationDuration: "3.6s",
-    animationDelay: "0s",
-  },
-  {
-    left: 10,
-    width: 3,
-    height: 3,
-    animationDuration: "4.4s",
-    animationDelay: "-1.7s",
-  },
-  {
-    right: 6,
-    width: 2,
-    height: 2,
-    animationDuration: "4.7s",
-    animationDelay: "-0.8s",
-  },
-  {
-    right: 8,
-    width: 2,
-    height: 2,
-    animationDuration: "3.7s",
-    animationDelay: "-2.2s",
-  },
-];
