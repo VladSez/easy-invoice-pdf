@@ -84,4 +84,22 @@ describe("SnowToggle", () => {
     expect(getToggle().getAttribute("aria-pressed")).toBe("true");
     expect(localStorage.getItem(SNOW_STORAGE_KEY)).toBe("on");
   });
+
+  // The label is kept from when the tooltip opened, so the closing tooltip doesn't jump when
+  // "Hide" becomes the wider "Show"; it must still be fresh the next time it opens
+  it("names what a click will do each time its tooltip opens", async () => {
+    await renderToggle();
+
+    fireEvent.focus(getToggle());
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "Hide snow and snowman",
+    );
+
+    fireEvent.click(getToggle());
+    fireEvent.blur(getToggle());
+    fireEvent.focus(getToggle());
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "Show snow and snowman",
+    );
+  });
 });
