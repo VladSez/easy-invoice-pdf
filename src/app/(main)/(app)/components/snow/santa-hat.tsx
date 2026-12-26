@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** A Santa hat with its tip drooping to the right, drawn to sit in a 16px icon slot. */
+/** A Santa hat with its tip drooping to the right. Defaults to 16px; pass a size class to change it. */
 export function SantaHat({ className }: { className?: string }) {
   return (
     <svg

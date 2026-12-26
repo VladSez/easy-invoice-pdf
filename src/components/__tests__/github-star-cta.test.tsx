@@ -168,7 +168,7 @@ describe("GitHubStarCTA in the snow", () => {
     expect(screen.queryAllByTestId("button-flake")).toHaveLength(0);
   });
 
-  it("should show a Santa hat in place of the star in winter", () => {
+  it("should put a Santa hat on the star in winter", () => {
     renderGitHubStarCTA(1100);
 
     expect(

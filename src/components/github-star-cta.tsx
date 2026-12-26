@@ -18,7 +18,7 @@ const handleStarClick = () => {
 
 /**
  * The GitHub button in the corner of the editor. In winter it has snow settled along its
- * bottom, and a Santa hat takes the place of the star on hover.
+ * bottom, and the star that shows on hover wears a Santa hat.
  */
 export function GitHubStarCTA({
   githubStarsLabel,
@@ -52,12 +52,15 @@ export function GitHubStarCTA({
             <span className="relative size-4">
               {/* GitHub icon - visible by default, fades out and shrinks on hover */}
               <GithubIcon className="absolute inset-0 size-4 fill-white transition-[opacity,transform,filter] duration-200 ease-out group-hover:scale-75 group-hover:opacity-0 group-hover:blur-[4px]" />
-              {/* Star icon (a Santa hat in winter) - hidden by default, scales up and fades in on hover to replace GitHub icon */}
-              {isWinter ? (
-                <SantaHat className="absolute inset-0 scale-[0.25] opacity-0 blur-[4px] transition-[opacity,transform,filter] duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 group-hover:blur-0" />
-              ) : (
-                <Star className="absolute inset-0 size-4 scale-[0.25] fill-yellow-400 text-yellow-400 opacity-0 blur-[4px] transition-[opacity,transform,filter] duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 group-hover:blur-0" />
-              )}
+              {/* Star icon - hidden by default, scales up and fades in on hover to replace GitHub icon.
+                  In winter it wears a Santa hat; both sit in one layer so they animate together */}
+              <span className="absolute inset-0 scale-[0.25] opacity-0 blur-[4px] transition-[opacity,transform,filter] duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 group-hover:blur-0">
+                <Star className="block size-4 fill-yellow-400 text-yellow-400" />
+                {/* The brim sits on the star's top point */}
+                {isWinter ? (
+                  <SantaHat className="absolute -top-1 left-[3px] size-2.5 -rotate-12" />
+                ) : null}
+              </span>
             </span>
             {githubStarsLabel ? (
               <>
