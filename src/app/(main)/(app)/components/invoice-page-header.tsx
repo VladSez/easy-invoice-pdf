@@ -8,6 +8,7 @@ import { APP_PAGE_HEADING } from "@/app/(main)/(app)/app-page-heading";
 import { HowItWorksVideoDialog } from "@/app/(main)/(app)/components/how-it-works-video-dialog";
 import { InvoicePDFDownloadLink } from "@/app/(main)/(app)/components/invoice-pdf-download-link";
 import { ShareInvoiceButton } from "@/app/(main)/(app)/components/share-invoice-button";
+import { ChristmasTree } from "@/app/(main)/(app)/components/snow/christmas-tree";
 import { type InvoiceData } from "@/app/schema";
 import { GithubIcon } from "@/components/etc/github-logo";
 import { ProjectLogo } from "@/components/etc/project-logo";
@@ -50,6 +51,10 @@ export function InvoicePageHeader({
           <div className="flex items-center">
             <ProjectLogo className="h-8 w-8" />
             <ProjectLogoDescription
+              titleDecoration={
+                // under 360px it would touch the GitHub button in the corner
+                <ChristmasTree className="absolute bottom-[5px] left-full ml-1 max-[359px]:hidden" />
+              }
               description={
                 <h1 className="text-balance text-[12px] text-slate-700 sm:text-[13px]">
                   {APP_PAGE_HEADING[invoiceDataState.template]}

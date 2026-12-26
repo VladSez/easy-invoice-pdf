@@ -111,6 +111,10 @@ const config: Config = {
           "0%, 63%, 100%": { opacity: "1" },
           "60%": { opacity: "0" },
         },
+        "tree-twinkle": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.25" },
+        },
         "accordion-down": {
           from: {
             height: "0",
@@ -196,6 +200,9 @@ const config: Config = {
         "snowman-hat": "snowman-hat 30s steps(1, end) infinite",
         "snowman-scarf": "snowman-scarf 30s steps(1, end) infinite",
         "snowman-blink": "snowman-blink 4s steps(1, end) infinite",
+        "tree-twinkle": "tree-twinkle 2.4s steps(1, end) infinite",
+        // half a cycle ahead, so the two sets of lights take turns
+        "tree-twinkle-offset": "tree-twinkle 2.4s steps(1, end) -1.2s infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         heartbeat: "heartbeat 3s ease-in-out infinite 5s", // 3s = duration of animation, infinite = repeat forever, 5s = delay before starting animation,

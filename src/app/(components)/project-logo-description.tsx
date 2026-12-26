@@ -1,8 +1,11 @@
 export function ProjectLogoDescription({
   title,
+  titleDecoration,
   description,
 }: {
   title?: React.ReactNode;
+  /** Decoration for the default title, positioned against its text. */
+  titleDecoration?: React.ReactNode;
   description: React.ReactNode;
 }) {
   return (
@@ -13,8 +16,9 @@ export function ProjectLogoDescription({
         rel="noopener noreferrer"
       >
         {title || (
-          <p className="text-balance text-xl font-bold text-slate-800 lg:text-2xl">
+          <p className="relative w-fit text-balance text-xl font-bold text-slate-800 lg:text-2xl">
             EasyInvoicePDF
+            {titleDecoration}
           </p>
         )}
       </a>
