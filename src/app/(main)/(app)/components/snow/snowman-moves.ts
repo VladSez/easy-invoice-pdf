@@ -1,26 +1,25 @@
 import type { PixelsProps } from "./pixels";
-
-/** How the snowman stands in one frame of a move. Offsets are in whole pixels of the drawing. */
-export interface SnowmanFrame {
-  /** How long the frame is shown, in milliseconds. */
-  ms: number;
-  /** How far all of it is moved down. Whatever ends up below its feet is not drawn. */
-  y?: number;
-  /** How far the head, with the eyes and the hat, is moved to the right. */
-  headX?: number;
-  /** How far down the hat is moved from its place on the head. */
-  hatY?: number;
-  /** Where the eyes look: to the right and down, negative for left and up. */
-  eyesX?: number;
-  eyesY?: number;
-  /** `covered` while something hangs over them. */
-  eyes?: "open" | "shut" | "covered";
-  /** `off` once they have fallen, or have yet to come up. */
-  arms?: "down" | "right-up" | "up" | "off";
-  /** Drawn behind and in front of it. */
-  back?: PixelsProps[];
-  front?: PixelsProps[];
-}
+import type { SnowmanFrame } from "./snowman-frame";
+import {
+  OPEN_PRESENT,
+  PRESENT,
+  PRESENT_LEFT,
+  PRESENT_LID,
+  PRESENT_TOP,
+} from "./snowman-pixels";
+import { SNOWBALL, TINY_SNOWMAN_HEAD, getPuddle } from "./snowman-props";
+import {
+  getCocoaFrames,
+  getLightsFrames,
+  getRocketFrames,
+  getSkateFrames,
+} from "./snowman-solo-moves";
+import {
+  getFriendFrames,
+  getPenguinFrames,
+  getRabbitFrames,
+  getSnowballFightFrames,
+} from "./snowman-visitor-moves";
 
 export type SnowmanMoveName = keyof typeof SNOWMAN_MOVES;
 
@@ -227,6 +226,202 @@ function getRebuildFrames(): SnowmanFrame[] {
   ];
 }
 
+/** It lifts the lid of its present a little, shuts it again and looks around innocently. */
+function getPeekFrames(): SnowmanFrame[] {
+  const onGround = PRESENT_TOP + 1;
+  const wrapped = getPresentAt({ left: PRESENT_LEFT, top: onGround });
+  const held = getPresentAt({ left: PRESENT_LEFT, top: PRESENT_TOP });
+  const look = { headX: -1, eyesX: -1, eyesY: 1 };
+  /** Light shines out from under the lid. */
+  const getLifted = (lift: number): PixelsProps[] => {
+    return [
+      { ...OPEN_PRESENT_AT_HAND, top: OPEN_PRESENT_AT_HAND.top + 1 },
+      { rows: ["yyyyy"], left: -7, top: 10 },
+      ...(lift > 1 ? [{ rows: ["y.w.y"], left: -7, top: 9 }] : []),
+      { rows: PRESENT_LID, left: PRESENT_LEFT, top: onGround - lift },
+    ];
+  };
+  const sparkle = [0, 1, 2, 3].map((index): SnowmanFrame => {
+    return {
+      ms: 170,
+      ...look,
+      front: [
+        ...getLifted(2),
+        { rows: ["y"], left: index > 1 ? -11 : -10, top: 9 - index * 2 },
+        { rows: ["i"], left: -11, top: 5 - index },
+        { rows: ["y"], left: -5, top: 4 - index * 2 },
+        { rows: ["r"], left: PRESENT_LEFT, top: 3 - index },
+      ],
+    };
+  });
+
+  return [
+    { ms: 500, eyesX: 1, front: held },
+    { ms: 400, eyesX: -1, front: held },
+    { ms: 200, ...look, front: wrapped },
+    { ms: 250, ...look, front: getLifted(1) },
+    { ms: 200, ...look, front: getLifted(2) },
+    ...sparkle,
+    ...sparkle,
+    { ms: 60, ...look, front: getLifted(1) },
+    { ms: 110, y: -1, hatY: -1, front: wrapped },
+    { ms: 300, front: wrapped },
+    { ms: 550, eyesX: 1, front: held },
+    { ms: 550, eyesX: -1, front: held },
+    { ms: 500, eyesX: 1, eyesY: -1, front: held },
+    { ms: 130, eyes: "shut", front: held },
+  ];
+}
+
+/** Its present grows legs and sneaks off behind its back. It hops after it and carries it home. */
+function getRunawayFrames(): SnowmanFrame[] {
+  const start = { left: PRESENT_LEFT, top: PRESENT_TOP };
+  const escape = [-6, -4, -2, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+  const throwOver = [
+    { left: 13, top: 1 },
+    { left: 10, top: -7 },
+    { left: 4, top: -11 },
+    { left: -3, top: -9 },
+    { left: -7, top: -2 },
+    { left: -9, top: 3 },
+  ];
+
+  return [
+    { ms: 500, eyesX: 1, front: getPresentAt(start) },
+    { ms: 120, eyesX: 1, front: getPresentAt({ ...start, top: 8 }) },
+    {
+      ms: 350,
+      eyesX: 1,
+      back: getWalkingPresent({ left: PRESENT_LEFT, step: 0 }),
+    },
+    ...escape.map((left, step): SnowmanFrame => {
+      return {
+        ms: 110,
+        // it looks the wrong way for most of it
+        eyesX: left > 12 ? 1 : -1,
+        eyes: step === 8 ? "shut" : "open",
+        back: getWalkingPresent({ left, step }),
+      };
+    }),
+    { ms: 450, eyesX: -1, back: getWalkingPresent({ left: 20, step: 0 }) },
+    {
+      ms: 120,
+      y: -2,
+      hatY: -2,
+      eyesX: 1,
+      arms: "up",
+      back: getWalkingPresent({ left: 21, step: 1 }),
+    },
+    {
+      ms: 100,
+      y: -1,
+      hatY: -1,
+      eyesX: 1,
+      arms: "up",
+      back: getWalkingPresent({ left: 22, step: 0 }),
+    },
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((x): SnowmanFrame => {
+      const isInAir = x % 2 === 1;
+
+      return {
+        ms: 90,
+        x,
+        y: isInAir ? -2 : 0,
+        hatY: isInAir ? -1 : 0,
+        eyesX: 1,
+        arms: "right-up",
+        back: getWalkingPresent({
+          left: Math.min(24, 22 + Math.floor(x / 2)),
+          step: x,
+        }),
+      };
+    }),
+    { ms: 500, x: 9, eyesX: 1, back: getPresentAt({ left: 24, top: 6 }) },
+    {
+      ms: 130,
+      x: 9,
+      eyes: "shut",
+      eyesX: 1,
+      back: getPresentAt({ left: 24, top: 6 }),
+    },
+    ...[8, 7, 6, 5, 4, 3, 2, 1, 0].map((x): SnowmanFrame => {
+      const y = x % 2 === 1 ? -1 : 0;
+
+      return {
+        ms: 140,
+        x,
+        y,
+        eyesX: -1,
+        front: getPresentAt({ left: x + 15, top: PRESENT_TOP + y }),
+      };
+    }),
+    // over its head, back to the other hand
+    ...throwOver.map((position): SnowmanFrame => {
+      return {
+        ms: 80,
+        eyesX: position.left > 4 ? 1 : -1,
+        eyesY: -1,
+        arms: "up",
+        front: getPresentAt(position),
+      };
+    }),
+  ];
+}
+
+/** The present wiggles, and a tiny snowman on a spring jumps out of it and startles it. */
+function getUnwrapFrames(): SnowmanFrame[] {
+  const startled = [
+    { ms: 60, x: 1, y: -2, hatY: -2, spring: 5, lid: { left: -10, top: -7 } },
+    { ms: 70, x: 2, y: -4, hatY: -4, spring: 9, lid: { left: -12, top: -13 } },
+    { ms: 90, x: 2, y: -4, hatY: -5, spring: 11, lid: { left: -13, top: -16 } },
+    { ms: 80, x: 2, y: -2, hatY: -4, spring: 8, lid: { left: -14, top: -13 } },
+    { ms: 80, x: 2, y: 0, hatY: -1, spring: 5, lid: { left: -15, top: -6 } },
+  ];
+  const lookUp = { eyesX: -1, eyesY: -1 };
+
+  return [
+    ...[-1, 1, -1, 1].map((shake): SnowmanFrame => {
+      return {
+        ms: 70,
+        eyesX: -1,
+        front: getPresentAt({ left: PRESENT_LEFT + shake, top: PRESENT_TOP }),
+      };
+    }),
+    {
+      ms: 60,
+      front: [
+        ...getJackInTheBox(1),
+        { rows: PRESENT_LID, left: PRESENT_LEFT - 1, top: 0 },
+      ],
+    },
+    ...startled.map(({ spring, lid, ...pose }): SnowmanFrame => {
+      return {
+        ...pose,
+        arms: "right-up",
+        front: [...getJackInTheBox(spring), { rows: PRESENT_LID, ...lid }],
+      };
+    }),
+    { ms: 110, x: 2, hatY: 1, ...lookUp, front: getJackInTheBox(7) },
+    ...[9, 8, 6, 5, 6, 8, 7, 6].map((spring): SnowmanFrame => {
+      return { ms: 110, x: 2, ...lookUp, front: getJackInTheBox(spring) };
+    }),
+    { ms: 500, x: 2, ...lookUp, front: getJackInTheBox(7) },
+    { ms: 130, x: 2, eyes: "shut", front: getJackInTheBox(7) },
+    { ms: 300, x: 1, ...lookUp, front: getJackInTheBox(7) },
+    { ms: 80, eyesX: -1, front: getJackInTheBox(4) },
+    { ms: 80, eyesX: -1, front: getJackInTheBox(1) },
+    {
+      ms: 70,
+      eyesX: -1,
+      front: [
+        { rows: TINY_SNOWMAN_HEAD.slice(0, 3), left: PRESENT_LEFT, top: 7 },
+        OPEN_PRESENT_AT_HAND,
+      ],
+    },
+    { ms: 250, eyesX: -1, front: [OPEN_PRESENT_AT_HAND] },
+  ];
+}
+
 interface Position {
   left: number;
   top: number;
@@ -245,6 +440,39 @@ function getInvoicePageAt(top: number): PixelsProps[] {
   return [{ rows: INVOICE_PAGE, left: 11, top }];
 }
 
+function getPresentAt({ left, top }: Position): PixelsProps[] {
+  return [{ rows: PRESENT, left, top }];
+}
+
+interface WalkingPresentOptions {
+  left: number;
+  /** Counts its steps, as the legs take turns. */
+  step: number;
+}
+
+function getWalkingPresent({
+  left,
+  step,
+}: WalkingPresentOptions): PixelsProps[] {
+  return [
+    { rows: PRESENT, left, top: 5 },
+    { rows: step % 2 === 0 ? LEGS_TOGETHER : LEGS_APART, left, top: 12 },
+  ];
+}
+
+/** The tiny snowman, its spring stretched to the given number of rows. */
+function getJackInTheBox(springHeight: number): PixelsProps[] {
+  const spring = Array.from({ length: springHeight }, (_, index) => {
+    return index % 2 === 0 ? "...ss.." : "..ss...";
+  });
+
+  return [
+    { rows: spring, left: PRESENT_LEFT, top: 10 - springHeight },
+    { rows: TINY_SNOWMAN_HEAD, left: PRESENT_LEFT, top: 4 - springHeight },
+    OPEN_PRESENT_AT_HAND,
+  ];
+}
+
 interface SpecksOptions {
   /** The columns of the two specks. */
   left: number;
@@ -261,20 +489,7 @@ function getSpecks({ left, right, top }: SpecksOptions): PixelsProps[] {
   ];
 }
 
-/** The puddle around its feet, the wider the more of it has melted (0 to 10). */
-function getPuddle(melted: number): PixelsProps {
-  const width = 9 + melted * 2;
-
-  return {
-    rows: ["s".repeat(width), "w".repeat(width)],
-    left: 6 - Math.floor(width / 2),
-    top: 13,
-  };
-}
-
 const SNOWFLAKE = [".i.", "iii", ".i."];
-
-const SNOWBALL = [".ss.", "swws", "swws", ".ss."];
 
 /** What is left of the snowball on the hat. */
 const SNOW_HEAP = ["..ssss..", ".swwwws.", "swwwwwws"];
@@ -306,11 +521,42 @@ const FLURRY = [
   { left: 23, top: -4 },
 ];
 
+const OPEN_PRESENT_AT_HAND = {
+  rows: OPEN_PRESENT,
+  left: PRESENT_LEFT,
+  top: PRESENT_TOP + PRESENT_LID.length,
+};
+
+const LEGS_TOGETHER = ["..t.t..", "..t.t..", "...t.t."];
+
+const LEGS_APART = [".t...t.", ".t...t.", "t...t.."];
+
 /** Everything the snowman does besides its routine, frame by frame. */
 export const SNOWMAN_MOVES = {
-  snowflake: getSnowflakeFrames(),
-  snowball: getSnowballFrames(),
-  cheer: getCheerFrames(),
-  melt: getMeltFrames(),
-  rebuild: getRebuildFrames(),
-};
+  snowflake: getSnowflakeFrames,
+  snowball: getSnowballFrames,
+  cheer: getCheerFrames,
+  melt: getMeltFrames,
+  rebuild: getRebuildFrames,
+  "melt-and-rebuild": () => {
+    return [...getMeltFrames(), ...getRebuildFrames()];
+  },
+  peek: getPeekFrames,
+  runaway: getRunawayFrames,
+  unwrap: getUnwrapFrames,
+  friend: getFriendFrames,
+  rabbit: getRabbitFrames,
+  penguin: getPenguinFrames,
+  "snowball-fight": getSnowballFightFrames,
+  cocoa: getCocoaFrames,
+  lights: getLightsFrames,
+  rocket: getRocketFrames,
+  skate: getSkateFrames,
+} satisfies Record<string, () => SnowmanFrame[]>;
+
+/** The moves whose frames draw the present themselves, rather than have it hang from the hand. */
+export const PRESENT_MOVES: readonly SnowmanMoveName[] = [
+  "peek",
+  "runaway",
+  "unwrap",
+];

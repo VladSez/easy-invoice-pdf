@@ -443,7 +443,7 @@ export function InvoiceClientPage({
               </div>
             </div>
             {/* Walks on the preview, in the gap between the header links and the buttons */}
-            <Snowman className="absolute bottom-full left-[62px]" />
+            <Snowman className="absolute bottom-full left-[66px]" />
             <PdfViewer isMobile={false} />
             <div
               className="absolute -bottom-6 right-0 text-right text-xs text-zinc-800"
