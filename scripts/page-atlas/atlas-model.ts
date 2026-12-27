@@ -111,6 +111,14 @@ const APP_STATES = {
     title: "Snowman with a holiday sign",
     only: "desktop",
   },
+  "editor/snowman-cheer": {
+    title: "Snowman holding up the downloaded invoice",
+    only: "desktop",
+  },
+  "editor/snowman-melting": {
+    title: "Snowman melting as the snow is turned off",
+    only: "desktop",
+  },
   "editor/edited": { title: "Edited invoice, PDF regenerated" },
   "editor/seo-content": { title: "About the tool, below the editor" },
   "editor/seo-template-chooser": { title: "Classic or Stripe?" },
@@ -307,13 +315,18 @@ export const FLOWS = [
     title: "Winter snow",
     area: "editor",
     summary:
-      "In December and January it snows around the card, with a snowman in a Santa hat standing on the PDF preview (on a phone, no snowman, and the snow falls behind the header). The title is iced over, the Star on GitHub button is a block of ice, and the star count button in the corner has snow settled along its bottom and a Santa hat on its logo. Until January 6 a Christmas tree with twinkling lights stands after the title, except on phones under 360px. The round snow globe next to the star count has a snowman and falling snow inside; clicking it hides only the snowflakes, also those in the globe, and the snowman. None of it shows if the visitor asked for less motion.",
+      "In December and January it snows around the card, with a snowman in a Santa hat standing on the PDF preview (on a phone, no snowman, and the snow falls behind the header). The title is iced over, the Star on GitHub button is a block of ice, and the star count button in the corner has snow settled along its bottom and a Santa hat on its logo. Until January 6 a Christmas tree with twinkling lights stands after the title, except on phones under 360px. The round snow globe next to the star count has a snowman and falling snow inside; clicking it hides only the snowflakes, also those in the globe, and the snowman, which melts into a puddle. It jumps up out of the snow when the page loads and when they are turned on again. On its own, the snowman catches a snowflake on its nose and tosses a snowball between rounds of its routine. None of it shows if the visitor asked for less motion.",
     roots: [
       {
         state: "editor/snow",
         via: "Open / in December or January",
         next: [
           { state: "editor/snowman-sign", via: "Click the snowman" },
+          { state: "editor/snowman-cheer", via: "Download PDF" },
+          {
+            state: "editor/snowman-melting",
+            via: "Hide snow and snowman, right after the click",
+          },
           { state: "editor/snow-off", via: "Hide snow and snowman" },
         ],
       },
