@@ -1,4 +1,4 @@
-interface PixelsProps {
+export interface PixelsProps {
   /** One letter per pixel, see {@link PIXEL_CLASS_NAMES}; a dot is see-through. */
   rows: readonly string[];
   /** The row and column of the first pixel. */
@@ -50,4 +50,6 @@ const PIXEL_CLASS_NAMES: Record<string, string> = {
   /** Bulbs */
   y: "fill-amber-300",
   b: "fill-blue-600",
+  /** The snowflakes around the snowman, blue to show against the page */
+  i: "fill-blue-400",
 };

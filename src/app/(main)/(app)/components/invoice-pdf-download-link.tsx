@@ -28,6 +28,7 @@ import { useCTAToast } from "../contexts/cta-toast-context";
 import { getAppStorageItem } from "../utils/app-local-storage";
 import { getAppMetadata, updateAppMetadata } from "../utils/get-app-metadata";
 import { CTA_TOAST_TIMEOUT, showCTAToast } from "./cta-toasts";
+import { cheerForInvoice } from "./snow/snowman-cheer";
 
 dayjs.extend(utc);
 
@@ -150,6 +151,8 @@ export function InvoicePDFDownloadLink({
             }),
           },
         });
+
+        cheerForInvoice();
 
         // close all other toasts (if any)
         toast.dismiss();

@@ -40,9 +40,16 @@ test("winter snow", async ({ page, atlas }) => {
     await page.getByRole("button", { name: "Snowman" }).click();
     await expect(page.getByTestId("snowman-sign")).toBeVisible();
     await atlas.snap("editor/snowman-sign");
+
+    // it puts the sign away to cheer
+    await page.locator("a[download]").click();
+    await expect(page.getByTestId("snowman-move")).toBeVisible();
+    await atlas.snap("editor/snowman-cheer", { isTransient: true });
   }
 
   await page.getByTestId("snow-toggle").click();
+  // the melting takes about two seconds
+  await atlas.snap("editor/snowman-melting", { isTransient: true });
   await expect(page.getByTestId("snowfall")).not.toBeAttached();
   await expect(page.getByTestId("title-frost")).toBeAttached();
   // away from the button, so its tooltip closes
