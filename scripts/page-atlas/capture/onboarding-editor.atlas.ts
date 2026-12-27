@@ -51,6 +51,7 @@ test("winter snow", async ({ page, atlas }) => {
   // the melting takes about two seconds
   await atlas.snap("editor/snowman-melting", { isTransient: true });
   await expect(page.getByTestId("snowfall")).not.toBeAttached();
+  await expect(page.getByTestId("snowman")).not.toBeAttached();
   await expect(page.getByTestId("title-frost")).toBeAttached();
   // away from the button, so its tooltip closes
   await page.mouse.move(0, 0);

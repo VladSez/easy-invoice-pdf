@@ -274,11 +274,12 @@ async function waitForToastsToSettle(page: Page) {
 }
 
 /**
- * Elements whose content comes from outside the app and can differ from one capture to
- * the next: the GitHub star counts, which read "Star on GitHub" whenever the dev server's
- * request to GitHub fails.
+ * Elements that can differ from one capture to the next: the GitHub star counts, which read
+ * "Star on GitHub" whenever the dev server's request to GitHub fails, and the snowman in the
+ * middle of a move, whose pose depends on when the shot is taken.
  */
-const VOLATILE_SELECTOR = 'a[href^="https://github.com/"]';
+const VOLATILE_SELECTOR =
+  'a[href^="https://github.com/"], [data-testid="snowman-move"]';
 
 /** Where the volatile elements are on screen, in screenshot pixels. */
 function getVolatileRegions(page: Page): Promise<ShotRegion[]> {
