@@ -24,8 +24,8 @@ import {
 import { useSnow } from "./use-snow";
 
 /**
- * A pixel-art snowman that keeps the snow company: it melts when the snow is turned off, and
- * comes back up when it is turned on. Clicked, it holds up a sign with a holiday greeting
+ * A pixel-art snowman that keeps the snow company: it jumps up out of the snow when the page
+ * loads or the snow is turned on, and melts when the snow is turned off. Clicked, it holds up a sign with a holiday greeting
  * until the next click.
  */
 export function Snowman({ className }: { className?: string }) {
@@ -52,7 +52,6 @@ export function Snowman({ className }: { className?: string }) {
       key={rebuildCount}
       className={className}
       isMelting={isMelting}
-      isRebuilt={rebuildCount > 0}
       onMelted={() => {
         setIsMelting(false);
       }}
@@ -64,22 +63,15 @@ interface SnowmanButtonProps {
   className?: string;
   /** Whether it is on its way out, and takes no more clicks. */
   isMelting: boolean;
-  /** Whether it comes up out of the snow, rather than being there with the page. */
-  isRebuilt: boolean;
   onMelted: () => void;
 }
 
-function SnowmanButton({
-  className,
-  isMelting,
-  isRebuilt,
-  onMelted,
-}: SnowmanButtonProps) {
+function SnowmanButton({ className, isMelting, onMelted }: SnowmanButtonProps) {
   /** The lines on the sign it holds up, `null` while it holds none. */
   const [sign, setSign] = useState<string[] | null>(null);
   /** What it does instead of its routine, `null` during the routine. */
   const [currentMove, setCurrentMove] = useState<SnowmanMoveName | null>(
-    isRebuilt ? "rebuild" : null,
+    "rebuild",
   );
   const nextIdleMoveRef = useRef(0);
   const move = isMelting ? "melt" : currentMove;

@@ -34,10 +34,12 @@ describe("Snowman", () => {
     vi.mocked(trackEvent).mockClear();
   });
 
-  it("melts when the snow is turned off, and comes back up with it", () => {
+  it("jumps up when the page loads, melts when the snow is turned off, and comes back", () => {
     render(<Snowman />);
     expect(screen.getByTestId("snowman")).toBeTruthy();
-    // it is there with the page, without an entrance
+    expect(screen.getByTestId("snowman-move")).toBeTruthy();
+
+    playMove("rebuild");
     expect(screen.queryByTestId("snowman-move")).toBeNull();
 
     act(() => {
@@ -79,6 +81,7 @@ describe("Snowman", () => {
 
   it("does a move after each round of its routine, but not with the sign up", () => {
     render(<Snowman />);
+    playMove("rebuild");
     expect(screen.queryByTestId("snowman-move")).toBeNull();
 
     endRoutine();
