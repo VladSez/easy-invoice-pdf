@@ -154,7 +154,7 @@ function getSnowballFrames(): SnowmanFrame[] {
   ];
 }
 
-/** Three hops in a flurry of snow, with the invoice held up. */
+/** Five hops in a flurry of snow, with the invoice held up. */
 function getCheerFrames(): SnowmanFrame[] {
   const hop = [
     { y: -1, ms: 65 },
@@ -164,7 +164,7 @@ function getCheerFrames(): SnowmanFrame[] {
     { y: -1, ms: 65 },
     { y: 0, ms: 130 },
   ];
-  const hops = [...hop, ...hop, ...hop];
+  const hops = [...hop, ...hop, ...hop, ...hop, ...hop];
 
   return [
     { ms: 110, hatY: 1, eyes: "covered" },
@@ -182,9 +182,9 @@ function getCheerFrames(): SnowmanFrame[] {
         }),
       };
     }),
-    { ms: 1000, arms: "right-up", front: getInvoicePageAt(-2) },
+    { ms: 1500, arms: "right-up", front: getInvoicePageAt(-2) },
     { ms: 130, arms: "right-up", eyes: "shut", front: getInvoicePageAt(-2) },
-    { ms: 500, arms: "right-up", front: getInvoicePageAt(-2) },
+    { ms: 900, arms: "right-up", front: getInvoicePageAt(-2) },
     { ms: 90, front: getInvoicePageAt(3) },
     { ms: 90, front: getInvoicePageAt(9) },
   ];
