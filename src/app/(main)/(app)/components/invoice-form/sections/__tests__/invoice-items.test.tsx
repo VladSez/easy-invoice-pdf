@@ -2717,12 +2717,10 @@ describe("InvoiceItems dialog while it fades out", () => {
     expect(addButton).toBeInTheDocument();
     fireEvent.click(addButton);
 
-    await vi.waitFor(() => {
-      expect(
-        document.querySelectorAll("[data-item-card]").length,
-      ).toBeGreaterThan(1);
-    });
-    expect(document.querySelectorAll("[data-item-card]")).toHaveLength(2);
+    // the closing dialog still hides the cards from assistive technology
+    expect(
+      screen.getAllByRole("group", { name: /^Item \d+$/, hidden: true }),
+    ).toHaveLength(2);
   });
 });
 

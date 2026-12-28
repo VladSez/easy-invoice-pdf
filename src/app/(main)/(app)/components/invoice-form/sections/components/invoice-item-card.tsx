@@ -80,7 +80,6 @@ export function InvoiceItemCard({
     <div
       role="group"
       aria-label={`Item ${itemNumber}`}
-      data-item-card={index}
       className={cn(
         "overflow-hidden rounded-xl border border-slate-200 bg-white text-sm",
         hasErrors && "border-red-300",

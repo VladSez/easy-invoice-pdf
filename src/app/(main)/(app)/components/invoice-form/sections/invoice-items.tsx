@@ -161,7 +161,6 @@ export const InvoiceItems = memo(function InvoiceItems({
         <div
           role="group"
           aria-label="Item 1"
-          data-item-card={0}
           className="mb-3 flex flex-col gap-3"
         >
           <InvoiceItemFields
@@ -299,6 +298,16 @@ export const InvoiceItems = memo(function InvoiceItems({
             focusAfterDialogRef.current = { button: "edit", index };
             closeItemDialog();
 
+            // The item edited in place folds into a card. Chrome keeps the view where it
+            // was; Safari doesn't, and would leave both cards above the visible part.
+            if (isNew && isEditedInPlace) {
+              requestAnimationFrame(() => {
+                getItemButton({ button: "edit", index })
+                  ?.closest('[role="group"]')
+                  ?.scrollIntoView({ block: "nearest" });
+              });
+            }
+
             if (isNew) {
               trackEvent({
                 event:
@@ -316,10 +325,6 @@ export const InvoiceItems = memo(function InvoiceItems({
               addItemButtonRef.current?.focus();
 
               return;
-            }
-
-            if (itemDialog.isNew && target.button === "edit") {
-              scrollItemCardIntoView(target.index);
             }
 
             // a single item edited in place has no Edit button
@@ -746,68 +751,22 @@ const NEW_INVOICE_ITEM = {
   extraCustomColumnValues: [],
 } as const satisfies InvoiceItemData;
 
-/** Space kept above an item card scrolled to the top. */
-const ITEM_CARD_SCROLL_GAP = 12;
-
-/**
- * Scrolls an item card to just below the top of whatever scrolls it: the form's own box
- * on phones, its column on desktop. Only that box moves, so the page header and the phone
- * dock stay where they are.
- */
-function scrollItemCardIntoView(index: number) {
-  const card = document.querySelector<HTMLElement>(
-    `[data-item-card="${index}"]`,
-  );
-
-  if (!card) return;
-
-  const scroller = getScrollParent(card);
-  const isPage = scroller === document.scrollingElement;
-  const scrollerTop = isPage ? 0 : scroller.getBoundingClientRect().top;
-  const top =
-    card.getBoundingClientRect().top -
-    scrollerTop +
-    scroller.scrollTop -
-    ITEM_CARD_SCROLL_GAP;
-
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-
-  scroller.scrollTo({
-    top: Math.max(0, top),
-    behavior: prefersReducedMotion ? "auto" : "smooth",
-  });
-}
-
 /**
  * Focuses an item's Edit or Duplicate button without scrolling. A button, so no keyboard opens on
  * a phone. Returns whether the item has that button.
  */
 function focusItemButton({ button, index }: ItemButtonTarget) {
-  const itemButton = document.querySelector<HTMLElement>(
-    `[data-item-${button}="${index}"]`,
-  );
+  const itemButton = getItemButton({ button, index });
 
   itemButton?.focus({ preventScroll: true });
 
   return itemButton !== null;
 }
 
-/** The nearest ancestor that scrolls vertically, or the page. */
-function getScrollParent(element: HTMLElement): Element {
-  for (let node = element.parentElement; node; node = node.parentElement) {
-    const { overflowY } = getComputedStyle(node);
-
-    if (
-      (overflowY === "auto" || overflowY === "scroll") &&
-      node.scrollHeight > node.clientHeight
-    ) {
-      return node;
-    }
-  }
-
-  return document.scrollingElement ?? document.documentElement;
+function getItemButton({ button, index }: ItemButtonTarget) {
+  return document.querySelector<HTMLElement>(
+    `[data-item-${button}="${index}"]`,
+  );
 }
 
 interface InvoiceItemsSettingsProps {
