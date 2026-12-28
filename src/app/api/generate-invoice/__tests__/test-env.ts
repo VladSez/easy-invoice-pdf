@@ -11,6 +11,7 @@ export const TEST_ENV = {
   UPSTASH_REDIS_REST_TOKEN: "redis-token",
   TELEGRAM_BOT_TOKEN: "telegram-token",
   TELEGRAM_CHAT_ID: "telegram-chat-id",
+  TELEGRAM_WEBHOOK_SECRET: "telegram-webhook-secret",
   SELLER_NAME: "Test Seller",
   SELLER_ADDRESS: "Seller Address",
   SELLER_VAT_NO: "SELLER-VAT",

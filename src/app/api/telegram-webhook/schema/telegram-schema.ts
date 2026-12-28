@@ -23,8 +23,7 @@ const telegramMessageSchema = z
         {
           message: "Only '/generate' command is supported",
         },
-      )
-      .optional(),
+      ),
     entities: z
       .array(
         z.object({
@@ -36,6 +35,14 @@ const telegramMessageSchema = z
       .optional(),
   })
   .strict();
+
+/** Only who sent an update and in which chat, whatever else it holds. */
+export const telegramSenderSchema = z.object({
+  message: z.object({
+    from: z.object({ id: z.number().int() }),
+    chat: z.object({ id: z.number().int() }),
+  }),
+});
 
 export const telegramUpdateSchema = z
   .object({

@@ -154,6 +154,28 @@ describe("scrubSensitiveUrlParamsFromEvent (errors)", () => {
     expect(scrubbed.request?.headers?.["User-Agent"]).toBe("Mozilla/5.0");
   });
 
+  it("redacts credential headers regardless of key casing", () => {
+    const event = {
+      request: {
+        headers: {
+          authorization: "Bearer api-token",
+          Authorization: "Bearer api-token",
+          "X-Telegram-Bot-Api-Secret-Token": "webhook-secret",
+          "User-Agent": "Mozilla/5.0",
+        },
+      },
+    } as unknown as ErrorEvent;
+
+    const scrubbed = scrubSensitiveUrlParamsFromEvent(event);
+
+    expect(scrubbed.request?.headers).toEqual({
+      authorization: "[Filtered]",
+      Authorization: "[Filtered]",
+      "X-Telegram-Bot-Api-Secret-Token": "[Filtered]",
+      "User-Agent": "Mozilla/5.0",
+    });
+  });
+
   it("returns events without request data unchanged", () => {
     const event = { message: "boom" } as unknown as ErrorEvent;
 
@@ -214,5 +236,61 @@ describe("scrubSensitiveUrlParamsBeforeBreadcrumb", () => {
     });
 
     expect(breadcrumb).toEqual({ category: "console", message: "hello" });
+  });
+});
+
+describe("Telegram bot token", () => {
+  const TOKEN = "123456:AAF-secret_token";
+  const API_URL = `https://api.telegram.org/bot${TOKEN}/sendMessage`;
+  const REDACTED_API_URL = "https://api.telegram.org/bot[Filtered]/sendMessage";
+
+  it("is redacted everywhere on an event", () => {
+    const event = {
+      message: `request to ${API_URL} failed`,
+      transaction: `POST /bot${TOKEN}/sendMessage`,
+      exception: { values: [{ value: `fetch ${API_URL}` }] },
+      breadcrumbs: [{ category: "http", data: { url: API_URL } }],
+      spans: [
+        {
+          description: `POST ${API_URL}`,
+          data: {
+            "url.full": API_URL,
+            "url.path": `/bot${TOKEN}/sendMessage`,
+            "http.target": `/bot${encodeURIComponent(TOKEN)}/sendMessage`,
+          },
+        },
+      ],
+    } as unknown as Event;
+
+    const scrubbed = scrubSensitiveUrlParamsFromEvent(event);
+
+    expect(JSON.stringify(scrubbed)).not.toContain("secret_token");
+    expect(scrubbed.spans?.[0]?.description).toBe(`POST ${REDACTED_API_URL}`);
+  });
+
+  it("is redacted as a breadcrumb is recorded", () => {
+    const breadcrumb = scrubSensitiveUrlParamsBeforeBreadcrumb({
+      category: "http",
+      data: { url: API_URL, status_code: 200 },
+    });
+
+    expect(breadcrumb.data).toEqual({
+      url: REDACTED_API_URL,
+      status_code: 200,
+    });
+  });
+
+  it("survives circular references and leaves Sentry's internals alone", () => {
+    const extra: Record<string, unknown> = { url: API_URL };
+    extra.self = extra;
+    const event = {
+      extra,
+      sdkProcessingMetadata: { url: API_URL },
+    } as unknown as Event;
+
+    const scrubbed = scrubSensitiveUrlParamsFromEvent(event);
+
+    expect(scrubbed.extra?.url).toBe(REDACTED_API_URL);
+    expect(scrubbed.sdkProcessingMetadata?.url).toBe(API_URL);
   });
 });
