@@ -273,6 +273,21 @@ describe("Snowman", () => {
     expect(screen.getByTestId("snowman-move")).toBeTruthy();
   });
 
+  it("lifts its present with the hand it waves Santa's sleigh off with", () => {
+    localStorage.setItem(SNOWMAN_VISIT_STORAGE_KEY, "peek-out");
+    render(<Snowman />);
+    const frames = SNOWMAN_MOVES.sleigh();
+    const waveIndex = frames.findIndex(({ arms }) => {
+      return arms === "left-up";
+    });
+
+    for (const { ms } of frames.slice(0, waveIndex - 1)) wait(ms);
+    const top = getPresentTop();
+
+    wait(frames[waveIndex - 1]?.ms ?? 0);
+    expect(getPresentTop()).toBe(top - 4);
+  });
+
   it("follows a cursor nearby until it stops or goes away", () => {
     render(<Snowman />);
     playMove("rebuild");
@@ -599,6 +614,20 @@ function getEyes() {
   const eye = screen.queryByTestId("snowman-gaze")?.querySelector("rect");
 
   return eye ? { x: eye.getAttribute("x"), y: eye.getAttribute("y") } : null;
+}
+
+/** The top row of the present in its hand: the only thing left of its arm. */
+function getPresentTop() {
+  const rects = screen.getByTestId("snowman-move").querySelectorAll("rect");
+  const tops = Array.from(rects)
+    .filter((rect) => {
+      return Number(rect.getAttribute("x")) < -2;
+    })
+    .map((rect) => {
+      return Number(rect.getAttribute("y"));
+    });
+
+  return Math.min(...tops);
 }
 
 /** The browser reports the end of each round; there are no CSS animations here. */

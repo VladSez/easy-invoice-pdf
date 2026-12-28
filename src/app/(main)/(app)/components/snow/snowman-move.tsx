@@ -206,7 +206,7 @@ function SnowmanPose({ name, frame, hasPresentInHand }: SnowmanPoseProps) {
 
 /** How far the present is moved down from where it hangs: it goes along with the left hand. */
 function getPresentY({ y, arms }: Required<Pick<SnowmanFrame, "y" | "arms">>) {
-  if (arms === "up") return y - 4;
+  if (arms === "up" || arms === "left-up") return y - 4;
   // dropped, it stands in the puddle, and goes under with the hat
   if (arms === "off") return 1 + Math.max(0, y - 10);
 
