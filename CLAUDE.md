@@ -171,7 +171,7 @@ From `.cursor/rules/` (all apply here):
 
 Beyond `.cursor/rules/`:
 
-- **Take a single object argument, not positional ones.** Any function with more than one parameter destructures an object:
+- **Take a single object argument once there are three or more parameters.** Any function with more than two parameters destructures an object:
 
   ```ts
   // yes
@@ -180,4 +180,4 @@ Beyond `.cursor/rules/`:
   formatDateWithLocale(date, selectedDateFormat, language);
   ```
 
-  Call sites say what each value means without opening the signature, two same-typed parameters can't be swapped by accident, and adding a parameter doesn't touch every caller. Type the object as a named `interface` above the function and document each field with a doc comment on the property rather than `@param` tags — see `src/app/(main)/(app)/utils/format-date-with-locale.ts`. One-parameter functions stay positional.
+  Call sites say what each value means without opening the signature, two same-typed parameters can't be swapped by accident, and adding a parameter doesn't touch every caller. Type the object as a named `interface` above the function and document each field with a doc comment on the property rather than `@param` tags — see `src/app/(main)/(app)/utils/format-date-with-locale.ts`. One or two positional parameters are fine.
