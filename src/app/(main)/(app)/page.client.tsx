@@ -43,7 +43,10 @@ import {
 } from "@/utils/url-compression";
 
 import { InvoiceClientPage } from "./components";
-import { getCannotShareInvoiceReason } from "./components/share-invoice-button";
+import {
+  CannotShareMessage,
+  getCannotShareInvoiceReason,
+} from "./components/share-invoice-button";
 import { SnowToggle } from "./components/snow/snow-toggle";
 import { Snowfall } from "./components/snow/snowfall";
 import { useInAppBrowserNotice } from "./hooks/use-in-app-browser-notice";
@@ -641,11 +644,7 @@ export function AppPageClient({
       toast.error("Unable to Share Invoice", {
         id: "unable-to-share-invoice-error-toast",
         duration: 10_000,
-        description: (
-          <p className="text-pretty text-xs leading-relaxed text-red-700">
-            {reason}
-          </p>
-        ),
+        description: <CannotShareMessage reason={reason} />,
       });
     };
 
