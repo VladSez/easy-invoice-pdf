@@ -8,7 +8,7 @@ import {
   saveItemFields,
 } from "../../../e2e/utils/invoice-item-form";
 import { ABOUT_LOCALES, type StateId } from "../atlas-model";
-import { expect, getToasts, test } from "./atlas-test";
+import { type Atlas, expect, getToasts, test } from "./atlas-test";
 
 test("items and discounts", async ({ page, atlas }) => {
   await atlas.openEditor();
@@ -87,16 +87,16 @@ test("items and discounts", async ({ page, atlas }) => {
 
   await item.getByRole("button", { name: "Add discount" }).click();
 
+  const editItem = getItemEditor({ page, atlas });
   const discountValue = item.getByRole("spinbutton", {
     name: "Discount value",
     exact: true,
   });
 
-  await atlas.editAndWait(async () => {
+  await editItem(async () => {
     await discountValue.fill("10");
     await item
       .getByRole("textbox", { name: "Label in PDF (optional)", exact: true })
-
       .fill("Returning client");
   });
   await atlas.snap("editor/item-discount", { scrollTo: discountValue });
@@ -125,8 +125,11 @@ test("rename the gross amount column", async ({ page, atlas }) => {
   await atlas.editAndWait(async () => {
     await menu.getByRole("button", { name: "Amount incl. VAT" }).click();
     await menu.getByRole("button", { name: "Done" }).click();
+    await expect(menu).toBeHidden();
+    // on a phone the PDF has the new name only once the item is saved
+    await saveItemFields(page);
   });
-  await expect(menu).toBeHidden();
+  await openItemFields({ page });
   await expect(pencil).toHaveAccessibleName(
     "Rename the 'Amount incl. VAT' column in the PDF",
   );
@@ -199,7 +202,7 @@ test("rename the tax label", async ({ page, atlas }) => {
 
   const menu = page.getByTestId("itemTaxLabelPdfLabelMenu");
 
-  await atlas.editAndWait(async () => {
+  await getItemEditor({ page, atlas })(async () => {
     await menu.getByRole("button", { name: "GST", exact: true }).click();
     await menu.getByRole("button", { name: "Done" }).click();
   });
@@ -211,9 +214,10 @@ test("rename the tax label", async ({ page, atlas }) => {
 test("custom column", async ({ page, atlas }) => {
   await atlas.openEditor();
 
+  const editItem = getItemEditor({ page, atlas });
   const firstItem = await openItemFields({ page });
 
-  await atlas.editAndWait(async () => {
+  await editItem(async () => {
     await firstItem.getByTestId("addItemCustomColumn0").click();
     await firstItem.locator("#itemCustomColumnName0").fill("Project code");
     await firstItem.locator("#itemTypeOfGTU0").fill("ACME-24");
@@ -228,7 +232,7 @@ test("custom column", async ({ page, atlas }) => {
 
   const secondItem = await openNewItemFields(page);
 
-  await atlas.editAndWait(async () => {
+  await editItem(async () => {
     // item 2's pill is named after the column
     await secondItem.getByTestId("addItemCustomColumn1").click();
     await secondItem.locator("#itemTypeOfGTU1").fill("ACME-OPS");
@@ -238,7 +242,9 @@ test("custom column", async ({ page, atlas }) => {
 
   await expect(secondCard).toBeVisible();
   await atlas.snap("editor/custom-column-second", { scrollTo: secondCard });
-  await saveItemFields(page);
+  await atlas.editAndWait(async () => {
+    await saveItemFields(page);
+  });
 
   await page.getByRole("combobox", { name: "Template" }).selectOption("stripe");
   await page.waitForURL(/\/stripe-template/);
@@ -252,9 +258,10 @@ test("custom column", async ({ page, atlas }) => {
 test("several custom columns", async ({ page, atlas }) => {
   await atlas.openEditor();
 
+  const editItem = getItemEditor({ page, atlas });
   const item = await openItemFields({ page });
 
-  await atlas.editAndWait(async () => {
+  await editItem(async () => {
     await item.getByTestId("addItemCustomColumn0").click();
     await item.locator("#itemCustomColumnName0").fill("Project code");
     await item.locator("#itemTypeOfGTU0").fill("ACME-2024-PLATFORM");
@@ -268,7 +275,7 @@ test("several custom columns", async ({ page, atlas }) => {
   await expect(secondCard.locator("#itemCustomColumnName0-1")).toBeFocused();
   await atlas.snap("editor/custom-column-another", { scrollTo: secondCard });
 
-  await atlas.editAndWait(async () => {
+  await editItem(async () => {
     await item.locator("#itemCustomColumnName0-1").fill("SKU");
     await item.locator("#itemCustomColumnValue0-1").fill("SKU-88123456789");
     await item.getByTestId("addAnotherItemCustomColumn0").click();
@@ -663,3 +670,23 @@ test("rename the Stripe invoice number and Amount labels", async ({
     await expect(menu).toBeHidden();
   }
 });
+
+interface GetItemEditorArgs {
+  page: Page;
+  atlas: Atlas;
+}
+
+/**
+ * Runs edits to an item's fields. In the dialog they are a draft: the PDF doesn't change
+ * until it's saved, and the page behind, with the link `editAndWait` looks for, is hidden
+ * from role queries.
+ */
+function getItemEditor({ page, atlas }: GetItemEditorArgs) {
+  return async (edit: () => Promise<void>) => {
+    if (await page.getByTestId("invoice-item-dialog").isVisible()) {
+      await edit();
+    } else {
+      await atlas.editAndWait(edit);
+    }
+  };
+}

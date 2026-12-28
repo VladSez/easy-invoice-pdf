@@ -42,17 +42,19 @@ import { ConfirmDiscardDialog } from "./confirm-discard-dialog";
 export function InvoiceItemDialog({
   isOpen,
   initialDraft,
+  unsavedDraft,
   index,
   isNew,
   copiedFrom,
   numberFormatLocale,
+  onDraftChange,
   onSave,
   onClose,
   onCloseAutoFocus,
 }: InvoiceItemDialogProps) {
   const form = useForm<InvoiceData>({
     resolver: zodResolverForOutput(invoiceSchema),
-    defaultValues: initialDraft,
+    defaultValues: unsavedDraft ?? initialDraft,
     mode: "onChange",
   });
   const {
@@ -61,6 +63,7 @@ export function InvoiceItemDialog({
     setValue,
     clearErrors,
     trigger,
+    subscribe,
     formState: { errors },
   } = form;
 
@@ -75,6 +78,15 @@ export function InvoiceItemDialog({
       void trigger(`items.${index}`);
     }
   }, [isNew, index, trigger]);
+
+  useEffect(() => {
+    return subscribe({
+      formState: { values: true },
+      callback: ({ values }) => {
+        onDraftChange(values);
+      },
+    });
+  }, [subscribe, onDraftChange]);
 
   let title = `Edit item ${index + 1}`;
 
@@ -255,6 +267,8 @@ interface InvoiceItemDialogProps {
   isOpen: boolean;
   /** The invoice as the dialog opened, with a new item already in its `items`. */
   initialDraft: InvoiceData;
+  /** What the fields held when a layout switch rebuilt the form under the open dialog. */
+  unsavedDraft: InvoiceData | null;
   /** Position of the edited or new item in the draft's `items`. */
   index: number;
   /** Adding an item rather than editing one. */
@@ -263,6 +277,8 @@ interface InvoiceItemDialogProps {
   copiedFrom: number | null;
   /** The invoice's number format, already resolved against its language. */
   numberFormatLocale: SupportedNumberFormatLocale;
+  /** Called with the draft on every edit. Must keep its identity between renders. */
+  onDraftChange: (draft: InvoiceData) => void;
   /** Called with a valid draft, to write it to the invoice and close. */
   onSave: (draft: InvoiceData) => void;
   /** Closes the dialog without saving. */

@@ -36,7 +36,7 @@ import { ItemTotalsSync } from "./item-totals-sync";
 import { BuyerInformation } from "./sections/buyer-information";
 import { GeneralInformation } from "./sections/general-information";
 import { InvoiceClosing } from "./sections/invoice-closing";
-import { InvoiceItems } from "./sections/invoice-items";
+import { InvoiceItems, type ItemDialogState } from "./sections/invoice-items";
 import { SellerInformation } from "./sections/seller-information";
 import { formErrorsToToast } from "./utils/form-errors-to-toast";
 import { getColumnSwitchesToCarry } from "./utils/get-column-switches-to-carry";
@@ -86,6 +86,8 @@ interface InvoiceFormProps {
    * parent can flush the form before the user's attention moves elsewhere.
    */
   flushPendingChangesRef?: RefObject<(() => void) | null>;
+  /** Keeps an open item dialog and its unsaved edits when the layout switches. */
+  openItemDialogRef?: RefObject<ItemDialogState | null>;
 }
 
 export const InvoiceForm = memo(function InvoiceForm({
@@ -94,6 +96,7 @@ export const InvoiceForm = memo(function InvoiceForm({
   isMobile = false,
   currentInvoiceFormDataRef,
   flushPendingChangesRef,
+  openItemDialogRef,
 }: InvoiceFormProps) {
   const form = useForm<InvoiceData>({
     resolver: zodResolverForOutput(invoiceSchema),
@@ -478,6 +481,7 @@ export const InvoiceForm = memo(function InvoiceForm({
               getValues={getValues}
               setValue={setValue}
               clearErrors={clearErrors}
+              openItemDialogRef={openItemDialogRef}
             />
           </AccordionContent>
         </AccordionItem>

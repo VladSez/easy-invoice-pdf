@@ -65,7 +65,7 @@ vi.mock("@/hooks/use-media-query", () => {
 
 import { trackEvent } from "@/lib/analytics/track-event";
 
-import { InvoiceItems } from "../invoice-items";
+import { InvoiceItems, type ItemDialogState } from "../invoice-items";
 
 interface InvoiceItemsTestHarnessProps {
   itemCount: number;
@@ -92,6 +92,8 @@ interface InvoiceItemsTestHarnessProps {
   language?: InvoiceData["language"];
   /** Filled in with a getter for the invoice form's values. */
   onFormReady?: (getValues: () => InvoiceData) => void;
+  /** Keeps an open item dialog for a form mounted in this one's place. */
+  openItemDialogRef?: { current: ItemDialogState | null };
 }
 
 function InvoiceItemsTestHarness({
@@ -107,6 +109,7 @@ function InvoiceItemsTestHarness({
   validate = false,
   language = "en",
   onFormReady,
+  openItemDialogRef,
 }: InvoiceItemsTestHarnessProps) {
   const invoiceData = useMemo(() => {
     return {
@@ -172,6 +175,7 @@ function InvoiceItemsTestHarness({
         getValues={getValues}
         setValue={setValue}
         clearErrors={clearErrors}
+        openItemDialogRef={openItemDialogRef}
       />
     </TooltipProvider>
   );
@@ -206,8 +210,14 @@ function getItem(itemNumber: number) {
 
 type User = ReturnType<typeof userEvent.setup>;
 
+interface OpenItemDialogArgs {
+  user: User;
+  /** The item's number as its card shows it, from 1. */
+  itemNumber: number;
+}
+
 /** Opens an item's dialog from its card and returns it. */
-async function openItemDialog(user: User, itemNumber: number) {
+async function openItemDialog({ user, itemNumber }: OpenItemDialogArgs) {
   await user.click(
     screen.getByRole("button", { name: `Edit Invoice Item ${itemNumber}` }),
   );
@@ -430,7 +440,7 @@ describe("InvoiceItems delete confirmation dialog", () => {
 
     // Rename the item, then delete it straight away: the dialog has to pick up the edit that
     // is still sitting in the form rather than the name the invoice data was created with.
-    await openItemDialog(user, 2);
+    await openItemDialog({ user, itemNumber: 2 });
     const itemNameInput = screen.getByRole("textbox", { name: "Name" });
     await user.clear(itemNameInput);
     await user.type(itemNameInput, "Renamed just now");
@@ -626,7 +636,7 @@ describe("InvoiceItems with several invoice items", () => {
       itemOverrides: { typeOfGTU: "" },
     });
 
-    const first = await openItemDialog(user, 1);
+    const first = await openItemDialog({ user, itemNumber: 1 });
 
     expect(
       within(first).getAllByRole("switch", { name: /Show the .* Column/ })
@@ -635,7 +645,7 @@ describe("InvoiceItems with several invoice items", () => {
 
     await user.click(within(first).getByRole("button", { name: "Cancel" }));
 
-    const second = await openItemDialog(user, 2);
+    const second = await openItemDialog({ user, itemNumber: 2 });
 
     expect(within(second).queryByRole("switch")).not.toBeInTheDocument();
     expect(
@@ -1180,7 +1190,7 @@ describe("InvoiceItems custom column", () => {
 
     renderInvoiceItems({ itemCount: 2, itemOverrides: { typeOfGTU: "" } });
 
-    await openItemDialog(user, 1);
+    await openItemDialog({ user, itemNumber: 1 });
     await user.click(getCustomColumnPill());
     await user.type(
       screen.getByRole("textbox", { name: "Column name" }),
@@ -1188,7 +1198,7 @@ describe("InvoiceItems custom column", () => {
     );
 
     await saveItemDialog(user);
-    await openItemDialog(user, 2);
+    await openItemDialog({ user, itemNumber: 2 });
 
     // item 2's pill now names the column; its card asks only for the value
     await user.click(getCustomColumnPill("Project code"));
@@ -1263,14 +1273,14 @@ describe("InvoiceItems custom column", () => {
       itemOverrides: { typeOfGTU: "GTU_01", typeOfGTUFieldIsVisible: true },
     });
 
-    await openItemDialog(user, 2);
+    await openItemDialog({ user, itemNumber: 2 });
     await user.click(
       screen.getByRole("button", {
         name: "Remove the custom column value from item 2",
       }),
     );
     await saveItemDialog(user);
-    await openItemDialog(user, 1);
+    await openItemDialog({ user, itemNumber: 1 });
 
     expect(getCustomColumnSwitch()).toBeChecked();
   });
@@ -1280,7 +1290,7 @@ describe("InvoiceItems custom column", () => {
 
     renderInvoiceItems({ itemCount: 2, itemOverrides: { typeOfGTU: "" } });
 
-    await openItemDialog(user, 1);
+    await openItemDialog({ user, itemNumber: 1 });
 
     // no second column while the first has no name: its pill already reads "Custom column"
     expect(getAddAnotherColumnPill(0)).toBeNull();
@@ -1313,7 +1323,7 @@ describe("InvoiceItems custom column", () => {
     await saveItemDialog(user);
 
     // item 2 offers both columns by name, and room for a third
-    const secondItem = await openItemDialog(user, 2);
+    const secondItem = await openItemDialog({ user, itemNumber: 2 });
 
     expect(
       within(secondItem).getByRole("button", { name: "Project code" }),
@@ -1956,7 +1966,7 @@ describe("InvoiceItems cards", () => {
       screen.queryByRole("button", { name: "Delete Invoice Item 1" }),
     ).not.toBeInTheDocument();
 
-    const dialog = await openItemDialog(user, 1);
+    const dialog = await openItemDialog({ user, itemNumber: 1 });
 
     expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
       "Product A",
@@ -2095,7 +2105,7 @@ describe("InvoiceItems item dialog", () => {
 
     renderInvoiceItems({ itemCount: 2, itemNames: { 1: "Backend work" } });
 
-    const dialog = await openItemDialog(user, 2);
+    const dialog = await openItemDialog({ user, itemNumber: 2 });
     const name = within(dialog).getByRole("textbox", { name: "Name" });
 
     await user.clear(name);
@@ -2112,7 +2122,7 @@ describe("InvoiceItems item dialog", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     // and the next opening starts from the invoice, not the dropped draft
-    const reopened = await openItemDialog(user, 2);
+    const reopened = await openItemDialog({ user, itemNumber: 2 });
 
     expect(within(reopened).getByRole("textbox", { name: "Name" })).toHaveValue(
       "Backend work",
@@ -2124,7 +2134,7 @@ describe("InvoiceItems item dialog", () => {
 
     renderInvoiceItems({ itemCount: 2 });
 
-    const dialog = await openItemDialog(user, 2);
+    const dialog = await openItemDialog({ user, itemNumber: 2 });
     const quantity = within(dialog).getByRole("spinbutton", { name: "Qty" });
 
     await user.clear(quantity);
@@ -2168,7 +2178,7 @@ describe("InvoiceItems item dialog", () => {
       itemOverrides: { netPrice: -1, discountValue: -5 },
     });
 
-    const dialog = await openItemDialog(user, 2);
+    const dialog = await openItemDialog({ user, itemNumber: 2 });
 
     expect(
       await within(dialog).findByText("Net price must be >= 0"),
@@ -2204,7 +2214,7 @@ describe("InvoiceItems item dialog", () => {
     const getFormValues = onFormReady.mock.calls[0][0];
 
     const changeColumns = async () => {
-      const dialog = await openItemDialog(user, 1);
+      const dialog = await openItemDialog({ user, itemNumber: 1 });
 
       await user.click(
         within(dialog).getByRole("switch", {
@@ -2258,7 +2268,7 @@ describe("InvoiceItems item dialog", () => {
 
     const getFormValues = onFormReady.mock.calls[0][0];
 
-    const dialog = await openItemDialog(user, 1);
+    const dialog = await openItemDialog({ user, itemNumber: 1 });
 
     // "SKU" has no value on any item: opening it and removing it drops the column
     await user.click(within(dialog).getByRole("button", { name: "SKU" }));
@@ -2459,5 +2469,103 @@ describe("InvoiceItems 'Show in PDF' Edit dialog", () => {
     expect(
       screen.queryByRole("button", { name: "Edit" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("InvoiceItems dialog when the layout switches", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("opens again with the unsaved edits in the form that replaces this one", async () => {
+    const user = userEvent.setup();
+    const openItemDialogRef = { current: null };
+    const getForm = (layout: string) => {
+      return (
+        <InvoiceItemsTestHarness
+          key={layout}
+          itemCount={2}
+          openItemDialogRef={openItemDialogRef}
+        />
+      );
+    };
+    const { rerender } = render(getForm("phone"));
+
+    await openItemDialog({ user, itemNumber: 2 });
+    await user.clear(screen.getByRole("textbox", { name: "Name" }));
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "Typed");
+
+    rerender(getForm("desktop"));
+
+    const dialog = await screen.findByRole("dialog", { name: "Edit item 2" });
+
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Typed",
+    );
+
+    // still compared with the invoice, so closing asks first
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(getDialog()).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Discard/ }));
+
+    // and once closed, the next switch doesn't bring it back
+    rerender(getForm("phone"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("saves edits made before and after the switch", async () => {
+    const user = userEvent.setup();
+    const openItemDialogRef = { current: null };
+    const getForm = (layout: string) => {
+      return (
+        <InvoiceItemsTestHarness
+          key={layout}
+          itemCount={1}
+          openItemDialogRef={openItemDialogRef}
+        />
+      );
+    };
+    const { rerender } = render(getForm("phone"));
+
+    const newItem = await openNewItemDialog(user);
+
+    await user.type(
+      within(newItem).getByRole("textbox", { name: "Name" }),
+      "Before",
+    );
+    rerender(getForm("desktop"));
+    await user.type(
+      within(await screen.findByRole("dialog", { name: "New item" })).getByRole(
+        "textbox",
+        { name: "Name" },
+      ),
+      " and after",
+    );
+    await saveItemDialog(user);
+
+    expect(getItem(2)).toHaveTextContent("Before and after");
+  });
+});
+
+describe("InvoiceItems dialog in Safari before 15.4", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    cleanup();
+  });
+
+  it("opens, copies and saves without structuredClone", async () => {
+    vi.stubGlobal("structuredClone", undefined);
+
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 2 });
+    await user.click(
+      screen.getByRole("button", { name: "Duplicate Invoice Item 1" }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Add item" }));
+
+    await vi.waitFor(() => {
+      expect(getItems()).toHaveLength(3);
+    });
   });
 });

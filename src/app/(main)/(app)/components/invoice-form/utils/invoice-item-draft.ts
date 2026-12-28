@@ -22,6 +22,31 @@ const SHARED_ITEM_FIELDS = [
 ] as const satisfies ReadonlyArray<keyof InvoiceData>;
 
 /**
+ * A deep copy of invoice data, which is plain objects, arrays and simple values. Not
+ * `structuredClone()`: it is missing before Safari 15.4, which `.browserslistrc` still
+ * targets, and Next does not polyfill it.
+ */
+export function copyInvoiceData<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((entry: unknown) => {
+      return copyInvoiceData(entry);
+    }) as T;
+  }
+
+  if (typeof value === "object" && value !== null) {
+    const copy: Record<string, unknown> = {};
+
+    for (const [key, entry] of Object.entries(value)) {
+      copy[key] = copyInvoiceData(entry as unknown);
+    }
+
+    return copy as T;
+  }
+
+  return value;
+}
+
+/**
  * Whether the item dialog holds anything Cancel would lose. Number inputs give back
  * strings, and an empty field may be stored as nothing at all, so a value retyped as it
  * was, or a section opened and left empty, is no change. Nor are the calculated amounts,
@@ -35,9 +60,9 @@ export function hasItemDraftChanged({
 }
 
 /**
- * What keeps the item dialog from saving: the item's own errors, and new ones in the
- * fields it shares with the invoice. Errors elsewhere, or that were there before, stay
- * out: the dialog doesn't show those fields, so nobody could fix them in it.
+ * What keeps the item dialog from saving: the item's own errors, and those in the fields
+ * it shares with the invoice. Errors elsewhere, or in a shared field left as it was, stay
+ * out: the dialog may not show those fields, so nobody could fix them in it.
  */
 export function getItemDraftIssues({
   initialDraft,
@@ -57,11 +82,20 @@ export function getItemDraftIssues({
       return itemIndex === index;
     }
 
-    return (
-      SHARED_ITEM_FIELDS.some((sharedField) => {
-        return sharedField === field;
-      }) && !earlierIssues.has(issue.path.join("."))
-    );
+    const isShared = SHARED_ITEM_FIELDS.some((sharedField) => {
+      return sharedField === field;
+    });
+
+    if (!isShared) return false;
+
+    const isLeftAsItWas =
+      earlierIssues.has(issue.path.join(".")) &&
+      isSame({
+        first: getValueAt({ invoice: initialDraft, path: issue.path }),
+        second: getValueAt({ invoice: draft, path: issue.path }),
+      });
+
+    return !isLeftAsItWas;
   });
 }
 
@@ -86,7 +120,7 @@ export function applyItemDraft({
   if (!savedItem) return;
 
   for (const field of SHARED_ITEM_FIELDS) {
-    if (!isSame(getValues(field), draft[field])) {
+    if (!isSame({ first: getValues(field), second: draft[field] })) {
       setValue(field, draft[field], { shouldDirty: true });
       clearErrors(field);
     }
@@ -104,7 +138,7 @@ export function applyItemDraft({
   getValues("items").forEach((currentItem, itemIndex) => {
     const nextItem = nextItems[itemIndex];
 
-    if (nextItem && !isSame(currentItem, nextItem)) {
+    if (nextItem && !isSame({ first: currentItem, second: nextItem })) {
       setValue(`items.${itemIndex}`, nextItem, { shouldDirty: true });
     }
   });
@@ -126,8 +160,17 @@ function getIssues(invoice: InvoiceData) {
   return result.success ? [] : result.error.issues;
 }
 
-function isSame(first: unknown, second: unknown) {
+function isSame({ first, second }: IsSameArgs) {
   return JSON.stringify(first) === JSON.stringify(second);
+}
+
+/** The value an issue's path points at, `undefined` when there is none. */
+function getValueAt({ invoice, path }: GetValueAtArgs) {
+  return path.reduce<unknown>((value, key) => {
+    return typeof value === "object" && value !== null
+      ? (value as Record<PropertyKey, unknown>)[key]
+      : undefined;
+  }, invoice);
 }
 
 /** Worked out from the other fields, never typed. */
@@ -151,6 +194,17 @@ function toComparable(invoice: InvoiceData) {
 
     return value;
   });
+}
+
+interface IsSameArgs {
+  first: unknown;
+  second: unknown;
+}
+
+interface GetValueAtArgs {
+  invoice: InvoiceData;
+  /** The keys to follow, as in a zod issue's `path`. */
+  path: ReadonlyArray<PropertyKey>;
 }
 
 interface ItemDraftComparison {

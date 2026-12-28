@@ -1,5 +1,12 @@
 import { Copy, Info, Plus } from "lucide-react";
-import { memo, useId, useRef, useState } from "react";
+import {
+  memo,
+  type RefObject,
+  useCallback,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import {
   type Control,
   Controller,
@@ -22,7 +29,10 @@ import { InvoiceItemCard } from "@/app/(main)/(app)/components/invoice-form/sect
 import { InvoiceItemDialog } from "@/app/(main)/(app)/components/invoice-form/sections/components/invoice-item-dialog";
 import { InvoiceItemFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/invoice-item-fields";
 import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
-import { applyItemDraft } from "@/app/(main)/(app)/components/invoice-form/utils/invoice-item-draft";
+import {
+  applyItemDraft,
+  copyInvoiceData,
+} from "@/app/(main)/(app)/components/invoice-form/utils/invoice-item-draft";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import {
   type AmountColumn,
@@ -59,13 +69,34 @@ export const InvoiceItems = memo(function InvoiceItems({
   getValues,
   setValue,
   clearErrors,
+  openItemDialogRef,
 }: InvoiceItemsSettingsProps) {
   const [itemPendingDeletion, setItemPendingDeletion] =
     useState<ItemPendingDeletion | null>(null);
   const addItemButtonRef = useRef<HTMLButtonElement>(null);
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [itemDialog, setItemDialog] = useState<ItemDialogState | null>(null);
-  const focusAfterDialogRef = useRef<FocusTarget>({ button: "add" });
+  // a dialog left open when the form was rebuilt for the other layout opens again
+  const [itemDialog, setItemDialog] = useState(() => {
+    return getItemDialogToRestore({
+      openItemDialog: openItemDialogRef?.current ?? null,
+      itemCount: fields.length,
+    });
+  });
+  const focusAfterDialogRef = useRef<FocusTarget>(
+    itemDialog ? getOpenerButton(itemDialog) : { button: "add" },
+  );
+
+  const rememberDraft = useCallback(
+    (draft: InvoiceData) => {
+      if (openItemDialogRef?.current) {
+        openItemDialogRef.current = {
+          ...openItemDialogRef.current,
+          unsavedDraft: draft,
+        };
+      }
+    },
+    [openItemDialogRef],
+  );
 
   const isPhone = useIsPhoneWidthOnClient();
 
@@ -81,7 +112,7 @@ export const InvoiceItems = memo(function InvoiceItems({
     copiedFrom = null,
   }: OpenItemDialogArgs) => {
     // a copy, so nothing the dialog changes reaches the invoice before it's saved
-    const initialDraft = structuredClone(getValues());
+    const initialDraft = copyInvoiceData(getValues());
 
     if (isNew) {
       initialDraft.items.splice(
@@ -90,32 +121,29 @@ export const InvoiceItems = memo(function InvoiceItems({
         copiedFrom === null
           ? { ...NEW_INVOICE_ITEM }
           : // a deep copy: the values of the custom columns are an array
-            structuredClone(initialDraft.items[copiedFrom]),
+            copyInvoiceData(initialDraft.items[copiedFrom]),
       );
     }
 
-    // cancelling puts focus back on the button that opened the dialog
-    if (copiedFrom !== null) {
-      focusAfterDialogRef.current = { button: "duplicate", index: copiedFrom };
-    } else {
-      focusAfterDialogRef.current = isNew
-        ? { button: "add" }
-        : { button: "edit", index };
-    }
+    focusAfterDialogRef.current = getOpenerButton({ index, isNew, copiedFrom });
 
-    setItemDialog((previous) => {
-      return {
-        openCount: (previous?.openCount ?? 0) + 1,
-        isOpen: true,
-        initialDraft,
-        index,
-        isNew,
-        copiedFrom,
-      };
-    });
+    const nextItemDialog: ItemDialogState = {
+      openCount: (itemDialog?.openCount ?? 0) + 1,
+      isOpen: true,
+      initialDraft,
+      unsavedDraft: null,
+      index,
+      isNew,
+      copiedFrom,
+    };
+
+    if (openItemDialogRef) openItemDialogRef.current = nextItemDialog;
+    setItemDialog(nextItemDialog);
   };
 
   const closeItemDialog = () => {
+    if (openItemDialogRef) openItemDialogRef.current = null;
+
     // kept in state, closed, so the dialog can fade out with its content
     setItemDialog((previous) => {
       return previous ? { ...previous, isOpen: false } : null;
@@ -244,10 +272,12 @@ export const InvoiceItems = memo(function InvoiceItems({
           key={itemDialog.openCount}
           isOpen={itemDialog.isOpen}
           initialDraft={itemDialog.initialDraft}
+          unsavedDraft={itemDialog.unsavedDraft}
           index={itemDialog.index}
           isNew={itemDialog.isNew}
           copiedFrom={itemDialog.copiedFrom}
           numberFormatLocale={numberFormatLocale}
+          onDraftChange={rememberDraft}
           onSave={(draft) => {
             const { index, isNew, copiedFrom } = itemDialog;
 
@@ -314,6 +344,31 @@ export const InvoiceItems = memo(function InvoiceItems({
     </>
   );
 });
+
+/** The dialog to open again after the form was rebuilt, if its item is still there. */
+function getItemDialogToRestore({
+  openItemDialog,
+  itemCount,
+}: GetItemDialogToRestoreArgs) {
+  if (!openItemDialog) return null;
+
+  const { index, isNew } = openItemDialog;
+  // the rebuilt form starts from the last saved invoice, which can lag behind
+  const isItemThere = isNew ? index <= itemCount : index < itemCount;
+
+  return isItemThere ? openItemDialog : null;
+}
+
+/** The button that opened the dialog, which gets focus back when it's cancelled. */
+function getOpenerButton({
+  index,
+  isNew,
+  copiedFrom,
+}: Required<OpenItemDialogArgs>): FocusTarget {
+  if (copiedFrom !== null) return { button: "duplicate", index: copiedFrom };
+
+  return isNew ? { button: "add" } : { button: "edit", index };
+}
 
 /** The count and gross total of every item, above their cards. */
 function ItemsOverview({
@@ -781,6 +836,17 @@ interface InvoiceItemsSettingsProps {
   setValue: UseFormSetValue<InvoiceData>;
   /** Clears validation errors, for custom-column values that move or go away. */
   clearErrors: UseFormClearErrors<InvoiceData>;
+  /**
+   * Holds the open item dialog with its unsaved edits, for the form that replaces this one
+   * when the layout switches between phone and desktop (a tablet turned on its side).
+   */
+  openItemDialogRef?: RefObject<ItemDialogState | null>;
+}
+
+interface GetItemDialogToRestoreArgs {
+  openItemDialog: ItemDialogState | null;
+  /** How many items the rebuilt form has. */
+  itemCount: number;
 }
 
 interface OpenItemDialogArgs {
@@ -801,12 +867,14 @@ interface ItemButtonTarget {
 /** Where focus goes once the item dialog has closed. */
 type FocusTarget = ItemButtonTarget | { button: "add" };
 
-interface ItemDialogState extends Required<OpenItemDialogArgs> {
+export interface ItemDialogState extends Required<OpenItemDialogArgs> {
   /** Counts openings, so each one mounts a dialog with a fresh draft. */
   openCount: number;
   isOpen: boolean;
   /** The invoice as the dialog opened, with a new item already in it. */
   initialDraft: InvoiceData;
+  /** The fields' latest values, kept for a rebuilt form; `null` until the first edit. */
+  unsavedDraft: InvoiceData | null;
 }
 
 interface ItemsOverviewProps {

@@ -73,7 +73,7 @@ interface OpenEditorOptions {
   shouldWaitForPdf?: boolean;
 }
 
-interface Atlas {
+export interface Atlas {
   viewport: Viewport;
   isPhone: boolean;
   /** Screenshots the page as the given state, unless the state skips this viewport. */
