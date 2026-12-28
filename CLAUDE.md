@@ -162,7 +162,7 @@ Back up the user's saved invoice before seeding test data, and restore it afterw
 
 From `.cursor/rules/` (all apply here):
 
-- TypeScript everywhere; prefer interfaces over type aliases; no enums (`as const` objects); no classes; `function` keyword for pure functions.
+- TypeScript everywhere; prefer interfaces over type aliases; no enums (`as const` objects); no classes.
 - Named exports for components; lowercase-dashed directory names; file order: exported component, subcomponents, helpers, static content, types.
 - Prefer ternaries over `&&` in JSX. Minimize `use client`, `useEffect`, `setState` — but note the app shell is inherently client-heavy because the PDF renders in the browser.
 - Model expected errors as return values, use guard clauses, zod for all validation.
