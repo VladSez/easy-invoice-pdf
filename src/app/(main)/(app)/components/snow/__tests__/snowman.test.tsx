@@ -80,7 +80,9 @@ describe("Snowman", () => {
     act(() => {
       setIsSnowOn(true);
     });
-    playMove("melt");
+    // comes back as if it had been gone
+    playMove("sled");
+    wait(2000);
 
     expect(screen.getByTestId("snowman").hasAttribute("disabled")).toBe(false);
   });
@@ -482,6 +484,19 @@ describe("Snowman", () => {
     expect(screen.queryByTestId("snowman-move")).toBeNull();
   });
 
+  it("wishes a Happy New Year in January when it came in December", () => {
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
+    render(<Snowman />);
+    vi.setSystemTime(new Date(2027, 0, 1));
+    unwrapPresent();
+
+    expect(screen.getByRole("status").textContent).toBe("Happy New Year!");
+    expect(trackEvent).toHaveBeenCalledWith({
+      event: "snowman_clicked",
+      data: { greeting: "Happy New Year!" },
+    });
+  });
+
   it("wishes only a Happy New Year in January", () => {
     vi.setSystemTime(new Date(2027, 0, 1));
     render(<Snowman />);
@@ -537,8 +552,10 @@ function unwrapPresent() {
   playMove("unwrap");
 }
 
-/** Lets the move play to its last frame. Each frame is timed after the one before is shown. */
+/** Lets the move, which has to be the one playing, play to its last frame. Each frame is timed after the one before is shown. */
 function playMove(name: SnowmanMoveName) {
+  expect(screen.getByTestId("snowman-move").dataset.move).toBe(name);
+
   for (const { ms } of SNOWMAN_MOVES[name]()) {
     act(() => {
       vi.advanceTimersByTime(ms);

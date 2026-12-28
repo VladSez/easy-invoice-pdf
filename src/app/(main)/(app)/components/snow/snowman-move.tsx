@@ -58,6 +58,7 @@ export function SnowmanMove({ name, hasPresent, onEnd }: SnowmanMoveProps) {
 
   return frame ? (
     <SnowmanPose
+      name={name}
       frame={frame}
       hasPresentInHand={hasPresent && !PRESENT_MOVES.includes(name)}
     />
@@ -65,12 +66,13 @@ export function SnowmanMove({ name, hasPresent, onEnd }: SnowmanMoveProps) {
 }
 
 interface SnowmanPoseProps {
+  name: SnowmanMoveName;
   frame: SnowmanFrame;
   hasPresentInHand: boolean;
 }
 
 /** The nested `<svg>` cuts off what is below the snowman's feet, for when it melts or sinks. */
-function SnowmanPose({ frame, hasPresentInHand }: SnowmanPoseProps) {
+function SnowmanPose({ name, frame, hasPresentInHand }: SnowmanPoseProps) {
   const {
     x = 0,
     y = 0,
@@ -104,6 +106,7 @@ function SnowmanPose({ frame, hasPresentInHand }: SnowmanPoseProps) {
       height={ROWS - TOP}
       viewBox={`${LEFT} ${TOP} ${WIDTH} ${ROWS - TOP}`}
       data-testid="snowman-move"
+      data-move={name}
       // it reaches over the links in the header, which stay clickable
       className="pointer-events-none"
     >

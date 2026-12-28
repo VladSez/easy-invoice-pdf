@@ -79,9 +79,8 @@ function SnowmanButton({ className, isLeaving, onGone }: SnowmanButtonProps) {
   const [present, setPresent] = useState<PresentState>(() => {
     return getIsPresentOpened() ? "gone" : "wrapped";
   });
-  const [greeting] = useState(() => {
-    return getHolidayGreeting(new Date());
-  });
+  /** The lines on the card, written when the present is opened. */
+  const [greeting, setGreeting] = useState<readonly string[]>([]);
   const [visit] = useState(getNextVisit);
   /** What it does instead of its routine, `null` during the routine. */
   const [currentMove, setCurrentMove] = useState<SnowmanMoveName | null>(
@@ -143,6 +142,9 @@ function SnowmanButton({ className, isLeaving, onGone }: SnowmanButtonProps) {
 
   const handleClick = () => {
     if (present === "wrapped") {
+      const newGreeting = getHolidayGreeting(new Date());
+
+      setGreeting(newGreeting);
       setPresent("unwrapped");
       setCurrentMove("unwrap");
       // the moves after the present start with the first, whichever came before
@@ -150,7 +152,7 @@ function SnowmanButton({ className, isLeaving, onGone }: SnowmanButtonProps) {
       rememberLastMove("unwrap");
       trackEvent({
         event: "snowman_clicked",
-        data: { greeting: greeting.join(" ") },
+        data: { greeting: newGreeting.join(" ") },
       });
     } else if (present === "gone") {
       startPlayMove();
