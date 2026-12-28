@@ -37,6 +37,24 @@ describe("getItemDraftIssues", () => {
       "customColumnLabel",
     ]);
   });
+
+  it("lets a too long name stay when the column before it was removed", () => {
+    const tooLong = { label: "a".repeat(31), isVisible: true };
+    const initialDraft = {
+      ...getInitialInvoiceData(),
+      extraCustomColumns: [{ label: "SKU", isVisible: true }, tooLong],
+    };
+    const getIssueCount = (label: string) => {
+      return getItemDraftIssues({
+        initialDraft,
+        draft: { ...initialDraft, extraCustomColumns: [{ ...tooLong, label }] },
+        index: 0,
+      }).length;
+    };
+
+    expect(getIssueCount(tooLong.label)).toBe(0);
+    expect(getIssueCount("b".repeat(31))).toBe(1);
+  });
 });
 
 describe("copyInvoiceData", () => {

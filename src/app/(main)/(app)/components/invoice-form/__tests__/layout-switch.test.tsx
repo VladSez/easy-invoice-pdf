@@ -10,6 +10,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getInitialInvoiceData } from "@/app/constants";
+import { BUYERS_LOCAL_STORAGE_KEY } from "@/app/schema";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "@testing-library/jest-dom/vitest";
 
@@ -50,6 +51,10 @@ import { InvoiceForm } from "../index";
 import type { ItemDialogState } from "../sections/invoice-items";
 
 const DEBOUNCE_WAIT = 1000;
+
+function getBuyerSelect() {
+  return screen.getByRole("combobox", { name: "Select Buyer", hidden: true });
+}
 
 function getSellerName() {
   return document.querySelector<HTMLTextAreaElement>("#sellerName")!;
@@ -127,5 +132,54 @@ describe("InvoiceForm rebuilt for another layout under an open item dialog", () 
         return item.name;
       }),
     ).toEqual(["Bravo", "Charlie edited"]);
+  });
+
+  it("keeps the saved buyer picked before the switch selected", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+
+    const openItemDialogRef: { current: ItemDialogState | null } = {
+      current: null,
+    };
+    const initialInvoiceData = getInitialInvoiceData();
+    const [buyerA, buyerB] = ["buyer-a", "buyer-b"].map((id) => {
+      return { ...initialInvoiceData.buyer, id, name: id };
+    });
+    const [item] = initialInvoiceData.items;
+    const invoiceData = {
+      ...initialInvoiceData,
+      buyer: buyerA,
+      items: [item, item],
+    };
+
+    localStorage.setItem(
+      BUYERS_LOCAL_STORAGE_KEY,
+      JSON.stringify([buyerA, buyerB]),
+    );
+
+    const getForm = (layout: string) => {
+      return (
+        <TooltipProvider key={layout} delayDuration={0}>
+          <InvoiceForm
+            invoiceData={invoiceData}
+            handleInvoiceDataChange={vi.fn()}
+            openItemDialogRef={openItemDialogRef}
+          />
+        </TooltipProvider>
+      );
+    };
+    const { rerender } = render(getForm("phone"));
+
+    expect(getBuyerSelect()).toHaveValue("buyer-a");
+
+    // an invalid field keeps the parent on the first buyer
+    fireEvent.change(getSellerName(), { target: { value: "" } });
+    fireEvent.change(getBuyerSelect(), { target: { value: "buyer-b" } });
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_WAIT);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Edit Invoice Item 1" }),
+    );
+    rerender(getForm("desktop"));
+
+    expect(getBuyerSelect()).toHaveValue("buyer-b");
   });
 });

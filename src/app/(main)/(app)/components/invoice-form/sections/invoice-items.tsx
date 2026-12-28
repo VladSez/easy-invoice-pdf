@@ -100,8 +100,11 @@ export const InvoiceItems = memo(function InvoiceItems({
   const hasReachedItemLimit = fields.length >= MAX_INVOICE_ITEMS;
   const canDeleteItems = fields.length > 1;
   // a single item is edited in place where there is room for it; several items, and every
-  // item on a phone, are cards that open in a dialog
-  const isEditedInPlace = fields.length === 1 && !isPhone;
+  // item on a phone, are cards that open in a dialog. So is a single item whose dialog was
+  // open when the layout switched, or its fields would be on the page twice
+  const isItemOpenInDialog = itemDialog?.isOpen === true && !itemDialog.isNew;
+  const isEditedInPlace =
+    fields.length === 1 && !isPhone && !isItemOpenInDialog;
 
   const openItemDialog = ({
     index,

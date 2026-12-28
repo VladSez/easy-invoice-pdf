@@ -107,6 +107,14 @@ export const InvoiceForm = memo(function InvoiceForm({
       : null;
   });
 
+  // until the parent has those edits too, the saved seller and buyer to select come from
+  // the same invoice as the fields
+  const [invoiceDataOnMount] = useState(invoiceData);
+  const shownInvoiceData =
+    invoiceUnderDialog && invoiceData === invoiceDataOnMount
+      ? invoiceUnderDialog
+      : invoiceData;
+
   const form = useForm<InvoiceData>({
     resolver: zodResolverForOutput(invoiceSchema),
     defaultValues: invoiceUnderDialog ?? invoiceData,
@@ -445,7 +453,7 @@ export const InvoiceForm = memo(function InvoiceForm({
             <SellerInformation
               control={control}
               setValue={setValue}
-              invoiceData={invoiceData}
+              invoiceData={shownInvoiceData}
               isMobile={isMobile}
             />
           </div>
@@ -466,7 +474,7 @@ export const InvoiceForm = memo(function InvoiceForm({
             <BuyerInformation
               control={control}
               setValue={setValue}
-              invoiceData={invoiceData}
+              invoiceData={shownInvoiceData}
               isMobile={isMobile}
             />
           </div>

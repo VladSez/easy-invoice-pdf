@@ -103,6 +103,9 @@ export function InvoiceItemDialog({
   }
 
   const requestClose = () => {
+    // already closing: the buttons can still be pressed while it fades out
+    if (!isOpen) return;
+
     if (hasItemDraftChanged({ initialDraft, draft: getValues() })) {
       setIsConfirmDiscardOpen(true);
 
@@ -113,6 +116,9 @@ export function InvoiceItemDialog({
   };
 
   const save = async () => {
+    // already closing: a second press would add the item again
+    if (!isOpen) return;
+
     const draft = getValues();
 
     if (getItemDraftIssues({ initialDraft, draft, index }).length > 0) {
@@ -134,9 +140,11 @@ export function InvoiceItemDialog({
         }}
       >
         <DialogContent
+          // `dvh` is missing before Safari 15.4; without the `vh` fallback the dialog would
+          // have no height limit there, pushing Save off screen.
           // on phones pinned near the top rather than centered, so the keyboard doesn't
           // make iOS scroll the page under the dialog, as in the rename dialogs
-          className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 focus:outline-none max-md:top-4 max-md:translate-y-0 max-md:data-[state=open]:![--tw-enter-translate-y:-0.5rem] max-md:data-[state=closed]:![--tw-exit-translate-y:-0.5rem] sm:max-w-lg [&>button:last-child]:top-3.5"
+          className="flex max-h-[calc(100vh-2rem)] flex-col gap-0 overflow-hidden p-0 focus:outline-none supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] max-md:top-4 max-md:translate-y-0 max-md:data-[state=open]:![--tw-enter-translate-y:-0.5rem] max-md:data-[state=closed]:![--tw-exit-translate-y:-0.5rem] sm:max-w-lg [&>button:last-child]:top-3.5"
           data-testid="invoice-item-dialog"
           tabIndex={-1}
           onOpenAutoFocus={(event) => {

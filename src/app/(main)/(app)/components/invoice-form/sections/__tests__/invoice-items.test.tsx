@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  within,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect, useMemo } from "react";
 import {
@@ -2674,11 +2680,49 @@ describe("InvoiceItems dialog when the layout switches", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Edit item 1" });
 
+    // the in-place fields wait, so the dialog's labels and ids stay the only ones
+    expect(document.querySelectorAll("#itemName0")).toHaveLength(1);
+
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
 
     await vi.waitFor(() => {
       expect(getAddInvoiceItemButton()).toHaveFocus();
     });
+    expect(document.querySelectorAll("#itemName0")).toHaveLength(1);
+  });
+});
+
+describe("InvoiceItems dialog while it fades out", () => {
+  const closingStyle = document.createElement("style");
+
+  closingStyle.textContent =
+    '[role="dialog"][data-state="closed"] { animation-name: fade-out; }';
+
+  afterEach(() => {
+    closingStyle.remove();
+    cleanup();
+  });
+
+  it("adds a new item once when Add item is pressed twice", async () => {
+    const user = userEvent.setup();
+
+    document.head.append(closingStyle);
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openNewItemDialog(user);
+    const addButton = within(dialog).getByRole("button", { name: "Add item" });
+
+    await user.click(addButton);
+    // still on screen until its closing animation ends
+    expect(addButton).toBeInTheDocument();
+    fireEvent.click(addButton);
+
+    await vi.waitFor(() => {
+      expect(
+        document.querySelectorAll("[data-item-card]").length,
+      ).toBeGreaterThan(1);
+    });
+    expect(document.querySelectorAll("[data-item-card]")).toHaveLength(2);
   });
 });
 

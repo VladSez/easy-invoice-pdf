@@ -135,6 +135,15 @@ export function getItemDraftIssues({
 
     if (!isShared) return false;
 
+    // removing a column moves the ones after it, so a name is looked up by its text
+    if (field === "extraCustomColumns") {
+      const label = getValueAt({ invoice: draft, path: issue.path });
+
+      return !initialDraft.extraCustomColumns?.some((column) => {
+        return column.label === label;
+      });
+    }
+
     const isLeftAsItWas =
       earlierIssues.has(issue.path.join(".")) &&
       isSame({
