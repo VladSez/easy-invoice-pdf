@@ -280,6 +280,24 @@ describe("Telegram bot token", () => {
     });
   });
 
+  it("does not walk or change objects passed to console", () => {
+    const logged: Record<string, unknown> = { url: API_URL };
+    let deepest = logged;
+    for (let depth = 0; depth < 20_000; depth++) {
+      const child = {};
+      deepest.child = child;
+      deepest = child;
+    }
+
+    const breadcrumb = scrubSensitiveUrlParamsBeforeBreadcrumb({
+      category: "console",
+      data: { arguments: [logged] },
+    });
+
+    expect(breadcrumb.category).toBe("console");
+    expect(logged.url).toBe(API_URL);
+  });
+
   it("survives circular references and leaves Sentry's internals alone", () => {
     const extra: Record<string, unknown> = { url: API_URL };
     extra.self = extra;

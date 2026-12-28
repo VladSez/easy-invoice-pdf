@@ -132,6 +132,10 @@ function scrubAttributes(attributes: Record<string, unknown> | undefined) {
   }
 }
 
+function redactTelegramBotTokenInString(value: string) {
+  return value.replace(TELEGRAM_BOT_TOKEN_PATTERN, `/bot${REDACTED_VALUE}`);
+}
+
 interface RedactTelegramBotTokenArgs {
   /** Object or array to redact in place, at any depth. */
   target: object;
@@ -165,10 +169,7 @@ function redactTelegramBotToken({
     }
 
     if (typeof value === "string") {
-      const redacted = value.replace(
-        TELEGRAM_BOT_TOKEN_PATTERN,
-        `/bot${REDACTED_VALUE}`,
-      );
+      const redacted = redactTelegramBotTokenInString(value);
 
       if (redacted !== value) {
         record[key] = redacted;
@@ -190,7 +191,7 @@ function scrubBreadcrumb(breadcrumb: Breadcrumb) {
     const value: unknown = data[key];
 
     if (typeof value === "string") {
-      data[key] = scrubUrl(value);
+      data[key] = redactTelegramBotTokenInString(scrubUrl(value));
     }
   }
 }
@@ -252,12 +253,15 @@ export function scrubSensitiveUrlParamsFromEvent<T extends Event>(event: T): T {
 /**
  * Sentry `beforeBreadcrumb` hook: scrubs URLs as breadcrumbs are recorded, so
  * they are already clean if they get attached to a later event.
+ *
+ * Only looks at the URL keys: a console breadcrumb holds the live objects passed to
+ * `console`, which must not be walked or changed. `beforeSend` redacts the rest, once
+ * Sentry has copied and trimmed them.
  */
 export function scrubSensitiveUrlParamsBeforeBreadcrumb(
   breadcrumb: Breadcrumb,
 ): Breadcrumb {
   scrubBreadcrumb(breadcrumb);
-  redactTelegramBotToken({ target: breadcrumb });
 
   return breadcrumb;
 }
