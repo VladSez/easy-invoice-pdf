@@ -4,10 +4,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_INVOICE_TIME_ZONE } from "@/app/api/generate-invoice/invoice-time-zone";
 import { runProductionGenerateMonthlyInvoice } from "@/app/api/generate-invoice/run-production-generate-invoice";
 import {
+  isValidWebhookSecret,
+  TELEGRAM_SECRET_HEADER,
+} from "@/app/api/telegram-webhook/lib/is-valid-webhook-secret";
+import {
   clearQueuedJob,
   queueInvoiceGeneration,
 } from "@/app/api/telegram-webhook/lib/telegram-queue";
-import { telegramUpdateSchema } from "@/app/api/telegram-webhook/schema/telegram-schema";
+import {
+  telegramSenderSchema,
+  telegramUpdateSchema,
+} from "@/app/api/telegram-webhook/schema/telegram-schema";
 import { env } from "@/env";
 import { sendTelegramMessage } from "@/lib/telegram";
 
@@ -18,16 +25,50 @@ export const maxDuration = 30; // Set to 30 seconds
 
 /**
  * Handles incoming Telegram webhook updates.
- * Processes /generate commands from authorized users to trigger invoice generation.
+ * Processes /generate commands from the owner to trigger invoice generation.
+ *
+ * The sender in the body is only trustworthy because the secret header proves the
+ * request comes from Telegram, so that check runs first, before the body is read.
+ * Requests that fail it, and messages from anyone but the owner, are only logged:
+ * a Telegram message per rejected request would let strangers flood the owner's chat.
  * @param req - Next.js request object containing Telegram update payload
  * @returns JSON response indicating webhook was processed
  */
 export async function POST(req: NextRequest) {
+  const isFromTelegram = isValidWebhookSecret({
+    receivedSecret: req.headers.get(TELEGRAM_SECRET_HEADER),
+    expectedSecret: env.TELEGRAM_WEBHOOK_SECRET,
+  });
+
+  if (!isFromTelegram) {
+    console.error("[telegram-webhook] Missing or invalid secret token");
+    return new NextResponse("Unauthorized", { status: 401 });
+  }
+
   try {
-    const body = await req.text();
+    const body: unknown = JSON.parse(await req.text());
+
+    // Checked before the full validation, so that nothing a stranger sends to the
+    // bot reaches the owner's chat. In a private chat, the chat id is the user id.
+    const ownerId = Number(env.TELEGRAM_CHAT_ID);
+    const sender = telegramSenderSchema.safeParse(body);
+    const isFromOwner =
+      sender.success &&
+      sender.data.message.from.id === ownerId &&
+      sender.data.message.chat.id === ownerId;
+
+    if (!isFromOwner) {
+      console.error("[telegram-webhook] Ignored an update not from the owner");
+
+      // 200, so Telegram does not keep retrying the update
+      return new NextResponse(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
 
     // Parse and validate incoming Telegram update
-    const parseResult = telegramUpdateSchema.safeParse(JSON.parse(body));
+    const parseResult = telegramUpdateSchema.safeParse(body);
 
     if (!parseResult.success) {
       console.error(
@@ -45,25 +86,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const update = parseResult.data;
-
-    const senderChatId = update.message.from.id;
-    const allowedChatId = Number(env.TELEGRAM_CHAT_ID);
-
-    if (senderChatId !== allowedChatId) {
-      console.error(
-        `[telegram-webhook] Unauthorized user ${senderChatId} tried to invoke /generate`,
-      );
-      await sendTelegramMessage({
-        message: "❌ You are not authorized to use this command.",
-      });
-      return new NextResponse(JSON.stringify({ ok: true }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
-    const chatId = update.message.chat.id;
+    const chatId = parseResult.data.message.chat.id;
 
     // Check if already processing - prevents duplicate invoices from Telegram retries
     const queued = await queueInvoiceGeneration(chatId);

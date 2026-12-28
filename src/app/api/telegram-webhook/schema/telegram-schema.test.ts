@@ -190,6 +190,20 @@ describe("Telegram Schema Validation", () => {
       expect(result.success).toBe(false);
     });
 
+    it("should reject message without text", () => {
+      const result = telegramUpdateSchema.safeParse({
+        update_id: 123_456_789,
+        message: {
+          message_id: 1,
+          from: { id: 987_654_321, is_bot: false, first_name: "John" },
+          chat: { id: 987_654_321, type: "private" },
+          date: 1_234_567_890,
+        },
+      });
+
+      expect(result.success).toBe(false);
+    });
+
     it("should reject message with empty text", () => {
       const updateWithEmptyText = {
         update_id: 123_456_789,

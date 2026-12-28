@@ -18,6 +18,12 @@ export const REDACTED_VALUE = "[Filtered]";
 /** `URLSearchParams` percent-encodes the brackets, undo that so it stays readable in Sentry. */
 const ENCODED_REDACTED_VALUE = encodeURIComponent(REDACTED_VALUE);
 
+/**
+ * The bot token in a Telegram Bot API URL (`/bot<id>:<secret>/sendMessage`). It sits in
+ * the path, so the query param scrubbing above never sees it.
+ */
+const TELEGRAM_BOT_TOKEN_PATTERN = /\/bot\d+(?::|%3A)[\w-]+/gi;
+
 /** Span/context attribute keys that hold a full URL. */
 const URL_ATTRIBUTE_KEYS = [
   "url",
@@ -120,6 +126,53 @@ function scrubAttributes(attributes: Record<string, unknown> | undefined) {
   }
 }
 
+interface RedactTelegramBotTokenArgs {
+  /** Object or array to redact in place, at any depth. */
+  target: object;
+  /** Objects already visited, so a circular reference cannot loop forever. */
+  visited?: WeakSet<object>;
+}
+
+/**
+ * Redacts the Telegram bot token in every string of `target`.
+ *
+ * Walks all of it instead of a list of keys, because Sentry repeats an outgoing
+ * request's URL in many places (span description, `url.path`, `http.target`, ...)
+ * and one missed key would leak a working credential.
+ */
+function redactTelegramBotToken({
+  target,
+  visited = new WeakSet(),
+}: RedactTelegramBotTokenArgs) {
+  if (visited.has(target)) {
+    return;
+  }
+
+  visited.add(target);
+
+  const record = target as Record<string, unknown>;
+
+  for (const [key, value] of Object.entries(record)) {
+    // Sentry's internal state (scopes, the raw request), removed before sending
+    if (key === "sdkProcessingMetadata") {
+      continue;
+    }
+
+    if (typeof value === "string") {
+      const redacted = value.replace(
+        TELEGRAM_BOT_TOKEN_PATTERN,
+        `/bot${REDACTED_VALUE}`,
+      );
+
+      if (redacted !== value) {
+        record[key] = redacted;
+      }
+    } else if (typeof value === "object" && value !== null) {
+      redactTelegramBotToken({ target: value, visited });
+    }
+  }
+}
+
 function scrubBreadcrumb(breadcrumb: Breadcrumb) {
   const data = breadcrumb.data;
 
@@ -139,6 +192,7 @@ function scrubBreadcrumb(breadcrumb: Breadcrumb) {
 /**
  * Redact sensitive query params in every place Sentry stores a URL on an event:
  * the request url/query string, the referrer header, breadcrumbs and span data.
+ * Also redacts the Telegram bot token anywhere on the event.
  *
  * Used as the `beforeSend` and `beforeSendTransaction` hook. Mutates and returns
  * the event, as Sentry expects.
@@ -180,6 +234,8 @@ export function scrubSensitiveUrlParamsFromEvent<T extends Event>(event: T): T {
     }
   }
 
+  redactTelegramBotToken({ target: event });
+
   return event;
 }
 
@@ -191,6 +247,7 @@ export function scrubSensitiveUrlParamsBeforeBreadcrumb(
   breadcrumb: Breadcrumb,
 ): Breadcrumb {
   scrubBreadcrumb(breadcrumb);
+  redactTelegramBotToken({ target: breadcrumb });
 
   return breadcrumb;
 }
