@@ -34,8 +34,8 @@ import { useSnow } from "./use-snow";
 /**
  * A pixel-art snowman that keeps the snow company: it comes when the page loads or the snow is
  * turned on, and leaves when the snow is turned off, another way each time. It brings one
- * present a winter: the first click unwraps a card with a holiday greeting, the next one puts
- * the card away, and each click after that has it do another one of its moves.
+ * present a winter: the first click unwraps a card with a holiday greeting, which it puts away
+ * at the next click or after a while, and each click after that has it do another of its moves.
  */
 export function Snowman({ className }: { className?: string }) {
   const snow = useSnow();
@@ -99,6 +99,18 @@ function SnowmanButton({ className, isLeaving, onGone }: SnowmanButtonProps) {
   useEffect(() => {
     // not at the click already: a download or the snow going off can still get in before the card
     if (isCardUp) rememberPresentOpened();
+  }, [isCardUp]);
+
+  useEffect(() => {
+    if (!isCardUp) return;
+
+    const timeout = window.setTimeout(() => {
+      setPresent("gone");
+    }, CARD_DURATION);
+
+    return () => {
+      window.clearTimeout(timeout);
+    };
   }, [isCardUp]);
 
   useEffect(() => {
@@ -434,6 +446,9 @@ const PIXEL_SIZE = 2.5;
  * minute after it came, then calms down: the later moves each wait for a round of the routine.
  */
 const OPENING_PAUSES = [2500, 4000, 6000, 8000, 10_000];
+
+/** How long it holds up the card, in milliseconds, before it puts it away without a click. */
+const CARD_DURATION = 10_000;
 
 /** What it does after a round of its routine while its present is waiting, taking turns. */
 const PRESENT_IDLE_MOVES: NextMoveOptions["moves"] = [

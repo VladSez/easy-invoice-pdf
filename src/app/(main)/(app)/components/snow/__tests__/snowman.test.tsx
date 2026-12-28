@@ -248,6 +248,20 @@ describe("Snowman", () => {
     expect(screen.getByTestId("snowman-card")).toBeTruthy();
   });
 
+  it("puts its card away after a while, then goes on with its moves", () => {
+    render(<Snowman />);
+    playMove("rebuild");
+    unwrapPresent();
+    wait(9999);
+    expect(screen.getByTestId("snowman-card")).toBeTruthy();
+    wait(1);
+    expect(screen.queryByTestId("snowman-card")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
+
+    wait(2500);
+    playMove("friend");
+  });
+
   it("does not start a move right after its card was put away", () => {
     render(<Snowman />);
     unwrapPresent();
