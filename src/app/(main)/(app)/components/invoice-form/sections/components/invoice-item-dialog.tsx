@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   type Control,
   type UseFormSetValue,
@@ -78,6 +78,8 @@ export function InvoiceItemDialog({
   });
   const isPhone = useIsPhoneWidth() ?? false;
   const formId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [failedSaveCount, setFailedSaveCount] = useState(0);
 
   useRestorePageScroll(isOpen);
 
@@ -89,6 +91,16 @@ export function InvoiceItemDialog({
       void trigger(`items.${index}`);
     }
   }, [isNew, index, trigger]);
+
+  // focusing the field leaves its error under the footer when the field was already in
+  // view, so scroll to the error too. An effect, as the error may only render after Save
+  useEffect(() => {
+    if (failedSaveCount === 0) return;
+
+    formRef.current
+      ?.querySelector("[data-error-message]")
+      ?.scrollIntoView({ block: "nearest" });
+  }, [failedSaveCount]);
 
   useEffect(() => {
     return subscribe({
@@ -128,6 +140,9 @@ export function InvoiceItemDialog({
     if (getItemDraftIssues({ initialDraft, draft, index }).length > 0) {
       // shows every error and moves to the first
       await trigger(undefined, { shouldFocus: true });
+      setFailedSaveCount((count) => {
+        return count + 1;
+      });
 
       return;
     }
@@ -158,10 +173,17 @@ export function InvoiceItemDialog({
             // cover half the fields, nor on an edit, which can be about any field
             const nameField =
               isNew && !isPhone
-                ? document.querySelector<HTMLElement>(`#itemName${index}`)
+                ? document.querySelector<HTMLTextAreaElement>(
+                    `#itemName${index}`,
+                  )
                 : null;
 
             (nameField ?? (event.currentTarget as HTMLElement)).focus();
+            // a copy comes with its name filled in, and typing should add to the end of it
+            nameField?.setSelectionRange(
+              nameField.value.length,
+              nameField.value.length,
+            );
           }}
           onCloseAutoFocus={(event) => {
             // opened from code rather than a Radix trigger, so there is none to return to
@@ -179,6 +201,7 @@ export function InvoiceItemDialog({
           </DialogHeader>
 
           <form
+            ref={formRef}
             id={formId}
             noValidate
             className="min-h-0 overflow-y-auto overscroll-contain px-6 py-4 max-md:px-4"

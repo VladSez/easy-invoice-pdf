@@ -807,6 +807,31 @@ describe("InvoiceItems duplicate", () => {
     });
   });
 
+  it("starts with the cursor at the end of the copy's name", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1, itemNames: { 0: "Design work" } });
+
+    await user.click(screen.getByRole("button", { name: "Duplicate item" }));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Duplicate item 1",
+    });
+    const name = within(dialog).getByRole<HTMLTextAreaElement>("textbox", {
+      name: "Name",
+    });
+
+    await vi.waitFor(() => {
+      expect(name).toHaveFocus();
+    });
+    expect(name.selectionStart).toBe("Design work".length);
+    expect(name.selectionEnd).toBe("Design work".length);
+
+    await user.keyboard(" copy");
+
+    expect(name).toHaveValue("Design work copy");
+  });
+
   it("copies the single item, and shows both as cards", async () => {
     const user = userEvent.setup();
 
@@ -1763,6 +1788,35 @@ describe("InvoiceItems discount", () => {
       screen.getByRole("button", { name: "Add discount" }),
     ).toBeInTheDocument();
     expect(screen.queryByLabelText("Discount value")).not.toBeInTheDocument();
+  });
+
+  it("scrolls to the error when Save finds a discount over 100%", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi
+      .spyOn(Element.prototype, "scrollIntoView")
+      .mockReturnValue(undefined);
+
+    renderInvoiceItems({ itemCount: 2 });
+
+    const dialog = await openItemDialog({ user, itemNumber: 2 });
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Add discount" }),
+    );
+    await user.type(within(dialog).getByLabelText("Discount value"), "150");
+    scrollIntoView.mockClear();
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    const error = within(dialog).getByText(
+      "Discount must be between 0 and 100%",
+    );
+
+    await vi.waitFor(() => {
+      expect(scrollIntoView.mock.contexts).toContain(error);
+    });
+    expect(dialog).toBeInTheDocument();
+
+    scrollIntoView.mockRestore();
   });
 
   it("opens the discount fields and focuses the value", async () => {
