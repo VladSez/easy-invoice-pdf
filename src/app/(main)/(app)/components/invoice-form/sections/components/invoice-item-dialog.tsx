@@ -29,6 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useIsPhoneWidth } from "@/hooks/use-media-query";
+import { useRestorePageScroll } from "@/hooks/use-restore-page-scroll";
 import { zodResolverForOutput } from "@/lib/zod-resolver-for-output";
 
 import { ConfirmDiscardDialog } from "./confirm-discard-dialog";
@@ -77,6 +78,9 @@ export function InvoiceItemDialog({
   });
   const isPhone = useIsPhoneWidth() ?? false;
   const formId = useId();
+
+  useRestorePageScroll(isOpen);
+
   const taxLabelText = useWatch({ control, name: "taxLabelText" }) || "VAT";
 
   // an item opened to fix its errors shows them at once, not after the first keystroke

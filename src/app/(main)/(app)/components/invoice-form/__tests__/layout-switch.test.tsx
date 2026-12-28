@@ -50,6 +50,9 @@ vi.mock("@/hooks/use-media-query", () => {
 import { InvoiceForm } from "../index";
 import type { ItemDialogState } from "../sections/invoice-items";
 
+// renders the whole form twice, which is slow while other suites run beside it
+vi.setConfig({ testTimeout: 30_000 });
+
 const DEBOUNCE_WAIT = 1000;
 
 function getBuyerSelect() {
@@ -114,7 +117,7 @@ describe("InvoiceForm rebuilt for another layout under an open item dialog", () 
     );
     rerender(getForm("desktop"));
 
-    const dialog = await screen.findByRole("dialog", { name: "Edit item 2" });
+    const dialog = screen.getByRole("dialog", { name: "Edit item 2" });
 
     fireEvent.change(within(dialog).getByRole("textbox", { name: "Name" }), {
       target: { value: "Charlie edited" },
