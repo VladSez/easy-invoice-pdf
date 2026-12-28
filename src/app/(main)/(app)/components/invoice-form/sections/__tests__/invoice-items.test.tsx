@@ -2746,3 +2746,36 @@ describe("InvoiceItems dialog in Safari before 15.4", () => {
     });
   });
 });
+
+describe("InvoiceItems after an item is saved", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    cleanup();
+  });
+
+  it("brings a copy into view if it's hidden, and doesn't scroll for an edit", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi
+      .spyOn(Element.prototype, "scrollIntoView")
+      .mockReturnValue(undefined);
+
+    renderInvoiceItems({ itemCount: 2 });
+
+    await openItemDialog({ user, itemNumber: 1 });
+    await saveItemDialog(user);
+    await new Promise(requestAnimationFrame);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    await user.click(
+      screen.getByRole("button", { name: "Duplicate Invoice Item 1" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Add item" }));
+
+    await vi.waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+        block: "nearest",
+      });
+    });
+    expect(scrollIntoView.mock.instances[0]).toBe(getItem(2));
+  });
+});

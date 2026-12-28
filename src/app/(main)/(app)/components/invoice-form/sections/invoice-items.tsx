@@ -298,9 +298,9 @@ export const InvoiceItems = memo(function InvoiceItems({
             focusAfterDialogRef.current = { button: "edit", index };
             closeItemDialog();
 
-            // The item edited in place folds into a card. Chrome keeps the view where it
-            // was; Safari doesn't, and would leave both cards above the visible part.
-            if (isNew && isEditedInPlace) {
+            // Only moves the view when the new card is out of it: a copy of the last
+            // visible item, or in Safari, once the item edited in place folds into a card.
+            if (isNew) {
               requestAnimationFrame(() => {
                 getItemButton({ button: "edit", index })
                   ?.closest('[role="group"]')
