@@ -55,7 +55,9 @@ export function useGaze({ ref, pixelSize, onApproach }: UseGazeOptions) {
     const nextGaze = getGaze({ x, y });
 
     setGaze((current) => {
-      return current && isSameGaze(current, nextGaze) ? current : nextGaze;
+      return current && isSameGaze({ one: current, other: nextGaze })
+        ? current
+        : nextGaze;
     });
 
     if (distance < REACH && !isGreetedRef.current) {
@@ -106,7 +108,12 @@ function getSide({ value, from, to }: SideOptions) {
   return value > to ? 1 : 0;
 }
 
-function isSameGaze(one: Gaze, other: Gaze) {
+interface SameGazeOptions {
+  one: Gaze;
+  other: Gaze;
+}
+
+function isSameGaze({ one, other }: SameGazeOptions) {
   return (
     one.headX === other.headX &&
     one.eyesX === other.eyesX &&
