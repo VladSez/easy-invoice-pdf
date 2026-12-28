@@ -14,8 +14,9 @@ export const AddPillButton = forwardRef<HTMLButtonElement, AddPillButtonProps>(
         ref={ref}
         variant="outline"
         size="sm"
+        // a custom column's name can run to 30 letters without a space, so the pill wraps.
         // last in a row it shares with open cards: what's added goes above what's left
-        className="order-last h-[34px] rounded-full border-dashed border-slate-300 px-3 text-[13px] font-normal text-slate-600 shadow-none hover:border-slate-400 hover:bg-white hover:text-slate-950 max-md:h-10"
+        className="order-last h-auto min-h-[34px] max-w-full whitespace-normal rounded-[20px] border-dashed border-slate-300 px-3 py-1 text-left text-[13px] font-normal text-slate-600 shadow-none [overflow-wrap:anywhere] hover:border-slate-400 hover:bg-white hover:text-slate-950 max-md:min-h-10"
         onClick={onClick}
         data-testid={testId}
       >

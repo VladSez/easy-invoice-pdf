@@ -17,6 +17,7 @@ import { buildInvoiceAppUrl } from "@/utils/invoice-app-url";
 
 // IMPORTANT: we use custom extended test fixture that provides a temporary download directory for each test
 import { expect, test } from "../utils/extended-playwright-test";
+import { openItemFields, saveItemFields } from "../utils/invoice-item-form";
 import { invoiceTotalText } from "../utils/invoice-total";
 import { expectPdfScreenshot } from "../utils/pdf-download";
 
@@ -194,22 +195,23 @@ test.describe("Invoice Template PDF languages", () => {
 
         /** FILL IN THE INVOICE ITEM, so that the PDF contains non zero amounts formatted in the selected currency */
 
-        const invoiceItemsSection = page.getByTestId("invoice-items-section");
+        const itemFields = await openItemFields({ page });
 
-        await invoiceItemsSection
+        await itemFields
           .getByRole("textbox", { name: "Name" })
           .fill(INVOICE_ITEM.name);
 
-        await invoiceItemsSection
+        await itemFields
           .getByRole("spinbutton", { name: "Qty", exact: true })
           .fill(INVOICE_ITEM.quantity);
 
-        await invoiceItemsSection
+        await itemFields
           .getByRole("spinbutton", {
             name: "Unit price",
             exact: true,
           })
           .fill(INVOICE_ITEM.netPrice);
+        await saveItemFields(page);
 
         // Check that the total is correct, written in the selected language's number format
         await expect(

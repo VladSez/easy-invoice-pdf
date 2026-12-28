@@ -4,6 +4,11 @@ import { type InvoiceData, PDF_DATA_LOCAL_STORAGE_KEY } from "@/app/schema";
 
 // IMPORTANT: we use custom extended test fixture that provides a temporary download directory for each test
 import { test, expect } from "./utils/extended-playwright-test";
+import {
+  openItemFields,
+  openNewItemFields,
+  saveItemFields,
+} from "./utils/invoice-item-form";
 import { invoiceTotalText } from "./utils/invoice-total";
 import {
   expectPdfScreenshot,
@@ -22,33 +27,33 @@ test.describe("Item discounts", () => {
   test("applies percentage and fixed discounts before tax and saves them", async ({
     page,
   }) => {
-    const invoiceItemsSection = page.getByTestId("invoice-items-section");
-
     await fillDiscountedItems(page);
 
     // Item 1: 10,000.00 - 10% = 9,000.00, VAT 23% on it = 2,070.00
-    await expect(
-      invoiceItemsSection.getByTestId("itemDiscountSummary0"),
-    ).toHaveText(
+    const firstItem = await openItemFields({ page, itemNumber: 1 });
+    await expect(firstItem.getByTestId("itemDiscountSummary0")).toHaveText(
       "Charitable donation 10%of 10,000.00 EUR subtotal−1,000.00 EUR",
     );
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemNetAmount\d+$/).nth(0),
-    ).toContainText("9,000.00");
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemVatAmount\d+$/).nth(0),
-    ).toContainText("2,070.00");
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemPreTaxAmount\d+$/).nth(0),
-    ).toContainText("11,070.00");
+    await expect(firstItem.getByTestId(/^itemNetAmount\d+$/)).toContainText(
+      "9,000.00",
+    );
+    await expect(firstItem.getByTestId(/^itemVatAmount\d+$/)).toContainText(
+      "2,070.00",
+    );
+    await expect(firstItem.getByTestId(/^itemPreTaxAmount\d+$/)).toContainText(
+      "11,070.00",
+    );
+    await saveItemFields(page);
 
     // Item 2: 4 x 1,250.00 = 5,000.00, minus a fixed 1,000.00 off the whole line = 4,000.00
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemNetAmount\d+$/).nth(1),
-    ).toContainText("4,000.00");
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemVatAmount\d+$/).nth(1),
-    ).toContainText("400.00");
+    const secondItem = await openItemFields({ page, itemNumber: 2 });
+    await expect(secondItem.getByTestId(/^itemNetAmount\d+$/)).toContainText(
+      "4,000.00",
+    );
+    await expect(secondItem.getByTestId(/^itemVatAmount\d+$/)).toContainText(
+      "400.00",
+    );
+    await saveItemFields(page);
 
     // 11,070.00 + 4,400.00
     await expect(
@@ -75,50 +80,57 @@ test.describe("Item discounts", () => {
     });
     expect(parsedData.total).toBe(15_470);
 
-    // a percentage above 100 is rejected
-    const discountValueInput = invoiceItemsSection
-      .getByRole("spinbutton", { name: "Discount value", exact: true })
-      .nth(0);
+    // a percentage above 100 is rejected, and the item isn't saved with it
+    const editedItem = await openItemFields({ page, itemNumber: 1 });
+    const discountValueInput = editedItem.getByRole("spinbutton", {
+      name: "Discount value",
+      exact: true,
+    });
 
     await discountValueInput.fill("150");
+    await editedItem.getByRole("button", { name: "Save" }).click();
 
     await expect(
-      invoiceItemsSection.getByText("Discount must be between 0 and 100%"),
+      editedItem.getByText("Discount must be between 0 and 100%"),
     ).toBeVisible();
 
     // removing the discount brings the item back to its full price
     await discountValueInput.fill("10");
-    await invoiceItemsSection
-      .getByRole("button", { name: "Remove discount" })
-      .nth(0)
-      .click();
+    await editedItem.getByRole("button", { name: "Remove discount" }).click();
 
+    await expect(editedItem.getByTestId(/^itemNetAmount\d+$/)).toContainText(
+      "10,000.00",
+    );
+    await saveItemFields(page);
+
+    // 10,000.00 + 23% = 12,300.00, next to item 2's 4,400.00
     await expect(
-      invoiceItemsSection.getByTestId(/^itemNetAmount\d+$/).nth(0),
-    ).toContainText("10,000.00");
+      page.getByTestId("final-section").getByTestId("total"),
+    ).toHaveText(invoiceTotalText("16,700.00"));
   });
 
-  test("deleting item 1 keeps the next item's open discount and the PDF column choices", async ({
+  test("deleting item 1 keeps the next item's discount and the PDF column choices", async ({
     page,
   }) => {
     const invoiceItemsSection = page.getByTestId("invoice-items-section");
 
-    await invoiceItemsSection
-      .getByRole("button", { name: "Add invoice item" })
-      .click();
-
     // item 1 carries the PDF column switches: turn one off
-    const unitColumnSwitch = invoiceItemsSection.getByRole("switch", {
+    const firstItem = await openItemFields({ page });
+    const unitColumnSwitch = firstItem.getByRole("switch", {
       name: UNIT_COLUMN_SWITCH_NAME,
     });
     await unitColumnSwitch.click();
     await expect(unitColumnSwitch).not.toBeChecked();
+    await saveItemFields(page);
 
-    // open item 2's discount and leave it empty
-    await invoiceItemsSection.getByTestId("addItemDiscount1").click();
-    await expect(
-      invoiceItemsSection.getByTestId("itemDiscount1"),
-    ).toBeVisible();
+    // a second item with a discount
+    const secondItem = await openNewItemFields(page);
+    await secondItem.getByRole("textbox", { name: "Name" }).fill("Hosting");
+    await secondItem.getByTestId("addItemDiscount1").click();
+    await secondItem
+      .getByRole("spinbutton", { name: "Discount value", exact: true })
+      .fill("10");
+    await saveItemFields(page);
 
     await invoiceItemsSection
       .getByRole("button", { name: "Delete Invoice Item 1" })
@@ -129,16 +141,18 @@ test.describe("Item discounts", () => {
       invoiceItemsSection.getByRole("group", { name: /^Item \d+$/ }),
     ).toHaveCount(1);
 
-    // the surviving item, now item 1, still has its discount editor open
+    // the surviving item, now item 1, still has its discount
+    const survivingItem = await openItemFields({ page });
     await expect(
-      invoiceItemsSection.getByTestId("itemDiscount0"),
-    ).toBeVisible();
+      survivingItem.getByRole("textbox", { name: "Name", exact: true }),
+    ).toHaveValue("Hosting");
+    await expect(
+      survivingItem.getByTestId("itemDiscount0").getByRole("spinbutton"),
+    ).toHaveValue("10");
 
     // and the Unit column stays off, now on the new item 1
     await expect(
-      invoiceItemsSection.getByRole("switch", {
-        name: UNIT_COLUMN_SWITCH_NAME,
-      }),
+      survivingItem.getByRole("switch", { name: UNIT_COLUMN_SWITCH_NAME }),
     ).not.toBeChecked();
   });
 
@@ -188,77 +202,49 @@ test.describe("Item discounts", () => {
  * VAT with a fixed 1,000.00 discount and no label.
  */
 async function fillDiscountedItems(page: Page) {
-  const invoiceItemsSection = page.getByTestId("invoice-items-section");
+  const firstItem = await openItemFields({ page });
 
-  await invoiceItemsSection
+  await firstItem
     .getByRole("textbox", { name: "Name", exact: true })
-    .nth(0)
     .fill("Frontend engineering");
-  await invoiceItemsSection
-    .getByRole("spinbutton", {
-      name: "Unit price",
-      exact: true,
-    })
-    .nth(0)
+  await firstItem
+    .getByRole("spinbutton", { name: "Unit price", exact: true })
     .fill("10000");
-  await invoiceItemsSection
+  await firstItem
     .getByRole("textbox", { name: "VAT rate", exact: true })
-    .nth(0)
     .fill("23");
-
-  await invoiceItemsSection
-    .getByRole("button", { name: "Add discount" })
-    .nth(0)
-    .click();
-  await invoiceItemsSection
+  await firstItem.getByRole("button", { name: "Add discount" }).click();
+  await firstItem
     .getByRole("spinbutton", { name: "Discount value", exact: true })
-    .nth(0)
     .fill("10");
-  await invoiceItemsSection
+  await firstItem
     .getByRole("textbox", { name: "Label in PDF (optional)", exact: true })
-    .nth(0)
     .fill("Charitable donation");
+  await saveItemFields(page);
 
-  await invoiceItemsSection
-    .getByRole("button", { name: "Add invoice item" })
-    .click();
-  await expect(
-    invoiceItemsSection.getByText("Item 2", { exact: true }),
-  ).toBeVisible();
+  const secondItem = await openNewItemFields(page);
 
-  await invoiceItemsSection
+  await secondItem
     .getByRole("textbox", { name: "Name", exact: true })
-    .nth(1)
     .fill("Backend engineering");
-  await invoiceItemsSection
+  await secondItem
     .getByRole("spinbutton", { name: "Qty", exact: true })
-    .nth(1)
     .fill("4");
-  await invoiceItemsSection
-    .getByRole("spinbutton", {
-      name: "Unit price",
-      exact: true,
-    })
-    .nth(1)
+  await secondItem
+    .getByRole("spinbutton", { name: "Unit price", exact: true })
     .fill("1250");
-  await invoiceItemsSection
+  await secondItem
     .getByRole("textbox", { name: "VAT rate", exact: true })
-    .nth(1)
     .fill("10");
+  await secondItem.getByRole("button", { name: "Add discount" }).click();
+  await secondItem.getByRole("radio", { name: "Fixed amount" }).click();
+  await secondItem
+    .getByRole("spinbutton", { name: "Discount value", exact: true })
+    .fill("1000");
 
-  await invoiceItemsSection
-    .getByRole("button", { name: "Add discount" })
-    .click();
-  await invoiceItemsSection
-    .getByRole("radio", { name: "Fixed amount" })
-    .nth(1)
-    .click();
-
+  // the invoice only gets the item once its dialog is saved
   await waitForPdfRegeneration(page, async () => {
-    await invoiceItemsSection
-      .getByTestId("itemDiscount1")
-      .getByRole("spinbutton", { name: "Discount value", exact: true })
-      .fill("1000");
+    await saveItemFields(page);
   });
 }
 

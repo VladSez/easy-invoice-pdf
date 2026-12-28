@@ -136,7 +136,12 @@ export function PdfLabelMenu({
  * draft: emptying the field stores the language's default ("VAT", "MwSt.", ...) while the
  * field stays empty, as every other label's does, and the chip shows that default.
  */
-export function TaxLabelMenu({ control, className }: TaxLabelMenuProps) {
+export function TaxLabelMenu({
+  control,
+  chipSuffix,
+  testIdPrefix = "taxLabel",
+  className,
+}: TaxLabelMenuProps) {
   const [language, taxLabelText] = useWatch({
     control,
     name: ["language", "taxLabelText"],
@@ -149,9 +154,8 @@ export function TaxLabelMenu({ control, className }: TaxLabelMenuProps) {
   const [draft, setDraft] = useState(() => {
     return toDraft(taxLabelText);
   });
-  // the label and default the draft last stood for. The label also changes outside the
-  // menu, in the items' tax settings (where it can be empty or padded while typed) and
-  // with the language, so the draft starts over only when one of them moves on. Comparing
+  // the label and default the draft last stood for. The label also changes outside this
+  // menu, in the one on the invoice's items or totals and with the language, so the draft starts over only when one of them moves on. Comparing
   // the draft with the label instead never settles for an empty or padded label.
   const [synced, setSynced] = useState({ label: taxLabelText, defaultLabel });
   if (synced.label !== taxLabelText || synced.defaultLabel !== defaultLabel) {
@@ -192,7 +196,8 @@ export function TaxLabelMenu({ control, className }: TaxLabelMenuProps) {
                   ])
                 : []
             }
-            testIdPrefix="taxLabel"
+            chipSuffix={chipSuffix}
+            testIdPrefix={testIdPrefix}
             analyticsTarget="taxLabel"
             language={language}
             // the schema's limit for the tax label, shorter than other labels'
@@ -267,6 +272,7 @@ function PdfLabelChipMenu({
   noun,
   dialogDescription,
   suggestions,
+  chipSuffix,
   testIdPrefix,
   analyticsTarget,
   language,
@@ -322,7 +328,8 @@ function PdfLabelChipMenu({
 
   const trimmedLabel = field.value.trim();
   const isRenamed = trimmedLabel !== "";
-  const shownLabel = isRenamed ? trimmedLabel : uiLabel;
+  const label = isRenamed ? trimmedLabel : uiLabel;
+  const shownLabel = chipSuffix ? `${label} ${chipSuffix}` : label;
 
   const triggerButton = (
     // an outlined chip, so the label reads as a control; a renamed label turns indigo so
@@ -954,6 +961,10 @@ interface PdfLabelMenuProps {
 
 interface TaxLabelMenuProps {
   control: Control<InvoiceData>;
+  /** Follows the label on the chip where it heads a field, e.g. "rate" for "VAT rate". */
+  chipSuffix?: string;
+  /** Prefixes the chip's and menu's test ids, as two of these menus can show at once. */
+  testIdPrefix?: string;
   /** Restyles the chip. */
   className?: string;
 }
@@ -1000,6 +1011,8 @@ interface PdfLabelChipMenuProps {
   dialogDescription: string;
   /** Labels offered as one-tap chips; empty when the invoice isn't in English. */
   suggestions: string[];
+  /** Follows the label on the chip only, e.g. "rate" for "VAT rate". */
+  chipSuffix?: string;
   /** Prefixes the chip's and menu's test ids. */
   testIdPrefix: string;
   /** Names the label in analytics events, e.g. `grossAmount` or `accountNumber`. */

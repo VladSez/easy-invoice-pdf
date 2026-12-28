@@ -1,4 +1,8 @@
 import {
+  openItemFields,
+  saveItemFields,
+} from "../../../e2e/utils/invoice-item-form";
+import {
   atlasStorageState,
   expect,
   getDownloadPdfLink,
@@ -196,8 +200,11 @@ test("stripe template", async ({ page, atlas }) => {
 
   // the PDF prints Total excluding tax and the tax rows only for a numeric rate
   await atlas.editAndWait(async () => {
-    await page.locator("#itemNetPrice0").fill("1000");
-    await page.locator("#itemVat0").fill("8");
+    const item = await openItemFields({ page });
+
+    await item.locator("#itemNetPrice0").fill("1000");
+    await item.locator("#itemVat0").fill("8");
+    await saveItemFields(page);
   });
 
   const editRows = page.getByRole("button", { name: "Edit rows" });

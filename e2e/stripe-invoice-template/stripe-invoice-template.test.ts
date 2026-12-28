@@ -520,7 +520,7 @@ test.describe("Stripe Invoice Template", () => {
     await expect(newPersonAuthorizedToIssueGroup).toBeHidden();
   });
 
-  test("Items and pricing fields and switches only appear for default template (except for Tax Settings field)", async ({
+  test("Items and pricing fields and switches only appear for default template (except for the tax rate) @desktop-only", async ({
     page,
   }) => {
     // Verify default template is selected by default
@@ -680,7 +680,7 @@ test.describe("Stripe Invoice Template", () => {
 
     await expect(netPriceFieldSwitch).toBeHidden();
 
-    // NOTE: VAT (Tax Settings) field switch is visible in stripe template
+    // NOTE: VAT rate field switch is visible in stripe template
     await expect(vatFieldSwitch).toBeVisible();
 
     await expect(netAmountFieldSwitch).toBeHidden();

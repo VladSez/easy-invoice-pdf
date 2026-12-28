@@ -47,6 +47,9 @@ vi.mock("@/hooks/use-media-query", () => {
     useIsPhoneWidth: () => {
       return false;
     },
+    useIsPhoneWidthOnClient: () => {
+      return false;
+    },
   };
 });
 

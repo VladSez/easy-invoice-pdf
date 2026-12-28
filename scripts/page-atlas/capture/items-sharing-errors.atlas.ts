@@ -2,6 +2,11 @@ import type { Locator, Page } from "@playwright/test";
 
 import { PDF_DATA_LOCAL_STORAGE_KEY } from "@/app/schema";
 
+import {
+  openItemFields,
+  openNewItemFields,
+  saveItemFields,
+} from "../../../e2e/utils/invoice-item-form";
 import { ABOUT_LOCALES, type StateId } from "../atlas-model";
 import { expect, getToasts, test } from "./atlas-test";
 
@@ -12,14 +17,56 @@ test("items and discounts", async ({ page, atlas }) => {
 
   await atlas.snap("editor/items", { scrollTo: section });
 
+  const newItem = await openNewItemFields(page);
+
+  await newItem.getByRole("textbox", { name: "Name" }).fill("Design review");
+  await newItem.getByRole("spinbutton", { name: "Unit price" }).fill("95");
+  await atlas.snap("editor/item-new-dialog");
+
   await atlas.editAndWait(async () => {
-    await section.getByRole("button", { name: "Add invoice item" }).click();
+    await saveItemFields(page);
   });
 
-  const secondItem = section.getByText("Item 2", { exact: true });
+  const secondItem = section.getByRole("group", {
+    name: "Item 2",
+    exact: true,
+  });
 
   await expect(secondItem).toBeVisible();
   await atlas.snap("editor/items-two", { scrollTo: secondItem });
+
+  const editedItem = await openItemFields({ page, itemNumber: 2 });
+
+  await atlas.snap("editor/item-edit-dialog");
+
+  await editedItem.getByRole("spinbutton", { name: "Unit price" }).fill("120");
+  await editedItem.getByRole("button", { name: "Cancel" }).click();
+
+  const discardAlert = page.getByRole("alertdialog");
+
+  await expect(discardAlert).toBeVisible();
+  await atlas.snap("editor/item-discard");
+
+  await discardAlert.getByRole("button", { name: "Discard" }).click();
+  await expect(editedItem).toBeHidden();
+
+  await section
+    .getByRole("button", { name: "Duplicate Invoice Item 2" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Duplicate item 2" }),
+  ).toBeVisible();
+  await atlas.snap("editor/item-duplicate-dialog");
+  await atlas.editAndWait(async () => {
+    await saveItemFields(page);
+  });
+  await atlas.snap("editor/item-duplicated", {
+    scrollTo: section.getByRole("group", { name: "Item 3", exact: true }),
+  });
+
+  // back to two items, for the delete below
+  await section.getByRole("button", { name: "Delete Invoice Item 3" }).click();
+  await page.getByRole("button", { name: "Delete Item 3" }).click();
 
   await section.getByRole("button", { name: "Delete Invoice Item 2" }).click();
 
@@ -36,24 +83,27 @@ test("items and discounts", async ({ page, atlas }) => {
   ).toBeVisible();
   await atlas.snap("editor/item-deleted");
 
-  await section.getByRole("button", { name: "Add discount" }).first().click();
+  const item = await openItemFields({ page });
 
-  const discountValue = section
-    .getByRole("spinbutton", { name: "Discount value", exact: true })
-    .first();
+  await item.getByRole("button", { name: "Add discount" }).click();
+
+  const discountValue = item.getByRole("spinbutton", {
+    name: "Discount value",
+    exact: true,
+  });
 
   await atlas.editAndWait(async () => {
     await discountValue.fill("10");
-    await section
+    await item
       .getByRole("textbox", { name: "Label in PDF (optional)", exact: true })
-      .first()
+
       .fill("Returning client");
   });
   await atlas.snap("editor/item-discount", { scrollTo: discountValue });
 
   await discountValue.fill("150");
   await expect(
-    section.getByText("Discount must be between 0 and 100%"),
+    item.getByText("Discount must be between 0 and 100%"),
   ).toBeVisible();
   await atlas.snap("editor/item-discount-error", { scrollTo: discountValue });
 });
@@ -61,8 +111,8 @@ test("items and discounts", async ({ page, atlas }) => {
 test("rename the gross amount column", async ({ page, atlas }) => {
   await atlas.openEditor();
 
-  const section = page.getByTestId("invoice-items-section");
-  const pencil = section.getByTestId("grossPdfLabelButton");
+  const item = await openItemFields({ page });
+  const pencil = item.getByTestId("grossPdfLabelButton");
 
   await pencil.scrollIntoViewIfNeeded();
   await pencil.click();
@@ -86,10 +136,10 @@ test("rename the gross amount column", async ({ page, atlas }) => {
 test("rename the name, net and tax amount columns", async ({ page, atlas }) => {
   await atlas.openEditor();
 
-  const section = page.getByTestId("invoice-items-section");
+  const item = await openItemFields({ page });
 
   for (const column of ["name", "net", "vat"] as const) {
-    const pencil = section.getByTestId(`${column}PdfLabelButton`);
+    const pencil = item.getByTestId(`${column}PdfLabelButton`);
 
     await pencil.scrollIntoViewIfNeeded();
     await pencil.click();
@@ -139,59 +189,61 @@ test("rename the number column and summary table", async ({ page, atlas }) => {
   await atlas.snap("editor/pdf-options-renamed", { scrollTo: edit });
 });
 
-test("reset the tax label", async ({ page, atlas }) => {
+test("rename the tax label", async ({ page, atlas }) => {
   await atlas.openEditor();
 
-  const section = page.getByTestId("invoice-items-section");
-  const taxLabel = section.getByRole("textbox", { name: "Tax label" });
+  const item = await openItemFields({ page });
+  const pencil = item.getByTestId("itemTaxLabelPdfLabelButton");
+
+  await pencil.click();
+
+  const menu = page.getByTestId("itemTaxLabelPdfLabelMenu");
 
   await atlas.editAndWait(async () => {
-    await taxLabel.fill("GST");
+    await menu.getByRole("button", { name: "GST", exact: true }).click();
+    await menu.getByRole("button", { name: "Done" }).click();
   });
-
-  const reset = section.getByTestId("resetTaxLabelButton");
-
-  await expect(reset).toHaveText("Reset to “VAT”");
-  await atlas.snap("editor/tax-label-custom", { scrollTo: taxLabel });
-
-  await atlas.editAndWait(async () => {
-    await reset.click();
-  });
-
-  await expect(taxLabel).toHaveValue("VAT");
+  await expect(menu).toBeHidden();
+  await expect(pencil).toHaveText("GST rate");
+  await atlas.snap("editor/tax-label-custom", { scrollTo: pencil });
 });
 
 test("custom column", async ({ page, atlas }) => {
   await atlas.openEditor();
 
-  const section = page.getByTestId("invoice-items-section");
+  const firstItem = await openItemFields({ page });
 
   await atlas.editAndWait(async () => {
-    await section.getByTestId("addItemCustomColumn0").click();
-    await section.locator("#itemCustomColumnName0").fill("Project code");
-    await section.locator("#itemTypeOfGTU0").fill("ACME-24");
+    await firstItem.getByTestId("addItemCustomColumn0").click();
+    await firstItem.locator("#itemCustomColumnName0").fill("Project code");
+    await firstItem.locator("#itemTypeOfGTU0").fill("ACME-24");
   });
 
-  const firstCard = section.getByTestId("itemCustomColumn0");
+  const firstCard = firstItem.getByTestId("itemCustomColumn0");
 
   await expect(firstCard).toBeVisible();
   await atlas.snap("editor/custom-column", { scrollTo: firstCard });
 
+  await saveItemFields(page);
+
+  const secondItem = await openNewItemFields(page);
+
   await atlas.editAndWait(async () => {
-    await section.getByRole("button", { name: "Add invoice item" }).click();
     // item 2's pill is named after the column
-    await section.getByTestId("addItemCustomColumn1").click();
-    await section.locator("#itemTypeOfGTU1").fill("ACME-OPS");
+    await secondItem.getByTestId("addItemCustomColumn1").click();
+    await secondItem.locator("#itemTypeOfGTU1").fill("ACME-OPS");
   });
 
-  const secondCard = section.getByTestId("itemCustomColumn1");
+  const secondCard = secondItem.getByTestId("itemCustomColumn1");
 
   await expect(secondCard).toBeVisible();
   await atlas.snap("editor/custom-column-second", { scrollTo: secondCard });
+  await saveItemFields(page);
 
   await page.getByRole("combobox", { name: "Template" }).selectOption("stripe");
   await page.waitForURL(/\/stripe-template/);
   await atlas.waitForPdf();
+  await openItemFields({ page });
   await atlas.snap("stripe/custom-column", {
     scrollTo: page.getByTestId("itemCustomColumn0"),
   });
@@ -200,43 +252,43 @@ test("custom column", async ({ page, atlas }) => {
 test("several custom columns", async ({ page, atlas }) => {
   await atlas.openEditor();
 
-  const section = page.getByTestId("invoice-items-section");
+  const item = await openItemFields({ page });
 
   await atlas.editAndWait(async () => {
-    await section.getByTestId("addItemCustomColumn0").click();
-    await section.locator("#itemCustomColumnName0").fill("Project code");
-    await section.locator("#itemTypeOfGTU0").fill("ACME-2024-PLATFORM");
+    await item.getByTestId("addItemCustomColumn0").click();
+    await item.locator("#itemCustomColumnName0").fill("Project code");
+    await item.locator("#itemTypeOfGTU0").fill("ACME-2024-PLATFORM");
   });
 
   // once every column has a name, "+ Custom column" adds another, asking for its name
-  await section.getByTestId("addAnotherItemCustomColumn0").click();
+  await item.getByTestId("addAnotherItemCustomColumn0").click();
 
-  const secondCard = section.getByTestId("itemCustomColumn0-1");
+  const secondCard = item.getByTestId("itemCustomColumn0-1");
 
   await expect(secondCard.locator("#itemCustomColumnName0-1")).toBeFocused();
   await atlas.snap("editor/custom-column-another", { scrollTo: secondCard });
 
   await atlas.editAndWait(async () => {
-    await section.locator("#itemCustomColumnName0-1").fill("SKU");
-    await section.locator("#itemCustomColumnValue0-1").fill("SKU-88123456789");
-    await section.getByTestId("addAnotherItemCustomColumn0").click();
-    await section.locator("#itemCustomColumnName0-2").fill("PO line");
-    await section
+    await item.locator("#itemCustomColumnName0-1").fill("SKU");
+    await item.locator("#itemCustomColumnValue0-1").fill("SKU-88123456789");
+    await item.getByTestId("addAnotherItemCustomColumn0").click();
+    await item.locator("#itemCustomColumnName0-2").fill("PO line");
+    await item
       .locator("#itemCustomColumnValue0-2")
       .fill("Purchase order line 42");
   });
 
-  const thirdCard = section.getByTestId("itemCustomColumn0-2");
+  const thirdCard = item.getByTestId("itemCustomColumn0-2");
 
   // three is the most an invoice takes, so the pill that adds another is gone
-  await expect(section.getByTestId("addAnotherItemCustomColumn0")).toBeHidden();
+  await expect(item.getByTestId("addAnotherItemCustomColumn0")).toBeHidden();
   await atlas.snap("editor/custom-columns-three", { scrollTo: thirdCard });
 
-  const firstName = section.locator("#itemCustomColumnName0");
+  const firstName = item.locator("#itemCustomColumnName0");
 
   await firstName.fill("Rechtsschutzversicherungsgesellschaften");
   await expect(
-    section.getByText("Column name must not exceed 30 characters"),
+    item.getByText("Column name must not exceed 30 characters"),
   ).toBeVisible();
   await atlas.snap("editor/custom-column-name-too-long", {
     scrollTo: firstName,
@@ -244,11 +296,13 @@ test("several custom columns", async ({ page, atlas }) => {
 
   await atlas.editAndWait(async () => {
     await firstName.fill("Project code");
+    await saveItemFields(page);
   });
 
   await page.getByRole("combobox", { name: "Template" }).selectOption("stripe");
   await page.waitForURL(/\/stripe-template/);
   await atlas.waitForPdf();
+  await openItemFields({ page });
   await atlas.snap("stripe/custom-columns-three", {
     scrollTo: page.getByTestId("itemCustomColumn0-2"),
   });

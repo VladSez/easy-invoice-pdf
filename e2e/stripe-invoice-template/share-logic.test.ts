@@ -449,15 +449,18 @@ test.describe("Stripe Invoice Sharing Logic", () => {
 
     await expect(page).toHaveURL("/stripe-template");
 
-    // Locate the Net Price input for the first invoice item
-    const netPriceInput = page.locator("#itemNetPrice0");
-    await expect(netPriceInput).toBeVisible();
+    // Clear a required field to trigger its validation error
+    const sellerNameInput = page
+      .getByTestId("seller-information-section")
+      .getByRole("textbox", { name: "Name" });
+    const sellerNameError = page
+      .getByTestId("seller-information-section")
+      .getByText("Seller name is required", { exact: true });
 
-    // Clear the Net Price field to trigger "Net price is required" validation error
-    await netPriceInput.clear();
+    await sellerNameInput.clear();
 
     // the rendered validation error tells us that the form validation has run
-    await expect(page.getByText("Net price is required")).toBeVisible();
+    await expect(sellerNameError).toBeVisible();
 
     // Click share button — should show error toast because form has validation errors
     const shareButton = page.getByRole("button", {
@@ -473,11 +476,11 @@ test.describe("Stripe Invoice Sharing Logic", () => {
       ),
     ).toBeVisible();
 
-    // Fill back the Net Price with a valid value
-    await netPriceInput.fill("100");
+    // Fill the field back in with a valid value
+    await sellerNameInput.fill("Test Seller");
 
     // the validation error disappears once the form is valid again
-    await expect(page.getByText("Net price is required")).toBeHidden();
+    await expect(sellerNameError).toBeHidden();
 
     // Click share button again — should succeed this time
     await shareButton.click();
