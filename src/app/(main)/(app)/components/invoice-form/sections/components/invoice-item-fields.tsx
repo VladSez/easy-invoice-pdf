@@ -51,8 +51,8 @@ import {
 /**
  * Every field of one invoice item, with its calculated amounts at the end. Bound to
  * whichever form holds the item: the invoice form for a single item edited in place, or
- * the item dialog's own draft. Item 1's fields also rename the PDF's columns and switch
- * them on and off, for every item.
+ * the item dialog's own draft. Any item's fields also rename the PDF's columns, and item
+ * 1's switch them on and off, for every item.
  */
 export function InvoiceItemFields({
   control,
@@ -66,6 +66,7 @@ export function InvoiceItemFields({
   getValues,
   setValue,
   clearErrors,
+  columnsToName,
 }: InvoiceItemFieldsProps) {
   const isFirstItem = index === 0;
   const itemNumber = index + 1;
@@ -96,15 +97,20 @@ export function InvoiceItemFields({
     );
   };
 
-  // item 1 renames the column, where its switch sits
-  const getHeadingMenu = ({ column, isFirstItem }: GetHeadingMenuArgs) => {
-    return isFirstItem ? (
+  // a column has one name for the whole table, which isn't obvious from inside one of
+  // several items
+  const renameNote =
+    getValues("items").length > 1 ? "Shared by all items." : undefined;
+
+  const getHeadingMenu = (column: ItemFieldColumn) => {
+    return (
       <PdfLabelMenu
         control={control}
         target={column}
         taxLabelText={taxLabelText}
+        note={renameNote}
       />
-    ) : null;
+    );
   };
 
   const customColumns = useCustomColumns({
@@ -167,7 +173,7 @@ export function InvoiceItemFields({
         <FieldHeader
           htmlFor={`itemName${index}`}
           label={getFieldLabel("name")}
-          headingMenu={getHeadingMenu({ column: "name", isFirstItem })}
+          headingMenu={getHeadingMenu("name")}
           columnSwitch={
             showDefaultTemplateColumnSwitches ? (
               <PdfColumnSwitch
@@ -204,10 +210,7 @@ export function InvoiceItemFields({
           <FieldHeader
             htmlFor={`itemUnit${index}`}
             label={getFieldLabel("unit")}
-            headingMenu={getHeadingMenu({
-              column: "unit",
-              isFirstItem,
-            })}
+            headingMenu={getHeadingMenu("unit")}
             columnSwitch={
               isFirstItem ? (
                 <PdfColumnSwitch
@@ -255,10 +258,7 @@ export function InvoiceItemFields({
         <FieldHeader
           htmlFor={`itemAmount${index}`}
           label={getFieldLabel("quantity")}
-          headingMenu={getHeadingMenu({
-            column: "quantity",
-            isFirstItem,
-          })}
+          headingMenu={getHeadingMenu("quantity")}
           columnSwitch={
             showDefaultTemplateColumnSwitches ? (
               <PdfColumnSwitch
@@ -285,10 +285,7 @@ export function InvoiceItemFields({
         <FieldHeader
           htmlFor={`itemNetPrice${index}`}
           label={getFieldLabel("unitPrice")}
-          headingMenu={getHeadingMenu({
-            column: "unitPrice",
-            isFirstItem,
-          })}
+          headingMenu={getHeadingMenu("unitPrice")}
           columnSwitch={
             showDefaultTemplateColumnSwitches ? (
               <PdfColumnSwitch
@@ -348,13 +345,12 @@ export function InvoiceItemFields({
             htmlFor={`itemVat${index}`}
             label={`${taxLabelText} rate`}
             headingMenu={
-              isFirstItem ? (
-                <TaxLabelMenu
-                  control={control}
-                  chipSuffix="rate"
-                  testIdPrefix="itemTaxLabel"
-                />
-              ) : null
+              <TaxLabelMenu
+                control={control}
+                chipSuffix="rate"
+                testIdPrefix="itemTaxLabel"
+                note={renameNote}
+              />
             }
             columnSwitch={
               isFirstItem ? (
@@ -402,6 +398,7 @@ export function InvoiceItemFields({
           getValues={getValues}
           setValue={setValue}
           customColumns={customColumns}
+          columnsToName={columnsToName}
         />
       </div>
 
@@ -413,17 +410,22 @@ export function InvoiceItemFields({
         numberFormatLocale={numberFormatLocale}
         taxLabelText={taxLabelText}
         showColumnSwitches={showDefaultTemplateColumnSwitches}
+        renameNote={renameNote}
         hiddenColumns={hiddenAmountColumns}
         isDiscountValueInvalid={!!itemErrors?.discountValue}
       />
       {/* the Stripe template heads quantity times unit price "Amount", a column
                   the card above has no row for */}
-      {isFirstItem && !isDefaultTemplate ? (
+      {isDefaultTemplate ? null : (
         <div className="-mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500">
           <span className="shrink-0">Amount column in the PDF</span>
-          <PdfLabelMenu control={control} target="stripeAmount" />
+          <PdfLabelMenu
+            control={control}
+            target="stripeAmount"
+            note={renameNote}
+          />
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -731,6 +733,8 @@ interface InvoiceItemFieldsProps {
   setValue: UseFormSetValue<InvoiceData>;
   /** Clears validation errors, for custom-column values that move or go away. */
   clearErrors: UseFormClearErrors<InvoiceData>;
+  /** Positions of the custom columns whose cards mount open and asking for the name. */
+  columnsToName?: number[];
 }
 
 interface UnitPricePreviewProps {
@@ -745,7 +749,7 @@ interface UnitPricePreviewProps {
 interface FieldHeaderProps {
   htmlFor: string;
   label: string;
-  /** The pencil that renames the column in the PDF, on the first item only. */
+  /** The pencil that renames the column in the PDF, for every item. */
   headingMenu?: React.ReactNode;
   /** The field's "In PDF" switch, on the first item only. */
   columnSwitch?: React.ReactNode;
@@ -783,13 +787,6 @@ interface TaxRateChipsProps {
   setValue: UseFormSetValue<InvoiceData>;
   /** The rate field shows an error, which picking a chip should clear. */
   hasError: boolean;
-}
-
-interface GetHeadingMenuArgs {
-  /** Which column the menu renames. */
-  column: FieldColumn;
-  /** Only item 1 renames columns. */
-  isFirstItem: boolean;
 }
 
 /** The columns an item's own form fields fill; the Stripe "Amount" has no field. */

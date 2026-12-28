@@ -40,6 +40,7 @@ import { InvoiceItems, type ItemDialogState } from "./sections/invoice-items";
 import { SellerInformation } from "./sections/seller-information";
 import { formErrorsToToast } from "./utils/form-errors-to-toast";
 import { getColumnSwitchesToCarry } from "./utils/get-column-switches-to-carry";
+import { getInvoiceUnderDialog } from "./utils/invoice-item-draft";
 
 /**
  * Time in milliseconds to debounce updates in the invoice form,
@@ -98,9 +99,17 @@ export const InvoiceForm = memo(function InvoiceForm({
   flushPendingChangesRef,
   openItemDialogRef,
 }: InvoiceFormProps) {
+  // a form rebuilt for the other layout under an open item dialog continues from what the
+  // last one held, as `invoiceData` misses edits made while any field was invalid
+  const [invoiceUnderDialog] = useState(() => {
+    return openItemDialogRef?.current
+      ? getInvoiceUnderDialog(openItemDialogRef.current)
+      : null;
+  });
+
   const form = useForm<InvoiceData>({
     resolver: zodResolverForOutput(invoiceSchema),
-    defaultValues: invoiceData,
+    defaultValues: invoiceUnderDialog ?? invoiceData,
     mode: "onChange",
   });
 
@@ -232,6 +241,13 @@ export const InvoiceForm = memo(function InvoiceForm({
       return subscription.unsubscribe();
     };
   }, [debouncedRegeneratePdfOnFormChange, watch]);
+
+  // edits the last form hadn't handed over yet still have to reach the parent
+  useEffect(() => {
+    if (invoiceUnderDialog) {
+      void debouncedRegeneratePdfOnFormChange(getValues());
+    }
+  }, [debouncedRegeneratePdfOnFormChange, getValues, invoiceUnderDialog]);
 
   // Hands the parent a way to commit a pending edit right away instead of waiting out the
   // debounce. The mobile tabs use it when the user leaves the form for the PDF preview, so

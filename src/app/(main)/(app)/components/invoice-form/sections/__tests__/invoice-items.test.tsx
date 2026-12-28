@@ -648,8 +648,72 @@ describe("InvoiceItems with several invoice items", () => {
     const second = await openItemDialog({ user, itemNumber: 2 });
 
     expect(within(second).queryByRole("switch")).not.toBeInTheDocument();
+  });
+
+  it("renames a column for every item from any item's dialog, on Save", async () => {
+    const user = userEvent.setup();
+    let getValues: (() => InvoiceData) | undefined;
+
+    renderInvoiceItems({
+      itemCount: 2,
+      onFormReady: (getFormValues) => {
+        getValues = getFormValues;
+      },
+    });
+
+    const second = await openItemDialog({ user, itemNumber: 2 });
+
+    // the same pencils as item 1: four fields, the tax and the three amounts
     expect(
-      within(second).queryByRole("button", { name: /^Rename/ }),
+      within(second).getAllByRole("button", { name: /^Rename/ }),
+    ).toHaveLength(8);
+
+    await user.click(within(second).getByTestId("quantityPdfLabelButton"));
+
+    const menu = screen.getByTestId("quantityPdfLabelMenu");
+
+    expect(menu).toHaveTextContent("Shared by all items.");
+
+    await user.type(within(menu).getByRole("textbox"), "Hours");
+    await user.click(within(menu).getByRole("button", { name: "Done" }));
+
+    // a draft until the item is saved, like the rest of the dialog
+    expect(getValues?.().quantityColumnLabel ?? "").toBe("");
+
+    await saveItemDialog(user);
+
+    expect(getValues?.().quantityColumnLabel).toBe("Hours");
+
+    const first = await openItemDialog({ user, itemNumber: 1 });
+
+    expect(
+      within(first).getByRole("spinbutton", { name: "Hours" }),
+    ).toBeInTheDocument();
+  });
+
+  it("doesn't mention other items while the invoice has only one", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    await user.click(screen.getByTestId("quantityPdfLabelButton"));
+
+    expect(screen.getByTestId("quantityPdfLabelMenu")).not.toHaveTextContent(
+      "all items",
+    );
+  });
+
+  it("renames only what the Stripe template prints", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 2, template: "stripe" });
+
+    const second = await openItemDialog({ user, itemNumber: 2 });
+
+    expect(
+      within(second).getByTestId("stripeAmountPdfLabelButton"),
+    ).toBeInTheDocument();
+    expect(
+      within(second).queryByTestId("netPdfLabelButton"),
     ).not.toBeInTheDocument();
   });
 });
@@ -925,10 +989,9 @@ describe("InvoiceItems tax settings", () => {
 
     const dialog = await openNewItemDialog(user);
 
-    expect(within(dialog).getByText("GST rate")).toBeInTheDocument();
     expect(
-      within(dialog).queryByRole("button", { name: /^Rename/ }),
-    ).not.toBeInTheDocument();
+      within(dialog).getByTestId("itemTaxLabelPdfLabelButton"),
+    ).toHaveTextContent("GST rate");
   });
 
   it("sets the rate from a chip and marks the chip that matches the value", async () => {
@@ -2544,6 +2607,78 @@ describe("InvoiceItems dialog when the layout switches", () => {
     await saveItemDialog(user);
 
     expect(getItem(2)).toHaveTextContent("Before and after");
+  });
+
+  it("still asks for the names of columns added on a later item", async () => {
+    const user = userEvent.setup();
+    const openItemDialogRef = { current: null };
+    const getForm = (layout: string) => {
+      return (
+        <InvoiceItemsTestHarness
+          key={layout}
+          itemCount={2}
+          itemOverrides={{ typeOfGTU: "" }}
+          openItemDialogRef={openItemDialogRef}
+        />
+      );
+    };
+    const { rerender } = render(getForm("phone"));
+
+    await openItemDialog({ user, itemNumber: 2 });
+    await user.click(getCustomColumnPill());
+
+    // too long to save, so it has to stay editable
+    const longName = "N".repeat(31);
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Column name" }),
+      longName,
+    );
+    await user.click(getAddAnotherColumnPill(1)!);
+    await user.type(
+      within(screen.getByTestId("itemCustomColumn1-1")).getByRole("textbox", {
+        name: "Column name",
+      }),
+      "SKU",
+    );
+    rerender(getForm("desktop"));
+
+    const [firstName, secondName] = await screen.findAllByRole("textbox", {
+      name: "Column name",
+    });
+
+    expect(firstName).toHaveValue(longName);
+    expect(secondName).toHaveValue("SKU");
+  });
+
+  it("moves focus to Add when the item no longer has an Edit button", async () => {
+    const user = userEvent.setup();
+    const openItemDialogRef = { current: null };
+    const getForm = (layout: string) => {
+      return (
+        <InvoiceItemsTestHarness
+          key={layout}
+          itemCount={1}
+          openItemDialogRef={openItemDialogRef}
+        />
+      );
+    };
+
+    screenSize.isPhone = true;
+
+    const { rerender } = render(getForm("phone"));
+
+    await openItemDialog({ user, itemNumber: 1 });
+    screenSize.isPhone = false;
+    rerender(getForm("desktop"));
+
+    const dialog = await screen.findByRole("dialog", { name: "Edit item 1" });
+
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    await vi.waitFor(() => {
+      expect(getAddInvoiceItemButton()).toHaveFocus();
+    });
   });
 });
 

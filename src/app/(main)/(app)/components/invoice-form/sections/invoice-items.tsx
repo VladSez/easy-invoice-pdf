@@ -77,10 +77,7 @@ export const InvoiceItems = memo(function InvoiceItems({
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
   // a dialog left open when the form was rebuilt for the other layout opens again
   const [itemDialog, setItemDialog] = useState(() => {
-    return getItemDialogToRestore({
-      openItemDialog: openItemDialogRef?.current ?? null,
-      itemCount: fields.length,
-    });
+    return openItemDialogRef?.current ?? null;
   });
   const focusAfterDialogRef = useRef<FocusTarget>(
     itemDialog ? getOpenerButton(itemDialog) : { button: "add" },
@@ -322,7 +319,10 @@ export const InvoiceItems = memo(function InvoiceItems({
               scrollItemCardIntoView(target.index);
             }
 
-            focusItemButton(target);
+            // a single item edited in place has no Edit button
+            if (!focusItemButton(target)) {
+              addItemButtonRef.current?.focus({ preventScroll: true });
+            }
           }}
         />
       ) : null}
@@ -344,20 +344,6 @@ export const InvoiceItems = memo(function InvoiceItems({
     </>
   );
 });
-
-/** The dialog to open again after the form was rebuilt, if its item is still there. */
-function getItemDialogToRestore({
-  openItemDialog,
-  itemCount,
-}: GetItemDialogToRestoreArgs) {
-  if (!openItemDialog) return null;
-
-  const { index, isNew } = openItemDialog;
-  // the rebuilt form starts from the last saved invoice, which can lag behind
-  const isItemThere = isNew ? index <= itemCount : index < itemCount;
-
-  return isItemThere ? openItemDialog : null;
-}
 
 /** The button that opened the dialog, which gets focus back when it's cancelled. */
 function getOpenerButton({
@@ -793,12 +779,16 @@ function scrollItemCardIntoView(index: number) {
 
 /**
  * Focuses an item's Edit or Duplicate button without scrolling. A button, so no keyboard opens on
- * a phone.
+ * a phone. Returns whether the item has that button.
  */
 function focusItemButton({ button, index }: ItemButtonTarget) {
-  document
-    .querySelector<HTMLElement>(`[data-item-${button}="${index}"]`)
-    ?.focus({ preventScroll: true });
+  const itemButton = document.querySelector<HTMLElement>(
+    `[data-item-${button}="${index}"]`,
+  );
+
+  itemButton?.focus({ preventScroll: true });
+
+  return itemButton !== null;
 }
 
 /** The nearest ancestor that scrolls vertically, or the page. */
@@ -841,12 +831,6 @@ interface InvoiceItemsSettingsProps {
    * when the layout switches between phone and desktop (a tablet turned on its side).
    */
   openItemDialogRef?: RefObject<ItemDialogState | null>;
-}
-
-interface GetItemDialogToRestoreArgs {
-  openItemDialog: ItemDialogState | null;
-  /** How many items the rebuilt form has. */
-  itemCount: number;
 }
 
 interface OpenItemDialogArgs {

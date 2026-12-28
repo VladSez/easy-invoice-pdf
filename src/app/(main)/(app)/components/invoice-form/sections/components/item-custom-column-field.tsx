@@ -41,6 +41,7 @@ export function ItemCustomColumns({
   getValues,
   setValue,
   customColumns,
+  columnsToName = [],
 }: ItemCustomColumnsProps) {
   const { extraColumnFields, columnToOpen, addColumn, removeColumn } =
     customColumns;
@@ -54,6 +55,7 @@ export function ItemCustomColumns({
         errors={errors}
         getValues={getValues}
         setValue={setValue}
+        opensOnMount={columnsToName.includes(0)}
       />
       {extraColumnFields.map((field, extraIndex) => {
         const position = extraIndex + 1;
@@ -70,7 +72,7 @@ export function ItemCustomColumns({
             errors={errors}
             getValues={getValues}
             setValue={setValue}
-            opensOnMount={isJustAddedHere}
+            opensOnMount={isJustAddedHere || columnsToName.includes(position)}
             onColumnEmptied={() => {
               removeColumn(position);
             }}
@@ -665,6 +667,8 @@ interface ItemCustomColumnsProps {
   setValue: UseFormSetValue<InvoiceData>;
   /** What `useCustomColumns` returned. */
   customColumns: CustomColumnsState;
+  /** Positions of the columns whose cards mount open and asking for the name. */
+  columnsToName?: number[];
 }
 
 interface UseCustomColumnsArgs {
@@ -688,7 +692,7 @@ interface ItemCustomColumnFieldProps extends CustomColumnLocation {
   errors: FieldErrors<InvoiceData>;
   getValues: UseFormGetValues<InvoiceData>;
   setValue: UseFormSetValue<InvoiceData>;
-  /** Mount with the card open and asking for the name: the column was just added here. */
+  /** Mount with the card open and asking for the name: the column was just added or named here. */
   opensOnMount?: boolean;
   /**
    * The last value of a column after the first was removed: drop the column. Not called

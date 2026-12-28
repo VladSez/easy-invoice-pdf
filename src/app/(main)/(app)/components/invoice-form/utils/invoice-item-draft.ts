@@ -47,6 +47,53 @@ export function copyInvoiceData<T>(value: T): T {
 }
 
 /**
+ * The invoice form's values under an open item dialog: its first draft, without the item
+ * it is adding. They can be ahead of the last saved invoice, which skips invalid edits.
+ */
+export function getInvoiceUnderDialog({
+  initialDraft,
+  index,
+  isNew,
+}: GetInvoiceUnderDialogArgs) {
+  const invoice = copyInvoiceData(initialDraft);
+
+  if (isNew) invoice.items.splice(index, 1);
+
+  return invoice;
+}
+
+/**
+ * The custom columns the item dialog was naming, by position: those whose name changed,
+ * and the first one when it was just turned on and has no name yet.
+ */
+export function getColumnsBeingNamed({
+  initialDraft,
+  draft,
+}: ItemDraftComparison) {
+  const [initialLabels, labels] = [initialDraft, draft].map((invoice) => {
+    return [
+      invoice.customColumnLabel ?? "",
+      ...(invoice.extraCustomColumns ?? []).map((column) => {
+        return column.label ?? "";
+      }),
+    ];
+  });
+
+  const isFirstJustTurnedOn =
+    !labels[0] &&
+    Boolean(draft.items[0]?.typeOfGTUFieldIsVisible) &&
+    !initialDraft.items[0]?.typeOfGTUFieldIsVisible;
+
+  return labels.flatMap((label, position) => {
+    const isBeingNamed =
+      label !== initialLabels[position] ||
+      (position === 0 && isFirstJustTurnedOn);
+
+    return isBeingNamed ? [position] : [];
+  });
+}
+
+/**
  * Whether the item dialog holds anything Cancel would lose. Number inputs give back
  * strings, and an empty field may be stored as nothing at all, so a value retyped as it
  * was, or a section opened and left empty, is no change. Nor are the calculated amounts,
@@ -212,6 +259,15 @@ interface ItemDraftComparison {
   initialDraft: InvoiceData;
   /** The invoice as the dialog's fields hold it now. */
   draft: InvoiceData;
+}
+
+interface GetInvoiceUnderDialogArgs {
+  /** The invoice as the dialog opened, with a new item already in its `items`. */
+  initialDraft: InvoiceData;
+  /** Position of the dialog's item in the draft's `items`. */
+  index: number;
+  /** The item isn't in the invoice yet. */
+  isNew: boolean;
 }
 
 interface GetItemDraftIssuesArgs extends ItemDraftComparison {

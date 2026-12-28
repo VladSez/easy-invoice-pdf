@@ -9,6 +9,7 @@ import {
 import { InvoiceItemFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/invoice-item-fields";
 import { calculateItemTotals } from "@/app/(main)/(app)/components/invoice-form/utils/calculate-item-totals";
 import {
+  getColumnsBeingNamed,
   getItemDraftIssues,
   hasItemDraftChanged,
 } from "@/app/(main)/(app)/components/invoice-form/utils/invoice-item-draft";
@@ -68,6 +69,12 @@ export function InvoiceItemDialog({
   } = form;
 
   const [isConfirmDiscardOpen, setIsConfirmDiscardOpen] = useState(false);
+  // a layout switch rebuilds the cards too, and the name typed last may still need fixing
+  const [columnsToName] = useState(() => {
+    return unsavedDraft
+      ? getColumnsBeingNamed({ initialDraft, draft: unsavedDraft })
+      : [];
+  });
   const isPhone = useIsPhoneWidth() ?? false;
   const formId = useId();
   const taxLabelText = useWatch({ control, name: "taxLabelText" }) || "VAT";
@@ -187,6 +194,7 @@ export function InvoiceItemDialog({
               getValues={getValues}
               setValue={setValue}
               clearErrors={clearErrors}
+              columnsToName={columnsToName}
             />
           </form>
 
