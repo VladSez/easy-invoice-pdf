@@ -107,8 +107,8 @@ const APP_STATES = {
   "editor/default": { title: "Default invoice" },
   "editor/snow": { title: "Snow in December and January" },
   "editor/snow-off": { title: "Snow turned off, header still frozen" },
-  "editor/snowman-sign": {
-    title: "Snowman with a holiday sign",
+  "editor/snowman-card": {
+    title: "Snowman with the holiday card from its present",
     only: "desktop",
   },
   "editor/snowman-cheer": {
@@ -322,13 +322,16 @@ export const FLOWS = [
     title: "Winter snow",
     area: "editor",
     summary:
-      "In December and January it snows around the card, with a snowman in a Santa hat standing on the PDF preview (on a phone, no snowman, and the snow falls behind the header). The title is iced over, the Star on GitHub button is a block of ice, and the star count button in the corner has snow settled along its bottom and a Santa hat on its logo. Until January 6 a Christmas tree with twinkling lights stands after the title, except on phones under 360px. The round snow globe next to the star count has a snowman and falling snow inside; clicking it hides only the snowflakes, also those in the globe, and the snowman, which melts into a puddle. It jumps up out of the snow when the page loads and when they are turned on again. On its own, the snowman catches a snowflake on its nose and tosses a snowball between rounds of its routine. None of it shows if the visitor asked for less motion.",
+      "In December and January it snows around the card, with a snowman in a Santa hat standing on the PDF preview (on a phone, no snowman, and the snow falls behind the header). The title is iced over, the Star on GitHub button is a block of ice, and the star count button in the corner has snow settled along its bottom and a Santa hat on its logo. Until January 6 a Christmas tree with twinkling lights stands after the title, except on phones under 360px. The round snow globe next to the star count has a snowman and falling snow inside; clicking it hides only the snowflakes, also those in the globe, and the snowman. It comes when the page loads and when they are turned on again, and each time another way, with a way of leaving to match: it jumps up out of the snow and melts into a puddle, parachutes in and floats off with a balloon, peeks out and waves goodbye, bursts out of a snowdrift and is blown away by the wind, is built from snowballs and falls apart, or springs out of a gift box and goes back in. It also comes on a sled, off Santa's sleigh or out of a cannon, and leaves in one of the same ways. For about a minute after it came it does one animation after another, with ever longer pauses. When the cursor is near, its eyes follow it, and it waves once when the cursor comes close. The snowman brings one present a winter, which the browser remembers once it is opened: the first click makes a tiny snowman spring out of it before the holiday card, the next click, or 10 seconds, puts the card away, and each click after that plays another animation. Between rounds of its routine it peeks into the present, catches a snowflake on its nose, chases the present as it runs off or tosses a snowball; once the present is gone, it plays the same animations as for a click, in turn: a tiny snowman, a rabbit and a penguin come by, it drinks cocoa, dances with a string of lights, skates, and plays with the snow, and from December 31 to January 6 it first sends up a rocket that writes the new year in the sky. None of it shows if the visitor asked for less motion.",
     roots: [
       {
         state: "editor/snow",
         via: "Open / in December or January",
         next: [
-          { state: "editor/snowman-sign", via: "Click the snowman" },
+          {
+            state: "editor/snowman-card",
+            via: "Click the snowman with a present",
+          },
           { state: "editor/snowman-cheer", via: "Download PDF" },
           {
             state: "editor/snowman-melting",

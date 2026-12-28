@@ -12,6 +12,8 @@ export const env = createEnv({
 
     TELEGRAM_BOT_TOKEN: z.string(),
     TELEGRAM_CHAT_ID: z.string(),
+    // The `secret_token` the webhook is registered with (Telegram allows A-Z, a-z, 0-9, _ and -)
+    TELEGRAM_WEBHOOK_SECRET: z.string().regex(/^[\w-]{32,256}$/),
 
     SELLER_NAME: z.string(),
     SELLER_ADDRESS: z.string(),
@@ -57,6 +59,7 @@ export const env = createEnv({
 
     TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
     TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
+    TELEGRAM_WEBHOOK_SECRET: process.env.TELEGRAM_WEBHOOK_SECRET,
 
     SELLER_NAME: process.env.SELLER_NAME,
     SELLER_ADDRESS: process.env.SELLER_ADDRESS,

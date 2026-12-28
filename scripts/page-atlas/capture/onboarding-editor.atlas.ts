@@ -42,10 +42,10 @@ test("winter snow", async ({ page, atlas }) => {
   // the snowman stands on the desktop PDF preview
   if (!atlas.isPhone) {
     await page.getByRole("button", { name: "Snowman" }).click();
-    await expect(page.getByTestId("snowman-sign")).toBeVisible();
-    await atlas.snap("editor/snowman-sign");
+    await expect(page.getByTestId("snowman-card")).toBeVisible();
+    await atlas.snap("editor/snowman-card");
 
-    // it puts the sign away to cheer
+    // it puts the card away to cheer
     await page.locator("a[download]").click();
     await expect(page.getByTestId("snowman-move")).toBeVisible();
     await atlas.snap("editor/snowman-cheer", { isTransient: true });

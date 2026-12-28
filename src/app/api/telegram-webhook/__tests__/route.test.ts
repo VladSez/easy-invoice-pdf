@@ -6,8 +6,9 @@ import type {
   GenerateInvoiceReport,
 } from "@/app/api/generate-invoice/generate-invoice";
 
-const ALLOWED_CHAT_ID = 12_345;
-const CHAT_ID = 67_890;
+// in a private chat with the bot, the chat id is the user id
+const CHAT_ID = 12_345;
+const WEBHOOK_SECRET = "test-webhook-secret";
 
 const MOCK_REPORT = {
   invoiceENgeneratedSuccessfully: true,
@@ -20,8 +21,9 @@ const MOCK_REPORT = {
 } as const satisfies GenerateInvoiceReport;
 
 const MOCK_ENV = {
-  TELEGRAM_CHAT_ID: String(ALLOWED_CHAT_ID),
+  TELEGRAM_CHAT_ID: String(CHAT_ID),
   TELEGRAM_BOT_TOKEN: "test-bot-token",
+  TELEGRAM_WEBHOOK_SECRET: WEBHOOK_SECRET,
 } as const;
 
 const mockRunProduction = vi.fn();
@@ -73,7 +75,7 @@ vi.mock("@/app/api/telegram-webhook/lib/telegram-queue", () => {
 });
 
 function createValidUpdate({
-  senderId = ALLOWED_CHAT_ID,
+  senderId = CHAT_ID,
   chatId = CHAT_ID,
   text = "/generate",
 }: {
@@ -100,12 +102,32 @@ function createValidUpdate({
   };
 }
 
-function createRequest(body: unknown) {
+interface CreateRequestWithSecretArgs {
+  body: unknown;
+  /** Value of the secret header, `null` to leave the header out. */
+  secret: string | null;
+}
+
+function createRequestWithSecret({
+  body,
+  secret,
+}: CreateRequestWithSecretArgs) {
+  const headers = new Headers({ "Content-Type": "application/json" });
+
+  if (secret !== null) {
+    headers.set("X-Telegram-Bot-Api-Secret-Token", secret);
+  }
+
   return new NextRequest("http://localhost:3000/api/telegram-webhook", {
     method: "POST",
     body: typeof body === "string" ? body : JSON.stringify(body),
-    headers: { "Content-Type": "application/json" },
+    headers,
   });
+}
+
+/** A request as Telegram sends it, with the right secret. */
+function createRequest(body: unknown) {
+  return createRequestWithSecret({ body, secret: WEBHOOK_SECRET });
 }
 
 async function flushWaitUntil() {
@@ -133,7 +155,9 @@ describe("POST /api/telegram-webhook — HTTP layer", () => {
   describe("payload validation", () => {
     it("should return 200 and notify when payload is invalid", async () => {
       const { POST } = await import("../route");
-      const response = await POST(createRequest({ update_id: 1 }));
+      const response = await POST(
+        createRequest({ ...createValidUpdate(), unknown_field: true }),
+      );
 
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ ok: true });
@@ -170,18 +194,42 @@ describe("POST /api/telegram-webhook — HTTP layer", () => {
   });
 
   describe("authorization", () => {
-    it("should return 200 and notify when sender is unauthorized", async () => {
+    it.each([
+      { name: "missing", secret: null },
+      { name: "wrong", secret: "wrong-secret" },
+      { name: "empty", secret: "" },
+    ])(
+      "should return 401 and do nothing when the secret is $name",
+      async ({ secret }) => {
+        const { POST } = await import("../route");
+        const response = await POST(
+          createRequestWithSecret({ body: createValidUpdate(), secret }),
+        );
+
+        expect(response.status).toBe(401);
+        expect(mockSendTelegramMessage).not.toHaveBeenCalled();
+        expect(mockQueueInvoiceGeneration).not.toHaveBeenCalled();
+        expect(waitUntilPromises).toHaveLength(0);
+      },
+    );
+
+    it.each([
+      { name: "another sender", update: createValidUpdate({ senderId: 99 }) },
+      { name: "another chat", update: createValidUpdate({ chatId: 99 }) },
+      {
+        name: "a stranger's unsupported message",
+        update: createValidUpdate({ senderId: 99, chatId: 99, text: "/start" }),
+      },
+      { name: "an update without a message", update: { update_id: 1 } },
+    ])("should return 200 and stay silent for $name", async ({ update }) => {
       const { POST } = await import("../route");
-      const response = await POST(
-        createRequest(createValidUpdate({ senderId: 99_999 })),
-      );
+      const response = await POST(createRequest(update));
 
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ ok: true });
-      expect(mockSendTelegramMessage).toHaveBeenCalledWith({
-        message: "❌ You are not authorized to use this command.",
-      });
+      expect(mockSendTelegramMessage).not.toHaveBeenCalled();
       expect(mockQueueInvoiceGeneration).not.toHaveBeenCalled();
+      expect(waitUntilPromises).toHaveLength(0);
     });
   });
 
