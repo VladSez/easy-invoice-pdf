@@ -45,5 +45,30 @@ export const RIGHT_FOREARM = ["t.", ".t"];
 
 export const RAISED_FOREARM = [".t", "t."];
 
+/** The other half of a wave. */
+export const RAISED_STRAIGHT_FOREARM = ["t", "t"];
+
+/** A present with a bow. */
+export const PRESENT = [
+  ".yy.yy.",
+  "..yyy..",
+  "rrryrrr",
+  "rrryrrr",
+  "yyyyyyy",
+  "rrryrrr",
+  "rrryrrr",
+];
+
+/** The present without its lid and bow. */
+export const OPEN_PRESENT = ["rrryrrr", "yyyyyyy", "rrryrrr", "rrryrrr"];
+
+export const PRESENT_LID = PRESENT.slice(0, 3);
+
+/** Where the present is while it hangs from the left hand. */
+export const PRESENT_LEFT = -8;
+export const PRESENT_TOP = 7;
+
 /** How many pixels tall it is without the hat's tip. Its feet are on the row above this one. */
 export const ROWS = 15;
+
+export const COLUMNS = 12;
