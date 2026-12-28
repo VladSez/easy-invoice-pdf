@@ -24,6 +24,12 @@ const ENCODED_REDACTED_VALUE = encodeURIComponent(REDACTED_VALUE);
  */
 const TELEGRAM_BOT_TOKEN_PATTERN = /\/bot\d+(?::|%3A)[\w-]+/gi;
 
+/** Request headers that hold a credential of our API routes (lowercase). */
+const CREDENTIAL_HEADERS: readonly string[] = [
+  "authorization",
+  "x-telegram-bot-api-secret-token",
+];
+
 /** Span/context attribute keys that hold a full URL. */
 const URL_ATTRIBUTE_KEYS = [
   "url",
@@ -192,7 +198,7 @@ function scrubBreadcrumb(breadcrumb: Breadcrumb) {
 /**
  * Redact sensitive query params in every place Sentry stores a URL on an event:
  * the request url/query string, the referrer header, breadcrumbs and span data.
- * Also redacts the Telegram bot token anywhere on the event.
+ * Also redacts credential headers, and the Telegram bot token anywhere on the event.
  *
  * Used as the `beforeSend` and `beforeSendTransaction` hook. Mutates and returns
  * the event, as Sentry expects.
@@ -213,7 +219,11 @@ export function scrubSensitiveUrlParamsFromEvent<T extends Event>(event: T): T {
 
     if (headers) {
       for (const [key, value] of Object.entries(headers)) {
-        if (key.toLowerCase() === "referer" && typeof value === "string") {
+        const name = key.toLowerCase();
+
+        if (CREDENTIAL_HEADERS.includes(name)) {
+          headers[key] = REDACTED_VALUE;
+        } else if (name === "referer" && typeof value === "string") {
           headers[key] = scrubUrl(value);
         }
       }

@@ -154,6 +154,28 @@ describe("scrubSensitiveUrlParamsFromEvent (errors)", () => {
     expect(scrubbed.request?.headers?.["User-Agent"]).toBe("Mozilla/5.0");
   });
 
+  it("redacts credential headers regardless of key casing", () => {
+    const event = {
+      request: {
+        headers: {
+          authorization: "Bearer api-token",
+          Authorization: "Bearer api-token",
+          "X-Telegram-Bot-Api-Secret-Token": "webhook-secret",
+          "User-Agent": "Mozilla/5.0",
+        },
+      },
+    } as unknown as ErrorEvent;
+
+    const scrubbed = scrubSensitiveUrlParamsFromEvent(event);
+
+    expect(scrubbed.request?.headers).toEqual({
+      authorization: "[Filtered]",
+      Authorization: "[Filtered]",
+      "X-Telegram-Bot-Api-Secret-Token": "[Filtered]",
+      "User-Agent": "Mozilla/5.0",
+    });
+  });
+
   it("returns events without request data unchanged", () => {
     const event = { message: "boom" } as unknown as ErrorEvent;
 
