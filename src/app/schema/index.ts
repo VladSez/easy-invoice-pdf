@@ -2421,6 +2421,12 @@ export const SNOW_STORAGE_KEY = "EASY_INVOICE_SNOW";
 /** The winter in which the visitor opened the snowman's present, by the year it began. */
 export const SNOWMAN_PRESENT_STORAGE_KEY = "EASY_INVOICE_SNOWMAN_PRESENT";
 
+/** How the snowman came last time, so that it comes another way the next. */
+export const SNOWMAN_VISIT_STORAGE_KEY = "EASY_INVOICE_SNOWMAN_VISIT";
+
+/** The snowman's last move, so that the next page load goes on with the one after it. */
+export const SNOWMAN_MOVE_STORAGE_KEY = "EASY_INVOICE_SNOWMAN_MOVE";
+
 /**
  * Every key the app is allowed to write to `localStorage`.
  *
@@ -2440,6 +2446,8 @@ export const LOCAL_STORAGE_KEYS = [
   CTA_TOAST_STORAGE_KEY,
   SNOW_STORAGE_KEY,
   SNOWMAN_PRESENT_STORAGE_KEY,
+  SNOWMAN_VISIT_STORAGE_KEY,
+  SNOWMAN_MOVE_STORAGE_KEY,
 ] as const;
 
 export type LocalStorageKey = (typeof LOCAL_STORAGE_KEYS)[number];

@@ -69,13 +69,14 @@ interface SnowmanPoseProps {
   hasPresentInHand: boolean;
 }
 
-/** The nested `<svg>` cuts off what is below the snowman's feet, for when it melts. */
+/** The nested `<svg>` cuts off what is below the snowman's feet, for when it melts or sinks. */
 function SnowmanPose({ frame, hasPresentInHand }: SnowmanPoseProps) {
   const {
     x = 0,
     y = 0,
     headX = 0,
     scarfX = 0,
+    hatX = 0,
     hatY = 0,
     eyesX = 0,
     eyesY = 0,
@@ -85,6 +86,10 @@ function SnowmanPose({ frame, hasPresentInHand }: SnowmanPoseProps) {
     isNoseGone = false,
     isFromBehind = false,
     isMirrored = false,
+    quarterTurns = 0,
+    isGone = false,
+    isHeadGone = false,
+    present = isGone ? null : { y: getPresentY({ y, arms }) },
     back = [],
     front = [],
   } = frame;
@@ -112,56 +117,82 @@ function SnowmanPose({ frame, hasPresentInHand }: SnowmanPoseProps) {
             : `translate(${x} 0)`
         }
       >
-        {/* Takes the clicks on the snowman wherever it has got to */}
-        <rect
-          x={-2}
-          y={y}
-          width={17}
-          height={ROWS}
-          fill="transparent"
-          className="pointer-events-auto"
-        />
-        <Pixels rows={isFromBehind ? PLAIN_TORSO : TORSO} top={8 + y} />
-        <Pixels rows={SCARF_END} top={9 + y} left={7 + scarfX} />
-        <Pixels
-          rows={isFromBehind || isNoseGone ? HEAD_WITHOUT_NOSE : HEAD}
-          top={3 + y}
-          left={headX}
-        />
-        {eyes === "covered" || isFromBehind ? null : (
-          <Pixels
-            rows={eyes === "shut" ? SHUT_EYES : EYES}
-            top={5 + y + eyesY}
-            left={4 + headX + eyesX}
-          />
-        )}
-        <Pixels rows={SANTA_HAT} top={-1 + y + hatY} left={-1 + headX} />
-        {arms === "off" ? null : (
-          <>
-            {isLeftArmUp ? (
-              <Pixels rows={RAISED_LEFT_ARM} top={7 + y} left={-2} />
-            ) : (
-              <Pixels rows={LEFT_ARM} top={9 + y} left={-2} />
-            )}
-            <Pixels rows={RIGHT_SHOULDER} top={9 + y} left={12} />
-            {isRightArmUp ? (
-              <Pixels
-                rows={isHandStraight ? RAISED_STRAIGHT_FOREARM : RAISED_FOREARM}
-                top={7 + y}
-                left={13}
+        <g
+          transform={
+            quarterTurns
+              ? `rotate(${quarterTurns * 90} ${COLUMNS / 2} ${y + 8})`
+              : undefined
+          }
+        >
+          {isGone ? null : (
+            <>
+              {/* Takes the clicks on the snowman wherever it has got to */}
+              <rect
+                x={-2}
+                y={y}
+                width={17}
+                height={ROWS}
+                fill="transparent"
+                className="pointer-events-auto"
               />
-            ) : (
-              <Pixels rows={RIGHT_FOREARM} top={10 + y} left={13} />
-            )}
-          </>
-        )}
-        {hasPresentInHand ? (
+              <Pixels rows={isFromBehind ? PLAIN_TORSO : TORSO} top={8 + y} />
+              <Pixels rows={SCARF_END} top={9 + y} left={7 + scarfX} />
+              {isHeadGone ? null : (
+                <>
+                  <Pixels
+                    rows={isFromBehind || isNoseGone ? HEAD_WITHOUT_NOSE : HEAD}
+                    top={3 + y}
+                    left={headX}
+                  />
+                  {eyes === "covered" || isFromBehind ? null : (
+                    <Pixels
+                      rows={eyes === "shut" ? SHUT_EYES : EYES}
+                      top={5 + y + eyesY}
+                      left={4 + headX + eyesX}
+                    />
+                  )}
+                </>
+              )}
+              {arms === "off" ? null : (
+                <>
+                  {isLeftArmUp ? (
+                    <Pixels rows={RAISED_LEFT_ARM} top={7 + y} left={-2} />
+                  ) : (
+                    <Pixels rows={LEFT_ARM} top={9 + y} left={-2} />
+                  )}
+                  <Pixels rows={RIGHT_SHOULDER} top={9 + y} left={12} />
+                  {isRightArmUp ? (
+                    <Pixels
+                      rows={
+                        isHandStraight
+                          ? RAISED_STRAIGHT_FOREARM
+                          : RAISED_FOREARM
+                      }
+                      top={7 + y}
+                      left={13}
+                    />
+                  ) : (
+                    <Pixels rows={RIGHT_FOREARM} top={10 + y} left={13} />
+                  )}
+                </>
+              )}
+            </>
+          )}
+          {hasPresentInHand && present ? (
+            <Pixels
+              rows={PRESENT}
+              top={PRESENT_TOP + present.y}
+              left={PRESENT_LEFT + (present.x ?? 0)}
+            />
+          ) : null}
+        </g>
+        {isGone ? null : (
           <Pixels
-            rows={PRESENT}
-            top={PRESENT_TOP + getPresentY({ y, arms })}
-            left={PRESENT_LEFT}
+            rows={SANTA_HAT}
+            top={-1 + y + hatY}
+            left={-1 + headX + hatX}
           />
-        ) : null}
+        )}
       </g>
       {front.map((pixels, index) => {
         return <Pixels key={index} {...pixels} />;
@@ -179,10 +210,10 @@ function getPresentY({ y, arms }: Required<Pick<SnowmanFrame, "y" | "arms">>) {
   return y;
 }
 
-/** The area the moves take up, in pixels of the drawing. */
-const LEFT = -16;
-const TOP = -30;
-const WIDTH = 76;
+/** The area the moves take up, in pixels of the drawing. It goes past the top of the page. */
+const LEFT = -40;
+const TOP = -38;
+const WIDTH = 108;
 
 const PLAIN_TORSO = TORSO.map((row) => {
   return row.replace(/k/g, "w");

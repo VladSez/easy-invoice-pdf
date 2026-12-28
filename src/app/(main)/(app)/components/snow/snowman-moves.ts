@@ -1,4 +1,18 @@
 import type { PixelsProps } from "./pixels";
+import {
+  getGiftBoxFrames,
+  getParachuteFrames,
+  getPeekOutFrames,
+  getSnowballsFrames,
+  getSnowdriftFrames,
+} from "./snowman-entrance-moves";
+import {
+  getBackInBoxFrames,
+  getBalloonFrames,
+  getBlowAwayFrames,
+  getFallApartFrames,
+  getWaveGoodbyeFrames,
+} from "./snowman-exit-moves";
 import type { SnowmanFrame } from "./snowman-frame";
 import {
   OPEN_PRESENT,
@@ -7,9 +21,20 @@ import {
   PRESENT_LID,
   PRESENT_TOP,
 } from "./snowman-pixels";
-import { SNOWBALL, TINY_SNOWMAN_HEAD, getPuddle } from "./snowman-props";
+import {
+  SNOWBALL,
+  TINY_SNOWMAN_HEAD,
+  getPuddle,
+  getSpecks,
+} from "./snowman-props";
+import {
+  getCannonFrames,
+  getSledFrames,
+  getSleighFrames,
+} from "./snowman-ride-moves";
 import {
   getCocoaFrames,
+  getGreetingFrames,
   getLightsFrames,
   getRocketFrames,
   getSkateFrames,
@@ -473,22 +498,6 @@ function getJackInTheBox(springHeight: number): PixelsProps[] {
   ];
 }
 
-interface SpecksOptions {
-  /** The columns of the two specks. */
-  left: number;
-  right: number;
-  /** The row both are on. */
-  top: number;
-}
-
-/** Bits of snow flying off to either side. */
-function getSpecks({ left, right, top }: SpecksOptions): PixelsProps[] {
-  return [
-    { rows: ["s"], left, top },
-    { rows: ["s"], left: right, top },
-  ];
-}
-
 const SNOWFLAKE = [".i.", "iii", ".i."];
 
 /** What is left of the snowball on the hat. */
@@ -540,6 +549,25 @@ export const SNOWMAN_MOVES = {
   rebuild: getRebuildFrames,
   "melt-and-rebuild": () => {
     return [...getMeltFrames(), ...getRebuildFrames()];
+  },
+  "peek-out": getPeekOutFrames,
+  "wave-goodbye": getWaveGoodbyeFrames,
+  snowballs: getSnowballsFrames,
+  "fall-apart": getFallApartFrames,
+  parachute: getParachuteFrames,
+  balloon: getBalloonFrames,
+  snowdrift: getSnowdriftFrames,
+  "blow-away": getBlowAwayFrames,
+  "gift-box": getGiftBoxFrames,
+  "back-in-box": getBackInBoxFrames,
+  sled: getSledFrames,
+  sleigh: getSleighFrames,
+  cannon: getCannonFrames,
+  "greet-left": () => {
+    return getGreetingFrames(-1);
+  },
+  "greet-right": () => {
+    return getGreetingFrames(1);
   },
   peek: getPeekFrames,
   runaway: getRunawayFrames,

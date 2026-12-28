@@ -17,7 +17,8 @@ export interface SnowmanFrame {
   headX?: number;
   /** How far the end of the scarf is moved to the right. */
   scarfX?: number;
-  /** How far down the hat is moved from its place on the head. */
+  /** How far to the right and down the hat is moved from its place on the head. */
+  hatX?: number;
   hatY?: number;
   /** Where the eyes look: to the right and down, negative for left and up. */
   eyesX?: number;
@@ -33,6 +34,20 @@ export interface SnowmanFrame {
   isFromBehind?: boolean;
   /** Turned to the other side. */
   isMirrored?: boolean;
+  /**
+   * How many quarter turns it has made in the air, clockwise unless mirrored. The hat stays
+   * upright, as it comes off.
+   */
+  quarterTurns?: number;
+  /** Only what is drawn behind and in front of it is seen. */
+  isGone?: boolean;
+  /** The head has come off. The hat stays where it is. */
+  isHeadGone?: boolean;
+  /**
+   * How far to the right and down its unopened present is moved from where it hangs, for when
+   * it does not go along with the hand. It is seen then even if the snowman is gone.
+   */
+  present?: { x?: number; y: number };
   /** Drawn behind and in front of it. */
   back?: PixelsProps[];
   front?: PixelsProps[];

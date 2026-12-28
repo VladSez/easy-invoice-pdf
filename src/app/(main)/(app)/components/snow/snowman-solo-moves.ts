@@ -2,6 +2,24 @@ import type { PixelsProps } from "./pixels";
 import type { SnowmanFrame } from "./snowman-frame";
 import { getPuddle } from "./snowman-props";
 
+/** It hops and waves at someone beside it: on the right for 1, on the left for -1. */
+export function getGreetingFrames(side: 1 | -1): SnowmanFrame[] {
+  const pose = { headX: side, eyesX: side };
+
+  return [
+    { ...pose, ms: 90, y: -2, hatY: -1 },
+    ...[0, 1, 2, 3, 4, 5, 6].map((wave): SnowmanFrame => {
+      return {
+        ...pose,
+        ms: 140,
+        arms: "right-up",
+        isHandStraight: wave % 2 === 1,
+      };
+    }),
+    { ...pose, ms: 200, eyes: "shut" },
+  ];
+}
+
 /** It enjoys a cocoa too much, starts to melt, throws the mug away and shivers back into shape. */
 export function getCocoaFrames(): SnowmanFrame[] {
   return [

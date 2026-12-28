@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { trackEvent } from "@/lib/analytics/track-event";
 import { cn } from "@/lib/utils";
 
 import { Pixels } from "./pixels";
 import { subscribeToCheers } from "./snowman-cheer";
+import { getLastMove, rememberLastMove } from "./snowman-last-move";
 import { SnowmanMove } from "./snowman-move";
 import type { SnowmanMoveName } from "./snowman-moves";
 import {
@@ -26,40 +27,42 @@ import {
   TORSO,
 } from "./snowman-pixels";
 import { getIsPresentOpened, rememberPresentOpened } from "./snowman-present";
+import { getNextVisit, rememberVisit } from "./snowman-visits";
+import { type Gaze, useGaze } from "./use-gaze";
 import { useSnow } from "./use-snow";
 
 /**
- * A pixel-art snowman that keeps the snow company: it jumps up out of the snow when the page
- * loads or the snow is turned on, and melts when the snow is turned off. It brings one
+ * A pixel-art snowman that keeps the snow company: it comes when the page loads or the snow is
+ * turned on, and leaves when the snow is turned off, another way each time. It brings one
  * present a winter: the first click unwraps a card with a holiday greeting, the next one puts
  * the card away, and each click after that has it do another one of its moves.
  */
 export function Snowman({ className }: { className?: string }) {
   const snow = useSnow();
   const [previousSnow, setPreviousSnow] = useState(snow);
-  const [isMelting, setIsMelting] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
   /** How many times it was brought back. */
-  const [rebuildCount, setRebuildCount] = useState(0);
+  const [returnCount, setReturnCount] = useState(0);
 
   if (snow !== previousSnow) {
     setPreviousSnow(snow);
-    setIsMelting(previousSnow === "on" && snow === "off");
+    setIsLeaving(previousSnow === "on" && snow === "off");
 
     if (previousSnow === "off" && snow === "on") {
-      setRebuildCount(rebuildCount + 1);
+      setReturnCount(returnCount + 1);
     }
   }
 
-  if (snow !== "on" && !isMelting) return null;
+  if (snow !== "on" && !isLeaving) return null;
 
   return (
     <SnowmanButton
-      // brought back before it had melted, it starts over
-      key={rebuildCount}
+      // brought back before it was gone, it starts over
+      key={returnCount}
       className={className}
-      isMelting={isMelting}
-      onMelted={() => {
-        setIsMelting(false);
+      isLeaving={isLeaving}
+      onGone={() => {
+        setIsLeaving(false);
       }}
     />
   );
@@ -68,30 +71,40 @@ export function Snowman({ className }: { className?: string }) {
 interface SnowmanButtonProps {
   className?: string;
   /** Whether it is on its way out, and takes no more clicks. */
-  isMelting: boolean;
-  onMelted: () => void;
+  isLeaving: boolean;
+  onGone: () => void;
 }
 
-function SnowmanButton({ className, isMelting, onMelted }: SnowmanButtonProps) {
+function SnowmanButton({ className, isLeaving, onGone }: SnowmanButtonProps) {
   const [present, setPresent] = useState<PresentState>(() => {
     return getIsPresentOpened() ? "gone" : "wrapped";
   });
   const [greeting] = useState(() => {
     return getHolidayGreeting(new Date());
   });
+  const [visit] = useState(getNextVisit);
   /** What it does instead of its routine, `null` during the routine. */
   const [currentMove, setCurrentMove] = useState<SnowmanMoveName | null>(
-    "rebuild",
+    visit.entrance,
   );
-  /** The last move it did on its own or for a click, so that the next one is different. */
+  /** Its last move that takes turns, for when the browser does not keep it. */
   const previousMoveRef = useRef<SnowmanMoveName | null>(null);
-  const move = isMelting ? "melt" : currentMove;
+  /** How many moves it did on its own or for a click since its rocket went up. */
+  const movesSinceRocketRef = useRef(Infinity);
+  /** How many moves it did on its own or for a click since it came. */
+  const [moveCount, setMoveCount] = useState(0);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const move = isLeaving ? visit.exit : currentMove;
   const isCardUp = present === "unwrapped" && !move;
 
   useEffect(() => {
-    // not at the click already: a download or the melting can still get in before the card
+    // not at the click already: a download or the snow going off can still get in before the card
     if (isCardUp) rememberPresentOpened();
   }, [isCardUp]);
+
+  useEffect(() => {
+    rememberVisit(visit);
+  }, [visit]);
 
   useEffect(() => {
     return subscribeToCheers(() => {
@@ -103,10 +116,28 @@ function SnowmanButton({ className, isMelting, onMelted }: SnowmanButtonProps) {
     });
   }, []);
 
-  const startNextMove = (moves: readonly SnowmanMoveName[]) => {
-    const nextMove = getNextMove({ moves, previous: previousMoveRef.current });
+  const gaze = useGaze({
+    ref: buttonRef,
+    pixelSize: PIXEL_SIZE,
+    onApproach: ({ eyesX }) => {
+      // busy, or its hand is taken
+      if (move || present === "unwrapped") return false;
+
+      setCurrentMove(eyesX < 0 ? "greet-left" : "greet-right");
+      return true;
+    },
+  });
+
+  const startNextMove = (moves: NextMoveOptions["moves"]) => {
+    const nextMove = getNextMove({
+      moves,
+      previous: previousMoveRef.current ?? getLastMove(),
+    });
 
     previousMoveRef.current = nextMove;
+    movesSinceRocketRef.current += 1;
+    rememberLastMove(nextMove);
+    setMoveCount(moveCount + 1);
     setCurrentMove(nextMove);
   };
 
@@ -114,12 +145,15 @@ function SnowmanButton({ className, isMelting, onMelted }: SnowmanButtonProps) {
     if (present === "wrapped") {
       setPresent("unwrapped");
       setCurrentMove("unwrap");
+      // the moves after the present start with the first, whichever came before
+      previousMoveRef.current = "unwrap";
+      rememberLastMove("unwrap");
       trackEvent({
         event: "snowman_clicked",
         data: { greeting: greeting.join(" ") },
       });
     } else if (present === "gone") {
-      startNextMove(getPlayMoves(new Date()));
+      startPlayMove();
     } else if (currentMove === "unwrap") {
       // an impatient second click brings up the card, rather than putting it away unseen
       setCurrentMove(null);
@@ -128,18 +162,47 @@ function SnowmanButton({ className, isMelting, onMelted }: SnowmanButtonProps) {
     }
   };
 
-  const handleRoutineEnd = () => {
-    // its hand is taken
-    if (present === "unwrapped") return;
-
-    startNextMove(
-      present === "wrapped" ? PRESENT_IDLE_MOVES : getPlayMoves(new Date()),
-    );
+  const startPlayMove = () => {
+    // each time it comes and once a round, without taking the turn of another move
+    if (
+      getIsRocketTime(new Date()) &&
+      movesSinceRocketRef.current >= PLAY_MOVES.length
+    ) {
+      movesSinceRocketRef.current = 0;
+      setMoveCount(moveCount + 1);
+      setCurrentMove("rocket");
+    } else {
+      startNextMove(PLAY_MOVES);
+    }
   };
 
+  const startIdleMove = () => {
+    if (present === "wrapped") {
+      startNextMove(PRESENT_IDLE_MOVES);
+    } else if (present === "gone") {
+      startPlayMove();
+    }
+    // with the card up, its hand is taken
+  };
+
+  const handlePauseEnd = useEffectEvent(startIdleMove);
+  /** How long it stands before its next opening move, if it is standing and has one left. */
+  const openingPause =
+    move || present === "unwrapped" ? undefined : OPENING_PAUSES[moveCount];
+
+  useEffect(() => {
+    if (openingPause === undefined) return;
+
+    const timeout = window.setTimeout(handlePauseEnd, openingPause);
+
+    return () => {
+      window.clearTimeout(timeout);
+    };
+  }, [openingPause]);
+
   const handleMoveEnd = () => {
-    if (isMelting) {
-      onMelted();
+    if (isLeaving) {
+      onGone();
     } else {
       setCurrentMove(null);
     }
@@ -154,8 +217,9 @@ function SnowmanButton({ className, isMelting, onMelted }: SnowmanButtonProps) {
       )}
     >
       <button
+        ref={buttonRef}
         type="button"
-        disabled={isMelting}
+        disabled={isLeaving}
         onClick={handleClick}
         aria-label={LABELS[present]}
         data-testid="snowman"
@@ -166,7 +230,8 @@ function SnowmanButton({ className, isMelting, onMelted }: SnowmanButtonProps) {
           present={present}
           greeting={greeting}
           move={move}
-          onRoutineEnd={handleRoutineEnd}
+          gaze={gaze}
+          onRoutineEnd={startIdleMove}
           onMoveEnd={handleMoveEnd}
         />
       </button>
@@ -182,6 +247,8 @@ interface SnowmanDrawingProps {
   /** The lines on the card. */
   greeting: readonly string[];
   move: SnowmanMoveName | null;
+  /** Where it looks instead of around, `null` while no cursor is near. */
+  gaze: Gaze | null;
   /** Called each time the routine is through, before it starts over. */
   onRoutineEnd: () => void;
   onMoveEnd: () => void;
@@ -190,13 +257,15 @@ interface SnowmanDrawingProps {
 /**
  * It blinks, and every 30 seconds goes through one routine: hop, look around, wave, walk to
  * the right, tip its hat, scarf in the wind, walk back (the `snowman-*` keyframes in
- * `tailwind.config.ts`). After each round it does one of its moves (`snowman-moves.ts`).
+ * `tailwind.config.ts`). After each round it does one of its moves (`snowman-moves.ts`), and
+ * the first few in quick succession after it came. Its eyes follow a cursor that is near.
  * None of it needs a Reduced Motion fallback, as there is no snow then.
  */
 function SnowmanDrawing({
   present,
   greeting,
   move,
+  gaze,
   onRoutineEnd,
   onMoveEnd,
 }: SnowmanDrawingProps) {
@@ -238,18 +307,26 @@ function SnowmanDrawing({
       ) : null}
       {/* Hidden rather than removed, which would restart the routine */}
       <g className={move ? "invisible" : ""}>
-        <Pixels rows={HEAD} top={3} />
         <Pixels rows={TORSO} top={8} />
         <g className="animate-snowman-scarf">
           <Pixels rows={SCARF_END} top={9} left={7} />
         </g>
-        <g className="animate-snowman-look">
-          <g className="animate-snowman-blink">
-            <Pixels rows={EYES} top={5} left={4} />
+        <g transform={`translate(${gaze?.headX ?? 0} 0)`}>
+          <Pixels rows={HEAD} top={3} />
+          {/* Hidden rather than removed too, to stay in step with the walk */}
+          <g className={cn("animate-snowman-look", gaze ? "invisible" : "")}>
+            <g className="animate-snowman-blink">
+              <Pixels rows={EYES} top={5} left={4} />
+            </g>
           </g>
-        </g>
-        <g className="animate-snowman-hat">
-          <Pixels rows={SANTA_HAT} top={-1} left={-1} />
+          {gaze ? (
+            <g data-testid="snowman-gaze" className="animate-snowman-blink">
+              <Pixels rows={EYES} top={5 + gaze.eyesY} left={4 + gaze.eyesX} />
+            </g>
+          ) : null}
+          <g className="animate-snowman-hat">
+            <Pixels rows={SANTA_HAT} top={-1} left={-1} />
+          </g>
         </g>
         <Pixels rows={LEFT_ARM} top={9} left={-2} />
         <Pixels rows={RIGHT_SHOULDER} top={9} left={12} />
@@ -290,12 +367,12 @@ function Card({ lines }: { lines: readonly string[] }) {
         height={CARD_HEIGHT - 2}
         className="fill-white"
       />
-      <Pixels rows={CARD_TREE} top={CARD_TOP + 5} left={CARD_LEFT + 3} />
+      <Pixels rows={CARD_TREE} top={CARD_TOP + 5} left={CARD_LEFT + 2} />
       {lines.map((line, index) => {
         return (
           <text
             key={line}
-            x={CARD_LEFT + 12}
+            x={CARD_LEFT + 10}
             y={
               CARD_TOP +
               CARD_HEIGHT / 2 +
@@ -316,29 +393,26 @@ function Card({ lines }: { lines: readonly string[] }) {
 /** The lines on the card. The snow lasts through January, when it is too late for Christmas. */
 function getHolidayGreeting(date: Date) {
   return date.getMonth() === 0
-    ? ["Happy", "New Year!"]
-    : ["Merry Christmas", "and Happy", "New Year!"];
+    ? ["Happy New Year!"]
+    : ["Merry Christmas", "& Happy New Year!"];
 }
 
 /** The rocket goes up from December 31 to January 6, when the Christmas tree comes down too. */
-function getPlayMoves(date: Date) {
-  const isNewYear =
-    date.getMonth() === 11 ? date.getDate() === 31 : date.getDate() <= 6;
-
-  return isNewYear ? NEW_YEAR_PLAY_MOVES : PLAY_MOVES;
+function getIsRocketTime(date: Date) {
+  return date.getMonth() === 11 ? date.getDate() === 31 : date.getDate() <= 6;
 }
 
 interface NextMoveOptions {
-  moves: readonly SnowmanMoveName[];
+  moves: readonly [SnowmanMoveName, ...SnowmanMoveName[]];
   /** The move before this one, which need not be one of `moves`. */
-  previous: SnowmanMoveName | null;
+  previous: string | null;
 }
 
 /** The one after `previous`, or the first. */
 function getNextMove({ moves, previous }: NextMoveOptions) {
-  const nextIndex = previous ? moves.indexOf(previous) + 1 : 0;
+  const names: readonly string[] = moves;
 
-  return moves[nextIndex % moves.length] ?? null;
+  return moves[names.indexOf(previous ?? "") + 1] ?? moves[0];
 }
 
 /** `unwrapped` while it holds up the card that was inside, `gone` once that is put away. */
@@ -353,11 +427,22 @@ const LABELS: Record<PresentState, string> = {
 /** CSS pixels per pixel of the drawing. */
 const PIXEL_SIZE = 2.5;
 
+/**
+ * How long it stands before each of its first moves, in milliseconds. It is lively for about a
+ * minute after it came, then calms down: the later moves each wait for a round of the routine.
+ */
+const OPENING_PAUSES = [2500, 4000, 6000, 8000, 10_000];
+
 /** What it does after a round of its routine while its present is waiting, taking turns. */
-const PRESENT_IDLE_MOVES: SnowmanMoveName[] = ["peek", "runaway"];
+const PRESENT_IDLE_MOVES: NextMoveOptions["moves"] = [
+  "peek",
+  "snowflake",
+  "runaway",
+  "snowball",
+];
 
 /** What it does once the present is gone, when clicked and between rounds, taking turns. */
-const PLAY_MOVES: SnowmanMoveName[] = [
+const PLAY_MOVES: NextMoveOptions["moves"] = [
   // the tiny snowman was in the present
   "friend",
   "cocoa",
@@ -371,14 +456,13 @@ const PLAY_MOVES: SnowmanMoveName[] = [
   "melt-and-rebuild",
 ];
 
-const NEW_YEAR_PLAY_MOVES: SnowmanMoveName[] = ["rocket", ...PLAY_MOVES];
-
 /**
  * The card's measurements, in pixels of the drawing. It starts at the raised hand, and stays
- * above the text under the header buttons when the snowman has walked to the right.
+ * above the text under the header buttons, and clear of the first button, when the snowman has
+ * walked to the right.
  */
 const CARD_LEFT = 15;
-const CARD_WIDTH = 56;
+const CARD_WIDTH = 57;
 const CARD_HEIGHT = 21;
 const CARD_TOP = -14;
 const CARD_LINE_HEIGHT = 5.5;
