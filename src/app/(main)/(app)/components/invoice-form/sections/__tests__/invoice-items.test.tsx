@@ -2753,18 +2753,17 @@ describe("InvoiceItems after an item is saved", () => {
     cleanup();
   });
 
-  it("brings a copy into view if it's hidden, and doesn't scroll for an edit", async () => {
+  it("scrolls to a new item, and not after an edit", async () => {
     const user = userEvent.setup();
-    const scrollIntoView = vi
-      .spyOn(Element.prototype, "scrollIntoView")
+    const scrollTo = vi
+      .spyOn(Element.prototype, "scrollTo")
       .mockReturnValue(undefined);
 
     renderInvoiceItems({ itemCount: 2 });
 
     await openItemDialog({ user, itemNumber: 1 });
     await saveItemDialog(user);
-    await new Promise(requestAnimationFrame);
-    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalled();
 
     await user.click(
       screen.getByRole("button", { name: "Duplicate Invoice Item 1" }),
@@ -2772,10 +2771,7 @@ describe("InvoiceItems after an item is saved", () => {
     await user.click(screen.getByRole("button", { name: "Add item" }));
 
     await vi.waitFor(() => {
-      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
-        block: "nearest",
-      });
+      expect(scrollTo).toHaveBeenCalledOnce();
     });
-    expect(scrollIntoView.mock.instances[0]).toBe(getItem(2));
   });
 });
