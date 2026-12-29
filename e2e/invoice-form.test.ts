@@ -32,6 +32,7 @@ import {
   saveItemFields,
 } from "./utils/invoice-item-form";
 import { invoiceTotalText } from "./utils/invoice-total";
+import { getPdfOptionsRow } from "./utils/pdf-options";
 import { expectYouTubeEmbedToShow } from "./utils/youtube-embed";
 
 test.describe("Invoice Generator Page", () => {
@@ -681,18 +682,10 @@ test.describe("Invoice Generator Page", () => {
       invoiceItemsSection.getByText("Items and pricing", { exact: true }),
     ).toBeVisible();
 
-    // Check visibility toggles in settings
-    await expect(
-      invoiceItemsSection.getByRole("switch", {
-        name: /Number column/i,
-      }),
-    ).toBeChecked();
-
-    await expect(
-      invoiceItemsSection.getByRole("switch", {
-        name: /VAT summary table/i,
-      }),
-    ).toBeChecked();
+    // The row under the totals names the parts the PDF shows, both by default
+    await expect(getPdfOptionsRow(page)).toContainText(
+      "Number column, VAT summary table",
+    );
 
     // Check first invoice item fields
     const itemFields = await openItemFields({ page });

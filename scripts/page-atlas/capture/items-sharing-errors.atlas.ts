@@ -169,8 +169,8 @@ test("rename the name, net and tax amount columns", async ({ page, atlas }) => {
 test("rename the number column and summary table", async ({ page, atlas }) => {
   await atlas.openEditor();
 
-  const section = page.getByTestId("invoice-items-section");
-  const edit = section.getByRole("button", { name: "Edit", exact: true });
+  const row = page.getByRole("region", { name: "Show in PDF" });
+  const edit = row.getByRole("button", { name: "Edit", exact: true });
 
   await edit.scrollIntoViewIfNeeded();
   await edit.click();

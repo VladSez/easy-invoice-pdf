@@ -23,7 +23,7 @@ import { useIsPhoneWidth } from "@/hooks/use-media-query";
 /**
  * An "Edit rows" button and its dialog: an outlined button on a card, with a tooltip
  * saying what it's for, opening a dialog of rename chips and "In PDF" switches. The totals
- * card opens its "Totals rows" with it, and the items' "Show in PDF" card its number
+ * card opens its "Totals rows" with it, and the "Show in PDF" row its number
  * column and summary table settings.
  */
 export function EditRowsDialog({
@@ -113,7 +113,8 @@ export function EditRowsDialog({
         <DialogHeader className="text-left">
           {/* both can hold the tax label, up to 50 letters without a space, which
               would otherwise widen the dialog past the screen */}
-          <DialogTitle className="[overflow-wrap:anywhere]">
+          {/* the end padding keeps a full first line clear of the close button */}
+          <DialogTitle className="pe-7 [overflow-wrap:anywhere]">
             {title}
           </DialogTitle>
           {description ? (

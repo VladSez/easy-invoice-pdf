@@ -17,6 +17,7 @@ import {
   getDownloadPdfLink,
   waitForPdfRegeneration,
 } from "../utils/pdf-download";
+import { openPdfOptions } from "../utils/pdf-options";
 
 test.describe("Default Invoice Template", () => {
   test.beforeEach(async ({ page }) => {
@@ -267,13 +268,16 @@ test.describe("Default Invoice Template", () => {
       .fill("1000");
 
     // Toggle VAT Table Summary visibility off
-    const vatTableSummarySwitch = page.getByRole("switch", {
+    const pdfOptions = await openPdfOptions(page);
+    const vatTableSummarySwitch = pdfOptions.getByRole("switch", {
       name: "VAT summary table",
     });
 
     await expect(vatTableSummarySwitch).toBeChecked();
     await vatTableSummarySwitch.click();
     await expect(vatTableSummarySwitch).not.toBeChecked();
+    await pdfOptions.getByRole("button", { name: "Done" }).click();
+    await expect(pdfOptions).toBeHidden();
 
     await expectPdfScreenshot(page, {
       downloadDir,
