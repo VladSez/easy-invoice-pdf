@@ -1,0 +1,99 @@
+import { ChevronUp } from "lucide-react";
+import { type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import type { Control } from "react-hook-form";
+
+import { PartyCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-card";
+import {
+  getAppStorageItem,
+  setAppStorageItem,
+} from "@/app/(main)/(app)/utils/app-local-storage";
+import {
+  BUYER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY,
+  type InvoiceData,
+  type LocalStorageKey,
+  SELLER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY,
+} from "@/app/schema";
+import { Button } from "@/components/ui/button";
+
+/**
+ * The invoice form's seller or buyer fields, with a Collapse button that folds them to a
+ * card. The browser remembers the choice, separately for the seller and the buyer.
+ */
+export function CollapsiblePartyDetails({
+  control,
+  party,
+  children,
+}: CollapsiblePartyDetailsProps) {
+  const storageKey = COLLAPSED_STORAGE_KEY[party];
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    return getAppStorageItem(storageKey) === "true";
+  });
+  const collapseButtonRef = useRef<HTMLButtonElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+
+  const toggle = ({ shouldCollapse }: ToggleArgs) => {
+    // rendered right away, so the button that takes the pressed one's place can get focus
+    flushSync(() => {
+      setIsCollapsed(shouldCollapse);
+    });
+    setAppStorageItem({ key: storageKey, value: String(shouldCollapse) });
+
+    const nextButtonRef = shouldCollapse ? editButtonRef : collapseButtonRef;
+
+    nextButtonRef.current?.focus({ preventScroll: true });
+  };
+
+  if (isCollapsed) {
+    return (
+      <PartyCard
+        control={control}
+        party={party}
+        editButtonRef={editButtonRef}
+        onEdit={() => {
+          toggle({ shouldCollapse: false });
+        }}
+      />
+    );
+  }
+
+  const label = party === "seller" ? "Seller details" : "Buyer details";
+
+  return (
+    <div role="group" aria-label={label} className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-medium text-slate-950">{label}</span>
+        <Button
+          ref={collapseButtonRef}
+          variant="outline"
+          size="sm"
+          className="h-8 gap-1.5 px-2.5 text-[13px] font-normal text-slate-700"
+          aria-label={`Collapse ${party} details`}
+          onClick={() => {
+            toggle({ shouldCollapse: true });
+          }}
+        >
+          <ChevronUp className="size-3.5" />
+          Collapse
+        </Button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const COLLAPSED_STORAGE_KEY = {
+  seller: SELLER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY,
+  buyer: BUYER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY,
+} as const satisfies Record<string, LocalStorageKey>;
+
+interface CollapsiblePartyDetailsProps {
+  control: Control<InvoiceData>;
+  party: "seller" | "buyer";
+  /** The fields, shown while the details are open. */
+  children: ReactNode;
+}
+
+interface ToggleArgs {
+  shouldCollapse: boolean;
+}

@@ -1,6 +1,7 @@
 import { memo, useState } from "react";
 import { type Control, type UseFormSetValue } from "react-hook-form";
 
+import { CollapsiblePartyDetails } from "@/app/(main)/(app)/components/invoice-form/sections/components/collapsible-party-details";
 import { SavedContactCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/contact-fields";
 import { PartyFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-fields";
 import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
@@ -69,34 +70,36 @@ export const SellerInformation = memo(function SellerInformation({
           </div>
         ) : (
           <div className="mt-5">
-            <PartyFields
-              party="seller"
-              placement="invoice"
-              control={control}
-              names={{
-                name: "seller.name",
-                address: "seller.address",
-                vatNoLabelText: "seller.vatNoLabelText",
-                vatNo: "seller.vatNo",
-                vatNoFieldIsVisible: "seller.vatNoFieldIsVisible",
-                email: "seller.email",
-                emailFieldIsVisible: "seller.emailFieldIsVisible",
-                emailLabelText: "seller.emailLabelText",
-                bank: {
-                  accountNumber: "seller.accountNumber",
-                  accountNumberFieldIsVisible:
-                    "seller.accountNumberFieldIsVisible",
-                  swiftBic: "seller.swiftBic",
-                  swiftBicFieldIsVisible: "seller.swiftBicFieldIsVisible",
-                  accountNumberLabelText: "seller.accountNumberLabelText",
-                  swiftBicLabelText: "seller.swiftBicLabelText",
-                },
-                notes: "seller.notes",
-                notesFieldIsVisible: "seller.notesFieldIsVisible",
-              }}
-              language={invoiceData.language}
-              template={invoiceData.template}
-            />
+            <CollapsiblePartyDetails control={control} party="seller">
+              <PartyFields
+                party="seller"
+                placement="invoice"
+                control={control}
+                names={{
+                  name: "seller.name",
+                  address: "seller.address",
+                  vatNoLabelText: "seller.vatNoLabelText",
+                  vatNo: "seller.vatNo",
+                  vatNoFieldIsVisible: "seller.vatNoFieldIsVisible",
+                  email: "seller.email",
+                  emailFieldIsVisible: "seller.emailFieldIsVisible",
+                  emailLabelText: "seller.emailLabelText",
+                  bank: {
+                    accountNumber: "seller.accountNumber",
+                    accountNumberFieldIsVisible:
+                      "seller.accountNumberFieldIsVisible",
+                    swiftBic: "seller.swiftBic",
+                    swiftBicFieldIsVisible: "seller.swiftBicFieldIsVisible",
+                    accountNumberLabelText: "seller.accountNumberLabelText",
+                    swiftBicLabelText: "seller.swiftBicLabelText",
+                  },
+                  notes: "seller.notes",
+                  notesFieldIsVisible: "seller.notesFieldIsVisible",
+                }}
+                language={invoiceData.language}
+                template={invoiceData.template}
+              />
+            </CollapsiblePartyDetails>
           </div>
         )}
       </AccordionContent>

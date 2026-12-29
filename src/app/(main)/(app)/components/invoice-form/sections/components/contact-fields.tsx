@@ -45,7 +45,10 @@ interface ContactField {
   isHidden: boolean;
 }
 
-function getContactFields(contact: SellerData | BuyerData): ContactField[] {
+/** The entry's filled-in fields, in the order the form has them, with their labels. */
+export function getContactFields(
+  contact: SellerData | BuyerData,
+): ContactField[] {
   const fields: (ContactField | null)[] = [
     { field: "name", label: "Name", value: contact.name, isHidden: false },
     {

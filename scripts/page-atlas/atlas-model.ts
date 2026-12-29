@@ -145,6 +145,10 @@ const APP_STATES = {
   "editor/buyer-email-label-menu": {
     title: "Rename the PDF's label for the buyer's email",
   },
+  "editor/seller-collapsed": { title: "Seller details collapsed to a card" },
+  "editor/buyer-collapsed-error": {
+    title: "Collapsed buyer with its name missing",
+  },
   "editor/items": { title: "Invoice items section" },
   "editor/item-collapsed": {
     title: "Single item collapsed to a card",
@@ -477,6 +481,28 @@ export const FLOWS = [
           {
             state: "seller-dialog/duplicate-name",
             via: "New Seller with the same name, save",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "collapse-parties",
+    title: "Collapse the seller and buyer details",
+    area: "parties",
+    summary:
+      "Collapse above the fields folds them to a card, separately for the seller and the buyer, and the browser remembers it. A detail that needs fixing is listed on the card. A saved seller or buyer has its own card and no Collapse button.",
+    roots: [
+      {
+        state: "editor/default",
+        next: [
+          {
+            state: "editor/seller-collapsed",
+            via: "Collapse on Seller details",
+          },
+          {
+            state: "editor/buyer-collapsed-error",
+            via: "Clear the buyer name, then Collapse on Buyer details",
           },
         ],
       },

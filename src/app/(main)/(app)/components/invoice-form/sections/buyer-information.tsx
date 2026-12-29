@@ -4,6 +4,7 @@ import { memo, useState } from "react";
 import { type Control, type UseFormSetValue } from "react-hook-form";
 
 import { BuyerManagement } from "@/app/(main)/(app)/components/invoice-form/sections/components/buyer/buyer-management";
+import { CollapsiblePartyDetails } from "@/app/(main)/(app)/components/invoice-form/sections/components/collapsible-party-details";
 import { SavedContactCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/contact-fields";
 import { PartyFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-fields";
 import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
@@ -62,25 +63,27 @@ export const BuyerInformation = memo(function BuyerInformation({
           </div>
         ) : (
           <div className="mt-5">
-            <PartyFields
-              party="buyer"
-              placement="invoice"
-              control={control}
-              names={{
-                name: "buyer.name",
-                address: "buyer.address",
-                vatNoLabelText: "buyer.vatNoLabelText",
-                vatNo: "buyer.vatNo",
-                vatNoFieldIsVisible: "buyer.vatNoFieldIsVisible",
-                email: "buyer.email",
-                emailFieldIsVisible: "buyer.emailFieldIsVisible",
-                emailLabelText: "buyer.emailLabelText",
-                notes: "buyer.notes",
-                notesFieldIsVisible: "buyer.notesFieldIsVisible",
-              }}
-              language={invoiceData.language}
-              template={invoiceData.template}
-            />
+            <CollapsiblePartyDetails control={control} party="buyer">
+              <PartyFields
+                party="buyer"
+                placement="invoice"
+                control={control}
+                names={{
+                  name: "buyer.name",
+                  address: "buyer.address",
+                  vatNoLabelText: "buyer.vatNoLabelText",
+                  vatNo: "buyer.vatNo",
+                  vatNoFieldIsVisible: "buyer.vatNoFieldIsVisible",
+                  email: "buyer.email",
+                  emailFieldIsVisible: "buyer.emailFieldIsVisible",
+                  emailLabelText: "buyer.emailLabelText",
+                  notes: "buyer.notes",
+                  notesFieldIsVisible: "buyer.notesFieldIsVisible",
+                }}
+                language={invoiceData.language}
+                template={invoiceData.template}
+              />
+            </CollapsiblePartyDetails>
           </div>
         )}
       </AccordionContent>

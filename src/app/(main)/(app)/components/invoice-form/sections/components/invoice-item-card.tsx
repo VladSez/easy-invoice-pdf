@@ -221,7 +221,7 @@ export function InvoiceItemCard({
 }
 
 /** The buttons in the card's strip: taller on phones, where they're tapped. */
-const CARD_ACTION_CLASS_NAME =
+export const CARD_ACTION_CLASS_NAME =
   "h-8 gap-1.5 px-2 text-[13px] font-normal hover:bg-slate-200/70 max-md:h-10";
 
 interface InvoiceItemCardProps {
