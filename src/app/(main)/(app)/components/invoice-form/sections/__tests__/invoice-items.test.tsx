@@ -1,14 +1,21 @@
 // @vitest-environment happy-dom
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  within,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   type Control,
   type FieldErrors,
   type UseFieldArrayAppend,
   useFieldArray,
   useForm,
+  useWatch,
 } from "react-hook-form";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,9 +32,11 @@ import { zodResolverForOutput } from "@/lib/zod-resolver-for-output";
 import { MOCK_INVOICE_ITEM_DATA } from "@/utils/__tests__/data";
 import "@testing-library/jest-dom/vitest";
 
-const { MOCK_MAX_INVOICE_ITEMS } = vi.hoisted(() => {
+const { MOCK_MAX_INVOICE_ITEMS, screenSize } = vi.hoisted(() => {
   return {
     MOCK_MAX_INVOICE_ITEMS: 5,
+    /** Set `isPhone` for a test that needs the phone layout. */
+    screenSize: { isPhone: false },
   };
 });
 
@@ -52,7 +61,10 @@ vi.mock("@/hooks/use-media-query", () => {
       return true;
     },
     useIsPhoneWidth: () => {
-      return false;
+      return screenSize.isPhone;
+    },
+    useIsPhoneWidthOnClient: () => {
+      return screenSize.isPhone;
     },
   };
 });
@@ -60,6 +72,11 @@ vi.mock("@/hooks/use-media-query", () => {
 import { trackEvent } from "@/lib/analytics/track-event";
 
 import { InvoiceItems } from "../invoice-items";
+
+// a collapsed single item is remembered, so it would carry over into the next test
+afterEach(() => {
+  localStorage.clear();
+});
 
 interface InvoiceItemsTestHarnessProps {
   itemCount: number;
@@ -84,6 +101,8 @@ interface InvoiceItemsTestHarnessProps {
   validate?: boolean;
   /** The invoice's language, `en` unless a test picks another one. */
   language?: InvoiceData["language"];
+  /** Filled in with a getter for the invoice form's values. */
+  onFormReady?: (getValues: () => InvoiceData) => void;
 }
 
 function InvoiceItemsTestHarness({
@@ -98,10 +117,13 @@ function InvoiceItemsTestHarness({
   errors = {},
   validate = false,
   language = "en",
+  onFormReady,
 }: InvoiceItemsTestHarnessProps) {
   const invoiceData = useMemo(() => {
     return {
       ...getInitialInvoiceData(),
+      template,
+      language,
       ...formOverrides,
       items: Array.from({ length: itemCount }, (_, index) => {
         return {
@@ -111,7 +133,7 @@ function InvoiceItemsTestHarness({
         };
       }),
     };
-  }, [itemCount, itemNames, itemOverrides, formOverrides]);
+  }, [itemCount, itemNames, itemOverrides, formOverrides, template, language]);
 
   const {
     control,
@@ -124,6 +146,13 @@ function InvoiceItemsTestHarness({
     resolver: validate ? zodResolverForOutput(invoiceSchema) : undefined,
     mode: "onChange",
   });
+
+  useEffect(() => {
+    onFormReady?.(getValues);
+  }, [getValues, onFormReady]);
+
+  // the way the invoice form passes it down
+  const taxLabelText = useWatch({ control, name: "taxLabelText" }) || "VAT";
 
   // A real field array, so confirming a delete actually drops the item and re-indexes the
   // ones after it, the way `useFieldArray` does in the form.
@@ -148,7 +177,7 @@ function InvoiceItemsTestHarness({
         errors={validate ? formErrors : errors}
         currency="EUR"
         template={template}
-        taxLabelText="VAT"
+        taxLabelText={taxLabelText}
         numberFormatLocale={numberFormatLocale}
         language={language}
         getValues={getValues}
@@ -177,8 +206,52 @@ function getDialog() {
   return screen.getByRole("alertdialog");
 }
 
-function getItemFieldsets() {
+/** The items, whether shown as cards or, for a single one, as its fields. */
+function getItems() {
   return screen.getAllByRole("group", { name: /^Item \d+$/ });
+}
+
+function getItem(itemNumber: number) {
+  return screen.getByRole("group", { name: `Item ${itemNumber}` });
+}
+
+function getCollapseButton() {
+  return screen.getByRole("button", { name: "Collapse Invoice Item 1" });
+}
+
+type User = ReturnType<typeof userEvent.setup>;
+
+interface OpenItemDialogArgs {
+  user: User;
+  /** The item's number as its card shows it, from 1. */
+  itemNumber: number;
+}
+
+/** Opens an item's dialog from its card and returns it. */
+async function openItemDialog({ user, itemNumber }: OpenItemDialogArgs) {
+  await user.click(
+    screen.getByRole("button", { name: `Edit Invoice Item ${itemNumber}` }),
+  );
+
+  return await screen.findByRole("dialog", {
+    name: `Edit item ${itemNumber}`,
+  });
+}
+
+/** Opens the dialog for a new item and returns it. */
+async function openNewItemDialog(user: User) {
+  await user.click(getAddInvoiceItemButton());
+
+  return await screen.findByRole("dialog", { name: "New item" });
+}
+
+async function saveItemDialog(user: User) {
+  await user.click(screen.getByRole("button", { name: /^(Save|Add item)$/ }));
+  await vi.waitFor(() => {
+    expect(
+      screen.queryByRole("dialog", { name: /^(Edit item \d+|New item)$/ }),
+    ).not.toBeInTheDocument();
+  });
 }
 
 describe("InvoiceItems max invoice items", () => {
@@ -202,7 +275,7 @@ describe("InvoiceItems max invoice items", () => {
     expect(getAddInvoiceItemButton()).toBeDisabled();
   });
 
-  it("appends a new item with default values when below the limit", async () => {
+  it("appends a new item, with defaults for what isn't filled in, on save", async () => {
     const user = userEvent.setup();
     const append = vi.fn();
 
@@ -211,26 +284,41 @@ describe("InvoiceItems max invoice items", () => {
       append,
     });
 
-    await user.click(getAddInvoiceItemButton());
+    const dialog = await openNewItemDialog(user);
+
+    // nothing is added before the item is saved
+    expect(append).not.toHaveBeenCalled();
+    expect(trackEvent).not.toHaveBeenCalled();
+
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Name" }),
+      "Design review",
+    );
+    const price = within(dialog).getByRole("spinbutton", {
+      name: "Unit price",
+    });
+    await user.clear(price);
+    await user.type(price, "95");
+    await saveItemDialog(user);
 
     expect(append).toHaveBeenCalledTimes(1);
-    expect(append).toHaveBeenCalledWith({
+    expect(append.mock.calls[0][0]).toEqual({
       invoiceItemNumberIsVisible: true,
-      name: "",
+      name: "Design review",
       nameFieldIsVisible: true,
       amount: 1,
       amountFieldIsVisible: true,
       unit: "",
       unitFieldIsVisible: true,
-      netPrice: 0,
+      netPrice: "95",
       netPriceFieldIsVisible: true,
       vat: "NP",
       vatFieldIsVisible: true,
-      netAmount: 0,
+      netAmount: 95,
       netAmountFieldIsVisible: true,
       vatAmount: 0,
       vatAmountFieldIsVisible: true,
-      preTaxAmount: 0,
+      preTaxAmount: 95,
       preTaxAmountFieldIsVisible: true,
       discountType: "percentage",
       discountValue: 0,
@@ -258,30 +346,22 @@ describe("InvoiceItems max invoice items", () => {
     expect(trackEvent).not.toHaveBeenCalled();
   });
 
-  it("reports each flip of the number column and tax summary switches", async () => {
-    const user = userEvent.setup();
-
+  it("offers 'Show in PDF' under Add invoice item, but not on the Stripe template", () => {
     renderInvoiceItems({ itemCount: 1 });
 
-    await user.click(screen.getByRole("switch", { name: /^Number column/ }));
-    await user.click(
-      screen.getByRole("switch", { name: /^VAT summary table/ }),
-    );
+    expect(
+      getAddInvoiceItemButton().compareDocumentPosition(
+        screen.getByRole("region", { name: "Show in PDF" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
-    expect(vi.mocked(trackEvent).mock.calls).toEqual([
-      [
-        {
-          event: "item_number_column_toggle",
-          data: { is_visible: false },
-        },
-      ],
-      [
-        {
-          event: "vat_summary_table_toggle",
-          data: { is_visible: false },
-        },
-      ],
-    ]);
+    cleanup();
+
+    // it prints neither a number column nor a summary table
+    renderInvoiceItems({ itemCount: 1, template: "stripe" });
+    expect(
+      screen.queryByRole("region", { name: "Show in PDF" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the max items tooltip when the limit is reached", async () => {
@@ -308,14 +388,12 @@ describe("InvoiceItems max invoice items", () => {
     );
   });
 
-  it("renders one fieldset per invoice item", () => {
+  it("renders one card per invoice item", () => {
     renderInvoiceItems({ itemCount: 2 });
 
-    const fieldsets = screen.getAllByRole("group", { name: /Item \d+/ });
-
-    expect(fieldsets).toHaveLength(2);
-    expect(within(fieldsets[0]).getByText("Item 1")).toBeInTheDocument();
-    expect(within(fieldsets[1]).getByText("Item 2")).toBeInTheDocument();
+    expect(getItems()).toHaveLength(2);
+    expect(getItem(1)).toBeInTheDocument();
+    expect(getItem(2)).toBeInTheDocument();
   });
 });
 
@@ -365,11 +443,11 @@ describe("InvoiceItems delete confirmation dialog", () => {
 
     // Rename the item, then delete it straight away: the dialog has to pick up the edit that
     // is still sitting in the form rather than the name the invoice data was created with.
-    const itemNameInput = screen.getByLabelText("Name", {
-      selector: "#itemName1",
-    });
+    await openItemDialog({ user, itemNumber: 2 });
+    const itemNameInput = screen.getByRole("textbox", { name: "Name" });
     await user.clear(itemNameInput);
     await user.type(itemNameInput, "Renamed just now");
+    await saveItemDialog(user);
 
     await user.click(getDeleteItemButton(2));
 
@@ -423,7 +501,7 @@ describe("InvoiceItems with several invoice items", () => {
   it("gives every item its own delete button", () => {
     renderInvoiceItems({ itemCount: ITEM_COUNT, itemNames: ITEM_NAMES });
 
-    expect(getItemFieldsets()).toHaveLength(ITEM_COUNT);
+    expect(getItems()).toHaveLength(ITEM_COUNT);
 
     for (const itemNumber of [1, 2, 3, 4]) {
       expect(getDeleteItemButton(itemNumber)).toBeInTheDocument();
@@ -471,7 +549,7 @@ describe("InvoiceItems with several invoice items", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
 
     // Three items remain, numbered without a gap
-    expect(getItemFieldsets()).toHaveLength(3);
+    expect(getItems()).toHaveLength(3);
     expect(
       screen.queryByRole("button", { name: "Delete Invoice Item 4" }),
     ).not.toBeInTheDocument();
@@ -498,7 +576,7 @@ describe("InvoiceItems with several invoice items", () => {
     );
 
     expect(onRemove).toHaveBeenCalledExactlyOnceWith(ITEM_COUNT - 1);
-    expect(getItemFieldsets()).toHaveLength(3);
+    expect(getItems()).toHaveLength(3);
 
     await user.click(getDeleteItemButton(3));
 
@@ -519,7 +597,7 @@ describe("InvoiceItems with several invoice items", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(onRemove).not.toHaveBeenCalled();
-    expect(getItemFieldsets()).toHaveLength(ITEM_COUNT);
+    expect(getItems()).toHaveLength(ITEM_COUNT);
   });
 
   it("deletes repeatedly, targeting the right item each time", async () => {
@@ -542,7 +620,7 @@ describe("InvoiceItems with several invoice items", () => {
 
     expect(onRemove).toHaveBeenNthCalledWith(1, 1);
     expect(onRemove).toHaveBeenNthCalledWith(2, 1);
-    expect(getItemFieldsets()).toHaveLength(2);
+    expect(getItems()).toHaveLength(2);
 
     // "Design work" and "Docs work" are what survive
     await user.click(getDeleteItemButton(2));
@@ -552,26 +630,94 @@ describe("InvoiceItems with several invoice items", () => {
 
   // Type of GTU is the exception: its card can be open on any item, so each open card
   // carries the (shared) column switch. These items have no code, so their cards are shut.
-  it("only offers the 'Show in PDF' column switches on the first item", () => {
+  it("only offers the 'Show in PDF' column switches on the first item", async () => {
+    const user = userEvent.setup();
+
     renderInvoiceItems({
-      itemCount: ITEM_COUNT,
+      itemCount: 2,
       itemNames: ITEM_NAMES,
       itemOverrides: { typeOfGTU: "" },
     });
 
-    const fieldsets = getItemFieldsets();
+    const first = await openItemDialog({ user, itemNumber: 1 });
 
     expect(
-      within(fieldsets[0]).getAllByRole("switch", {
-        name: /Show the .* Column/,
-      }).length,
+      within(first).getAllByRole("switch", { name: /Show the .* Column/ })
+        .length,
     ).toBeGreaterThan(0);
 
-    for (const fieldset of fieldsets.slice(1)) {
-      expect(
-        within(fieldset).queryByRole("switch", { name: /Show the .* Column/ }),
-      ).not.toBeInTheDocument();
-    }
+    await user.click(within(first).getByRole("button", { name: "Cancel" }));
+
+    const second = await openItemDialog({ user, itemNumber: 2 });
+
+    expect(within(second).queryByRole("switch")).not.toBeInTheDocument();
+  });
+
+  it("renames a column for every item from any item's dialog, on Save", async () => {
+    const user = userEvent.setup();
+    let getValues: (() => InvoiceData) | undefined;
+
+    renderInvoiceItems({
+      itemCount: 2,
+      onFormReady: (getFormValues) => {
+        getValues = getFormValues;
+      },
+    });
+
+    const second = await openItemDialog({ user, itemNumber: 2 });
+
+    // the same pencils as item 1: four fields, the tax and the three amounts
+    expect(
+      within(second).getAllByRole("button", { name: /^Rename/ }),
+    ).toHaveLength(8);
+
+    await user.click(within(second).getByTestId("quantityPdfLabelButton"));
+
+    const menu = screen.getByTestId("quantityPdfLabelMenu");
+
+    expect(menu).toHaveTextContent("Shared by all items.");
+
+    await user.type(within(menu).getByRole("textbox"), "Hours");
+    await user.click(within(menu).getByRole("button", { name: "Done" }));
+
+    // a draft until the item is saved, like the rest of the dialog
+    expect(getValues?.().quantityColumnLabel ?? "").toBe("");
+
+    await saveItemDialog(user);
+
+    expect(getValues?.().quantityColumnLabel).toBe("Hours");
+
+    const first = await openItemDialog({ user, itemNumber: 1 });
+
+    expect(
+      within(first).getByRole("spinbutton", { name: "Hours" }),
+    ).toBeInTheDocument();
+  });
+
+  it("doesn't mention other items while the invoice has only one", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    await user.click(screen.getByTestId("quantityPdfLabelButton"));
+
+    expect(screen.getByTestId("quantityPdfLabelMenu")).not.toHaveTextContent(
+      "all items",
+    );
+  });
+
+  it("renames only what the Stripe template prints", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 2, template: "stripe" });
+
+    const second = await openItemDialog({ user, itemNumber: 2 });
+
+    expect(
+      within(second).getByTestId("stripeAmountPdfLabelButton"),
+    ).toBeInTheDocument();
+    expect(
+      within(second).queryByTestId("netPdfLabelButton"),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -614,7 +760,7 @@ describe("InvoiceItems duplicate", () => {
     cleanup();
   });
 
-  it("puts a copy of the item right after it", async () => {
+  it("opens a dialog filled in from the item, and adds the copy right after it", async () => {
     const user = userEvent.setup();
 
     renderInvoiceItems({
@@ -626,16 +772,99 @@ describe("InvoiceItems duplicate", () => {
       screen.getByRole("button", { name: "Duplicate Invoice Item 1" }),
     );
 
-    const names = screen
-      .getAllByRole("textbox", { name: "Name" })
-      .map((input) => {
-        return (input as HTMLTextAreaElement).value;
-      });
+    const dialog = await screen.findByRole("dialog", {
+      name: "Duplicate item 1",
+    });
+    const name = within(dialog).getByRole("textbox", { name: "Name" });
 
-    expect(names).toEqual(["Design work", "Design work", "Backend work"]);
+    expect(name).toHaveValue("Design work");
+    expect(
+      within(dialog).getByRole("spinbutton", { name: "Unit price" }),
+    ).toHaveValue(MOCK_INVOICE_ITEM_DATA.netPrice);
+
+    await user.clear(name);
+    await user.type(name, "Design work, May");
+    await saveItemDialog(user);
+
+    const items = getItems();
+
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent("Design work");
+    expect(items[0]).not.toHaveTextContent("May");
+    expect(items[1]).toHaveTextContent("Design work, May");
+    expect(items[2]).toHaveTextContent("Backend work");
     expect(trackEvent).toHaveBeenCalledWith({
       event: "duplicate_invoice_item",
     });
+    expect(trackEvent).not.toHaveBeenCalledWith({ event: "add_invoice_item" });
+    await vi.waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Edit Invoice Item 2" }),
+      ).toHaveFocus();
+    });
+  });
+
+  it("starts with the cursor at the end of the copy's name", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1, itemNames: { 0: "Design work" } });
+
+    await user.click(screen.getByRole("button", { name: "Duplicate item" }));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Duplicate item 1",
+    });
+    const name = within(dialog).getByRole<HTMLTextAreaElement>("textbox", {
+      name: "Name",
+    });
+
+    await vi.waitFor(() => {
+      expect(name).toHaveFocus();
+    });
+    expect(name.selectionStart).toBe("Design work".length);
+    expect(name.selectionEnd).toBe("Design work".length);
+
+    await user.keyboard(" copy");
+
+    expect(name).toHaveValue("Design work copy");
+  });
+
+  it("copies the single item, and shows both as cards", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1, itemNames: { 0: "Design work" } });
+
+    await user.click(screen.getByRole("button", { name: "Duplicate item" }));
+    await screen.findByRole("dialog", { name: "Duplicate item 1" });
+    await saveItemDialog(user);
+
+    expect(getItems()).toHaveLength(2);
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+
+  it("adds nothing when the copy is cancelled, without asking if it's unchanged", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 2 });
+
+    const duplicate = screen.getByRole("button", {
+      name: "Duplicate Invoice Item 1",
+    });
+
+    await user.click(duplicate);
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Duplicate item 1",
+    });
+
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    await vi.waitFor(() => {
+      expect(duplicate).toHaveFocus();
+    });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(getItems()).toHaveLength(2);
+    expect(trackEvent).not.toHaveBeenCalled();
   });
 
   it("cannot duplicate once the item limit is reached", () => {
@@ -759,26 +988,38 @@ describe("InvoiceItems tax settings", () => {
     cleanup();
   });
 
-  it("shows the shared label on the first item only, and names the tax on later rates", () => {
-    renderInvoiceItems({ itemCount: 2 });
+  it("renames the tax from the first item's rate, and names it on every item", async () => {
+    const user = userEvent.setup();
 
-    const [first, second] = getItemFieldsets();
+    renderInvoiceItems({ itemCount: 1 });
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Rename the 'VAT rate' label in the PDF",
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "GST" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
 
     expect(
-      within(first).getByRole("group", { name: "Tax settings" }),
+      screen.getByRole("button", {
+        name: "Rename the 'GST rate' label in the PDF",
+      }),
+    ).toHaveTextContent("GST rate");
+    expect(
+      screen.getByRole("textbox", { name: "GST rate" }),
     ).toBeInTheDocument();
     expect(
-      within(first).getByRole("textbox", { name: "Tax label" }),
-    ).toHaveValue("VAT");
-    expect(within(first).getByText("Rate")).toBeInTheDocument();
+      screen.getByRole("button", {
+        name: "Rename the 'GST amount' column in the PDF",
+      }),
+    ).toBeInTheDocument();
+
+    const dialog = await openNewItemDialog(user);
 
     expect(
-      within(second).queryByRole("textbox", { name: "Tax label" }),
-    ).not.toBeInTheDocument();
-    expect(within(second).getByText("VAT rate")).toBeInTheDocument();
-    expect(
-      within(second).getByRole("textbox", { name: "VAT rate" }),
-    ).toBeInTheDocument();
+      within(dialog).getByTestId("itemTaxLabelPdfLabelButton"),
+    ).toHaveTextContent("GST rate");
   });
 
   it("sets the rate from a chip and marks the chip that matches the value", async () => {
@@ -867,10 +1108,7 @@ describe("InvoiceItems calculated amounts", () => {
   );
 
   it("adds a discount line only when the discount takes something off", () => {
-    renderInvoiceItems({
-      itemCount: 2,
-      itemNames: { 0: "No discount", 1: "Discounted" },
-    });
+    renderInvoiceItems({ itemCount: 1 });
 
     expect(
       screen.queryByTestId("itemDiscountSummary0"),
@@ -1043,22 +1281,22 @@ describe("InvoiceItems custom column", () => {
 
     renderInvoiceItems({ itemCount: 2, itemOverrides: { typeOfGTU: "" } });
 
-    const [firstPill] = screen.getAllByRole("button", {
-      name: "Custom column",
-    });
-
-    await user.click(firstPill);
+    await openItemDialog({ user, itemNumber: 1 });
+    await user.click(getCustomColumnPill());
     await user.type(
       screen.getByRole("textbox", { name: "Column name" }),
       "Project code",
     );
 
+    await saveItemDialog(user);
+    await openItemDialog({ user, itemNumber: 2 });
+
     // item 2's pill now names the column; its card asks only for the value
     await user.click(getCustomColumnPill("Project code"));
 
     expect(
-      screen.getAllByRole("textbox", { name: "Column name" }),
-    ).toHaveLength(1);
+      screen.queryByRole("textbox", { name: "Column name" }),
+    ).not.toBeInTheDocument();
     await vi.waitFor(() => {
       expect(
         screen.getByRole("textbox", { name: "Project code" }),
@@ -1126,11 +1364,14 @@ describe("InvoiceItems custom column", () => {
       itemOverrides: { typeOfGTU: "GTU_01", typeOfGTUFieldIsVisible: true },
     });
 
+    await openItemDialog({ user, itemNumber: 2 });
     await user.click(
       screen.getByRole("button", {
         name: "Remove the custom column value from item 2",
       }),
     );
+    await saveItemDialog(user);
+    await openItemDialog({ user, itemNumber: 1 });
 
     expect(getCustomColumnSwitch()).toBeChecked();
   });
@@ -1140,12 +1381,12 @@ describe("InvoiceItems custom column", () => {
 
     renderInvoiceItems({ itemCount: 2, itemOverrides: { typeOfGTU: "" } });
 
+    await openItemDialog({ user, itemNumber: 1 });
+
     // no second column while the first has no name: its pill already reads "Custom column"
     expect(getAddAnotherColumnPill(0)).toBeNull();
 
-    await user.click(
-      screen.getAllByRole("button", { name: "Custom column" })[0],
-    );
+    await user.click(getCustomColumnPill());
     await user.type(
       screen.getByRole("textbox", { name: "Column name" }),
       "Project code",
@@ -1170,10 +1411,10 @@ describe("InvoiceItems custom column", () => {
       "SKU",
     );
 
+    await saveItemDialog(user);
+
     // item 2 offers both columns by name, and room for a third
-    const secondItem = screen
-      .getByTestId("addItemCustomColumn1")
-      .closest("fieldset")!;
+    const secondItem = await openItemDialog({ user, itemNumber: 2 });
 
     expect(
       within(secondItem).getByRole("button", { name: "Project code" }),
@@ -1546,6 +1787,35 @@ describe("InvoiceItems discount", () => {
     expect(screen.queryByLabelText("Discount value")).not.toBeInTheDocument();
   });
 
+  it("scrolls to the error when Save finds a discount over 100%", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi
+      .spyOn(Element.prototype, "scrollIntoView")
+      .mockReturnValue(undefined);
+
+    renderInvoiceItems({ itemCount: 2 });
+
+    const dialog = await openItemDialog({ user, itemNumber: 2 });
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Add discount" }),
+    );
+    await user.type(within(dialog).getByLabelText("Discount value"), "150");
+    scrollIntoView.mockClear();
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    const error = within(dialog).getByText(
+      "Discount must be between 0 and 100%",
+    );
+
+    await vi.waitFor(() => {
+      expect(scrollIntoView.mock.contexts).toContain(error);
+    });
+    expect(dialog).toBeInTheDocument();
+
+    scrollIntoView.mockRestore();
+  });
+
   it("opens the discount fields and focuses the value", async () => {
     const user = userEvent.setup();
 
@@ -1786,156 +2056,44 @@ describe("InvoiceItems validation errors", () => {
   });
 });
 
-describe("InvoiceItems - resetting the tax label", () => {
-  afterEach(() => {
-    cleanup();
-  });
-
-  it("offers no reset while the label is the language's default", () => {
-    renderInvoiceItems({ itemCount: 1 });
-
-    expect(
-      screen.queryByRole("button", { name: /^Reset to/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("puts back the invoice language's own tax name, and moves focus to the field", async () => {
-    const user = userEvent.setup();
-
-    renderInvoiceItems({
-      itemCount: 1,
-      language: "de",
-      formOverrides: { language: "de", taxLabelText: "GST" },
-    });
-
-    const taxLabel = screen.getByRole("textbox", { name: "Tax label" });
-
-    await user.click(screen.getByRole("button", { name: "Reset to “MwSt.”" }));
-
-    expect(taxLabel).toHaveValue("MwSt.");
-    expect(taxLabel).toHaveFocus();
-    expect(
-      screen.queryByRole("button", { name: /^Reset to/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("appears once the label is edited away from the default", async () => {
-    const user = userEvent.setup();
-
-    renderInvoiceItems({
-      itemCount: 1,
-      language: "fr",
-      formOverrides: { language: "fr", taxLabelText: "TVA" },
-    });
-
-    const taxLabel = screen.getByRole("textbox", { name: "Tax label" });
-
-    await user.clear(taxLabel);
-    await user.type(taxLabel, "Taxe");
-
-    await user.click(screen.getByRole("button", { name: "Reset to “TVA”" }));
-
-    expect(taxLabel).toHaveValue("TVA");
-  });
-});
-
-describe("InvoiceItems collapsing", () => {
+describe("InvoiceItems cards", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
   });
 
   afterEach(() => {
     cleanup();
-    // folded positions are remembered, and would fold items in other tests
-    localStorage.clear();
+    screenSize.isPhone = false;
   });
 
-  it("remembers folded items across a reload", async () => {
+  it("edits a single item in place on desktop, and in a card on a phone", async () => {
     const user = userEvent.setup();
 
-    const { unmount } = renderInvoiceItems({ itemCount: 3 });
+    renderInvoiceItems({ itemCount: 1 });
 
-    await user.click(
-      screen.getByRole("button", { name: "Collapse Invoice Item 2" }),
-    );
-    unmount();
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeInTheDocument();
+    expect(screen.queryByText(/^1 item ·/)).not.toBeInTheDocument();
+    cleanup();
 
-    renderInvoiceItems({ itemCount: 3 });
+    screenSize.isPhone = true;
+    renderInvoiceItems({ itemCount: 1, template: "stripe" });
 
-    expect(getItemFieldsets()).toHaveLength(2);
     expect(
-      screen.queryByRole("group", { name: "Item 2" }),
+      screen.queryByRole("textbox", { name: "Name" }),
     ).not.toBeInTheDocument();
-  });
-
-  it("shows an invalid discount again after the item is folded and reopened", async () => {
-    const user = userEvent.setup();
-
-    renderInvoiceItems({
-      itemCount: 2,
-      itemOverrides: { discountValue: -5 },
-      itemNames: { 0: "First", 1: "Second" },
-    });
-
-    await user.click(
-      screen.getByRole("button", { name: "Collapse Invoice Item 1" }),
-    );
-    await user.click(screen.getByRole("button", { name: /First/ }));
-
-    const item = screen.getByRole("group", { name: "Item 1" });
-
+    expect(screen.getByText("1 item · €247.23")).toBeInTheDocument();
     expect(
-      within(item).getByRole("spinbutton", { name: "Discount value" }),
-    ).toHaveValue(-5);
-    expect(
-      within(item).queryByRole("button", { name: "Add discount" }),
+      screen.queryByRole("button", { name: "Delete Invoice Item 1" }),
     ).not.toBeInTheDocument();
+
+    const dialog = await openItemDialog({ user, itemNumber: 1 });
+
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Product A",
+    );
   });
 
-  it("keeps the right items folded after one above them is deleted", async () => {
-    const user = userEvent.setup();
-
-    const { unmount } = renderInvoiceItems({
-      itemCount: 3,
-      itemNames: { 0: "First", 1: "Second", 2: "Third" },
-    });
-
-    await user.click(
-      screen.getByRole("button", { name: "Collapse Invoice Item 3" }),
-    );
-    await user.click(getDeleteItemButton(1));
-    await user.click(
-      within(getDialog()).getByRole("button", { name: /delete/i }),
-    );
-
-    expect(screen.getByRole("button", { name: /Third/ })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    unmount();
-
-    renderInvoiceItems({
-      itemCount: 2,
-      itemNames: { 0: "Second", 1: "Third" },
-    });
-
-    expect(screen.getByRole("button", { name: /Third/ })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    expect(screen.getByRole("group", { name: "Item 1" })).toBeInTheDocument();
-  });
-
-  it("ignores a stored value it can't read", () => {
-    localStorage.setItem("EASY_INVOICE_COLLAPSED_ITEMS", "{not json");
-
-    renderInvoiceItems({ itemCount: 2 });
-
-    expect(getItemFieldsets()).toHaveLength(2);
-  });
-
-  it("folds an item to its name, amount and line, and opens it again", async () => {
+  it("shows the item's name, amount and line, and opens it from its summary too", async () => {
     const user = userEvent.setup();
 
     renderInvoiceItems({
@@ -1944,67 +2102,22 @@ describe("InvoiceItems collapsing", () => {
       template: "stripe",
     });
 
-    const toggle = screen.getByRole("button", {
-      name: "Collapse Invoice Item 2",
-    });
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("2 items · €494.46")).toBeInTheDocument();
 
-    await user.click(toggle);
+    const card = getItem(2);
 
-    expect(getItemFieldsets()).toHaveLength(1);
-    const row = screen.getByRole("button", {
-      name: /Code review for the payments module/,
-    });
-    expect(row).toHaveAttribute("aria-expanded", "false");
-    expect(row).toHaveTextContent("€247.23");
-    expect(row).toHaveTextContent("2 pcs × €100.50 · VAT 23%");
-    // focus follows the toggle that replaced the one clicked
-    await vi.waitFor(() => {
-      expect(row).toHaveFocus();
-    });
+    expect(card).toHaveTextContent("Code review for the payments module");
+    expect(card).toHaveTextContent("€247.23");
+    expect(card).toHaveTextContent("2 pcs × €100.50 · VAT 23%");
 
-    await user.click(row);
-
-    expect(getItemFieldsets()).toHaveLength(2);
-    await vi.waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: "Collapse Invoice Item 2" }),
-      ).toHaveFocus();
-    });
-  });
-
-  it("collapses and expands every item, with the count and total beside", async () => {
-    const user = userEvent.setup();
-
-    renderInvoiceItems({ itemCount: 3, template: "stripe" });
-
-    expect(screen.getByText("3 items · €741.69")).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Collapse all" }));
-
-    expect(screen.queryAllByRole("group", { name: /^Item \d+$/ })).toHaveLength(
-      0,
-    );
-    expect(screen.getAllByRole("button", { name: /Product A/ })).toHaveLength(
-      3,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Expand all" }));
-
-    expect(getItemFieldsets()).toHaveLength(3);
-  });
-
-  it("has no Collapse all with a single item", () => {
-    renderInvoiceItems({ itemCount: 1 });
+    await user.click(screen.getByTestId("invoiceItemSummary1"));
 
     expect(
-      screen.queryByRole("button", { name: "Collapse all" }),
-    ).not.toBeInTheDocument();
+      await screen.findByRole("dialog", { name: "Edit item 2" }),
+    ).toBeInTheDocument();
   });
 
-  it("lists a folded item's errors in place of its amount", async () => {
-    const user = userEvent.setup();
-
+  it("lists an item's errors in place of its amount", () => {
     renderInvoiceItems({
       itemCount: 2,
       errors: {
@@ -2018,209 +2131,484 @@ describe("InvoiceItems collapsing", () => {
       } as FieldErrors<InvoiceData>,
     });
 
-    await user.click(
-      screen.getByRole("button", { name: "Collapse Invoice Item 2" }),
-    );
+    const card = getItem(2);
 
-    const row = screen.getByRole("button", { name: /Product A/ });
-    expect(row).toHaveTextContent("—");
-    expect(within(row).getByText("Unit price is required")).toBeInTheDocument();
-    expect(within(row).getByText("VAT rate is required")).toBeInTheDocument();
+    expect(card).toHaveTextContent("—");
+    expect(card).not.toHaveTextContent("247.23");
+    expect(
+      within(card).getByText("Unit price is required"),
+    ).toBeInTheDocument();
+    expect(within(card).getByText("VAT rate is required")).toBeInTheDocument();
   });
 
-  it("opens a new item even when the others are folded", async () => {
+  it("goes back to editing in place once a single item is left", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({
+      itemCount: 2,
+      itemNames: { 0: "Design work", 1: "Backend work" },
+    });
+
+    await user.click(getDeleteItemButton(1));
+    await user.click(screen.getByRole("button", { name: "Delete Item 1" }));
+
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Backend work",
+    );
+  });
+
+  it("collapses a single item to a card, and Edit opens it in place again", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const name = screen.getByRole("textbox", { name: "Name" });
+
+    await user.clear(name);
+    await user.type(name, "Design work");
+    await user.click(getCollapseButton());
+
+    expect(
+      screen.queryByRole("textbox", { name: "Name" }),
+    ).not.toBeInTheDocument();
+    expect(getItem(1)).toHaveTextContent("Design work");
+    expect(screen.getByText(/^1 item ·/)).toBeInTheDocument();
+
+    const editButton = screen.getByRole("button", {
+      name: "Edit Invoice Item 1",
+    });
+
+    expect(editButton).toHaveFocus();
+    await user.click(editButton);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Design work",
+    );
+    expect(getCollapseButton()).toHaveFocus();
+  });
+
+  it("remembers whether the single item was collapsed", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    await user.click(getCollapseButton());
+    cleanup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    expect(
+      screen.queryByRole("textbox", { name: "Name" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("invoiceItemSummary0"));
+    cleanup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeInTheDocument();
+  });
+
+  it("shows a collapsed item's errors on its card", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1, validate: true });
+    fireEvent.change(screen.getByRole("textbox", { name: "Name" }), {
+      target: { value: "a".repeat(501) },
+    });
+    await screen.findByText("Item name must not exceed 500 characters");
+    await user.click(getCollapseButton());
+
+    expect(
+      within(getItem(1)).getByText("Item name must not exceed 500 characters"),
+    ).toBeInTheDocument();
+    expect(getItem(1)).toHaveTextContent("—");
+  });
+
+  it("opens the dialog on a phone, and with several items, even after a collapse", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    await user.click(getCollapseButton());
+    cleanup();
+
+    renderInvoiceItems({ itemCount: 2 });
+    expect(await openItemDialog({ user, itemNumber: 1 })).toBeInTheDocument();
+    cleanup();
+
+    screenSize.isPhone = true;
+    renderInvoiceItems({ itemCount: 1 });
+    expect(await openItemDialog({ user, itemNumber: 1 })).toBeInTheDocument();
+  });
+});
+
+describe("InvoiceItems item dialog", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
+    screenSize.isPhone = false;
+  });
+
+  it("adds an item with its amounts, and shows every item as a card", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1, template: "stripe" });
+
+    const dialog = await openNewItemDialog(user);
+    const name = within(dialog).getByRole("textbox", { name: "Name" });
+
+    expect(name).toHaveFocus();
+    // the item being edited in place stays as it is behind the dialog
+    expect(document.querySelector("#itemName0")).toBeInTheDocument();
+
+    await user.type(name, "Design review");
+    await user.click(within(dialog).getByRole("button", { name: "hours" }));
+    const price = within(dialog).getByRole("spinbutton", {
+      name: "Unit price",
+    });
+    await user.clear(price);
+    await user.type(price, "95");
+    await user.click(within(dialog).getByRole("button", { name: "23%" }));
+
+    expect(getAmountText("itemPreTaxAmount1")).toBe("€116.85");
+
+    await saveItemDialog(user);
+
+    expect(getItems()).toHaveLength(2);
+    expect(getItem(2)).toHaveTextContent("Design review");
+    expect(getItem(2)).toHaveTextContent("€116.85");
+    expect(getItem(2)).toHaveTextContent("1 hours × €95.00 · VAT 23%");
+    expect(document.querySelector("#itemName0")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Edit Invoice Item 2" }),
+    ).toHaveFocus();
+  });
+
+  it("adds nothing on Cancel, and leaves a single item in place", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const dialog = await openNewItemDialog(user);
+
+    // nothing typed, so nothing to confirm
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(getItems()).toHaveLength(1);
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeInTheDocument();
+    expect(getAddInvoiceItemButton()).toHaveFocus();
+  });
+
+  it("asks before dropping changes, and keeps them on 'Keep editing'", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 2, itemNames: { 1: "Backend work" } });
+
+    const dialog = await openItemDialog({ user, itemNumber: 2 });
+    const name = within(dialog).getByRole("textbox", { name: "Name" });
+
+    await user.clear(name);
+    await user.type(name, "Something else");
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Keep editing" }));
+
+    expect(name).toHaveValue("Something else");
+
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+
+    expect(getItem(2)).toHaveTextContent("Backend work");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // and the next opening starts from the invoice, not the dropped draft
+    const reopened = await openItemDialog({ user, itemNumber: 2 });
+
+    expect(within(reopened).getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Backend work",
+    );
+  });
+
+  it("doesn't ask when a value was retyped as it was", async () => {
     const user = userEvent.setup();
 
     renderInvoiceItems({ itemCount: 2 });
 
-    await user.click(screen.getByRole("button", { name: "Collapse all" }));
+    const dialog = await openItemDialog({ user, itemNumber: 2 });
+    const quantity = within(dialog).getByRole("spinbutton", { name: "Qty" });
+
+    await user.clear(quantity);
+    await user.type(quantity, "2");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("doesn't save an invalid item, and moves to the field to fix", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1, validate: true });
+
+    const dialog = await openNewItemDialog(user);
+    const price = within(dialog).getByRole("spinbutton", {
+      name: "Unit price",
+    });
+
+    await user.clear(price);
+    await user.type(price, "-1");
+    await user.click(within(dialog).getByRole("button", { name: "Add item" }));
+
     expect(
-      screen.queryByRole("button", { name: "Duplicate Invoice Item 1" }),
-    ).not.toBeInTheDocument();
+      await within(dialog).findByText("Net price must be >= 0"),
+    ).toBeInTheDocument();
+    await vi.waitFor(() => {
+      expect(price).toHaveFocus();
+    });
+    expect(dialog).toBeInTheDocument();
+    expect(trackEvent).not.toHaveBeenCalledWith({ event: "add_invoice_item" });
+  });
 
-    await user.click(getAddInvoiceItemButton());
+  it("shows a broken item's errors as it opens, and saves it past another item's", async () => {
+    const user = userEvent.setup();
 
-    expect(getItemFieldsets()).toHaveLength(1);
-    expect(screen.getByRole("group", { name: "Item 3" })).toBeInTheDocument();
+    renderInvoiceItems({
+      itemCount: 2,
+      validate: true,
+      itemOverrides: { netPrice: -1, discountValue: -5 },
+    });
+
+    const dialog = await openItemDialog({ user, itemNumber: 2 });
+
+    expect(
+      await within(dialog).findByText("Net price must be >= 0"),
+    ).toBeInTheDocument();
+    // a closed discount would hide the field holding the error
+    const discount = within(dialog).getByRole("spinbutton", {
+      name: "Discount value",
+    });
+    expect(discount).toHaveValue(-5);
+
+    const price = within(dialog).getByRole("spinbutton", {
+      name: "Unit price",
+    });
+    await user.clear(price);
+    await user.type(price, "100");
+    await user.clear(discount);
+    await user.type(discount, "10");
+
+    // item 1 is still broken, which is no reason to keep item 2 open
+    await saveItemDialog(user);
+
+    // 2 × 100 less 10%, plus 23% tax
+    expect(getItem(2)).toHaveTextContent("221.40 EUR");
+    expect(getItem(2)).toHaveTextContent("Discount");
+  });
+
+  it("keeps item 1's column names and switches on Save, and undoes them on Cancel", async () => {
+    const user = userEvent.setup();
+    const onFormReady = vi.fn<(getValues: () => InvoiceData) => void>();
+
+    renderInvoiceItems({ itemCount: 2, onFormReady });
+
+    const getFormValues = onFormReady.mock.calls[0][0];
+
+    const changeColumns = async () => {
+      const dialog = await openItemDialog({ user, itemNumber: 1 });
+
+      await user.click(
+        within(dialog).getByRole("switch", {
+          name: "Show the 'Unit' Column in the PDF for item 1",
+        }),
+      );
+      await user.click(
+        within(dialog).getByRole("button", {
+          name: "Rename the 'VAT rate' label in the PDF",
+        }),
+      );
+      await user.click(screen.getByRole("button", { name: "GST" }));
+      await user.click(screen.getByRole("button", { name: "Done" }));
+
+      return dialog;
+    };
+
+    const cancelled = await changeColumns();
+
+    await user.click(within(cancelled).getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+
+    expect(getFormValues().taxLabelText).toBe("VAT");
+    expect(getFormValues().items[0].unitFieldIsVisible).toBe(true);
+    expect(getItem(2)).toHaveTextContent("VAT 23%");
+
+    await changeColumns();
+    await saveItemDialog(user);
+
+    expect(getFormValues().taxLabelText).toBe("GST");
+    expect(getFormValues().items[0].unitFieldIsVisible).toBe(false);
+    expect(getItem(2)).toHaveTextContent("GST 23%");
+  });
+
+  it("drops a removed custom column's values from the other items too", async () => {
+    const user = userEvent.setup();
+    const onFormReady = vi.fn<(getValues: () => InvoiceData) => void>();
+
+    renderInvoiceItems({
+      itemCount: 2,
+      onFormReady,
+      itemOverrides: { typeOfGTU: "A", extraCustomColumnValues: ["", "C"] },
+      formOverrides: {
+        customColumnLabel: "Project code",
+        extraCustomColumns: [
+          { label: "SKU", isVisible: true },
+          { label: "PO line", isVisible: true },
+        ],
+      },
+    });
+
+    const getFormValues = onFormReady.mock.calls[0][0];
+
+    const dialog = await openItemDialog({ user, itemNumber: 1 });
+
+    // "SKU" has no value on any item: opening it and removing it drops the column
+    await user.click(within(dialog).getByRole("button", { name: "SKU" }));
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "Remove custom column 2 value from item 1",
+      }),
+    );
+    await saveItemDialog(user);
+
+    const invoice = getFormValues();
+
+    expect(invoice?.extraCustomColumns).toEqual([
+      { label: "PO line", isVisible: true },
+    ]);
+    expect(
+      invoice?.items.map((item) => {
+        return item.extraCustomColumnValues;
+      }),
+    ).toEqual([["C"], ["C"]]);
   });
 });
 
-/** Opens the "Show in PDF" card's Edit dialog and returns it. */
-async function openPdfOptionsDialog(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: "Edit" }));
-
-  return await screen.findByRole("dialog", {
-    name: "Number column and VAT summary table",
-  });
-}
-
-describe("InvoiceItems 'Show in PDF' Edit dialog", () => {
+describe("InvoiceItems dialog on a phone turned on its side", () => {
   afterEach(() => {
+    cleanup();
+    screenSize.isPhone = false;
+  });
+
+  it("keeps the edits, with the fields on the page only once", async () => {
+    const user = userEvent.setup();
+
+    screenSize.isPhone = true;
+
+    const { rerender } = renderInvoiceItems({ itemCount: 1 });
+    const dialog = await openItemDialog({ user, itemNumber: 1 });
+
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Name" }), {
+      target: { value: "Edited" },
+    });
+
+    screenSize.isPhone = false;
+    // a changed prop, as the mocked screen size alone re-renders nothing
+    rerender(<InvoiceItemsTestHarness itemCount={1} numberFormatLocale="de" />);
+
+    // the in-place fields wait, so the dialog's labels and ids stay the only ones
+    expect(document.querySelectorAll("#itemName0")).toHaveLength(1);
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Edited",
+    );
+
+    await saveItemDialog(user);
+
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Edited");
+    // the item no longer has the Edit button that opened the dialog
+    expect(getAddInvoiceItemButton()).toHaveFocus();
+  });
+});
+
+describe("InvoiceItems dialog while it fades out", () => {
+  const closingStyle = document.createElement("style");
+
+  closingStyle.textContent =
+    '[role="dialog"][data-state="closed"] { animation-name: fade-out; }';
+
+  afterEach(() => {
+    closingStyle.remove();
     cleanup();
   });
 
-  it("renames the number column heading and the summary's rate and total", async () => {
+  it("adds a new item once when Add item is pressed twice", async () => {
     const user = userEvent.setup();
 
+    document.head.append(closingStyle);
     renderInvoiceItems({ itemCount: 1 });
 
-    const dialog = await openPdfOptionsDialog(user);
+    const dialog = await openNewItemDialog(user);
+    const addButton = within(dialog).getByRole("button", { name: "Add item" });
 
-    await user.click(
-      within(dialog).getByRole("button", {
-        name: "Rename the 'No' column in the PDF",
-      }),
-    );
-    await user.type(
-      await screen.findByRole("textbox", { name: "Heading in the PDF" }),
-      "#{Enter}",
-    );
+    await user.click(addButton);
+    // still on screen until its closing animation ends
+    expect(addButton).toBeInTheDocument();
+    fireEvent.click(addButton);
 
-    await user.click(
-      within(dialog).getByRole("button", {
-        name: "Rename the 'Total' label in the PDF",
-      }),
-    );
-    await user.type(
-      await screen.findByRole("textbox", { name: "Label in the PDF" }),
-      "Sum{Enter}",
-    );
+    // the closing dialog still hides the cards from assistive technology
+    expect(
+      screen.getAllByRole("group", { name: /^Item \d+$/, hidden: true }),
+    ).toHaveLength(2);
+  });
+});
 
-    expect(
-      within(dialog).getByRole("button", {
-        name: "Rename the '#' column in the PDF",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole("button", {
-        name: "Rename the 'VAT rate' column in the PDF",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      within(dialog).getByRole("button", {
-        name: "Rename the 'Sum' label in the PDF",
-      }),
-    ).toBeInTheDocument();
+describe("InvoiceItems dialog in Safari before 15.4", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    cleanup();
   });
 
-  it("renames the summary's Net together with item 1's Net amount column", async () => {
+  it("opens, copies and saves without structuredClone", async () => {
+    vi.stubGlobal("structuredClone", undefined);
+
     const user = userEvent.setup();
 
-    renderInvoiceItems({ itemCount: 1 });
-
-    const dialog = await openPdfOptionsDialog(user);
-
-    // the summary's own default, shorter than the items table's
+    renderInvoiceItems({ itemCount: 2 });
     await user.click(
-      within(dialog).getByRole("button", {
-        name: "Rename the 'Net' column in the PDF",
-      }),
+      screen.getByRole("button", { name: "Duplicate Invoice Item 1" }),
     );
-    await user.type(
-      await screen.findByRole("textbox", { name: "Heading in the PDF" }),
-      "Subtotal{Enter}",
-    );
-    await user.click(within(dialog).getByRole("button", { name: "Done" }));
+    await user.click(await screen.findByRole("button", { name: "Add item" }));
 
-    // item 1's pencil renames the same field
-    expect(screen.getByTestId("netPdfLabelButton")).toHaveAccessibleName(
-      "Rename the 'Subtotal' column in the PDF",
-    );
-  });
-
-  it("saves the summary's 'Net' suggestion for both tables", async () => {
-    const user = userEvent.setup();
-
-    renderInvoiceItems({ itemCount: 1 });
-
-    const dialog = await openPdfOptionsDialog(user);
-    const openNetMenu = async (name: string) => {
-      await user.click(within(dialog).getByRole("button", { name }));
-      return await screen.findByRole("group", { name: "Suggested headings" });
-    };
-
-    await user.click(
-      within(await openNetMenu("Rename the 'Net' column in the PDF")).getByRole(
-        "button",
-        { name: "Subtotal" },
-      ),
-    );
-    await user.keyboard("{Enter}");
-
-    // "Net" is the summary's own default, but the field is shared, so picking it saves
-    // the word rather than emptying the field and leaving "Net Amount" in the items
-    await user.click(
-      within(
-        await openNetMenu("Rename the 'Subtotal' column in the PDF"),
-      ).getByRole("button", { name: "Net" }),
-    );
-    await user.keyboard("{Enter}");
-    await user.click(within(dialog).getByRole("button", { name: "Done" }));
-
-    expect(screen.getByTestId("netPdfLabelButton")).toHaveAccessibleName(
-      "Rename the 'Net' column in the PDF",
-    );
-  });
-
-  it("notes the shared names under the summary's switch, also while it is off", async () => {
-    const user = userEvent.setup();
-
-    renderInvoiceItems({ itemCount: 1 });
-
-    const dialog = await openPdfOptionsDialog(user);
-    const note = within(dialog).getByText(
-      /share their names with the items’ amount columns/,
-    );
-    expect(note).toHaveTextContent(
-      "Net, VAT and Gross share their names with the items’ amount columns",
-    );
-
-    // under the summary's switch, before its labels, rather than under the title
-    const summarySwitch = within(dialog).getByRole("switch", {
-      name: "VAT summary table",
+    await vi.waitFor(() => {
+      expect(getItems()).toHaveLength(3);
     });
-    expect(
-      summarySwitch.compareDocumentPosition(note) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      note.compareDocumentPosition(
-        within(dialog).getByRole("button", {
-          name: "Rename the 'Net' column in the PDF",
-        }),
-      ) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+  });
+});
 
-    await user.click(summarySwitch);
-
-    expect(note).toBeVisible();
+describe("InvoiceItems after an item is saved", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    cleanup();
   });
 
-  it("shares its switches with the card", async () => {
+  it("scrolls to a new item, and not after an edit", async () => {
     const user = userEvent.setup();
+    const scrollTo = vi
+      .spyOn(Element.prototype, "scrollTo")
+      .mockReturnValue(undefined);
 
-    renderInvoiceItems({ itemCount: 1 });
+    renderInvoiceItems({ itemCount: 2 });
 
-    const dialog = await openPdfOptionsDialog(user);
+    await openItemDialog({ user, itemNumber: 1 });
+    await saveItemDialog(user);
+    expect(scrollTo).not.toHaveBeenCalled();
 
     await user.click(
-      within(dialog).getByRole("switch", { name: "VAT summary table" }),
+      screen.getByRole("button", { name: "Duplicate Invoice Item 1" }),
     );
-    await user.click(within(dialog).getByRole("button", { name: "Done" }));
+    await user.click(screen.getByRole("button", { name: "Add item" }));
 
-    expect(
-      screen.getByRole("switch", { name: /^VAT summary table/ }),
-    ).not.toBeChecked();
-    expect(
-      screen.getByRole("switch", { name: /^Number column/ }),
-    ).toBeChecked();
-  });
-
-  it("isn't offered on the Stripe template, which prints neither part", () => {
-    renderInvoiceItems({ itemCount: 1, template: "stripe" });
-
-    expect(
-      screen.queryByRole("button", { name: "Edit" }),
-    ).not.toBeInTheDocument();
+    await vi.waitFor(() => {
+      expect(scrollTo).toHaveBeenCalledOnce();
+    });
   });
 });

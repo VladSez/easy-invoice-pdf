@@ -34,7 +34,12 @@ export const ErrorMessage = ({
   id?: string;
 }) => {
   return (
-    <p id={id} className="mt-1 text-xs text-red-600">
+    <p
+      id={id}
+      // lets the item dialog find the first error to scroll to
+      data-error-message=""
+      className="mt-1 scroll-mb-4 text-xs text-red-600"
+    >
       {children}
     </p>
   );

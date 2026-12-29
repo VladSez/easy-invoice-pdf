@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import dayjs from "dayjs";
 
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
@@ -26,7 +26,13 @@ import {
 import { OG_IMAGE_URL } from "@/lib/seo/site-entities";
 
 import { INITIAL_INVOICE_DATA } from "../src/app/constants";
+import {
+  openItemFields,
+  openNewItemFields,
+  saveItemFields,
+} from "./utils/invoice-item-form";
 import { invoiceTotalText } from "./utils/invoice-total";
+import { getPdfOptionsRow } from "./utils/pdf-options";
 import { expectYouTubeEmbedToShow } from "./utils/youtube-embed";
 
 test.describe("Invoice Generator Page", () => {
@@ -676,141 +682,128 @@ test.describe("Invoice Generator Page", () => {
       invoiceItemsSection.getByText("Items and pricing", { exact: true }),
     ).toBeVisible();
 
-    // Check visibility toggles in settings
-    await expect(
-      invoiceItemsSection.getByRole("switch", {
-        name: /Number column/i,
-      }),
-    ).toBeChecked();
-
-    await expect(
-      invoiceItemsSection.getByRole("switch", {
-        name: /VAT summary table/i,
-      }),
-    ).toBeChecked();
+    // The row under Add invoice item names the parts the PDF shows, both by default
+    await expect(getPdfOptionsRow(page)).toContainText(
+      "Number column, VAT summary table",
+    );
 
     // Check first invoice item fields
+    const itemFields = await openItemFields({ page });
     const firstItem = INITIAL_INVOICE_DATA.items[0];
 
     // Name field and visibility toggle
+    await expect(itemFields.getByRole("textbox", { name: "Name" })).toHaveValue(
+      firstItem.name,
+    );
     await expect(
-      invoiceItemsSection.getByRole("textbox", { name: "Name" }),
-    ).toHaveValue(firstItem.name);
-    await expect(
-      invoiceItemsSection.getByRole("switch", {
+      itemFields.getByRole("switch", {
         name: "Show the 'Name of Goods/Service' Column in the PDF for item 1",
       }),
     ).toBeChecked();
 
     // the custom column starts collapsed behind a pill: no fields and no switch until added
     await expect(
-      invoiceItemsSection.getByRole("button", {
+      itemFields.getByRole("button", {
         name: "Custom column",
         exact: true,
       }),
     ).toBeVisible();
     await expect(
-      invoiceItemsSection.getByRole("textbox", { name: "Column name" }),
+      itemFields.getByRole("textbox", { name: "Column name" }),
     ).toBeHidden();
 
     // Amount field and visibility toggle
     await expect(
-      invoiceItemsSection.getByRole("spinbutton", {
+      itemFields.getByRole("spinbutton", {
         name: "Qty",
       }),
     ).toHaveValue(firstItem.amount.toString());
     await expect(
-      invoiceItemsSection.getByRole("switch", {
+      itemFields.getByRole("switch", {
         name: "Show the 'Amount' Column in the PDF for item 1",
       }),
     ).toBeChecked();
 
     // Unit field and visibility toggle
+    await expect(itemFields.getByRole("textbox", { name: "Unit" })).toHaveValue(
+      firstItem.unit,
+    );
     await expect(
-      invoiceItemsSection.getByRole("textbox", { name: "Unit" }),
-    ).toHaveValue(firstItem.unit);
-    await expect(
-      invoiceItemsSection.getByRole("switch", {
+      itemFields.getByRole("switch", {
         name: "Show the 'Unit' Column in the PDF for item 1",
       }),
     ).toBeChecked();
 
     // Net Price field and visibility toggle
     await expect(
-      invoiceItemsSection.getByRole("spinbutton", {
+      itemFields.getByRole("spinbutton", {
         name: "Unit price",
       }),
     ).toHaveValue(firstItem.netPrice.toString());
     await expect(
-      invoiceItemsSection.getByRole("switch", {
+      itemFields.getByRole("switch", {
         name: "Show the 'Net Price' Column in the PDF for item 1",
       }),
     ).toBeChecked();
 
     // VAT field and visibility toggle
     await expect(
-      invoiceItemsSection.getByRole("textbox", {
+      itemFields.getByRole("textbox", {
         name: "VAT rate",
         exact: true,
       }),
     ).toHaveValue(firstItem.vat);
     await expect(
-      invoiceItemsSection.getByRole("switch", {
+      itemFields.getByRole("switch", {
         name: "Show the 'VAT' Column in the PDF for item 1",
       }),
     ).toBeChecked();
 
-    // Verify the tax helper text is displayed
+    // the pill above the rate renames the tax
     await expect(
-      invoiceItemsSection.getByText(
-        /The rate takes 0–100 or text such as NP\./,
-      ),
-    ).toBeVisible();
+      itemFields.getByTestId("itemTaxLabelPdfLabelButton"),
+    ).toHaveText("VAT rate");
 
     // Net Amount field (read-only) and visibility toggle
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemNetAmount\d+$/),
-    ).toContainText(
+    await expect(itemFields.getByTestId(/^itemNetAmount\d+$/)).toContainText(
       firstItem.netAmount.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }),
     );
     await expect(
-      invoiceItemsSection.getByRole("switch", {
+      itemFields.getByRole("switch", {
         name: "Show the 'Net Amount' Column in the PDF for item 1",
       }),
     ).toBeChecked();
 
     // VAT Amount field (read-only) and visibility toggle
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemVatAmount\d+$/),
-    ).toContainText(
+    await expect(itemFields.getByTestId(/^itemVatAmount\d+$/)).toContainText(
       firstItem.vatAmount.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }),
     );
     await expect(
-      invoiceItemsSection.getByRole("switch", {
+      itemFields.getByRole("switch", {
         name: "Show the 'VAT Amount' Column in the PDF for item 1",
       }),
     ).toBeChecked();
 
     // Gross Amount field (read-only) and visibility toggle
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemPreTaxAmount\d+$/),
-    ).toContainText(
+    await expect(itemFields.getByTestId(/^itemPreTaxAmount\d+$/)).toContainText(
       firstItem.preTaxAmount.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }),
     );
     await expect(
-      invoiceItemsSection.getByRole("switch", {
+      itemFields.getByRole("switch", {
         name: "Show the 'Gross Amount' Column in the PDF for item 1",
       }),
     ).toBeChecked();
+
+    await saveItemFields(page);
 
     // Verify Add Invoice Item button is present
     await expect(
@@ -871,50 +864,50 @@ test.describe("Invoice Generator Page", () => {
   }) => {
     const invoiceItemsSection = page.getByTestId(`invoice-items-section`);
 
-    // Add new invoice item
-    await invoiceItemsSection
-      .getByRole("button", { name: "Add invoice item" })
-      .click();
-    await expect(
-      invoiceItemsSection.getByText("Item 2", { exact: true }),
-    ).toBeVisible();
-
-    // Fill in new invoice item details
-    const itemNameInput = invoiceItemsSection
-      .getByRole("textbox", { name: "Name" })
-      .nth(1);
-
-    await itemNameInput.fill("TEST INVOICE ITEM");
-    await expect(itemNameInput).toHaveValue("TEST INVOICE ITEM");
-
     const finalSection = page.getByTestId(`final-section`);
 
     // Fill in net price for Item 1 (5000)
-    await invoiceItemsSection
-      .getByRole("spinbutton", {
-        name: "Unit price",
-        exact: true,
-      })
-      .nth(0)
+    const firstItem = await openItemFields({ page });
+    await firstItem
+      .getByRole("spinbutton", { name: "Unit price", exact: true })
       .fill("5000");
+    await saveItemFields(page);
 
     // Verify total reflects Item 1 only (1 * 5000 = 5000, vat is "NP")
     await expect(finalSection.getByTestId("total")).toHaveText(
       invoiceTotalText("5,000.00"),
     );
 
-    // Fill in amount and net price for Item 2 (3 * 10000 = 30000)
-    await invoiceItemsSection
+    // Add Item 2 through its dialog (3 * 10000 = 30000)
+    const newItem = await openNewItemFields(page);
+    const itemNameInput = newItem.getByRole("textbox", { name: "Name" });
+
+    await itemNameInput.fill("TEST INVOICE ITEM");
+    await newItem
       .getByRole("spinbutton", { name: "Qty", exact: true })
-      .nth(1)
       .fill("3");
-    await invoiceItemsSection
-      .getByRole("spinbutton", {
-        name: "Unit price",
-        exact: true,
-      })
-      .nth(1)
+    await newItem
+      .getByRole("spinbutton", { name: "Unit price", exact: true })
       .fill("10000");
+
+    // nothing is added to the invoice before the dialog is saved
+    await expect(finalSection.getByTestId("total")).toHaveText(
+      invoiceTotalText("5,000.00"),
+    );
+
+    await saveItemFields(page);
+
+    // both items are cards now
+    const secondCard = invoiceItemsSection.getByRole("group", {
+      name: "Item 2",
+      exact: true,
+    });
+
+    await expect(
+      invoiceItemsSection.getByRole("group", { name: "Item 1", exact: true }),
+    ).toContainText("5,000.00 EUR");
+    await expect(secondCard).toContainText("TEST INVOICE ITEM");
+    await expect(secondCard).toContainText("30,000.00 EUR");
 
     // Verify total is updated (5000 + 3*10000 = 35000, vat is "NP" so no tax)
     await expect(finalSection.getByTestId("total")).toHaveText(
@@ -956,9 +949,7 @@ test.describe("Invoice Generator Page", () => {
     ).toBeHidden();
 
     // Item should still be present
-    await expect(
-      invoiceItemsSection.getByText("Item 2", { exact: true }),
-    ).toBeVisible();
+    await expect(secondCard).toBeVisible();
 
     // Cancelling puts focus back on the button that opened the dialog
     await expect(
@@ -993,9 +984,7 @@ test.describe("Invoice Generator Page", () => {
     ).toBeFocused();
 
     // Verify item is removed
-    await expect(
-      invoiceItemsSection.getByText("Item 2", { exact: true }),
-    ).toBeHidden();
+    await expect(secondCard).toBeHidden();
 
     // Verify total reverts to Item 1 only after deletion (5000)
     await expect(finalSection.getByTestId("total")).toHaveText(
@@ -1007,83 +996,75 @@ test.describe("Invoice Generator Page", () => {
     const invoiceItemsSection = page.getByTestId(`invoice-items-section`);
     const finalSection = page.getByTestId(`final-section`);
 
+    /** Fills an open item's fields, checks its net and VAT rows, and saves it. */
+    async function fillItem({
+      itemFields,
+      qty,
+      price,
+      vat,
+      net,
+      vatAmount,
+    }: {
+      itemFields: Locator;
+      qty: string;
+      price: string;
+      vat: string;
+      net: string;
+      vatAmount: string;
+    }) {
+      await itemFields
+        .getByRole("spinbutton", { name: "Qty", exact: true })
+        .fill(qty);
+      await itemFields
+        .getByRole("spinbutton", { name: "Unit price", exact: true })
+        .fill(price);
+      await itemFields
+        .getByRole("textbox", { name: "VAT rate", exact: true })
+        .fill(vat);
+
+      await expect(itemFields.getByTestId(/^itemNetAmount\d+$/)).toContainText(
+        net,
+      );
+      await expect(itemFields.getByTestId(/^itemVatAmount\d+$/)).toContainText(
+        vatAmount,
+      );
+
+      await saveItemFields(page);
+    }
+
     // Item 1: qty=2, price=500, VAT=23% → net=1000, vat=230
-    await invoiceItemsSection
-      .getByRole("spinbutton", { name: "Qty", exact: true })
-      .nth(0)
-      .fill("2");
-    await invoiceItemsSection
-      .getByRole("spinbutton", {
-        name: "Unit price",
-        exact: true,
-      })
-      .nth(0)
-      .fill("500");
-    await invoiceItemsSection
-      .getByRole("textbox", { name: "VAT rate", exact: true })
-      .nth(0)
-      .fill("23");
+    await fillItem({
+      itemFields: await openItemFields({ page }),
+      qty: "2",
+      price: "500",
+      vat: "23",
+      net: "1,000.00",
+      vatAmount: "230.00",
+    });
+
+    // Item 2: qty=5, price=1000, VAT=NP → net=5000, vat=0
+    await fillItem({
+      itemFields: await openNewItemFields(page),
+      qty: "5",
+      price: "1000",
+      vat: "NP",
+      net: "5,000.00",
+      vatAmount: "0.00",
+    });
+
+    // Item 3: qty=1, price=10000, VAT=10% → net=10000, vat=1000
+    await fillItem({
+      itemFields: await openNewItemFields(page),
+      qty: "1",
+      price: "10000",
+      vat: "10",
+      net: "10,000.00",
+      vatAmount: "1,000.00",
+    });
 
     await expect(
-      invoiceItemsSection.getByTestId(/^itemNetAmount\d+$/).nth(0),
-    ).toContainText("1,000.00");
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemVatAmount\d+$/).nth(0),
-    ).toContainText("230.00");
-
-    // Add Item 2: qty=5, price=1000, VAT=NP → net=5000, vat=0
-    await invoiceItemsSection
-      .getByRole("button", { name: "Add invoice item" })
-      .click();
-    await expect(
-      invoiceItemsSection.getByText("Item 2", { exact: true }),
-    ).toBeVisible();
-
-    await invoiceItemsSection
-      .getByRole("spinbutton", { name: "Qty", exact: true })
-      .nth(1)
-      .fill("5");
-    await invoiceItemsSection
-      .getByRole("spinbutton", {
-        name: "Unit price",
-        exact: true,
-      })
-      .nth(1)
-      .fill("1000");
-
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemNetAmount\d+$/).nth(1),
-    ).toContainText("5,000.00");
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemVatAmount\d+$/).nth(1),
-    ).toContainText("0.00");
-
-    // Add Item 3: qty=1, price=10000, VAT=10% → net=10000, vat=1000
-    await invoiceItemsSection
-      .getByRole("button", { name: "Add invoice item" })
-      .click();
-    await expect(
-      invoiceItemsSection.getByText("Item 3", { exact: true }),
-    ).toBeVisible();
-
-    await invoiceItemsSection
-      .getByRole("spinbutton", {
-        name: "Unit price",
-        exact: true,
-      })
-      .nth(2)
-      .fill("10000");
-    await invoiceItemsSection
-      .getByRole("textbox", { name: "VAT rate", exact: true })
-      .nth(2)
-      .fill("10");
-
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemNetAmount\d+$/).nth(2),
-    ).toContainText("10,000.00");
-    await expect(
-      invoiceItemsSection.getByTestId(/^itemVatAmount\d+$/).nth(2),
-    ).toContainText("1,000.00");
+      invoiceItemsSection.getByRole("group", { name: /^Item \d+$/ }),
+    ).toHaveCount(3);
 
     // Grand total = 1230 + 5000 + 11000 = 17,230.00
     await expect(finalSection.getByTestId("total")).toHaveText(
@@ -1093,8 +1074,9 @@ test.describe("Invoice Generator Page", () => {
 
   // Field rules and their messages are unit-tested (src/app/schema/__tests__/form-field-validation.test.ts,
   // invoice-items.test.tsx). This only checks the wiring: an invalid edit in two sections
-  // shows both inline errors and the notification, and fixing them clears all of it.
-  test("shows validation errors inline and as a notification, and clears them once fixed", async ({
+  // shows both inline errors and the notification, and fixing them clears all of it. Desktop
+  // only: a phone edits items in a dialog, which doesn't save an invalid one.
+  test("shows validation errors inline and as a notification, and clears them once fixed @desktop-only", async ({
     page,
   }) => {
     const notifications = page.getByLabel("Notifications alt+T");
@@ -1212,17 +1194,14 @@ test.describe("Invoice Generator Page", () => {
   );
 
   test("handles currency switching", async ({ page }) => {
-    const invoiceItemsSection = page.getByTestId(`invoice-items-section`);
-
-    const netPriceFormElement =
-      invoiceItemsSection.getByTestId(`itemNetPrice0`);
-
-    const netAmountFormElement =
-      invoiceItemsSection.getByTestId(`itemNetAmount0`);
-
     // Verify initial currency
-    await expect(netPriceFormElement).toHaveText("€EUR");
-    await expect(netAmountFormElement).toHaveText("0.00 EUR");
+    const itemBefore = await openItemFields({ page });
+
+    await expect(itemBefore.getByTestId(`itemNetPrice0`)).toHaveText("€EUR");
+    await expect(itemBefore.getByTestId(`itemNetAmount0`)).toHaveText(
+      "0.00 EUR",
+    );
+    await saveItemFields(page);
 
     const currencyCombobox = page.getByRole("combobox", { name: "Currency" });
 
@@ -1236,18 +1215,20 @@ test.describe("Invoice Generator Page", () => {
     await expect(page.locator('input[name="currency"]')).toHaveValue("USD");
 
     // Verify calculations with new currency
-    await invoiceItemsSection
+    const itemAfter = await openItemFields({ page });
+
+    await itemAfter
       .getByRole("spinbutton", { name: "Qty", exact: true })
       .fill("2");
-    await invoiceItemsSection
-      .getByRole("spinbutton", {
-        name: "Unit price",
-        exact: true,
-      })
+    await itemAfter
+      .getByRole("spinbutton", { name: "Unit price", exact: true })
       .fill("100.75");
 
-    await expect(netPriceFormElement).toHaveText("$USD");
-    await expect(netAmountFormElement).toHaveText("201.50 USD");
+    await expect(itemAfter.getByTestId(`itemNetPrice0`)).toHaveText("$USD");
+    await expect(itemAfter.getByTestId(`itemNetAmount0`)).toHaveText(
+      "201.50 USD",
+    );
+    await saveItemFields(page);
 
     const finalSection = page.getByTestId(`final-section`);
     await expect(finalSection.getByTestId("total")).toHaveText(
@@ -1457,38 +1438,40 @@ test.describe("Invoice Generator Page", () => {
       expected: { net: string; vatAmount: string; total: string };
     }[];
 
-    const invoiceItemsSection = page.getByTestId(`invoice-items-section`);
-    const amountInput = invoiceItemsSection.getByRole("spinbutton", {
-      name: "Qty",
-      exact: true,
-    });
-    const netPriceInput = invoiceItemsSection.getByRole("spinbutton", {
-      name: "Unit price",
-      exact: true,
-    });
-    const vatInput = invoiceItemsSection.getByRole("textbox", {
-      name: "VAT rate",
-      exact: true,
-    });
-
     for (const testCase of testCases) {
       // Fill in values
+      const itemFields = await openItemFields({ page });
+      const amountInput = itemFields.getByRole("spinbutton", {
+        name: "Qty",
+        exact: true,
+      });
+      const netPriceInput = itemFields.getByRole("spinbutton", {
+        name: "Unit price",
+        exact: true,
+      });
+      const vatInput = itemFields.getByRole("textbox", {
+        name: "VAT rate",
+        exact: true,
+      });
+
       await amountInput.fill(testCase.amount);
       await netPriceInput.fill(testCase.netPrice);
       await vatInput.fill(testCase.vat);
 
       // Check calculations
-      await expect(
-        invoiceItemsSection.getByTestId(/^itemNetAmount\d+$/),
-      ).toContainText(testCase.expected.net);
+      await expect(itemFields.getByTestId(/^itemNetAmount\d+$/)).toContainText(
+        testCase.expected.net,
+      );
+
+      await expect(itemFields.getByTestId(/^itemVatAmount\d+$/)).toContainText(
+        testCase.expected.vatAmount,
+      );
 
       await expect(
-        invoiceItemsSection.getByTestId(/^itemVatAmount\d+$/),
-      ).toContainText(testCase.expected.vatAmount);
-
-      await expect(
-        invoiceItemsSection.getByTestId(/^itemPreTaxAmount\d+$/),
+        itemFields.getByTestId(/^itemPreTaxAmount\d+$/),
       ).toContainText(testCase.expected.total);
+
+      await saveItemFields(page);
 
       await expect(page.getByTestId("total")).toHaveText(
         invoiceTotalText(testCase.expected.total),

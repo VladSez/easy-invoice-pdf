@@ -1,0 +1,789 @@
+import { Minus, Plus } from "lucide-react";
+import {
+  type Control,
+  Controller,
+  type FieldErrors,
+  type UseFormClearErrors,
+  type UseFormGetValues,
+  type UseFormSetValue,
+  useWatch,
+} from "react-hook-form";
+
+import {
+  ErrorMessage,
+  hiddenInPdfClassName,
+  inputErrorClassName,
+} from "@/app/(main)/(app)/components/invoice-form/common";
+import { ItemAmountsCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/item-amounts-card";
+import {
+  ItemCustomColumns,
+  useCustomColumns,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/item-custom-column-field";
+import { ItemDiscountFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/item-discount-fields";
+import { PdfColumnSwitch } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-column-switch";
+import {
+  PdfLabelMenu,
+  TaxLabelMenu,
+  getPdfLabelUiName,
+} from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
+import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
+import type { FieldColumn } from "@/app/(main)/(app)/utils/item-column-labels";
+import {
+  type InvoiceData,
+  type InvoiceItemData,
+  type SupportedCurrencies,
+  type SupportedLanguages,
+  type SupportedNumberFormatLocale,
+  MAX_ITEM_QUANTITY,
+} from "@/app/schema";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { InputHelperMessage } from "@/components/ui/input-helper-message";
+import { Label } from "@/components/ui/label";
+import { MoneyInput } from "@/components/ui/money-input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import {
+  getAmountInWords,
+  getNumberFractionalPart,
+} from "@/utils/invoice.utils";
+
+/**
+ * Every field of one invoice item, with its calculated amounts at the end. Bound to
+ * whichever form holds the item: the invoice form for a single item edited in place, or
+ * the item dialog's own draft. Any item's fields also rename the PDF's columns, and item
+ * 1's switch them on and off, for every item.
+ */
+export function InvoiceItemFields({
+  control,
+  index,
+  errors,
+  currency,
+  template,
+  taxLabelText,
+  numberFormatLocale,
+  language,
+  getValues,
+  setValue,
+  clearErrors,
+}: InvoiceItemFieldsProps) {
+  const isFirstItem = index === 0;
+  const itemNumber = index + 1;
+  const itemErrors = errors.items?.[index];
+
+  // the headings typed for the PDF also name the fields, so the form reads like the PDF
+  const typedColumnLabels = useWatch({
+    control,
+    name: [
+      "nameColumnLabel",
+      "quantityColumnLabel",
+      "unitColumnLabel",
+      "unitPriceColumnLabel",
+    ],
+  });
+
+  const fieldLabels = {
+    name: typedColumnLabels[0],
+    quantity: typedColumnLabels[1],
+    unit: typedColumnLabels[2],
+    unitPrice: typedColumnLabels[3],
+  } satisfies Record<ItemFieldColumn, string | undefined>;
+
+  const getFieldLabel = (column: ItemFieldColumn) => {
+    return (
+      fieldLabels[column]?.trim() ||
+      getPdfLabelUiName({ target: column, taxLabelText })
+    );
+  };
+
+  // a column has one name for the whole table, which isn't obvious from inside one of
+  // several items
+  const renameNote =
+    getValues("items").length > 1 ? "Shared by all items." : undefined;
+
+  const getHeadingMenu = (column: ItemFieldColumn) => {
+    return (
+      <PdfLabelMenu
+        control={control}
+        target={column}
+        taxLabelText={taxLabelText}
+        note={renameNote}
+      />
+    );
+  };
+
+  const customColumns = useCustomColumns({
+    control,
+    getValues,
+    setValue,
+    clearErrors,
+  });
+
+  // the first item's switches show or hide a column for every item, so each item's field
+  // is faded when its column is left out of the PDF
+  const [
+    isNameVisible,
+    isAmountVisible,
+    isUnitVisible,
+    isNetPriceVisible,
+    isVatVisible,
+    isNetAmountVisible,
+    isVatAmountVisible,
+    isPreTaxAmountVisible,
+  ] = useWatch({
+    control,
+    name: [
+      "items.0.nameFieldIsVisible",
+      "items.0.amountFieldIsVisible",
+      "items.0.unitFieldIsVisible",
+      "items.0.netPriceFieldIsVisible",
+      "items.0.vatFieldIsVisible",
+      "items.0.netAmountFieldIsVisible",
+      "items.0.vatAmountFieldIsVisible",
+      "items.0.preTaxAmountFieldIsVisible",
+    ],
+  });
+  // most column switches exist on the default template only; the Stripe one prints them all
+  const isDefaultTemplate = template === "default";
+
+  const isNameHidden = isDefaultTemplate && !isNameVisible;
+
+  const isAmountHidden = isDefaultTemplate && !isAmountVisible;
+
+  const isUnitHidden = !isUnitVisible;
+
+  const isNetPriceHidden = isDefaultTemplate && !isNetPriceVisible;
+
+  const isVatHidden = !isVatVisible;
+
+  const hiddenAmountColumns = {
+    netAmount: isDefaultTemplate && !isNetAmountVisible,
+    vatAmount: isDefaultTemplate && !isVatAmountVisible,
+    preTaxAmount: isDefaultTemplate && !isPreTaxAmountVisible,
+  };
+
+  // the Stripe template always prints most columns, so it has only the unit and tax switches
+  const showDefaultTemplateColumnSwitches = isFirstItem && isDefaultTemplate;
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Name */}
+      <div className={hiddenInPdfClassName(isNameHidden)}>
+        <FieldHeader
+          htmlFor={`itemName${index}`}
+          label={getFieldLabel("name")}
+          headingMenu={getHeadingMenu("name")}
+          columnSwitch={
+            showDefaultTemplateColumnSwitches ? (
+              <PdfColumnSwitch
+                control={control}
+                column="nameFieldIsVisible"
+                ariaLabel={`Show the 'Name of Goods/Service' Column in the PDF for item ${itemNumber}`}
+                tooltip="Show the 'Name of Goods/Service' Column in the PDF"
+              />
+            ) : null
+          }
+        />
+        <Controller
+          name={`items.${index}.name`}
+          control={control}
+          render={({ field }) => {
+            return (
+              <Textarea
+                {...field}
+                rows={2}
+                id={`itemName${index}`}
+                className={inputErrorClassName(!!itemErrors?.name)}
+              />
+            );
+          }}
+        />
+        {itemErrors?.name ? (
+          <ErrorMessage>{itemErrors.name.message}</ErrorMessage>
+        ) : null}
+      </div>
+
+      {/* Unit, with one-tap common units under it */}
+      <div className="flex flex-col gap-2">
+        <div className={hiddenInPdfClassName(isUnitHidden)}>
+          <FieldHeader
+            htmlFor={`itemUnit${index}`}
+            label={getFieldLabel("unit")}
+            headingMenu={getHeadingMenu("unit")}
+            columnSwitch={
+              isFirstItem ? (
+                <PdfColumnSwitch
+                  control={control}
+                  column="unitFieldIsVisible"
+                  ariaLabel={`Show the 'Unit' Column in the PDF for item ${itemNumber}`}
+                  tooltip='Show the "Unit" Column in the PDF'
+                />
+              ) : null
+            }
+          />
+          <Controller
+            name={`items.${index}.unit`}
+            control={control}
+            render={({ field }) => {
+              return (
+                <Input
+                  {...field}
+                  id={`itemUnit${index}`}
+                  type="text"
+                  placeholder="e.g. hours"
+                  className={cn(
+                    "h-9 max-md:text-base",
+                    inputErrorClassName(!!itemErrors?.unit),
+                  )}
+                />
+              );
+            }}
+          />
+          {itemErrors?.unit ? (
+            <ErrorMessage>{itemErrors.unit.message}</ErrorMessage>
+          ) : null}
+        </div>
+
+        <UnitChips
+          control={control}
+          index={index}
+          setValue={setValue}
+          hasError={!!itemErrors?.unit}
+        />
+      </div>
+
+      {/* Quantity */}
+      <div className={hiddenInPdfClassName(isAmountHidden)}>
+        <FieldHeader
+          htmlFor={`itemAmount${index}`}
+          label={getFieldLabel("quantity")}
+          headingMenu={getHeadingMenu("quantity")}
+          columnSwitch={
+            showDefaultTemplateColumnSwitches ? (
+              <PdfColumnSwitch
+                control={control}
+                column="amountFieldIsVisible"
+                ariaLabel={`Show the 'Amount' Column in the PDF for item ${itemNumber}`}
+                tooltip='Show the "Amount" Column in the PDF'
+              />
+            ) : null
+          }
+        />
+        <QuantityStepper
+          control={control}
+          index={index}
+          hasError={!!itemErrors?.amount}
+        />
+        {itemErrors?.amount ? (
+          <ErrorMessage>{itemErrors.amount.message}</ErrorMessage>
+        ) : null}
+      </div>
+
+      {/* Unit price */}
+      <div className={hiddenInPdfClassName(isNetPriceHidden)}>
+        <FieldHeader
+          htmlFor={`itemNetPrice${index}`}
+          label={getFieldLabel("unitPrice")}
+          headingMenu={getHeadingMenu("unitPrice")}
+          columnSwitch={
+            showDefaultTemplateColumnSwitches ? (
+              <PdfColumnSwitch
+                control={control}
+                column="netPriceFieldIsVisible"
+                ariaLabel={`Show the 'Net Price' Column in the PDF for item ${itemNumber}`}
+                tooltip='Show the "Net Price" Column in the PDF'
+              />
+            ) : null
+          }
+        />
+        <Controller
+          name={`items.${index}.netPrice`}
+          control={control}
+          render={({ field }) => {
+            return (
+              <>
+                <MoneyInput
+                  {...field}
+                  id={`itemNetPrice${index}`}
+                  currency={currency}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  className={cn(
+                    "h-9 w-full max-md:text-base",
+                    inputErrorClassName(!!itemErrors?.netPrice),
+                  )}
+                  dataTestId={`itemNetPrice${index}`}
+                />
+                {itemErrors?.netPrice ? null : (
+                  <UnitPricePreview
+                    value={field.value}
+                    currency={currency}
+                    numberFormatLocale={numberFormatLocale}
+                    template={template}
+                    language={language}
+                  />
+                )}
+              </>
+            );
+          }}
+        />
+        {itemErrors?.netPrice ? (
+          <ErrorMessage>{itemErrors.netPrice.message}</ErrorMessage>
+        ) : null}
+      </div>
+
+      {/* Tax rate. The switch hides only the rate column; the pencil renames the tax
+                everywhere the PDF prints it */}
+      <div
+        className={cn("flex flex-col gap-2", hiddenInPdfClassName(isVatHidden))}
+        data-testid={`itemVat${index}`}
+      >
+        <div>
+          <FieldHeader
+            htmlFor={`itemVat${index}`}
+            label={`${taxLabelText} rate`}
+            headingMenu={
+              <TaxLabelMenu
+                control={control}
+                chipSuffix="rate"
+                testIdPrefix="itemTaxLabel"
+                note={renameNote}
+              />
+            }
+            columnSwitch={
+              isFirstItem ? (
+                <PdfColumnSwitch
+                  control={control}
+                  column="vatFieldIsVisible"
+                  ariaLabel={`Show the '${taxLabelText}' Column in the PDF for item ${itemNumber}`}
+                  tooltip={`Show the "${taxLabelText}" rate column in the PDF`}
+                />
+              ) : null
+            }
+          />
+          <TaxRateInput
+            control={control}
+            index={index}
+            taxLabelText={taxLabelText}
+            hasError={!!itemErrors?.vat}
+          />
+        </div>
+        <TaxRateChips
+          control={control}
+          index={index}
+          setValue={setValue}
+          hasError={!!itemErrors?.vat}
+        />
+        {itemErrors?.vat ? (
+          <ErrorMessage>{itemErrors.vat.message}</ErrorMessage>
+        ) : null}
+      </div>
+
+      {/* optional extras: pills that share a row while closed, cards once open */}
+      <div className="flex flex-wrap gap-2">
+        <ItemDiscountFields
+          control={control}
+          index={index}
+          errors={errors}
+          currency={currency}
+          getValues={getValues}
+          setValue={setValue}
+        />
+        <ItemCustomColumns
+          control={control}
+          index={index}
+          errors={errors}
+          getValues={getValues}
+          setValue={setValue}
+          customColumns={customColumns}
+        />
+      </div>
+
+      <ItemAmountsCard
+        control={control}
+        index={index}
+        currency={currency}
+        template={template}
+        numberFormatLocale={numberFormatLocale}
+        taxLabelText={taxLabelText}
+        showColumnSwitches={showDefaultTemplateColumnSwitches}
+        renameNote={renameNote}
+        hiddenColumns={hiddenAmountColumns}
+        isDiscountValueInvalid={!!itemErrors?.discountValue}
+      />
+      {/* the Stripe template heads quantity times unit price "Amount", a column
+                  the card above has no row for */}
+      {isDefaultTemplate ? null : (
+        <div className="-mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500">
+          <span className="shrink-0">Amount column in the PDF</span>
+          <PdfLabelMenu
+            control={control}
+            target="stripeAmount"
+            note={renameNote}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A field's label, with its "In PDF" switch on the right when it has one. */
+function FieldHeader({
+  htmlFor,
+  label,
+  headingMenu,
+  columnSwitch,
+}: FieldHeaderProps) {
+  return (
+    <div className="mb-1.5 flex min-h-5 items-center justify-between gap-2">
+      {/* a header that runs out of room truncates rather than wrapping under its
+          switch and pushing the input out of line with its neighbour. With a heading
+          menu, its button shows the name and the label stays for screen readers */}
+      <Label
+        htmlFor={htmlFor}
+        className={headingMenu ? "sr-only" : "min-w-0 truncate"}
+      >
+        {label}
+      </Label>
+      {headingMenu}
+      {columnSwitch}
+    </div>
+  );
+}
+
+/**
+ * The quantity, with − and + joined to either end. Standard buttons and a standard
+ * input rather than one clipped box, so the buttons press like every other button and
+ * the field focuses like every other field. They step by one and keep any fraction the user typed (1.5 becomes 2.5), never
+ * going below zero.
+ */
+function QuantityStepper({ control, index, hasError }: QuantityStepperProps) {
+  return (
+    <Controller
+      name={`items.${index}.amount`}
+      control={control}
+      render={({ field }) => {
+        // oxlint-disable-next-line typescript/no-unnecessary-type-conversion -- `<Input type="number">` gives back a string at runtime, the schema type says number
+        const quantity = Number(field.value) || 0;
+
+        const stepBy = (delta: number) => {
+          // rounded so 0.1 + 1 stays 1.1 rather than picking up float noise
+          field.onChange(
+            Math.max(0, Math.round((quantity + delta) * 1000) / 1000),
+          );
+        };
+
+        return (
+          // one joined control: the buttons overlap the field's border by 1px, so no
+          // double lines, and whichever piece has focus rises above its neighbours
+          <div className="flex">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={`Decrease quantity of item ${index + 1}`}
+              disabled={quantity <= 0}
+              onClick={() => {
+                stepBy(-1);
+              }}
+              className={cn(STEP_BUTTON_CLASS_NAME, "rounded-e-none")}
+            >
+              <Minus className="size-4" />
+            </Button>
+            <Input
+              {...field}
+              id={`itemAmount${index}`}
+              type="number"
+              step="0.01"
+              min="0"
+              inputMode="decimal"
+              className={cn(
+                "relative -mx-px h-9 rounded-none text-center tabular-nums [appearance:textfield] focus-visible:z-10 max-md:text-base [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+                inputErrorClassName(hasError),
+              )}
+            />
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={`Increase quantity of item ${index + 1}`}
+              // a step past the limit would write a quantity the schema rejects, and the
+              // totals would stop updating until it was fixed by hand
+              disabled={quantity + 1 > MAX_ITEM_QUANTITY}
+              onClick={() => {
+                stepBy(1);
+              }}
+              className={cn(STEP_BUTTON_CLASS_NAME, "rounded-s-none")}
+            >
+              <Plus className="size-4" />
+            </Button>
+          </div>
+        );
+      }}
+    />
+  );
+}
+
+/** One-tap units under the unit field; picking one fills it in. */
+function UnitChips({ control, index, setValue, hasError }: UnitChipsProps) {
+  const unit = useWatch({ control, name: `items.${index}.unit` });
+
+  return (
+    <div
+      role="group"
+      aria-label={`Common units for item ${index + 1}`}
+      className="flex flex-wrap items-center gap-1.5"
+    >
+      {COMMON_UNITS.map((commonUnit) => {
+        const isSelected = unit === commonUnit;
+
+        return (
+          <button
+            key={commonUnit}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => {
+              setValue(`items.${index}.unit`, commonUnit, {
+                shouldDirty: true,
+                // validate only to clear an error the old value left behind
+                shouldValidate: hasError,
+              });
+            }}
+            className={cn(
+              "h-[26px] rounded-full px-2.5 text-xs transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
+              isSelected
+                ? "bg-slate-900 text-white"
+                : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
+            )}
+          >
+            {commonUnit}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * The item's tax rate. It also takes text (NP, OO), so the % suffix shows only while the
+ * value reads as a number.
+ */
+function TaxRateInput({
+  control,
+  index,
+  taxLabelText,
+  hasError,
+}: TaxRateInputProps) {
+  return (
+    <Controller
+      name={`items.${index}.vat`}
+      control={control}
+      render={({ field }) => {
+        const value = String(field.value ?? "").trim();
+
+        const isNumeric = value !== "" && !Number.isNaN(Number(value));
+
+        return (
+          <div className="relative">
+            <Input
+              {...field}
+              id={`itemVat${index}`}
+              // names the tax even where the visible label just says "Rate"
+              aria-label={`${taxLabelText} rate`}
+              type="text"
+              // a full keyboard, not a decimal pad: the rate can be any text (NP, OO, ...),
+              // and iOS's decimal pad has no letters. The chips below cover the common
+              // numbers in one tap.
+              inputMode="text"
+              placeholder="e.g. 23 or NP"
+              className={cn(
+                "h-9 tabular-nums max-md:text-base",
+                isNumeric && "pe-8",
+                inputErrorClassName(hasError),
+              )}
+            />
+            {isNumeric ? (
+              <span className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3 text-sm text-slate-500">
+                %
+              </span>
+            ) : null}
+          </div>
+        );
+      }}
+    />
+  );
+}
+
+/**
+ * One-tap common rates under the rate field. Typing still takes any value, and a chip
+ * shows as picked whenever the field holds its value, typed or tapped.
+ */
+function TaxRateChips({
+  control,
+  index,
+  setValue,
+  hasError,
+}: TaxRateChipsProps) {
+  const rate = useWatch({ control, name: `items.${index}.vat` });
+
+  const current = String(rate ?? "")
+    .trim()
+    .toUpperCase();
+
+  return (
+    <div
+      role="group"
+      aria-label={`Common rates for item ${index + 1}`}
+      className="flex flex-wrap items-center gap-1.5"
+    >
+      {COMMON_TAX_RATES.map((commonRate) => {
+        const isSelected =
+          typeof commonRate.value === "number"
+            ? current !== "" && Number(current) === commonRate.value
+            : current === commonRate.value;
+
+        return (
+          <button
+            key={commonRate.label}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => {
+              setValue(`items.${index}.vat`, commonRate.value, {
+                shouldDirty: true,
+                // validate only to clear an error the old value left behind
+                shouldValidate: hasError,
+              });
+            }}
+            className={cn(
+              "h-[26px] rounded-full px-2.5 text-xs tabular-nums transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.97] max-md:h-9 max-md:px-2.5 max-md:text-sm",
+              isSelected
+                ? "bg-slate-900 text-white"
+                : "bg-slate-50 text-slate-800 shadow-[inset_0_0_0_1px_theme(colors.slate.200)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-100 [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_0_0_1px_theme(colors.slate.300)]",
+            )}
+          >
+            {commonRate.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * The unit price as the PDF writes it, and in words, under the field (as on `main`): a
+ * number input shows long prices ungrouped, so this is where they're easy to check.
+ */
+function UnitPricePreview({
+  value,
+  currency,
+  numberFormatLocale,
+  template,
+  language,
+}: UnitPricePreviewProps) {
+  // a number input gives back a string while typing
+  const amount = Number(value) || 0;
+
+  return (
+    <InputHelperMessage>
+      Preview:{" "}
+      {formatMoneyForTemplate({
+        amount,
+        currency,
+        numberFormatLocale,
+        template,
+      })}{" "}
+      ({getAmountInWords({ amount, language })} {currency}{" "}
+      {getNumberFractionalPart(amount)}/100)
+    </InputHelperMessage>
+  );
+}
+
+/** The − and + at either end of the quantity: as tall as the field, bordered like it. */
+const STEP_BUTTON_CLASS_NAME =
+  "relative size-9 shrink-0 border-gray-300 bg-slate-50 text-slate-700 shadow-sm shadow-black/5 hover:bg-slate-100 focus-visible:z-10";
+
+const COMMON_TAX_RATES = [
+  { label: "NP", value: "NP" },
+  { label: "0%", value: 0 },
+  { label: "5%", value: 5 },
+  { label: "8%", value: 8 },
+  { label: "23%", value: 23 },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: InvoiceItemData["vat"];
+}>;
+
+const COMMON_UNITS = ["service", "hours", "days", "pcs"] as const;
+
+interface InvoiceItemFieldsProps {
+  /** The form that holds the item: the invoice's, or the item dialog's draft of it. */
+  control: Control<InvoiceData>;
+  /** Position of the item in that form's `items`. */
+  index: number;
+  errors: FieldErrors<InvoiceData>;
+  currency: SupportedCurrencies;
+  template: InvoiceData["template"];
+  taxLabelText: string;
+  /** The invoice's number format, already resolved against its language. */
+  numberFormatLocale: SupportedNumberFormatLocale;
+  /** The PDF's language, for the unit price written out in words. */
+  language: SupportedLanguages;
+  getValues: UseFormGetValues<InvoiceData>;
+  setValue: UseFormSetValue<InvoiceData>;
+  /** Clears validation errors, for custom-column values that move or go away. */
+  clearErrors: UseFormClearErrors<InvoiceData>;
+}
+
+interface UnitPricePreviewProps {
+  /** The field's value: a number, or the string a number input gives back. */
+  value: unknown;
+  currency: SupportedCurrencies;
+  numberFormatLocale: SupportedNumberFormatLocale;
+  template: InvoiceData["template"];
+  language: SupportedLanguages;
+}
+
+interface FieldHeaderProps {
+  htmlFor: string;
+  label: string;
+  /** The pencil that renames the column in the PDF, for every item. */
+  headingMenu?: React.ReactNode;
+  /** The field's "In PDF" switch, on the first item only. */
+  columnSwitch?: React.ReactNode;
+}
+
+interface QuantityStepperProps {
+  control: Control<InvoiceData>;
+  /** Position of the item in the `items` field array. */
+  index: number;
+  hasError: boolean;
+}
+
+interface UnitChipsProps {
+  control: Control<InvoiceData>;
+  /** Position of the item in the `items` field array. */
+  index: number;
+  setValue: UseFormSetValue<InvoiceData>;
+  /** The unit field shows an error, which picking a chip should clear. */
+  hasError: boolean;
+}
+
+interface TaxRateInputProps {
+  control: Control<InvoiceData>;
+  /** Position of the item in the `items` field array. */
+  index: number;
+  /** The invoice's tax name, for the field's accessible name ("VAT rate"). */
+  taxLabelText: string;
+  hasError: boolean;
+}
+
+interface TaxRateChipsProps {
+  control: Control<InvoiceData>;
+  /** Position of the item in the `items` field array. */
+  index: number;
+  setValue: UseFormSetValue<InvoiceData>;
+  /** The rate field shows an error, which picking a chip should clear. */
+  hasError: boolean;
+}
+
+/** The columns an item's own form fields fill; the Stripe "Amount" has no field. */
+type ItemFieldColumn = Exclude<FieldColumn, "stripeAmount">;

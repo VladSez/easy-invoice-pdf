@@ -16,6 +16,7 @@ import {
   expectPdfScreenshot,
   waitForPdfRegeneration,
 } from "../utils/pdf-download";
+import { getPdfOptionsRow, openPdfOptions } from "../utils/pdf-options";
 import { LOGO_FIXTURE_FORMATS, uploadLogoFile } from "./utils";
 
 test.describe("Stripe Invoice Template", () => {
@@ -520,7 +521,7 @@ test.describe("Stripe Invoice Template", () => {
     await expect(newPersonAuthorizedToIssueGroup).toBeHidden();
   });
 
-  test("Items and pricing fields and switches only appear for default template (except for Tax Settings field)", async ({
+  test("Items and pricing fields and switches only appear for default template (except for the tax rate) @desktop-only", async ({
     page,
   }) => {
     // Verify default template is selected by default
@@ -530,23 +531,29 @@ test.describe("Stripe Invoice Template", () => {
 
     // =============== GLOBAL SWITCHES TESTING ===============
 
-    // 1. Show Number Column switch
-    const showNumberColumnSwitch = invoiceItemsSection.getByRole("switch", {
-      name: "Number column",
-    });
+    // the row under Add invoice item, whose Edit dialog holds both switches
+    const pdfOptionsRow = getPdfOptionsRow(page);
+    await expect(pdfOptionsRow).toContainText(
+      "Number column, VAT summary table",
+    );
 
-    await expect(showNumberColumnSwitch).toBeVisible();
-    await expect(showNumberColumnSwitch).toBeEnabled();
-    await expect(showNumberColumnSwitch).toBeChecked(); // Should be checked by default
+    const pdfOptions = await openPdfOptions(page);
 
-    // 2. Show VAT Table Summary switch
-    const showVatTableSummarySwitch = invoiceItemsSection.getByRole("switch", {
-      name: "VAT summary table",
-    });
+    for (const name of ["Number column", "VAT summary table"]) {
+      const globalSwitch = pdfOptions.getByRole("switch", { name });
 
-    await expect(showVatTableSummarySwitch).toBeVisible();
-    await expect(showVatTableSummarySwitch).toBeEnabled();
-    await expect(showVatTableSummarySwitch).toBeChecked(); // Should be checked by default
+      await expect(globalSwitch).toBeEnabled();
+      await expect(globalSwitch).toBeChecked(); // Should be checked by default
+      await globalSwitch.click();
+      await expect(globalSwitch).not.toBeChecked();
+    }
+
+    // the number column stays off, to check it survives the template switch
+    await pdfOptions.getByRole("switch", { name: "VAT summary table" }).click();
+    await pdfOptions.getByRole("button", { name: "Done" }).click();
+    await expect(pdfOptions).toBeHidden();
+    await expect(pdfOptionsRow).toContainText("VAT summary table");
+    await expect(pdfOptionsRow).not.toContainText("Number column");
 
     // =============== ITEM FIELD SWITCHES TESTING ===============
 
@@ -632,17 +639,6 @@ test.describe("Stripe Invoice Template", () => {
 
     // =============== TOGGLE TESTING ===============
 
-    // Test toggling the global switches
-    await showNumberColumnSwitch.click();
-    await expect(showNumberColumnSwitch).not.toBeChecked();
-    await showNumberColumnSwitch.click();
-    await expect(showNumberColumnSwitch).toBeChecked();
-
-    await showVatTableSummarySwitch.click();
-    await expect(showVatTableSummarySwitch).not.toBeChecked();
-    await showVatTableSummarySwitch.click();
-    await expect(showVatTableSummarySwitch).toBeChecked();
-
     // Test toggling some field switches
     await customColumnSwitch.click();
     await expect(customColumnSwitch).not.toBeChecked();
@@ -666,8 +662,7 @@ test.describe("Stripe Invoice Template", () => {
 
     // The column switches are hidden on the Stripe template, but the custom column is
     // offered there too: the item has a value, so its card stays open with its switch
-    await expect(showNumberColumnSwitch).toBeHidden();
-    await expect(showVatTableSummarySwitch).toBeHidden();
+    await expect(pdfOptionsRow).toBeHidden();
     await expect(customColumnValueField).toHaveValue("ACME-24");
     await expect(customColumnSwitch).toBeVisible();
 
@@ -680,7 +675,7 @@ test.describe("Stripe Invoice Template", () => {
 
     await expect(netPriceFieldSwitch).toBeHidden();
 
-    // NOTE: VAT (Tax Settings) field switch is visible in stripe template
+    // NOTE: VAT rate field switch is visible in stripe template
     await expect(vatFieldSwitch).toBeVisible();
 
     await expect(netAmountFieldSwitch).toBeHidden();
@@ -695,8 +690,7 @@ test.describe("Stripe Invoice Template", () => {
       .selectOption("default");
 
     // All switches are visible again, and the custom column keeps its name and value
-    await expect(showNumberColumnSwitch).toBeVisible();
-    await expect(showVatTableSummarySwitch).toBeVisible();
+    await expect(pdfOptionsRow).toBeVisible();
     await expect(customColumnNameField).toHaveValue("Project code");
     await expect(customColumnValueField).toHaveValue("ACME-24");
     await expect(customColumnSwitch).toBeVisible();
@@ -706,8 +700,8 @@ test.describe("Stripe Invoice Template", () => {
     }
 
     // Verify states are maintained after switching back
-    await expect(showNumberColumnSwitch).toBeChecked();
-    await expect(showVatTableSummarySwitch).toBeChecked();
+    await expect(pdfOptionsRow).toContainText("VAT summary table");
+    await expect(pdfOptionsRow).not.toContainText("Number column");
     await expect(nameFieldSwitch).toBeChecked();
     await expect(customColumnSwitch).toBeChecked();
   });

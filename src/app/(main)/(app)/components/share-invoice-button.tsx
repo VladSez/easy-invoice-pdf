@@ -14,10 +14,10 @@ import { cn } from "@/lib/utils";
  * tooltip and the toast cannot drift into telling the user two different things.
  */
 export const CANNOT_SHARE_INVOICE_DESCRIPTION =
-  "Invoices with logos cannot be shared. Please remove the logo to generate a shareable link. You can still download the invoice as PDF and share it.";
+  "Invoices with logos cannot be shared. Please remove the logo to generate a shareable link.";
 
 const CANNOT_SHARE_SIGNED_INVOICE_DESCRIPTION =
-  "Invoices with drawn signatures cannot be shared. Please clear the signatures to generate a shareable link. You can still download the invoice as PDF and share it.";
+  "Invoices with drawn signatures cannot be shared. Please clear the signatures to generate a shareable link.";
 
 /**
  * Why this invoice can't become a link, or `null` when it can. A link holds neither images
@@ -100,13 +100,23 @@ export function ShareInvoiceButton({
               <p className="text-sm font-semibold text-red-800">
                 Unable to Share Invoice
               </p>
-              <p className="text-pretty text-xs leading-relaxed text-red-700">
-                {cannotShareReason}
-              </p>
+              <CannotShareMessage reason={cannotShareReason} />
             </div>
           </div>
         )
       }
     />
+  );
+}
+
+/** Why the invoice can't be shared and what still works, for the tooltip and the toast. */
+export function CannotShareMessage({ reason }: { reason: string }) {
+  return (
+    <p className="text-pretty text-xs leading-relaxed text-red-700">
+      {reason}{" "}
+      <strong className="font-semibold">
+        You can still download the invoice as PDF and share it.
+      </strong>
+    </p>
   );
 }

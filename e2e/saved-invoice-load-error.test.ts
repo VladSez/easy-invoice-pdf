@@ -24,7 +24,8 @@ test.describe("Saved invoice that cannot be loaded", () => {
 
     // the form shows a blank invoice
     await expect(
-      page.getByTestId("invoice-items-section").getByText("Item 1", {
+      page.getByTestId("invoice-items-section").getByRole("group", {
+        name: "Item 1",
         exact: true,
       }),
     ).toBeVisible();

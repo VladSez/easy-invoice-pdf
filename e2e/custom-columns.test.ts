@@ -4,6 +4,11 @@ import { type InvoiceData, PDF_DATA_LOCAL_STORAGE_KEY } from "@/app/schema";
 
 // IMPORTANT: we use custom extended test fixture that provides a temporary download directory for each test
 import { test, expect } from "./utils/extended-playwright-test";
+import {
+  openItemFields,
+  openNewItemFields,
+  saveItemFields,
+} from "./utils/invoice-item-form";
 import { expectPdfScreenshot } from "./utils/pdf-download";
 
 test.describe("Custom columns", () => {
@@ -23,11 +28,11 @@ test.describe("Custom columns", () => {
     await fillCustomColumns(page);
 
     // every column has a name, and the third is the last one an invoice takes
+    const firstItem = await openItemFields({ page });
     await expect(
-      page
-        .getByTestId("invoice-items-section")
-        .getByTestId(/^addAnotherItemCustomColumn\d+$/),
+      firstItem.getByTestId(/^addAnotherItemCustomColumn\d+$/),
     ).toHaveCount(0);
+    await saveItemFields(page);
 
     // the form saves after a short debounce, so wait for the last value to land
     await expect
@@ -90,45 +95,46 @@ test.describe("Custom columns", () => {
  * them through the pills that name them.
  */
 async function fillCustomColumns(page: Page) {
-  const section = page.getByTestId("invoice-items-section");
+  const firstItem = await openItemFields({ page });
 
-  await section
+  await firstItem
     .getByRole("textbox", { name: "Name", exact: true })
-    .nth(0)
     .fill("Website redesign");
 
   // the first column
-  await section.getByTestId("addItemCustomColumn0").click();
-  await section.locator("#itemCustomColumnName0").fill("Project code");
-  await section.locator("#itemTypeOfGTU0").fill(LONG_CODE);
+  await firstItem.getByTestId("addItemCustomColumn0").click();
+  await firstItem.locator("#itemCustomColumnName0").fill("Project code");
+  await firstItem.locator("#itemTypeOfGTU0").fill(LONG_CODE);
 
   // the second, from the pill that adds another once every column has a name
-  await section.getByTestId("addAnotherItemCustomColumn0").click();
-  await expect(section.locator("#itemCustomColumnName0-1")).toBeFocused();
-  await section.locator("#itemCustomColumnName0-1").fill("SKU");
-  await section.locator("#itemCustomColumnValue0-1").fill(LONG_SKU);
+  await firstItem.getByTestId("addAnotherItemCustomColumn0").click();
+  await expect(firstItem.locator("#itemCustomColumnName0-1")).toBeFocused();
+  await firstItem.locator("#itemCustomColumnName0-1").fill("SKU");
+  await firstItem.locator("#itemCustomColumnValue0-1").fill(LONG_SKU);
 
   // the third
-  await section.getByTestId("addAnotherItemCustomColumn0").click();
-  await expect(section.locator("#itemCustomColumnName0-2")).toBeFocused();
-  await section.locator("#itemCustomColumnName0-2").fill("PO line");
-  await section.locator("#itemCustomColumnValue0-2").fill(LONG_PHRASE);
+  await firstItem.getByTestId("addAnotherItemCustomColumn0").click();
+  await expect(firstItem.locator("#itemCustomColumnName0-2")).toBeFocused();
+  await firstItem.locator("#itemCustomColumnName0-2").fill("PO line");
+  await firstItem.locator("#itemCustomColumnValue0-2").fill(LONG_PHRASE);
 
-  await section.getByRole("button", { name: "Add invoice item" }).click();
-  await expect(section.getByText("Item 2", { exact: true })).toBeVisible();
+  const secondItem = await openNewItemFields(page);
 
-  await section
+  await secondItem
     .getByRole("textbox", { name: "Name", exact: true })
-    .nth(1)
     .fill("Hosting");
 
   // item 2's pills are named after the columns, and their cards ask only for a value
-  await section.getByTestId("addItemCustomColumn1").click();
-  await expect(section.getByTestId("addItemCustomColumn1-1")).toHaveText("SKU");
-  await section.locator("#itemTypeOfGTU1").fill(NO_SYLLABLES);
+  await secondItem.getByTestId("addItemCustomColumn1").click();
+  await expect(secondItem.getByTestId("addItemCustomColumn1-1")).toHaveText(
+    "SKU",
+  );
+  await secondItem.locator("#itemTypeOfGTU1").fill(NO_SYLLABLES);
 
-  await section.getByTestId("addItemCustomColumn1-1").click();
-  await section.locator("#itemCustomColumnValue1-1").fill("SKU-1");
+  await secondItem.getByTestId("addItemCustomColumn1-1").click();
+  await secondItem.locator("#itemCustomColumnValue1-1").fill("SKU-1");
+
+  await saveItemFields(page);
 }
 
 /** The invoice as the form last saved it. */

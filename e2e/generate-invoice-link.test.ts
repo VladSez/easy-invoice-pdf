@@ -2,6 +2,12 @@ import { expect, test } from "@playwright/test";
 
 import type { BuyerData, SellerData } from "@/app/schema";
 
+import {
+  openItemFields,
+  openNewItemFields,
+  renameTaxLabel,
+  saveItemFields,
+} from "./utils/invoice-item-form";
 import { invoiceTotalText } from "./utils/invoice-total";
 
 const TEST_SELLER_DATA = {
@@ -133,30 +139,15 @@ test.describe("Generate Invoice Link (Get link)", () => {
         .fill(TEST_BUYER_DATA.vatNo);
 
       // Fill in an invoice item
-      const invoiceItemsSection = page.getByTestId("invoice-items-section");
+      const itemFields = await openItemFields({ page });
 
-      await invoiceItemsSection
-        .getByRole("spinbutton", { name: "Qty" })
-        .fill("5");
-
-      await invoiceItemsSection
-        .getByRole("spinbutton", {
-          name: "Unit price",
-        })
+      await itemFields.getByRole("spinbutton", { name: "Qty" }).fill("5");
+      await itemFields
+        .getByRole("spinbutton", { name: "Unit price" })
         .fill("100");
-
-      const taxSettingsFieldset = invoiceItemsSection.getByRole("group", {
-        name: "Tax Settings",
-      });
-
-      // Update the Tax Settings "Tax Label" field to a new value (e.g., "Custom VAT")
-      await taxSettingsFieldset
-        .getByRole("textbox", { name: "Tax Label" })
-        .fill("Custom VAT");
-
-      await taxSettingsFieldset
-        .getByRole("textbox", { name: "VAT rate" })
-        .fill("23");
+      await itemFields.getByRole("textbox", { name: "VAT rate" }).fill("23");
+      await renameTaxLabel({ page, itemFields, label: "Custom VAT" });
+      await saveItemFields(page);
 
       // check total
       const totalField = finalSection.getByTestId("total");
@@ -287,33 +278,21 @@ test.describe("Generate Invoice Link (Get link)", () => {
       ).toHaveValue(TEST_BUYER_DATA.vatNo);
 
       // Verify invoice item
-      const newInvoiceItemsSection = newPage.getByTestId(
-        "invoice-items-section",
-      );
+      const newItemFields = await openItemFields({ page: newPage });
 
       await expect(
-        newInvoiceItemsSection.getByRole("spinbutton", {
-          name: "Qty",
-        }),
+        newItemFields.getByRole("spinbutton", { name: "Qty" }),
       ).toHaveValue("5");
       await expect(
-        newInvoiceItemsSection.getByRole("spinbutton", {
-          name: "Unit price",
-        }),
+        newItemFields.getByRole("spinbutton", { name: "Unit price" }),
       ).toHaveValue("100");
-
-      const newTaxSettingsFieldset = newInvoiceItemsSection.getByRole("group", {
-        name: "Tax Settings",
-      });
       await expect(
-        newTaxSettingsFieldset.getByRole("textbox", { name: "Tax Label" }),
-      ).toHaveValue("Custom VAT");
-
+        newItemFields.getByTestId("itemTaxLabelPdfLabelButton"),
+      ).toHaveText("Custom VAT rate");
       await expect(
-        newTaxSettingsFieldset.getByRole("textbox", {
-          name: "Custom VAT rate",
-        }),
+        newItemFields.getByRole("textbox", { name: "Custom VAT rate" }),
       ).toHaveValue("23");
+      await saveItemFields(newPage);
 
       const newFinalSection = newPage.getByTestId(`final-section`);
 
@@ -550,11 +529,11 @@ test.describe("Generate Invoice Link (Get link)", () => {
     await expect(buyerNameField).toHaveValue("Acme Co");
 
     // Verify invoice items are loaded
-    const invoiceItemsSection = page.getByTestId("invoice-items-section");
-    const itemAmountField = invoiceItemsSection.getByRole("spinbutton", {
-      name: "Unit price",
-    });
-    await expect(itemAmountField).toHaveValue("15000");
+    const itemFields = await openItemFields({ page });
+    await expect(
+      itemFields.getByRole("spinbutton", { name: "Unit price" }),
+    ).toHaveValue("15000");
+    await saveItemFields(page);
 
     // ______________________________________________
     // now check that the compressed URL of the same invoice works the same
@@ -622,11 +601,10 @@ test.describe("Generate Invoice Link (Get link)", () => {
     await expect(newBuyerNameField).toHaveValue("Acme Co");
 
     // Verify invoice items are loaded
-    const newInvoiceItemsSection = page.getByTestId("invoice-items-section");
-    const newItemAmountField = newInvoiceItemsSection.getByRole("spinbutton", {
-      name: "Unit price",
-    });
-    await expect(newItemAmountField).toHaveValue("15000");
+    const newItemFields = await openItemFields({ page });
+    await expect(
+      newItemFields.getByRole("spinbutton", { name: "Unit price" }),
+    ).toHaveValue("15000");
 
     // Verify the compressed URL is shorter than the original
     expect(newUrl.length).toBeLessThan(oldUrl.length);
@@ -678,17 +656,15 @@ test.describe("Generate Invoice Link (Get link)", () => {
       .fill(TEST_BUYER_DATA.name);
 
     // Fill in an invoice item
-    const invoiceItemsSection = page.getByTestId("invoice-items-section");
+    const itemFields = await openItemFields({ page });
 
-    await invoiceItemsSection
+    await itemFields
       .getByRole("spinbutton", { name: "Qty" })
       .fill(INVOICE_TEST_DATA.invoiceItemQuantity);
-
-    await invoiceItemsSection
-      .getByRole("spinbutton", {
-        name: "Unit price",
-      })
+    await itemFields
+      .getByRole("spinbutton", { name: "Unit price" })
       .fill(INVOICE_TEST_DATA.invoiceItemAmount);
+    await saveItemFields(page);
 
     // Wait for debounce timeout
     // eslint-disable-next-line playwright/no-wait-for-timeout
@@ -759,19 +735,15 @@ test.describe("Generate Invoice Link (Get link)", () => {
     ).toHaveValue(TEST_BUYER_DATA.name);
 
     // Verify invoice item data is loaded
-    const newInvoiceItemsSection = newPage.getByTestId("invoice-items-section");
+    const newItemFields = await openItemFields({ page: newPage });
 
     await expect(
-      newInvoiceItemsSection.getByRole("spinbutton", {
-        name: "Qty",
-      }),
+      newItemFields.getByRole("spinbutton", { name: "Qty" }),
     ).toHaveValue(INVOICE_TEST_DATA.invoiceItemQuantity);
-
     await expect(
-      newInvoiceItemsSection.getByRole("spinbutton", {
-        name: "Unit price",
-      }),
+      newItemFields.getByRole("spinbutton", { name: "Unit price" }),
     ).toHaveValue(INVOICE_TEST_DATA.invoiceItemAmount);
+    await saveItemFields(newPage);
 
     // Verify shared invoice badge is visible before modification
     await expect(newPage.getByTestId("shared-invoice-badge")).toBeVisible();
@@ -806,6 +778,9 @@ test.describe("Generate Invoice Link (Get link)", () => {
   test("shows error toast when invoice data exceeds URL size limit", async ({
     page,
   }) => {
+    // it adds 15 items, each through its own dialog
+    test.slow();
+
     // Fill in invoice number
     const invoiceDetailsFieldset = page.getByRole("group", {
       name: "Invoice details",
@@ -897,59 +872,35 @@ test.describe("Generate Invoice Link (Get link)", () => {
       .fill("BUYER-TAX-987654321-LONG-FORMAT");
 
     // Generate many invoice items with long descriptions
-    const invoiceItemsSection = page.getByTestId("invoice-items-section");
+    const firstItem = await openItemFields({ page });
 
-    // Update tax label for the first item
-    const firstItemFieldset = invoiceItemsSection.getByRole("group", {
-      name: "Item 1",
-    });
-
-    const firstItemTaxSettingsFieldset = firstItemFieldset.getByRole("group", {
-      name: "Tax Settings",
-    });
-
-    await firstItemTaxSettingsFieldset
-      .getByRole("textbox", { name: "Tax Label" })
-      .fill("Sales Tax");
-
-    // Fill first item with long description
-    await firstItemFieldset
+    await firstItem
       .getByRole("textbox", { name: "Name" })
       .fill(
         "Item 1. Professional consulting services with detailed description including scope of work, deliverables, timeline expectations, quality standards, and additional terms and conditions that need to be specified in the invoice line item.",
       );
-
-    await firstItemTaxSettingsFieldset
+    await firstItem
+      .getByRole("spinbutton", { name: "Unit price" })
+      .fill("5000");
+    await renameTaxLabel({ page, itemFields: firstItem, label: "Sales Tax" });
+    await firstItem
       .getByRole("textbox", { name: "Sales Tax rate", exact: true })
       .fill("20");
-
-    await firstItemFieldset
-      .getByRole("spinbutton", {
-        name: "Unit price",
-      })
-      .fill("5000");
+    await saveItemFields(page);
 
     // Add additional invoice items to exceed URL limit
     for (let i = 0; i < 15; i++) {
-      await invoiceItemsSection
-        .getByRole("button", { name: "Add invoice item" })
-        .click();
+      const newItem = await openNewItemFields(page);
 
-      const itemFieldset = invoiceItemsSection.getByRole("group", {
-        name: `Item ${i + 2}`,
-      });
-
-      await itemFieldset
+      await newItem
         .getByRole("textbox", { name: "Name" })
         .fill(
           `Item ${i + 2}. Professional services and products with comprehensive detailed description including all specifications, technical requirements, quality standards, delivery terms, warranty information, support details, and additional terms that increase the overall data size significantly for URL limit testing purposes. This extended description ensures we exceed the URL length limits by adding more detailed information about the service or product being invoiced in this particular line item.`,
         );
-
-      await itemFieldset
-        .getByRole("spinbutton", {
-          name: "Unit price",
-        })
+      await newItem
+        .getByRole("spinbutton", { name: "Unit price" })
         .fill(`${1000 * (i + 1)}`);
+      await saveItemFields(page);
     }
 
     const finalSection = page.getByTestId("final-section");

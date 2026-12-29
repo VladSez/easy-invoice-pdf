@@ -146,7 +146,18 @@ const APP_STATES = {
     title: "Rename the PDF's label for the buyer's email",
   },
   "editor/items": { title: "Invoice items section" },
-  "editor/items-two": { title: "Second item added" },
+  "editor/item-collapsed": {
+    title: "Single item collapsed to a card",
+    only: "desktop",
+  },
+  "editor/item-new-dialog": { title: "New item dialog" },
+  "editor/items-two": { title: "Two items as cards" },
+  "editor/item-edit-dialog": { title: "Edit item dialog" },
+  "editor/item-discard": { title: "Discard unsaved item changes?" },
+  "editor/item-duplicate-dialog": {
+    title: "Duplicate item dialog, filled in from the original",
+  },
+  "editor/item-duplicated": { title: "Item duplicated" },
   "editor/item-discount": { title: "Item with a discount" },
   "editor/item-discount-error": { title: "Discount above 100%" },
   "editor/item-deleted": { title: "Item removed" },
@@ -172,7 +183,7 @@ const APP_STATES = {
     title: "Number column and summary total renamed in the PDF",
   },
   "editor/tax-label-custom": {
-    title: "Tax label edited, with a reset to the language's default",
+    title: "Tax label renamed to GST",
   },
   "editor/custom-column": { title: "Custom column named on item 1" },
   "editor/custom-column-second": {
@@ -523,11 +534,12 @@ export const FLOWS = [
     title: "Items and discounts",
     area: "items",
     summary:
-      "Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, and an edited tax label resets to the invoice language's own. The Show in PDF card's Edit renames the number column and the summary table's rate and total. Deleting an item asks first.",
+      "One item on desktop is edited in the form, where Collapse folds it to a card and Edit opens it again; with more items, and always on a phone, each is a card edited in a dialog. Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, the tax label included. Edit on the Show in PDF row, under Add invoice item, hides or renames the number column and the summary table. Deleting an item asks first.",
     roots: [
       {
         state: "editor/items",
         next: [
+          { state: "editor/item-collapsed", via: "Collapse on the item" },
           {
             state: "editor/item-discount",
             via: "Add discount, 10%",
@@ -540,11 +552,11 @@ export const FLOWS = [
           },
           {
             state: "editor/tax-label-custom",
-            via: "Tax label GST",
+            via: "Pencil on VAT rate, GST",
           },
           {
             state: "editor/pdf-options-dialog",
-            via: "Edit on the Show in PDF card",
+            via: "Edit on the Show in PDF row under Add invoice item",
             next: [
               {
                 state: "editor/pdf-options-renamed",
@@ -575,13 +587,38 @@ export const FLOWS = [
             ],
           },
           {
-            state: "editor/items-two",
+            state: "editor/item-new-dialog",
             via: "Add invoice item",
             next: [
               {
-                state: "item-delete/confirm",
-                via: "Delete Invoice Item 2",
-                next: [{ state: "editor/item-deleted", via: "Delete Item 2" }],
+                state: "editor/items-two",
+                via: "Fill it in, Add item",
+                next: [
+                  {
+                    state: "editor/item-edit-dialog",
+                    via: "Edit on item 2's card",
+                    next: [
+                      {
+                        state: "editor/item-discard",
+                        via: "Change the price, Cancel",
+                      },
+                    ],
+                  },
+                  {
+                    state: "editor/item-duplicate-dialog",
+                    via: "Duplicate on item 2's card",
+                    next: [
+                      { state: "editor/item-duplicated", via: "Add item" },
+                    ],
+                  },
+                  {
+                    state: "item-delete/confirm",
+                    via: "Delete Invoice Item 2",
+                    next: [
+                      { state: "editor/item-deleted", via: "Delete Item 2" },
+                    ],
+                  },
+                ],
               },
             ],
           },
@@ -605,7 +642,7 @@ export const FLOWS = [
             next: [
               {
                 state: "editor/custom-column-second",
-                via: "Add item 2, then + Project code",
+                via: "Add invoice item, then + Project code",
                 next: [
                   { state: "stripe/custom-column", via: "Template: Stripe" },
                 ],

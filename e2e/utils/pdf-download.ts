@@ -87,6 +87,20 @@ async function downloadPdf(
   await expect(downloadPdfLink).toBeVisible();
   await expect(downloadPdfLink).toBeEnabled();
 
+  // A click in the same frame as the scroll that brings the button into view goes by where
+  // things were before it, so it can land in the PDF preview's iframe instead. No person
+  // clicks that fast; let the browser draw the scrolled page first.
+  await downloadPdfLink.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    return new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  });
+
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     downloadPdfLink.click(),

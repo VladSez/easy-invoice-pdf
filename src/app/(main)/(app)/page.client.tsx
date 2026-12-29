@@ -14,7 +14,6 @@ import { InvoicePageHeader } from "@/app/(main)/(app)/components/invoice-page-he
 import { InvoicePdfInstanceProvider } from "@/app/(main)/(app)/contexts/invoice-pdf-instance-context";
 import { InvoicePageLoadingSkeleton } from "@/app/(main)/(app)/loading";
 import { getAppStorageItem } from "@/app/(main)/(app)/utils/app-local-storage";
-import { saveCollapsedItemIndexes } from "@/app/(main)/(app)/utils/collapsed-items-storage";
 import {
   ensureAppMetadata,
   updateAppMetadata,
@@ -44,7 +43,10 @@ import {
 } from "@/utils/url-compression";
 
 import { InvoiceClientPage } from "./components";
-import { getCannotShareInvoiceReason } from "./components/share-invoice-button";
+import {
+  CannotShareMessage,
+  getCannotShareInvoiceReason,
+} from "./components/share-invoice-button";
 import { SnowToggle } from "./components/snow/snow-toggle";
 import { Snowfall } from "./components/snow/snowfall";
 import { useInAppBrowserNotice } from "./hooks/use-in-app-browser-notice";
@@ -300,10 +302,6 @@ export function AppPageClient({
         const updatedJson = handleInvoiceNumberBreakingChange(decompressedKeys);
 
         const validatedDataFromURL = invoiceSchema.parse(updatedJson);
-
-        // folds are saved by position for the invoice last edited here; a shared
-        // invoice's items are other items, so it opens with every item showing
-        saveCollapsedItemIndexes([]);
 
         debugLog(
           "[useEffect] [initialize invoice data from ** URL **] validatedDataFromURL",
@@ -646,11 +644,7 @@ export function AppPageClient({
       toast.error("Unable to Share Invoice", {
         id: "unable-to-share-invoice-error-toast",
         duration: 10_000,
-        description: (
-          <p className="text-pretty text-xs leading-relaxed text-red-700">
-            {reason}
-          </p>
-        ),
+        description: <CannotShareMessage reason={reason} />,
       });
     };
 

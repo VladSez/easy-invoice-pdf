@@ -6,11 +6,18 @@ import { uploadLogoFile } from "../stripe-invoice-template/utils";
 // IMPORTANT: we use custom extended test fixture that provides a temporary download directory for each test
 import { test, expect } from "../utils/extended-playwright-test";
 import {
+  openItemFields,
+  openNewItemFields,
+  renameTaxLabel,
+  saveItemFields,
+} from "../utils/invoice-item-form";
+import {
   expectPdfScreenshot,
   fillDebugNotes,
   getDownloadPdfLink,
   waitForPdfRegeneration,
 } from "../utils/pdf-download";
+import { openPdfOptions } from "../utils/pdf-options";
 
 test.describe("Default Invoice Template", () => {
   test.beforeEach(async ({ page }) => {
@@ -64,50 +71,31 @@ test.describe("Default Invoice Template", () => {
         .getByRole("textbox", { name: "Invoice number label" }),
     ).toHaveValue(`${INVOICE_PDF_TRANSLATIONS.pl.invoiceNumber}:`);
 
-    const invoiceItemsSection = page.getByTestId("invoice-items-section");
+    const firstItem = await openItemFields({ page });
 
-    // update name for the first invoice item
-    await invoiceItemsSection
+    await firstItem
       .getByRole("textbox", { name: "Name" })
       .fill("Invoice Item 1 TEST");
-
-    // update price and quantity for the first invoice item
-    await invoiceItemsSection
-      .getByRole("spinbutton", { name: "Qty" })
-      .fill("3");
-
-    await invoiceItemsSection
-      .getByRole("spinbutton", {
-        name: "Unit price",
-      })
+    await firstItem.getByRole("spinbutton", { name: "Qty" }).fill("3");
+    await firstItem
+      .getByRole("spinbutton", { name: "Unit price" })
       .fill("1000");
-
-    // update VAT for the first invoice item
-    const taxSettingsFieldset = invoiceItemsSection.getByRole("group", {
-      name: "Tax Settings",
+    await firstItem.getByRole("textbox", { name: "VAT rate" }).fill("10");
+    await renameTaxLabel({
+      page,
+      itemFields: firstItem,
+      label: "Custom TEST TAX LABEL",
     });
-    await taxSettingsFieldset
-      .getByRole("textbox", { name: "VAT rate" })
-      .fill("10");
-
-    await taxSettingsFieldset
-      .getByRole("textbox", { name: "Tax Label" })
-      .fill("Custom TEST TAX LABEL");
+    await saveItemFields(page);
 
     /** ADD NEW INVOICE ITEM */
 
-    await invoiceItemsSection
-      .getByRole("button", { name: "Add invoice item" })
-      .click();
+    const newItem = await openNewItemFields(page);
 
-    const invoiceItem2Fieldset = invoiceItemsSection.getByRole("group", {
-      name: "Item 2",
-    });
-
-    // update name for the second invoice item
-    await invoiceItem2Fieldset
+    await newItem
       .getByRole("textbox", { name: "Name" })
       .fill("Invoice Item 2 TEST");
+    await saveItemFields(page);
 
     const finalSection = page.getByTestId(`final-section`);
 
@@ -280,13 +268,16 @@ test.describe("Default Invoice Template", () => {
       .fill("1000");
 
     // Toggle VAT Table Summary visibility off
-    const vatTableSummarySwitch = page.getByRole("switch", {
+    const pdfOptions = await openPdfOptions(page);
+    const vatTableSummarySwitch = pdfOptions.getByRole("switch", {
       name: "VAT summary table",
     });
 
     await expect(vatTableSummarySwitch).toBeChecked();
     await vatTableSummarySwitch.click();
     await expect(vatTableSummarySwitch).not.toBeChecked();
+    await pdfOptions.getByRole("button", { name: "Done" }).click();
+    await expect(pdfOptions).toBeHidden();
 
     await expectPdfScreenshot(page, {
       downloadDir,
@@ -365,25 +356,17 @@ test.describe("Default Invoice Template", () => {
       .fill("456 Mobile St");
 
     // Fill in an invoice item
-    const invoiceItemsSection = page.getByTestId("invoice-items-section");
-    await invoiceItemsSection
-      .getByRole("spinbutton", { name: "Qty" })
-      .fill("3");
-    await invoiceItemsSection
-      .getByRole("spinbutton", {
-        name: "Unit price",
-      })
-      .fill("50");
+    const itemFields = await openItemFields({ page });
 
-    const taxSettingsFieldset = invoiceItemsSection.getByRole("group", {
-      name: "Tax Settings",
-    });
+    await itemFields.getByRole("spinbutton", { name: "Qty" }).fill("3");
+    await itemFields.getByRole("spinbutton", { name: "Unit price" }).fill("50");
 
     // the VAT field is labelled "TVA" in French, so finding it proves the form
     // switched language
-    await taxSettingsFieldset
+    await itemFields
       .getByRole("textbox", { name: "TVA rate", exact: true })
       .fill("23");
+    await saveItemFields(page);
 
     const MOBILE_FLOW_NOTES = `Test: completes full invoice flow on mobile: tabs navigation, form editing and PDF download in French (${testInfo.project.name})`;
 
@@ -474,19 +457,21 @@ test.describe("Default Invoice Template", () => {
     ).toHaveValue("456 Mobile St");
 
     // Verify invoice item persists
+    const savedItemFields = await openItemFields({ page });
+
     await expect(
-      invoiceItemsSection.getByRole("spinbutton", {
+      savedItemFields.getByRole("spinbutton", {
         name: "Qty",
       }),
     ).toHaveValue("3");
     await expect(
-      invoiceItemsSection.getByRole("spinbutton", {
+      savedItemFields.getByRole("spinbutton", {
         name: "Unit price",
       }),
     ).toHaveValue("50");
 
     await expect(
-      taxSettingsFieldset.getByRole("textbox", {
+      savedItemFields.getByRole("textbox", {
         name: "TVA rate",
         exact: true,
       }),
@@ -494,13 +479,13 @@ test.describe("Default Invoice Template", () => {
 
     // Verify calculations are correct, written in the French number format
     await expect(
-      invoiceItemsSection.getByTestId(/^itemNetAmount\d+$/),
+      savedItemFields.getByTestId(/^itemNetAmount\d+$/),
     ).toContainText("150,00");
     await expect(
-      invoiceItemsSection.getByTestId(/^itemVatAmount\d+$/),
+      savedItemFields.getByTestId(/^itemVatAmount\d+$/),
     ).toContainText("34,50");
     await expect(
-      invoiceItemsSection.getByTestId(/^itemPreTaxAmount\d+$/),
+      savedItemFields.getByTestId(/^itemPreTaxAmount\d+$/),
     ).toContainText("184,50");
   });
 

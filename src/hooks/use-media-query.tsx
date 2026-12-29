@@ -80,6 +80,19 @@ export const useIsPhoneWidth = () => {
   return useMediaQuery("(max-width: 767px)");
 };
 
+/**
+ * The same, but known on the first render instead of `undefined` until an effect has run,
+ * so a layout that depends on it doesn't show the other one first. Only for components
+ * that never render on the server, where it would guess wrong and break hydration.
+ */
+export const useIsPhoneWidthOnClient = () => {
+  return (
+    useMediaQuery("(max-width: 767px)", undefined, {
+      getInitialValueInEffect: false,
+    }) ?? false
+  );
+};
+
 /** Tailwind's `xl` breakpoint, where the marketing demos switch from YouTube to MP4. */
 export const useIsXlUp = () => {
   return useMediaQuery("(min-width: 1280px)");

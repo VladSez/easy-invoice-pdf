@@ -56,7 +56,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * A label in the form that names something the PDF prints, with an always-visible pencil
- * that opens a small menu for its wording in the PDF: an items table column on item 1
+ * that opens a small menu for its wording in the PDF: an items table column on any item
  * (name, quantity, unit, unit price, or one of the amounts in the amounts card), the
  * total, or the payment due date. Any "In PDF" switch stays beside it: hiding is the
  * common action, renaming the rare one.
@@ -78,6 +78,7 @@ export function PdfLabelMenu({
   uiLabel,
   defaultLabel: defaultLabelFromProps,
   testIdPrefix,
+  note,
   className,
 }: PdfLabelMenuProps) {
   const [language, template] = useWatch({
@@ -121,6 +122,7 @@ export function PdfLabelMenu({
             }
             testIdPrefix={testIdPrefix ?? target}
             analyticsTarget={target}
+            note={note}
             language={language}
             className={className}
           />
@@ -136,7 +138,13 @@ export function PdfLabelMenu({
  * draft: emptying the field stores the language's default ("VAT", "MwSt.", ...) while the
  * field stays empty, as every other label's does, and the chip shows that default.
  */
-export function TaxLabelMenu({ control, className }: TaxLabelMenuProps) {
+export function TaxLabelMenu({
+  control,
+  chipSuffix,
+  testIdPrefix = "taxLabel",
+  note,
+  className,
+}: TaxLabelMenuProps) {
   const [language, taxLabelText] = useWatch({
     control,
     name: ["language", "taxLabelText"],
@@ -149,9 +157,8 @@ export function TaxLabelMenu({ control, className }: TaxLabelMenuProps) {
   const [draft, setDraft] = useState(() => {
     return toDraft(taxLabelText);
   });
-  // the label and default the draft last stood for. The label also changes outside the
-  // menu, in the items' tax settings (where it can be empty or padded while typed) and
-  // with the language, so the draft starts over only when one of them moves on. Comparing
+  // the label and default the draft last stood for. The label also changes outside this
+  // menu, in the one on the invoice's items or totals and with the language, so the draft starts over only when one of them moves on. Comparing
   // the draft with the label instead never settles for an empty or padded label.
   const [synced, setSynced] = useState({ label: taxLabelText, defaultLabel });
   if (synced.label !== taxLabelText || synced.defaultLabel !== defaultLabel) {
@@ -192,8 +199,10 @@ export function TaxLabelMenu({ control, className }: TaxLabelMenuProps) {
                   ])
                 : []
             }
-            testIdPrefix="taxLabel"
+            chipSuffix={chipSuffix}
+            testIdPrefix={testIdPrefix}
             analyticsTarget="taxLabel"
+            note={note}
             language={language}
             // the schema's limit for the tax label, shorter than other labels'
             maxLength={50}
@@ -267,10 +276,12 @@ function PdfLabelChipMenu({
   noun,
   dialogDescription,
   suggestions,
+  chipSuffix,
   testIdPrefix,
   analyticsTarget,
   language,
   maxLength = MAX_PDF_LABEL_LENGTH,
+  note,
   className,
 }: PdfLabelChipMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -322,7 +333,8 @@ function PdfLabelChipMenu({
 
   const trimmedLabel = field.value.trim();
   const isRenamed = trimmedLabel !== "";
-  const shownLabel = isRenamed ? trimmedLabel : uiLabel;
+  const label = isRenamed ? trimmedLabel : uiLabel;
+  const shownLabel = chipSuffix ? `${label} ${chipSuffix}` : label;
 
   const triggerButton = (
     // an outlined chip, so the label reads as a control; a renamed label turns indigo so
@@ -357,6 +369,7 @@ function PdfLabelChipMenu({
       storesDefaultAsTyped={storesDefaultAsTyped}
       suggestions={suggestions}
       maxLength={maxLength}
+      note={note}
       isDialog={isPhone}
       onDone={() => {
         setMenuOpen(false);
@@ -456,6 +469,7 @@ function HeadingFields({
   storesDefaultAsTyped,
   suggestions,
   maxLength,
+  note,
   isDialog,
   onDone,
 }: HeadingFieldsProps) {
@@ -509,6 +523,7 @@ function HeadingFields({
           className="text-xs text-slate-500 [overflow-wrap:anywhere]"
         >
           Leave empty to use “{defaultLabel}” in the invoice&apos;s language.
+          {note ? ` ${note}` : null}
         </p>
       </div>
 
@@ -948,12 +963,20 @@ interface PdfLabelMenuProps {
   defaultLabel?: string;
   /** Prefixes the chip's and menu's test ids; the target unless given. */
   testIdPrefix?: string;
+  /** Added to the menu's help line, e.g. that the name is shared by every item. */
+  note?: string;
   /** Restyles the label button, e.g. to match a form field's label. */
   className?: string;
 }
 
 interface TaxLabelMenuProps {
   control: Control<InvoiceData>;
+  /** Follows the label on the chip where it heads a field, e.g. "rate" for "VAT rate". */
+  chipSuffix?: string;
+  /** Prefixes the chip's and menu's test ids, as two of these menus can show at once. */
+  testIdPrefix?: string;
+  /** Added to the menu's help line, e.g. that the name is shared by every item. */
+  note?: string;
   /** Restyles the chip. */
   className?: string;
 }
@@ -1000,6 +1023,8 @@ interface PdfLabelChipMenuProps {
   dialogDescription: string;
   /** Labels offered as one-tap chips; empty when the invoice isn't in English. */
   suggestions: string[];
+  /** Follows the label on the chip only, e.g. "rate" for "VAT rate". */
+  chipSuffix?: string;
   /** Prefixes the chip's and menu's test ids. */
   testIdPrefix: string;
   /** Names the label in analytics events, e.g. `grossAmount` or `accountNumber`. */
@@ -1008,6 +1033,8 @@ interface PdfLabelChipMenuProps {
   language: InvoiceData["language"];
   /** The longest label the field takes; the PDF labels' limit unless given. */
   maxLength?: number;
+  /** Added to the menu's help line, e.g. that the name is shared by every item. */
+  note?: string;
   /** Restyles the chip. */
   className?: string;
 }
@@ -1041,6 +1068,8 @@ interface HeadingFieldsProps {
   suggestions: string[];
   /** The longest label the field takes. */
   maxLength: number;
+  /** Added to the help line under the field. */
+  note: string | undefined;
   /** In the phone's dialog: the body scrolls under a pinned footer of full-size buttons. */
   isDialog: boolean;
   /** Closes the menu, from the Done button or Enter in the field. */

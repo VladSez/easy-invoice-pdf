@@ -30,6 +30,7 @@ export function ItemAmountsCard({
   numberFormatLocale,
   taxLabelText,
   showColumnSwitches,
+  renameNote,
   hiddenColumns,
   isDiscountValueInvalid,
 }: ItemAmountsCardProps) {
@@ -53,24 +54,6 @@ export function ItemAmountsCard({
       `items.${index}.preTaxAmount`,
     ],
   });
-
-  const typedLabels = useWatch({
-    control,
-    name: [
-      "netAmountColumnLabel",
-      "vatAmountColumnLabel",
-      "grossAmountColumnLabel",
-    ],
-  });
-
-  // a typed heading only prints in the default template, so the card names it only there
-  const getLabel = ({ column, typedLabel }: GetLabelArgs) => {
-    const trimmed = typedLabel?.trim() ?? "";
-
-    return template === "default" && trimmed
-      ? trimmed
-      : getPdfLabelUiName({ target: column, taxLabelText });
-  };
 
   const formatMoney = (value: number) => {
     return formatMoneyForTemplate({
@@ -103,7 +86,6 @@ export function ItemAmountsCard({
   const columns = [
     {
       key: "net",
-      label: getLabel({ column: "net", typedLabel: typedLabels[0] }),
       value: netAmount,
       testId: `itemNetAmount${index}`,
       column: "netAmountFieldIsVisible",
@@ -113,7 +95,6 @@ export function ItemAmountsCard({
     },
     {
       key: "vat",
-      label: getLabel({ column: "vat", typedLabel: typedLabels[1] }),
       value: vatAmount,
       testId: `itemVatAmount${index}`,
       column: "vatAmountFieldIsVisible",
@@ -123,7 +104,6 @@ export function ItemAmountsCard({
     },
     {
       key: "gross",
-      label: getLabel({ column: "gross", typedLabel: typedLabels[2] }),
       value: preTaxAmount,
       testId: `itemPreTaxAmount${index}`,
       column: "preTaxAmountFieldIsVisible",
@@ -133,7 +113,6 @@ export function ItemAmountsCard({
     },
   ] as const satisfies ReadonlyArray<{
     key: AmountColumn;
-    label: string;
     value: number;
     testId: string;
     column: Extract<keyof InvoiceItemData, `${string}FieldIsVisible`>;
@@ -177,18 +156,19 @@ export function ItemAmountsCard({
               )}
             >
               <dt
-                // a long unbroken heading wraps on every item, as item 1's chip does
+                // a long unbroken heading wraps
                 className="min-w-0 pb-1 text-[13px] text-slate-500 [overflow-wrap:anywhere]"
               >
-                {/* headings are renamed where the switches are: item 1, default template */}
-                {showColumnSwitches ? (
+                {/* the Stripe template prints none of these headings, so it renames none */}
+                {template === "default" ? (
                   <PdfLabelMenu
                     control={control}
                     target={column.key}
                     taxLabelText={taxLabelText}
+                    note={renameNote}
                   />
                 ) : (
-                  column.label
+                  getPdfLabelUiName({ target: column.key, taxLabelText })
                 )}
               </dt>
               <dd
@@ -227,13 +207,6 @@ export function ItemAmountsCard({
   );
 }
 
-interface GetLabelArgs {
-  /** Which amount to name. */
-  column: AmountColumn;
-  /** The heading the user typed for it, if any. */
-  typedLabel: string | undefined;
-}
-
 interface ItemAmountsCardProps {
   control: Control<InvoiceData>;
   /** Position of the item in the `items` field array. */
@@ -245,6 +218,8 @@ interface ItemAmountsCardProps {
   taxLabelText: string;
   /** Show the "In PDF" switches: on the first item, for the default template. */
   showColumnSwitches: boolean;
+  /** A line for the rename menus, when the name is shared by several items. */
+  renameNote: string | undefined;
   /** The discount value field shows an error, so its rate isn't the one in the amounts. */
   isDiscountValueInvalid: boolean;
   /** Which amount columns the PDF leaves out, so their values grey. */

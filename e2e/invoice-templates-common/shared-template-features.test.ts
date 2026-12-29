@@ -7,6 +7,12 @@ import { buildInvoiceAppUrl } from "@/utils/invoice-app-url";
 // IMPORTANT: we use custom extended test fixture that provides a temporary download directory for each test
 import { expect, test } from "../utils/extended-playwright-test";
 import {
+  openItemFields,
+  openNewItemFields,
+  renameTaxLabel,
+  saveItemFields,
+} from "../utils/invoice-item-form";
+import {
   expectPdfScreenshot,
   waitForPdfRegeneration,
 } from "../utils/pdf-download";
@@ -133,21 +139,24 @@ async function expectCustomServicePeriodPdfLabel(
  * Renames the tax label of the first invoice item (default template only, the
  * Stripe template always uses the built-in VAT label).
  */
-async function fillFirstItemTaxLabel(
-  invoiceItemsSection: Locator,
-  taxLabel: string | null,
-) {
+async function fillFirstItemTaxLabel({
+  page,
+  taxLabel,
+}: FillFirstItemTaxLabelArgs) {
   if (!taxLabel) {
     return;
   }
 
-  const firstItemTaxSettingsFieldset = invoiceItemsSection
-    .getByRole("group", { name: "Item 1" })
-    .getByRole("group", { name: "Tax Settings" });
+  const itemFields = await openItemFields({ page });
 
-  await firstItemTaxSettingsFieldset
-    .getByRole("textbox", { name: "Tax Label" })
-    .fill(taxLabel);
+  await renameTaxLabel({ page, itemFields, label: taxLabel });
+  await saveItemFields(page);
+}
+
+interface FillFirstItemTaxLabelArgs {
+  page: Page;
+  /** `null` keeps the language's own name for the tax. */
+  taxLabel: string | null;
 }
 
 /**
@@ -228,8 +237,7 @@ const SMALL_QUANTITY = "2";
 const LARGE_QUANTITY = "10000";
 
 interface FillLargeFirstItemArgs {
-  /** The "Invoice items" section of the form. */
-  invoiceItemsSection: Locator;
+  page: Page;
   /** How many of the item to bill for. */
   quantity: string;
 }
@@ -238,22 +246,17 @@ interface FillLargeFirstItemArgs {
  * Bills the first item at {@link LARGE_NET_PRICE}, so that every money column in both
  * templates has to print a number too wide to sit on one line.
  */
-async function fillLargeFirstItem({
-  invoiceItemsSection,
-  quantity,
-}: FillLargeFirstItemArgs) {
-  await invoiceItemsSection
-    .getByRole("spinbutton", { name: "Qty" })
-    .fill(quantity);
+async function fillLargeFirstItem({ page, quantity }: FillLargeFirstItemArgs) {
+  const itemFields = await openItemFields({ page });
 
-  await invoiceItemsSection
+  await itemFields.getByRole("spinbutton", { name: "Qty" }).fill(quantity);
+  await itemFields
     .getByRole("spinbutton", { name: "Unit price" })
     .fill(LARGE_NET_PRICE);
-
-  await invoiceItemsSection
-    .getByRole("group", { name: "Tax Settings" })
+  await itemFields
     .getByRole("textbox", { name: "VAT rate", exact: true })
     .fill(LARGE_AMOUNTS_TAX_RATE);
+  await saveItemFields(page);
 }
 
 test.describe("Invoice Template shared features", () => {
@@ -520,51 +523,39 @@ test.describe("Invoice Template shared features", () => {
 
       await selectTemplate(page, template);
 
-      const invoiceItemsSection = page.getByTestId("invoice-items-section");
-
       // Update tax label for the first item
-      await fillFirstItemTaxLabel(invoiceItemsSection, itemsConfig.taxLabel);
+      await fillFirstItemTaxLabel({ page, taxLabel: itemsConfig.taxLabel });
 
       // Add additional invoice items to trigger multiple-page PDF
       for (let i = 0; i < 17; i++) {
-        await invoiceItemsSection
-          .getByRole("button", { name: "Add invoice item" })
-          .click();
+        const itemFields = await openNewItemFields(page);
 
         // Item numbers start at 1
         const itemNumber = i + 2;
 
-        // Fill minimal required fields for the new item
-        const itemFieldset = invoiceItemsSection.getByRole("group", {
-          name: `Item ${itemNumber}`,
-        });
-
-        await itemFieldset
+        await itemFields
           .getByRole("textbox", { name: "Name" })
           .fill(itemsConfig.itemName(itemNumber));
 
         // Set the tax rate for each item
-        const taxSettingsFieldset = itemFieldset.getByRole("group", {
-          name: "Tax Settings",
-        });
-
         // Use different tax rates: 10%, 20%, or 50%
         const taxRate =
           // eslint-disable-next-line playwright/no-conditional-in-test
           itemNumber % 3 === 0 ? "50" : itemNumber % 2 === 0 ? "20" : "10";
 
-        await taxSettingsFieldset
+        await itemFields
           .getByRole("textbox", {
             name: itemsConfig.taxRateFieldName,
             exact: true,
           })
           .fill(taxRate);
 
-        await itemFieldset
+        await itemFields
           .getByRole("spinbutton", {
             name: "Unit price",
           })
           .fill(itemsConfig.netPrice(itemNumber));
+        await saveItemFields(page);
       }
 
       /**
@@ -758,7 +749,7 @@ test.describe("Invoice Template shared features", () => {
       await selectTemplate(page, template);
 
       await fillLargeFirstItem({
-        invoiceItemsSection: page.getByTestId("invoice-items-section"),
+        page,
         quantity: SMALL_QUANTITY,
       });
 
@@ -818,7 +809,7 @@ test.describe("Invoice Template shared features", () => {
       await selectTemplate(page, template);
 
       await fillLargeFirstItem({
-        invoiceItemsSection: page.getByTestId("invoice-items-section"),
+        page,
         quantity: LARGE_QUANTITY,
       });
 
