@@ -1,12 +1,5 @@
 import { ChevronUp, Copy, Info, Plus } from "lucide-react";
-import {
-  memo,
-  type RefObject,
-  useCallback,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { memo, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   type Control,
@@ -75,31 +68,13 @@ export const InvoiceItems = memo(function InvoiceItems({
   getValues,
   setValue,
   clearErrors,
-  openItemDialogRef,
 }: InvoiceItemsSettingsProps) {
   const [itemPendingDeletion, setItemPendingDeletion] =
     useState<ItemPendingDeletion | null>(null);
   const addItemButtonRef = useRef<HTMLButtonElement>(null);
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
-  // a dialog left open when the form was rebuilt for the other layout opens again
-  const [itemDialog, setItemDialog] = useState(() => {
-    return openItemDialogRef?.current ?? null;
-  });
-  const focusAfterDialogRef = useRef<FocusTarget>(
-    itemDialog ? getOpenerButton(itemDialog) : { button: "add" },
-  );
-
-  const rememberDraft = useCallback(
-    (draft: InvoiceData) => {
-      if (openItemDialogRef?.current) {
-        openItemDialogRef.current = {
-          ...openItemDialogRef.current,
-          unsavedDraft: draft,
-        };
-      }
-    },
-    [openItemDialogRef],
-  );
+  const [itemDialog, setItemDialog] = useState<ItemDialogState | null>(null);
+  const focusAfterDialogRef = useRef<FocusTarget>({ button: "add" });
 
   const isPhone = useIsPhoneWidthOnClient();
   const [isSingleItemCollapsed, setIsSingleItemCollapsed] = useState(() => {
@@ -112,8 +87,8 @@ export const InvoiceItems = memo(function InvoiceItems({
   const canDeleteItems = fields.length > 1;
   // a single item is edited in place where there is room for it, unless it was collapsed to
   // a card; several items, and every item on a phone, are cards that open in a dialog. So is
-  // a single item whose dialog was open when the layout switched, or its fields would be on
-  // the page twice
+  // a single item whose dialog was open when a phone was turned on its side, or its fields
+  // would be on the page twice
   const isItemOpenInDialog = itemDialog?.isOpen === true && !itemDialog.isNew;
   const canEditInPlace = fields.length === 1 && !isPhone;
   const isEditedInPlace =
@@ -156,19 +131,15 @@ export const InvoiceItems = memo(function InvoiceItems({
       openCount: (itemDialog?.openCount ?? 0) + 1,
       isOpen: true,
       initialDraft,
-      unsavedDraft: null,
       index,
       isNew,
       copiedFrom,
     };
 
-    if (openItemDialogRef) openItemDialogRef.current = nextItemDialog;
     setItemDialog(nextItemDialog);
   };
 
   const closeItemDialog = () => {
-    if (openItemDialogRef) openItemDialogRef.current = null;
-
     // kept in state, closed, so the dialog can fade out with its content
     setItemDialog((previous) => {
       return previous ? { ...previous, isOpen: false } : null;
@@ -316,12 +287,10 @@ export const InvoiceItems = memo(function InvoiceItems({
           key={itemDialog.openCount}
           isOpen={itemDialog.isOpen}
           initialDraft={itemDialog.initialDraft}
-          unsavedDraft={itemDialog.unsavedDraft}
           index={itemDialog.index}
           isNew={itemDialog.isNew}
           copiedFrom={itemDialog.copiedFrom}
           numberFormatLocale={numberFormatLocale}
-          onDraftChange={rememberDraft}
           onSave={(draft) => {
             const { index, isNew, copiedFrom } = itemDialog;
 
@@ -877,11 +846,6 @@ interface InvoiceItemsSettingsProps {
   setValue: UseFormSetValue<InvoiceData>;
   /** Clears validation errors, for custom-column values that move or go away. */
   clearErrors: UseFormClearErrors<InvoiceData>;
-  /**
-   * Holds the open item dialog with its unsaved edits, for the form that replaces this one
-   * when the layout switches between phone and desktop (a tablet turned on its side).
-   */
-  openItemDialogRef?: RefObject<ItemDialogState | null>;
 }
 
 interface OpenItemDialogArgs {
@@ -906,14 +870,12 @@ interface ItemButtonTarget {
 /** Where focus goes once the item dialog has closed. */
 type FocusTarget = ItemButtonTarget | { button: "add" };
 
-export interface ItemDialogState extends Required<OpenItemDialogArgs> {
+interface ItemDialogState extends Required<OpenItemDialogArgs> {
   /** Counts openings, so each one mounts a dialog with a fresh draft. */
   openCount: number;
   isOpen: boolean;
   /** The invoice as the dialog opened, with a new item already in it. */
   initialDraft: InvoiceData;
-  /** The fields' latest values, kept for a rebuilt form; `null` until the first edit. */
-  unsavedDraft: InvoiceData | null;
 }
 
 interface ItemsOverviewProps {

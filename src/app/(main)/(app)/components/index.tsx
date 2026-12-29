@@ -20,7 +20,6 @@ import { cn } from "@/lib/utils";
 import { useAppMetadata } from "../hooks/use-app-metadata";
 import { updateAppMetadata } from "../utils/get-app-metadata";
 import { InvoiceForm } from "./invoice-form";
-import type { ItemDialogState } from "./invoice-form/sections/invoice-items";
 import { InvoicePDFDownloadLink } from "./invoice-pdf-download-link";
 import { MobileFormScrollContainer } from "./mobile-form-scroll-container";
 import { ShareInvoiceButton } from "./share-invoice-button";
@@ -236,12 +235,6 @@ export function InvoiceClientPage({
    */
   const flushPendingFormChangesRef = useRef<(() => void) | null>(null);
 
-  /**
-   * The two layouts below mount a form each, so turning a tablet on its side replaces the
-   * form. Kept here, an open item dialog and what was typed in it survive that.
-   */
-  const openItemDialogRef = useRef<ItemDialogState | null>(null);
-
   return (
     <>
       {isMobile ? (
@@ -285,7 +278,6 @@ export function InvoiceClientPage({
                   isMobile
                   currentInvoiceFormDataRef={currentInvoiceFormDataRef}
                   flushPendingChangesRef={flushPendingFormChangesRef}
-                  openItemDialogRef={openItemDialogRef}
                 />
               </MobileFormScrollContainer>
             </TabsContent>
@@ -423,7 +415,6 @@ export function InvoiceClientPage({
                 invoiceData={invoiceDataState}
                 handleInvoiceDataChange={handleInvoiceDataChange}
                 currentInvoiceFormDataRef={currentInvoiceFormDataRef}
-                openItemDialogRef={openItemDialogRef}
               />
             </div>
 

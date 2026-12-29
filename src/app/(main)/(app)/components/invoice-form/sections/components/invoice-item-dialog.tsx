@@ -9,7 +9,6 @@ import {
 import { InvoiceItemFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/invoice-item-fields";
 import { calculateItemTotals } from "@/app/(main)/(app)/components/invoice-form/utils/calculate-item-totals";
 import {
-  getColumnsBeingNamed,
   getItemDraftIssues,
   hasItemDraftChanged,
 } from "@/app/(main)/(app)/components/invoice-form/utils/invoice-item-draft";
@@ -44,19 +43,17 @@ import { ConfirmDiscardDialog } from "./confirm-discard-dialog";
 export function InvoiceItemDialog({
   isOpen,
   initialDraft,
-  unsavedDraft,
   index,
   isNew,
   copiedFrom,
   numberFormatLocale,
-  onDraftChange,
   onSave,
   onClose,
   onCloseAutoFocus,
 }: InvoiceItemDialogProps) {
   const form = useForm<InvoiceData>({
     resolver: zodResolverForOutput(invoiceSchema),
-    defaultValues: unsavedDraft ?? initialDraft,
+    defaultValues: initialDraft,
     mode: "onChange",
   });
   const {
@@ -65,17 +62,10 @@ export function InvoiceItemDialog({
     setValue,
     clearErrors,
     trigger,
-    subscribe,
     formState: { errors },
   } = form;
 
   const [isConfirmDiscardOpen, setIsConfirmDiscardOpen] = useState(false);
-  // a layout switch rebuilds the cards too, and the name typed last may still need fixing
-  const [columnsToName] = useState(() => {
-    return unsavedDraft
-      ? getColumnsBeingNamed({ initialDraft, draft: unsavedDraft })
-      : [];
-  });
   const isPhone = useIsPhoneWidth() ?? false;
   const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -101,15 +91,6 @@ export function InvoiceItemDialog({
       ?.querySelector("[data-error-message]")
       ?.scrollIntoView({ block: "nearest" });
   }, [failedSaveCount]);
-
-  useEffect(() => {
-    return subscribe({
-      formState: { values: true },
-      callback: ({ values }) => {
-        onDraftChange(values);
-      },
-    });
-  }, [subscribe, onDraftChange]);
 
   let title = `Edit item ${index + 1}`;
 
@@ -229,7 +210,6 @@ export function InvoiceItemDialog({
               getValues={getValues}
               setValue={setValue}
               clearErrors={clearErrors}
-              columnsToName={columnsToName}
             />
           </form>
 
@@ -310,8 +290,6 @@ interface InvoiceItemDialogProps {
   isOpen: boolean;
   /** The invoice as the dialog opened, with a new item already in its `items`. */
   initialDraft: InvoiceData;
-  /** What the fields held when a layout switch rebuilt the form under the open dialog. */
-  unsavedDraft: InvoiceData | null;
   /** Position of the edited or new item in the draft's `items`. */
   index: number;
   /** Adding an item rather than editing one. */
@@ -320,8 +298,6 @@ interface InvoiceItemDialogProps {
   copiedFrom: number | null;
   /** The invoice's number format, already resolved against its language. */
   numberFormatLocale: SupportedNumberFormatLocale;
-  /** Called with the draft on every edit. Must keep its identity between renders. */
-  onDraftChange: (draft: InvoiceData) => void;
   /** Called with a valid draft, to write it to the invoice and close. */
   onSave: (draft: InvoiceData) => void;
   /** Closes the dialog without saving. */

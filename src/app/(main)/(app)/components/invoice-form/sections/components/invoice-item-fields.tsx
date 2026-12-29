@@ -66,7 +66,6 @@ export function InvoiceItemFields({
   getValues,
   setValue,
   clearErrors,
-  columnsToName,
 }: InvoiceItemFieldsProps) {
   const isFirstItem = index === 0;
   const itemNumber = index + 1;
@@ -398,7 +397,6 @@ export function InvoiceItemFields({
           getValues={getValues}
           setValue={setValue}
           customColumns={customColumns}
-          columnsToName={columnsToName}
         />
       </div>
 
@@ -733,8 +731,6 @@ interface InvoiceItemFieldsProps {
   setValue: UseFormSetValue<InvoiceData>;
   /** Clears validation errors, for custom-column values that move or go away. */
   clearErrors: UseFormClearErrors<InvoiceData>;
-  /** Positions of the custom columns whose cards mount open and asking for the name. */
-  columnsToName?: number[];
 }
 
 interface UnitPricePreviewProps {

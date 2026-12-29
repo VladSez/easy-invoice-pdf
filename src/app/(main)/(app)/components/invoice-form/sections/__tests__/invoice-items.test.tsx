@@ -71,7 +71,7 @@ vi.mock("@/hooks/use-media-query", () => {
 
 import { trackEvent } from "@/lib/analytics/track-event";
 
-import { InvoiceItems, type ItemDialogState } from "../invoice-items";
+import { InvoiceItems } from "../invoice-items";
 
 // a collapsed single item is remembered, so it would carry over into the next test
 afterEach(() => {
@@ -103,8 +103,6 @@ interface InvoiceItemsTestHarnessProps {
   language?: InvoiceData["language"];
   /** Filled in with a getter for the invoice form's values. */
   onFormReady?: (getValues: () => InvoiceData) => void;
-  /** Keeps an open item dialog for a form mounted in this one's place. */
-  openItemDialogRef?: { current: ItemDialogState | null };
 }
 
 function InvoiceItemsTestHarness({
@@ -120,7 +118,6 @@ function InvoiceItemsTestHarness({
   validate = false,
   language = "en",
   onFormReady,
-  openItemDialogRef,
 }: InvoiceItemsTestHarnessProps) {
   const invoiceData = useMemo(() => {
     return {
@@ -186,7 +183,6 @@ function InvoiceItemsTestHarness({
         getValues={getValues}
         setValue={setValue}
         clearErrors={clearErrors}
-        openItemDialogRef={openItemDialogRef}
       />
     </TooltipProvider>
   );
@@ -2685,154 +2681,39 @@ describe("InvoiceItems 'Show in PDF' Edit dialog", () => {
   });
 });
 
-describe("InvoiceItems dialog when the layout switches", () => {
+describe("InvoiceItems dialog on a phone turned on its side", () => {
   afterEach(() => {
     cleanup();
+    screenSize.isPhone = false;
   });
 
-  it("opens again with the unsaved edits in the form that replaces this one", async () => {
+  it("keeps the edits, with the fields on the page only once", async () => {
     const user = userEvent.setup();
-    const openItemDialogRef = { current: null };
-    const getForm = (layout: string) => {
-      return (
-        <InvoiceItemsTestHarness
-          key={layout}
-          itemCount={2}
-          openItemDialogRef={openItemDialogRef}
-        />
-      );
-    };
-    const { rerender } = render(getForm("phone"));
-
-    await openItemDialog({ user, itemNumber: 2 });
-    await user.clear(screen.getByRole("textbox", { name: "Name" }));
-    await user.type(screen.getByRole("textbox", { name: "Name" }), "Typed");
-
-    rerender(getForm("desktop"));
-
-    const dialog = await screen.findByRole("dialog", { name: "Edit item 2" });
-
-    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
-      "Typed",
-    );
-
-    // still compared with the invoice, so closing asks first
-    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
-    expect(getDialog()).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /^Discard/ }));
-
-    // and once closed, the next switch doesn't bring it back
-    rerender(getForm("phone"));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("saves edits made before and after the switch", async () => {
-    const user = userEvent.setup();
-    const openItemDialogRef = { current: null };
-    const getForm = (layout: string) => {
-      return (
-        <InvoiceItemsTestHarness
-          key={layout}
-          itemCount={1}
-          openItemDialogRef={openItemDialogRef}
-        />
-      );
-    };
-    const { rerender } = render(getForm("phone"));
-
-    const newItem = await openNewItemDialog(user);
-
-    await user.type(
-      within(newItem).getByRole("textbox", { name: "Name" }),
-      "Before",
-    );
-    rerender(getForm("desktop"));
-    await user.type(
-      within(await screen.findByRole("dialog", { name: "New item" })).getByRole(
-        "textbox",
-        { name: "Name" },
-      ),
-      " and after",
-    );
-    await saveItemDialog(user);
-
-    expect(getItem(2)).toHaveTextContent("Before and after");
-  });
-
-  it("still asks for the names of columns added on a later item", async () => {
-    const user = userEvent.setup();
-    const openItemDialogRef = { current: null };
-    const getForm = (layout: string) => {
-      return (
-        <InvoiceItemsTestHarness
-          key={layout}
-          itemCount={2}
-          itemOverrides={{ typeOfGTU: "" }}
-          openItemDialogRef={openItemDialogRef}
-        />
-      );
-    };
-    const { rerender } = render(getForm("phone"));
-
-    await openItemDialog({ user, itemNumber: 2 });
-    await user.click(getCustomColumnPill());
-
-    // too long to save, so it has to stay editable
-    const longName = "N".repeat(31);
-
-    await user.type(
-      screen.getByRole("textbox", { name: "Column name" }),
-      longName,
-    );
-    await user.click(getAddAnotherColumnPill(1)!);
-    await user.type(
-      within(screen.getByTestId("itemCustomColumn1-1")).getByRole("textbox", {
-        name: "Column name",
-      }),
-      "SKU",
-    );
-    rerender(getForm("desktop"));
-
-    const [firstName, secondName] = await screen.findAllByRole("textbox", {
-      name: "Column name",
-    });
-
-    expect(firstName).toHaveValue(longName);
-    expect(secondName).toHaveValue("SKU");
-  });
-
-  it("moves focus to Add when the item no longer has an Edit button", async () => {
-    const user = userEvent.setup();
-    const openItemDialogRef = { current: null };
-    const getForm = (layout: string) => {
-      return (
-        <InvoiceItemsTestHarness
-          key={layout}
-          itemCount={1}
-          openItemDialogRef={openItemDialogRef}
-        />
-      );
-    };
 
     screenSize.isPhone = true;
 
-    const { rerender } = render(getForm("phone"));
+    const { rerender } = renderInvoiceItems({ itemCount: 1 });
+    const dialog = await openItemDialog({ user, itemNumber: 1 });
 
-    await openItemDialog({ user, itemNumber: 1 });
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Name" }), {
+      target: { value: "Edited" },
+    });
+
     screenSize.isPhone = false;
-    rerender(getForm("desktop"));
-
-    const dialog = await screen.findByRole("dialog", { name: "Edit item 1" });
+    // a changed prop, as the mocked screen size alone re-renders nothing
+    rerender(<InvoiceItemsTestHarness itemCount={1} numberFormatLocale="de" />);
 
     // the in-place fields wait, so the dialog's labels and ids stay the only ones
     expect(document.querySelectorAll("#itemName0")).toHaveLength(1);
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Edited",
+    );
 
-    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await saveItemDialog(user);
 
-    await vi.waitFor(() => {
-      expect(getAddInvoiceItemButton()).toHaveFocus();
-    });
-    expect(document.querySelectorAll("#itemName0")).toHaveLength(1);
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Edited");
+    // the item no longer has the Edit button that opened the dialog
+    expect(getAddInvoiceItemButton()).toHaveFocus();
   });
 });
 
