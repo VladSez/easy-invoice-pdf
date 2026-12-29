@@ -17,6 +17,15 @@ test("items and discounts", async ({ page, atlas }) => {
 
   await atlas.snap("editor/items", { scrollTo: section });
 
+  // on a phone a single item is always a card
+  if (!atlas.isPhone) {
+    await section
+      .getByRole("button", { name: "Collapse Invoice Item 1" })
+      .click();
+    await atlas.snap("editor/item-collapsed", { scrollTo: section });
+    await section.getByRole("button", { name: "Edit Invoice Item 1" }).click();
+  }
+
   const newItem = await openNewItemFields(page);
 
   await newItem.getByRole("textbox", { name: "Name" }).fill("Design review");

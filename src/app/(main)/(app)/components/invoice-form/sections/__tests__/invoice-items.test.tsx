@@ -73,6 +73,11 @@ import { trackEvent } from "@/lib/analytics/track-event";
 
 import { InvoiceItems, type ItemDialogState } from "../invoice-items";
 
+// a collapsed single item is remembered, so it would carry over into the next test
+afterEach(() => {
+  localStorage.clear();
+});
+
 interface InvoiceItemsTestHarnessProps {
   itemCount: number;
   append?: UseFieldArrayAppend<InvoiceData, "items">;
@@ -212,6 +217,10 @@ function getItems() {
 
 function getItem(itemNumber: number) {
   return screen.getByRole("group", { name: `Item ${itemNumber}` });
+}
+
+function getCollapseButton() {
+  return screen.getByRole("button", { name: "Collapse Invoice Item 1" });
 }
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -2158,6 +2167,87 @@ describe("InvoiceItems cards", () => {
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue(
       "Backend work",
     );
+  });
+
+  it("collapses a single item to a card, and Edit opens it in place again", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+
+    const name = screen.getByRole("textbox", { name: "Name" });
+
+    await user.clear(name);
+    await user.type(name, "Design work");
+    await user.click(getCollapseButton());
+
+    expect(
+      screen.queryByRole("textbox", { name: "Name" }),
+    ).not.toBeInTheDocument();
+    expect(getItem(1)).toHaveTextContent("Design work");
+    expect(screen.getByText(/^1 item ·/)).toBeInTheDocument();
+
+    const editButton = screen.getByRole("button", {
+      name: "Edit Invoice Item 1",
+    });
+
+    expect(editButton).toHaveFocus();
+    await user.click(editButton);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Design work",
+    );
+    expect(getCollapseButton()).toHaveFocus();
+  });
+
+  it("remembers whether the single item was collapsed", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    await user.click(getCollapseButton());
+    cleanup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    expect(
+      screen.queryByRole("textbox", { name: "Name" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("invoiceItemSummary0"));
+    cleanup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeInTheDocument();
+  });
+
+  it("shows a collapsed item's errors on its card", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1, validate: true });
+    fireEvent.change(screen.getByRole("textbox", { name: "Name" }), {
+      target: { value: "a".repeat(501) },
+    });
+    await screen.findByText("Item name must not exceed 500 characters");
+    await user.click(getCollapseButton());
+
+    expect(
+      within(getItem(1)).getByText("Item name must not exceed 500 characters"),
+    ).toBeInTheDocument();
+    expect(getItem(1)).toHaveTextContent("—");
+  });
+
+  it("opens the dialog on a phone, and with several items, even after a collapse", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    await user.click(getCollapseButton());
+    cleanup();
+
+    renderInvoiceItems({ itemCount: 2 });
+    expect(await openItemDialog({ user, itemNumber: 1 })).toBeInTheDocument();
+    cleanup();
+
+    screenSize.isPhone = true;
+    renderInvoiceItems({ itemCount: 1 });
+    expect(await openItemDialog({ user, itemNumber: 1 })).toBeInTheDocument();
   });
 });
 

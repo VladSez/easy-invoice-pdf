@@ -1,4 +1,4 @@
-import { Copy, Info, Plus } from "lucide-react";
+import { ChevronUp, Copy, Info, Plus } from "lucide-react";
 import {
   memo,
   type RefObject,
@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   type Control,
   Controller,
@@ -33,6 +34,10 @@ import {
   applyItemDraft,
   copyInvoiceData,
 } from "@/app/(main)/(app)/components/invoice-form/utils/invoice-item-draft";
+import {
+  getAppStorageItem,
+  setAppStorageItem,
+} from "@/app/(main)/(app)/utils/app-local-storage";
 import { formatMoneyForTemplate } from "@/app/(main)/(app)/utils/format-money-for-template";
 import {
   type AmountColumn,
@@ -45,6 +50,7 @@ import {
   type SupportedLanguages,
   type SupportedNumberFormatLocale,
   MAX_INVOICE_ITEMS,
+  SINGLE_ITEM_COLLAPSED_LOCAL_STORAGE_KEY,
 } from "@/app/schema";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -96,15 +102,34 @@ export const InvoiceItems = memo(function InvoiceItems({
   );
 
   const isPhone = useIsPhoneWidthOnClient();
+  const [isSingleItemCollapsed, setIsSingleItemCollapsed] = useState(() => {
+    return (
+      getAppStorageItem(SINGLE_ITEM_COLLAPSED_LOCAL_STORAGE_KEY) === "true"
+    );
+  });
 
   const hasReachedItemLimit = fields.length >= MAX_INVOICE_ITEMS;
   const canDeleteItems = fields.length > 1;
-  // a single item is edited in place where there is room for it; several items, and every
-  // item on a phone, are cards that open in a dialog. So is a single item whose dialog was
-  // open when the layout switched, or its fields would be on the page twice
+  // a single item is edited in place where there is room for it, unless it was collapsed to
+  // a card; several items, and every item on a phone, are cards that open in a dialog. So is
+  // a single item whose dialog was open when the layout switched, or its fields would be on
+  // the page twice
   const isItemOpenInDialog = itemDialog?.isOpen === true && !itemDialog.isNew;
+  const canEditInPlace = fields.length === 1 && !isPhone;
   const isEditedInPlace =
-    fields.length === 1 && !isPhone && !isItemOpenInDialog;
+    canEditInPlace && !isSingleItemCollapsed && !isItemOpenInDialog;
+
+  const toggleSingleItem = ({ isCollapsed }: ToggleSingleItemArgs) => {
+    // rendered right away, so the button that takes the pressed one's place can get focus
+    flushSync(() => {
+      setIsSingleItemCollapsed(isCollapsed);
+    });
+    setAppStorageItem({
+      key: SINGLE_ITEM_COLLAPSED_LOCAL_STORAGE_KEY,
+      value: String(isCollapsed),
+    });
+    focusItemButton({ button: isCollapsed ? "edit" : "collapse", index: 0 });
+  };
 
   const openItemDialog = ({
     index,
@@ -163,6 +188,22 @@ export const InvoiceItems = memo(function InvoiceItems({
           aria-label="Item 1"
           className="mb-3 flex flex-col gap-3"
         >
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm font-medium text-slate-950">Item 1</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="-mr-2 h-8 gap-1.5 px-2 text-[13px] font-normal text-slate-700"
+              aria-label="Collapse Invoice Item 1"
+              data-item-collapse={0}
+              onClick={() => {
+                toggleSingleItem({ isCollapsed: true });
+              }}
+            >
+              <ChevronUp className="size-3.5" />
+              Collapse
+            </Button>
+          </div>
           <InvoiceItemFields
             control={control}
             index={0}
@@ -212,7 +253,11 @@ export const InvoiceItems = memo(function InvoiceItems({
                   taxLabelText={taxLabelText}
                   canDuplicate={!hasReachedItemLimit}
                   onEdit={() => {
-                    openItemDialog({ index, isNew: false });
+                    if (canEditInPlace) {
+                      toggleSingleItem({ isCollapsed: false });
+                    } else {
+                      openItemDialog({ index, isNew: false });
+                    }
                   }}
                   onDuplicate={() => {
                     duplicateItem(index);
@@ -780,8 +825,8 @@ function scrollItemCardIntoView(index: number) {
 }
 
 /**
- * Focuses an item's Edit or Duplicate button without scrolling. A button, so no keyboard opens on
- * a phone. Returns whether the item has that button.
+ * Focuses one of an item's buttons without scrolling. A button, so no keyboard opens on a
+ * phone. Returns whether the item has that button.
  */
 function focusItemButton({ button, index }: ItemButtonTarget) {
   const itemButton = getItemButton({ button, index });
@@ -847,9 +892,13 @@ interface OpenItemDialogArgs {
   copiedFrom?: number | null;
 }
 
-/** A button on an item's card, or under the item edited in place. */
+interface ToggleSingleItemArgs {
+  isCollapsed: boolean;
+}
+
+/** A button on an item's card, or around the item edited in place. */
 interface ItemButtonTarget {
-  button: "edit" | "duplicate";
+  button: "edit" | "duplicate" | "collapse";
   /** Position of the item. */
   index: number;
 }

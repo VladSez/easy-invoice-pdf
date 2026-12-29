@@ -236,7 +236,7 @@ interface InvoiceItemCardProps {
   taxLabelText: string;
   /** Whether the invoice has room for one more item. */
   canDuplicate: boolean;
-  /** Opens the item's dialog. */
+  /** Opens the item's fields: its dialog, or in place for a single item on desktop. */
   onEdit: () => void;
   /** Opens the dialog for a new item, filled in from this one. */
   onDuplicate: () => void;

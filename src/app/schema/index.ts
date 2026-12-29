@@ -2360,6 +2360,10 @@ export type AccordionState = z.infer<typeof accordionSchema>;
 
 export const ACCORDION_STATE_LOCAL_STORAGE_KEY = "EASY_INVOICE_ACCORDION_STATE";
 
+/** Whether an invoice's only item is collapsed to a card on desktop: "true" or "false". */
+export const SINGLE_ITEM_COLLAPSED_LOCAL_STORAGE_KEY =
+  "EASY_INVOICE_SINGLE_ITEM_COLLAPSED";
+
 export const MOBILE_TABS_VALUES = ["invoice-form", "invoice-preview"] as const;
 export const DEFAULT_MOBILE_TAB = MOBILE_TABS_VALUES[0];
 
@@ -2432,6 +2436,7 @@ export const LOCAL_STORAGE_KEYS = [
   PDF_DATA_LOCAL_STORAGE_KEY,
   METADATA_LOCAL_STORAGE_KEY,
   ACCORDION_STATE_LOCAL_STORAGE_KEY,
+  SINGLE_ITEM_COLLAPSED_LOCAL_STORAGE_KEY,
   SELLERS_LOCAL_STORAGE_KEY,
   BUYERS_LOCAL_STORAGE_KEY,
   CTA_TOAST_STORAGE_KEY,

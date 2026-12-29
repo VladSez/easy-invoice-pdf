@@ -146,6 +146,10 @@ const APP_STATES = {
     title: "Rename the PDF's label for the buyer's email",
   },
   "editor/items": { title: "Invoice items section" },
+  "editor/item-collapsed": {
+    title: "Single item collapsed to a card",
+    only: "desktop",
+  },
   "editor/item-new-dialog": { title: "New item dialog" },
   "editor/items-two": { title: "Two items as cards" },
   "editor/item-edit-dialog": { title: "Edit item dialog" },
@@ -530,11 +534,12 @@ export const FLOWS = [
     title: "Items and discounts",
     area: "items",
     summary:
-      "One item on desktop is edited in the form; with more items, and always on a phone, each is a card edited in a dialog. Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, the tax label included. The Show in PDF card's Edit renames the number column and the summary table's rate and total. Deleting an item asks first.",
+      "One item on desktop is edited in the form, where Collapse folds it to a card and Edit opens it again; with more items, and always on a phone, each is a card edited in a dialog. Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, the tax label included. The Show in PDF card's Edit renames the number column and the summary table's rate and total. Deleting an item asks first.",
     roots: [
       {
         state: "editor/items",
         next: [
+          { state: "editor/item-collapsed", via: "Collapse on the item" },
           {
             state: "editor/item-discount",
             via: "Add discount, 10%",
