@@ -129,23 +129,6 @@ describe("InvoiceClosing", () => {
     formHandle.getValues = undefined;
   });
 
-  it("offers 'Show in PDF' under the totals, but not on the Stripe template", () => {
-    const { rerender } = render(<Harness />);
-
-    expect(
-      screen
-        .getByTestId("total")
-        .compareDocumentPosition(getPart("Show in PDF")) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-
-    // it prints neither a number column nor a summary table
-    rerender(<Harness template="stripe" />);
-    expect(
-      screen.queryByRole("region", { name: "Show in PDF" }),
-    ).not.toBeInTheDocument();
-  });
-
   it("totals the items' net and tax amounts beside the invoice total", () => {
     render(<Harness />);
 
@@ -520,12 +503,7 @@ describe("InvoiceClosing", () => {
     });
 
     // a new invoice opens payment and signatures in PDF order; the QR code comes last
-    expect(order).toEqual([
-      "Show in PDF",
-      "Payment method",
-      "Signatures",
-      "QR code",
-    ]);
+    expect(order).toEqual(["Payment method", "Signatures", "QR code"]);
   });
 
   it("removes the payment method: clears it, hides it and brings back its pill", async () => {

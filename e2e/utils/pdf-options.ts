@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-/** The "Show in PDF" row under the totals, on the default template only. */
+/** The "Show in PDF" row under Add invoice item, on the default template only. */
 export function getPdfOptionsRow(page: Page): Locator {
   return page.getByRole("region", { name: "Show in PDF" });
 }

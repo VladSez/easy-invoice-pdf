@@ -20,6 +20,7 @@ import {
 import { InvoiceItemCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/invoice-item-card";
 import { InvoiceItemDialog } from "@/app/(main)/(app)/components/invoice-form/sections/components/invoice-item-dialog";
 import { InvoiceItemFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/invoice-item-fields";
+import { PdfOptionsRow } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-options-row";
 import {
   applyItemDraft,
   copyInvoiceData,
@@ -271,6 +272,13 @@ export const InvoiceItems = memo(function InvoiceItems({
         side="bottom"
         showArrow
       />
+
+      {/* the Stripe template prints neither a number column nor a summary table */}
+      {template === "default" ? (
+        <div className="mt-4">
+          <PdfOptionsRow control={control} taxLabelText={taxLabelText} />
+        </div>
+      ) : null}
 
       {itemDialog ? (
         <InvoiceItemDialog

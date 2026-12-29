@@ -19,7 +19,6 @@ import {
   PdfLabelMenu,
   TaxLabelMenu,
 } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
-import { PdfOptionsRow } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-options-row";
 import { SignaturePad } from "@/app/(main)/(app)/components/invoice-form/sections/components/signature-pad";
 import {
   formatAmount,
@@ -50,7 +49,7 @@ import {
 } from "@/utils/invoice.utils";
 
 /**
- * Everything under the items: the totals, which parts the PDF shows, the notes, and the optional parts of the PDF's
+ * Everything under the items: the totals, the notes, and the optional parts of the PDF's
  * footer (payment method, QR code, signatures). An optional part waits behind a pill until
  * it's added, and the open ones are listed in the order the PDF prints them.
  */
@@ -299,11 +298,6 @@ export const InvoiceClosing = memo(function InvoiceClosing({
         taxLabelText={taxLabelText}
         totalError={errors.total?.message}
       />
-
-      {/* the Stripe template prints neither a number column nor a summary table */}
-      {isDefaultTemplate ? (
-        <PdfOptionsRow control={control} taxLabelText={taxLabelText} />
-      ) : null}
 
       <NotesField control={control} error={errors.notes?.message} />
 

@@ -560,7 +560,7 @@ export const FLOWS = [
     title: "Items and discounts",
     area: "items",
     summary:
-      "One item on desktop is edited in the form, where Collapse folds it to a card and Edit opens it again; with more items, and always on a phone, each is a card edited in a dialog. Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, the tax label included. Edit on the Show in PDF row, under the totals, hides or renames the number column and the summary table. Deleting an item asks first.",
+      "One item on desktop is edited in the form, where Collapse folds it to a card and Edit opens it again; with more items, and always on a phone, each is a card edited in a dialog. Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, the tax label included. Edit on the Show in PDF row, under Add invoice item, hides or renames the number column and the summary table. Deleting an item asks first.",
     roots: [
       {
         state: "editor/items",
@@ -582,7 +582,7 @@ export const FLOWS = [
           },
           {
             state: "editor/pdf-options-dialog",
-            via: "Edit on the Show in PDF row under the totals",
+            via: "Edit on the Show in PDF row under Add invoice item",
             next: [
               {
                 state: "editor/pdf-options-renamed",
