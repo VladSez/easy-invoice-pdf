@@ -11,8 +11,9 @@ interface OpenItemFieldsArgs {
 
 /**
  * Brings up an existing item's fields and returns the element they're in. A single item on
- * desktop has them open in the form; any other item is a card that opens them in a dialog,
- * so follow the edits with {@link saveItemFields}, which works for both.
+ * desktop has them in the form, behind its card's Edit button while it's collapsed; any
+ * other item is a card that opens them in a dialog, so follow the edits with
+ * {@link saveItemFields}, which works for both.
  */
 export async function openItemFields({
   page,
@@ -35,7 +36,15 @@ export async function openItemFields({
 
   await editButton.click();
 
-  return await getItemDialog({ page, title: `Edit item ${itemNumber}` });
+  const dialog = page.getByRole("dialog", {
+    name: `Edit item ${itemNumber}`,
+    exact: true,
+  });
+
+  // a single item collapsed to a card on desktop opens in the form, not in a dialog
+  await expect(dialog.or(inlineName)).toBeVisible();
+
+  return (await inlineName.isVisible()) ? section : dialog;
 }
 
 /** Opens the dialog for a new item; {@link saveItemFields} adds it to the invoice. */
