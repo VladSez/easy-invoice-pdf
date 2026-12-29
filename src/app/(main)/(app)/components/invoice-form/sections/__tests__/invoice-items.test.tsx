@@ -346,6 +346,24 @@ describe("InvoiceItems max invoice items", () => {
     expect(trackEvent).not.toHaveBeenCalled();
   });
 
+  it("offers 'Show in PDF' under Add invoice item, but not on the Stripe template", () => {
+    renderInvoiceItems({ itemCount: 1 });
+
+    expect(
+      getAddInvoiceItemButton().compareDocumentPosition(
+        screen.getByRole("region", { name: "Show in PDF" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    cleanup();
+
+    // it prints neither a number column nor a summary table
+    renderInvoiceItems({ itemCount: 1, template: "stripe" });
+    expect(
+      screen.queryByRole("region", { name: "Show in PDF" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("shows the max items tooltip when the limit is reached", async () => {
     const user = userEvent.setup();
 

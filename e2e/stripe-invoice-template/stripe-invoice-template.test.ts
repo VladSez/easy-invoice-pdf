@@ -531,7 +531,7 @@ test.describe("Stripe Invoice Template", () => {
 
     // =============== GLOBAL SWITCHES TESTING ===============
 
-    // the row under the totals, whose Edit dialog holds both switches
+    // the row under Add invoice item, whose Edit dialog holds both switches
     const pdfOptionsRow = getPdfOptionsRow(page);
     await expect(pdfOptionsRow).toContainText(
       "Number column, VAT summary table",

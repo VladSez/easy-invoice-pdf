@@ -682,7 +682,7 @@ test.describe("Invoice Generator Page", () => {
       invoiceItemsSection.getByText("Items and pricing", { exact: true }),
     ).toBeVisible();
 
-    // The row under the totals names the parts the PDF shows, both by default
+    // The row under Add invoice item names the parts the PDF shows, both by default
     await expect(getPdfOptionsRow(page)).toContainText(
       "Number column, VAT summary table",
     );
