@@ -85,14 +85,18 @@ export const InvoiceItems = memo(function InvoiceItems({
   const isEditedInPlace =
     canEditInPlace && !isSingleItemCollapsed && !isItemOpenInDialog;
 
-  const toggleSingleItem = ({ isCollapsed }: ToggleSingleItemArgs) => {
-    // rendered right away, so the button that takes the pressed one's place can get focus
-    flushSync(() => {
-      setIsSingleItemCollapsed(isCollapsed);
-    });
+  const saveSingleItemCollapsed = (isCollapsed: boolean) => {
+    setIsSingleItemCollapsed(isCollapsed);
     setAppStorageItem({
       key: SINGLE_ITEM_COLLAPSED_LOCAL_STORAGE_KEY,
       value: String(isCollapsed),
+    });
+  };
+
+  const toggleSingleItem = ({ isCollapsed }: ToggleSingleItemArgs) => {
+    // rendered right away, so the button that takes the pressed one's place can get focus
+    flushSync(() => {
+      saveSingleItemCollapsed(isCollapsed);
     });
     focusItemButton({ button: isCollapsed ? "edit" : "collapse", index: 0 });
   };
@@ -346,7 +350,14 @@ export const InvoiceItems = memo(function InvoiceItems({
         onClose={() => {
           return setItemPendingDeletion(null);
         }}
-        onConfirm={handleRemoveInvoiceItem}
+        onConfirm={(index) => {
+          // the item that's left stays the card it was, rather than opening on its own
+          if (fields.length === 2) {
+            saveSingleItemCollapsed(true);
+          }
+
+          handleRemoveInvoiceItem(index);
+        }}
         addItemButtonRef={addItemButtonRef}
         deleteTriggerRef={deleteTriggerRef}
       />
