@@ -194,7 +194,7 @@ interface ExpectCardFieldOptions {
   isHidden?: boolean;
 }
 
-/** Verifies one row of the saved party card, including its "Hidden on invoice" chip. */
+/** Verifies one row of the saved party card, including its "Hidden in PDF" chip. */
 async function expectCardField(
   card: Locator,
   { label, value, isHidden = false }: ExpectCardFieldOptions,
@@ -204,7 +204,7 @@ async function expectCardField(
     .filter({ has: card.page().getByText(label, { exact: true }) });
 
   await expect(row.locator("dd")).toHaveText(
-    isHidden ? `${value}Hidden on invoice` : value,
+    isHidden ? `${value}Hidden in PDF` : value,
   );
 }
 

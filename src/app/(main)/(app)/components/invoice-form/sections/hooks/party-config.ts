@@ -17,6 +17,9 @@ import {
  */
 export type Party = "seller" | "buyer";
 
+/** The dialogs over the saved sellers or buyers: add one, edit it, confirm deleting it. */
+export type PartyDialog = "new" | "edit" | "delete";
+
 interface PartyDataMap {
   seller: SellerData;
   buyer: BuyerData;

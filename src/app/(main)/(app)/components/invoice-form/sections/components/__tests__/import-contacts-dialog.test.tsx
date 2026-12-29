@@ -218,9 +218,7 @@ describe("ImportContactsDialog preview", () => {
 
     expect(acme).toHaveTextContent("Tax noPL123");
     expect(acme).toHaveTextContent("Emailbilling@acme.test");
-    expect(acme).toHaveTextContent(
-      "Account NumberDE89 3704(hidden on invoice)",
-    );
+    expect(acme).toHaveTextContent("Account NumberDE89 3704(hidden in PDF)");
     expect(acme).not.toHaveTextContent("SWIFT/BIC");
 
     // A buyer has no bank fields, and empty optional fields are left out

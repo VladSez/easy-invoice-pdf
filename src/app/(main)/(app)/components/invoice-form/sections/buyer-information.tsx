@@ -5,9 +5,10 @@ import { type Control, type UseFormSetValue } from "react-hook-form";
 
 import { BuyerManagement } from "@/app/(main)/(app)/components/invoice-form/sections/components/buyer/buyer-management";
 import { CollapsiblePartyDetails } from "@/app/(main)/(app)/components/invoice-form/sections/components/collapsible-party-details";
-import { SavedContactCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/contact-fields";
+import { SavedPartyCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-card";
 import { PartyFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-fields";
 import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
+import type { PartyDialog } from "@/app/(main)/(app)/components/invoice-form/sections/hooks/party-config";
 import { type BuyerData, type InvoiceData } from "@/app/schema";
 import { AccordionContent } from "@/components/ui/accordion";
 
@@ -25,6 +26,7 @@ export const BuyerInformation = memo(function BuyerInformation({
   isMobile,
 }: BuyerInformationProps) {
   const [selectedBuyerId, setSelectedBuyerId] = useState("");
+  const [openDialog, setOpenDialog] = useState<PartyDialog | null>(null);
   const isBuyerSelected = !!selectedBuyerId;
 
   const currentFormValues = {
@@ -47,6 +49,8 @@ export const BuyerInformation = memo(function BuyerInformation({
           invoiceData={invoiceData}
           selectedBuyerId={selectedBuyerId}
           setSelectedBuyerId={setSelectedBuyerId}
+          openDialog={openDialog}
+          setOpenDialog={setOpenDialog}
           formValues={currentFormValues}
           isMobile={isMobile}
         />
@@ -59,7 +63,16 @@ export const BuyerInformation = memo(function BuyerInformation({
         </div>
         {isBuyerSelected ? (
           <div className="mt-5">
-            <SavedContactCard control={control} party="buyer" />
+            <SavedPartyCard
+              control={control}
+              party="buyer"
+              onEdit={() => {
+                setOpenDialog("edit");
+              }}
+              onDelete={() => {
+                setOpenDialog("delete");
+              }}
+            />
           </div>
         ) : (
           <div className="mt-5">

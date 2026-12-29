@@ -225,6 +225,20 @@ test("collapse the seller and buyer details", async ({ page, atlas }) => {
     .click();
   await atlas.snap("editor/seller-collapsed", { scrollTo: sellerSection });
 
+  await sellerSection
+    .getByRole("button", { name: "Expand seller details" })
+    .click();
+  await sellerSection
+    .getByRole("switch", { name: "Show the 'Email' field in the PDF" })
+    .click();
+  await sellerSection
+    .getByRole("button", { name: "Collapse seller details" })
+    .click();
+  await expect(sellerSection.getByText("Hidden in PDF")).toBeVisible();
+  await atlas.snap("editor/seller-collapsed-hidden", {
+    scrollTo: sellerSection,
+  });
+
   await buyerSection.getByRole("textbox", { name: "Name" }).clear();
   await buyerSection
     .getByRole("button", { name: "Collapse buyer details" })

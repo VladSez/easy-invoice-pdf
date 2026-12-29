@@ -10,6 +10,7 @@ import { getInitialInvoiceData } from "@/app/constants";
 import {
   BUYER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY,
   type BuyerData,
+  BUYERS_LOCAL_STORAGE_KEY,
   type InvoiceData,
   invoiceSchema,
   SELLER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY,
@@ -108,11 +109,11 @@ function getDetails(name: "Seller details" | "Buyer details") {
 }
 
 describe("collapsing the seller and buyer details", () => {
-  it("starts open and folds to a card with the main details", async () => {
+  it("starts open and folds to a card with every filled-in detail", async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
-    expect(queryButton("Edit seller details")).not.toBeInTheDocument();
+    expect(queryButton("Expand seller details")).not.toBeInTheDocument();
 
     await user.click(getButton("Collapse seller details"));
 
@@ -122,27 +123,31 @@ describe("collapsing the seller and buyer details", () => {
     expect(card.getByText("Northwind Studio")).toBeInTheDocument();
     expect(card.getByText(/12 Mill Lane/)).toBeInTheDocument();
     // under the invoice's own label for the tax number
-    expect(card.getByText("Tax ID GB123456789")).toBeInTheDocument();
+    expect(card.getByText("Tax ID")).toBeInTheDocument();
+    expect(card.getByText("GB123456789")).toBeInTheDocument();
     expect(card.getByText("hello@northwind.studio")).toBeInTheDocument();
-    expect(card.queryByText(/GB29NWBK/)).not.toBeInTheDocument();
-    expect(card.queryByText("Weekdays only")).not.toBeInTheDocument();
+    expect(card.getByText("GB29NWBK60161331926819")).toBeInTheDocument();
+    expect(card.getByText("Weekdays only")).toBeInTheDocument();
+    // it is only on this invoice, so there is nothing saved to edit or delete
+    expect(card.queryByText("Saved")).not.toBeInTheDocument();
+    expect(card.getAllByRole("button")).toHaveLength(1);
     // the buyer is folded on its own
     expect(getButton("Collapse buyer details")).toBeInTheDocument();
   });
 
-  it("moves focus between Collapse and Edit, from the keyboard too", async () => {
+  it("moves focus between Collapse and Expand, from the keyboard too", async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
     getButton("Collapse buyer details").focus();
     await user.keyboard("{Enter}");
-    expect(getButton("Edit buyer details")).toHaveFocus();
+    expect(getButton("Expand buyer details")).toHaveFocus();
 
     await user.keyboard("{Enter}");
     expect(getButton("Collapse buyer details")).toHaveFocus();
   });
 
-  it("opens the fields from the card's summary, with what was typed kept", async () => {
+  it("keeps what was typed when collapsed and expanded", async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
@@ -152,7 +157,10 @@ describe("collapsing the seller and buyer details", () => {
     await user.clear(name);
     await user.type(name, "Fjord Analytics");
     await user.click(getButton("Collapse buyer details"));
-    await user.click(screen.getByText("Fjord Analytics"));
+    expect(
+      getDetails("Buyer details").getByText("Fjord Analytics"),
+    ).toBeInTheDocument();
+    await user.click(getButton("Expand buyer details"));
 
     expect(
       getDetails("Buyer details").getByRole("textbox", { name: /^Name/ }),
@@ -167,7 +175,7 @@ describe("collapsing the seller and buyer details", () => {
     unmount();
     render(<Harness />);
 
-    expect(getButton("Edit seller details")).toBeInTheDocument();
+    expect(getButton("Expand seller details")).toBeInTheDocument();
     expect(getButton("Collapse buyer details")).toBeInTheDocument();
     expect(
       localStorage.getItem(SELLER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY),
@@ -176,7 +184,7 @@ describe("collapsing the seller and buyer details", () => {
       localStorage.getItem(BUYER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY),
     ).toBeNull();
 
-    await user.click(getButton("Edit seller details"));
+    await user.click(getButton("Expand seller details"));
     expect(
       localStorage.getItem(SELLER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY),
     ).toBe("false");
@@ -206,29 +214,106 @@ describe("collapsing the seller and buyer details", () => {
 
     const card = getDetails("Seller details");
 
-    expect(card.getByText("Tax ID GB123456789")).toBeInTheDocument();
-    expect(card.getAllByText("Hidden on invoice")).toHaveLength(1);
+    expect(card.getByText("GB123456789")).toBeInTheDocument();
+    expect(card.getAllByText("Hidden in PDF")).toHaveLength(1);
     expect(card.queryByText(/@/)).not.toBeInTheDocument();
   });
+});
 
-  it("keeps the saved contact's own card, without a Collapse button", async () => {
-    const { seller } = getInitialInvoiceData();
+describe("the saved seller and buyer cards", () => {
+  /** Saves the seller and the buyer in the browser, then picks one on the invoice. */
+  async function pickSaved({ label, name }: PickSavedArgs) {
+    const { seller, buyer } = getInitialInvoiceData();
     localStorage.setItem(
       SELLERS_LOCAL_STORAGE_KEY,
       JSON.stringify([{ ...seller, ...SELLER, id: "1" }]),
     );
-    localStorage.setItem(SELLER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY, "true");
+    localStorage.setItem(
+      BUYERS_LOCAL_STORAGE_KEY,
+      JSON.stringify([{ ...buyer, ...BUYER, id: "2" }]),
+    );
 
     const user = userEvent.setup();
     render(<Harness />);
 
     await user.selectOptions(
-      await screen.findByRole("combobox", { name: "Select Seller" }),
-      "Northwind Studio",
+      await screen.findByRole("combobox", { name: `Select ${label}` }),
+      name,
     );
 
-    expect(await screen.findByTestId("seller-saved-card")).toBeInTheDocument();
-    expect(queryButton("Collapse seller details")).not.toBeInTheDocument();
-    expect(queryButton("Edit seller details")).not.toBeInTheDocument();
-  });
+    return user;
+  }
+
+  const PARTIES = [
+    { label: "Seller", party: "seller", name: SELLER.name },
+    { label: "Buyer", party: "buyer", name: BUYER.name },
+  ] as const;
+
+  it.each(PARTIES)(
+    "shows a saved $party as a card with Edit and Delete, never collapsed",
+    async ({ label, party, name }) => {
+      localStorage.setItem(SELLER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY, "true");
+      localStorage.setItem(BUYER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY, "true");
+      await pickSaved({ label, name });
+
+      const card = within(await screen.findByTestId(`${party}-saved-card`));
+
+      expect(card.getByText(name)).toBeInTheDocument();
+      expect(card.getByText("Saved")).toBeInTheDocument();
+      expect(
+        card.getByRole("button", { name: `Edit ${party}` }),
+      ).toBeInTheDocument();
+      expect(
+        card.getByRole("button", { name: `Delete ${party}` }),
+      ).toBeInTheDocument();
+      expect(queryButton(`Collapse ${party} details`)).not.toBeInTheDocument();
+      expect(queryButton(`Expand ${party} details`)).not.toBeInTheDocument();
+    },
+  );
+
+  it.each(PARTIES)(
+    "opens the $party's dialog from Edit, filled in",
+    async ({ label, party, name }) => {
+      const user = await pickSaved({ label, name });
+
+      await user.click(getButton(`Edit ${party}`));
+
+      const dialog = within(await screen.findByRole("dialog"));
+
+      expect(
+        dialog.getByRole("heading", { name: `Edit ${party}` }),
+      ).toBeInTheDocument();
+      expect(dialog.getByRole("textbox", { name: /^Name/ })).toHaveValue(name);
+
+      await user.click(dialog.getByRole("button", { name: "Cancel" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    },
+  );
+
+  it.each(PARTIES)(
+    "deletes the saved $party only once confirmed",
+    async ({ label, party, name }) => {
+      const user = await pickSaved({ label, name });
+
+      await user.click(getButton(`Delete ${party}`));
+      await user.click(getButton("Cancel"));
+      expect(screen.getByTestId(`${party}-saved-card`)).toBeInTheDocument();
+
+      await user.click(getButton(`Delete ${party}`));
+      await user.click(getButton("Delete"));
+      expect(
+        screen.queryByTestId(`${party}-saved-card`),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("combobox", { name: `Select ${label}` }),
+      ).not.toBeInTheDocument();
+    },
+  );
 });
+
+interface PickSavedArgs {
+  /** As the dropdown names it: "Select Seller". */
+  label: "Seller" | "Buyer";
+  /** The saved name to pick. */
+  name: string;
+}

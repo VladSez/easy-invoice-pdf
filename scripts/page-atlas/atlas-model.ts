@@ -146,6 +146,9 @@ const APP_STATES = {
     title: "Rename the PDF's label for the buyer's email",
   },
   "editor/seller-collapsed": { title: "Seller details collapsed to a card" },
+  "editor/seller-collapsed-hidden": {
+    title: "Collapsed seller with its email hidden in the PDF",
+  },
   "editor/buyer-collapsed-error": {
     title: "Collapsed buyer with its name missing",
   },
@@ -491,7 +494,7 @@ export const FLOWS = [
     title: "Collapse the seller and buyer details",
     area: "parties",
     summary:
-      "Collapse above the fields folds them to a card, separately for the seller and the buyer, and the browser remembers it. A detail that needs fixing is listed on the card. A saved seller or buyer has its own card and no Collapse button.",
+      "Collapse above the fields folds them to a card with every filled-in detail, separately for the seller and the buyer, and the browser remembers it. Expand opens them again. The card lists what needs fixing and marks what the PDF leaves out. A saved seller or buyer always shows as this card, with Edit and Delete in place of Expand.",
     roots: [
       {
         state: "editor/default",
@@ -499,6 +502,10 @@ export const FLOWS = [
           {
             state: "editor/seller-collapsed",
             via: "Collapse on Seller details",
+          },
+          {
+            state: "editor/seller-collapsed-hidden",
+            via: "Turn off the email's In PDF switch, then Collapse",
           },
           {
             state: "editor/buyer-collapsed-error",

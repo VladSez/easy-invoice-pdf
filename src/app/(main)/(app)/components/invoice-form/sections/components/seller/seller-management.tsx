@@ -1,10 +1,11 @@
-import { Plus, Trash2, Pencil, AlertCircleIcon } from "lucide-react";
-import { useId, useState, type Dispatch, type SetStateAction } from "react";
+import { Plus, AlertCircleIcon } from "lucide-react";
+import { useId, type Dispatch, type SetStateAction } from "react";
 import type { UseFormSetValue } from "react-hook-form";
 import { toast } from "sonner";
 
 import { ContactsBackupMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/contacts-backup-menu";
 import { SellerDialog } from "@/app/(main)/(app)/components/invoice-form/sections/components/seller/seller-dialog";
+import type { PartyDialog } from "@/app/(main)/(app)/components/invoice-form/sections/hooks/party-config";
 import { usePartyActions } from "@/app/(main)/(app)/components/invoice-form/sections/hooks/use-party-actions";
 import { useSavedParties } from "@/app/(main)/(app)/components/invoice-form/sections/hooks/use-saved-parties";
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
@@ -31,6 +32,9 @@ interface SellerManagementProps {
   invoiceData: InvoiceData;
   selectedSellerId: string;
   setSelectedSellerId: Dispatch<SetStateAction<string>>;
+  /** Which of the seller dialogs is open. The section holds it, as its card opens two of them. */
+  openDialog: PartyDialog | null;
+  setOpenDialog: (dialog: PartyDialog | null) => void;
   formValues?: Partial<SellerData>;
   isMobile: boolean;
 }
@@ -46,8 +50,8 @@ interface SellerManagementProps {
  * - Auto-populating invoice form fields when a seller is selected
  *
  * When a seller is selected from the dropdown, their details are populated into the
- * invoice form and the form fields become read-only. Users must use the Edit Seller
- * button to modify saved seller information.
+ * invoice form and the form fields become read-only. Users must use Edit on
+ * the seller's card to modify saved seller information.
  *
  * @param setValue - React Hook Form setter to update invoice form values
  * @param invoiceData - Current invoice data including seller information
@@ -60,20 +64,14 @@ export function SellerManagement({
   invoiceData,
   selectedSellerId,
   setSelectedSellerId,
+  openDialog,
+  setOpenDialog,
   formValues,
   isMobile,
 }: SellerManagementProps) {
-  const [isSellerDialogOpen, setIsSellerDialogOpen] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-
-  // The saved seller being edited in the dialog; `null` while adding a new one
-  const [editingSeller, setEditingSeller] = useState<SellerData | null>(null);
-
   const sellerSelectId = useId();
 
   const isLocalStorageAvailable = useIsLocalStorageAvailable();
-
-  const isEditMode = Boolean(editingSeller);
 
   const { savedParties: savedSellers, saveParties } = useSavedParties({
     party: "seller",
@@ -98,6 +96,9 @@ export function SellerManagement({
     return seller.id === selectedSellerId;
   });
 
+  // The saved seller being edited in the dialog; `null` while adding a new one
+  const editingSeller = openDialog === "edit" ? (activeSeller ?? null) : null;
+
   const hasSellers = savedSellers.length > 0;
 
   return (
@@ -118,75 +119,27 @@ export function SellerManagement({
                 Select Seller
               </Label>
             </div>
-            <div className="flex w-full gap-2">
-              <SelectNative
-                id={sellerSelectId}
-                className={cn(
-                  "block h-8 w-full text-[12px]",
-                  !selectedSellerId && "italic text-gray-700",
-                )}
-                onChange={(event) => {
-                  selectParty(event.target.value);
-                }}
-                value={selectedSellerId}
-                title={activeSeller?.name}
-              >
-                <option value="">No seller selected (default)</option>
-                {savedSellers.map((seller) => {
-                  return (
-                    <option key={seller.id} value={seller.id}>
-                      {seller.name}
-                    </option>
-                  );
-                })}
-              </SelectNative>
-
-              {selectedSellerId ? (
-                <div className="flex items-center gap-2">
-                  <CustomTooltip
-                    trigger={
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          if (activeSeller) {
-                            // dismiss any existing toast for better UX
-                            toast.dismiss();
-
-                            setEditingSeller(activeSeller);
-                            setIsSellerDialogOpen(true);
-                          }
-                        }}
-                        className="size-8 px-2"
-                      >
-                        <span className="sr-only">Edit seller</span>
-                        <Pencil className="size-3.5" />
-                      </Button>
-                    }
-                    content="Edit seller"
-                  />
-                  <CustomTooltip
-                    trigger={
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => {
-                          // dismiss any existing toast for better UX
-                          toast.dismiss();
-
-                          setIsDeleteDialogOpen(true);
-                        }}
-                        className="size-8 px-2"
-                      >
-                        <span className="sr-only">Delete seller</span>
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    }
-                    content="Delete seller"
-                  />
-                </div>
-              ) : null}
-            </div>
+            <SelectNative
+              id={sellerSelectId}
+              className={cn(
+                "block h-8 w-full text-[12px]",
+                !selectedSellerId && "italic text-gray-700",
+              )}
+              onChange={(event) => {
+                selectParty(event.target.value);
+              }}
+              value={selectedSellerId}
+              title={activeSeller?.name}
+            >
+              <option value="">No seller selected (default)</option>
+              {savedSellers.map((seller) => {
+                return (
+                  <option key={seller.id} value={seller.id}>
+                    {seller.name}
+                  </option>
+                );
+              })}
+            </SelectNative>
           </div>
         ) : null}
 
@@ -204,7 +157,7 @@ export function SellerManagement({
                     toast.dismiss();
 
                     // open seller dialog
-                    setIsSellerDialogOpen(true);
+                    setOpenDialog("new");
                   } else {
                     toast.error("Unable to add seller", {
                       id: "unable-to-add-seller-error-toast",
@@ -267,10 +220,9 @@ export function SellerManagement({
         // remount for another seller to edit, and after a language change, so a new
         // seller starts with that language's tax label (the form only reads its defaults once)
         key={`${editingSeller?.id ?? "new"}-${invoiceData.language}`}
-        isOpen={isSellerDialogOpen}
+        isOpen={openDialog === "new" || editingSeller !== null}
         onClose={() => {
-          setIsSellerDialogOpen(false);
-          setEditingSeller(null);
+          setOpenDialog(null);
         }}
         handleSellerAdd={(newSeller, { shouldApplyNewSellerToInvoice }) => {
           addParty({
@@ -279,13 +231,10 @@ export function SellerManagement({
           });
         }}
         handleSellerEdit={(editedSeller) => {
-          if (editParty(editedSeller)) {
-            // end edit mode
-            setEditingSeller(null);
-          }
+          editParty(editedSeller);
         }}
         initialData={editingSeller}
-        isEditMode={isEditMode}
+        isEditMode={editingSeller !== null}
         formValues={formValues}
         defaultVatNoLabelText={
           INVOICE_PDF_TRANSLATIONS[invoiceData.language].seller.vatNo
@@ -296,8 +245,10 @@ export function SellerManagement({
 
       {/* Delete alert seller dialog */}
       <AlertDialog
-        open={isDeleteDialogOpen}
-        onOpenChange={setIsDeleteDialogOpen}
+        open={openDialog === "delete"}
+        onOpenChange={(isOpen) => {
+          setOpenDialog(isOpen ? "delete" : null);
+        }}
       >
         {/* rendered in a portal, outside the ph-no-capture picker above */}
         <AlertDialogContent className="ph-no-capture">
@@ -316,7 +267,7 @@ export function SellerManagement({
             <AlertDialogAction
               onClick={() => {
                 if (deleteSelectedParty()) {
-                  setIsDeleteDialogOpen(false);
+                  setOpenDialog(null);
                 }
               }}
               className="bg-red-500 text-red-50 hover:bg-red-500/90"

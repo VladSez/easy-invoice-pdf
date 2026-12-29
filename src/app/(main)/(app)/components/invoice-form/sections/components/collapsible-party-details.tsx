@@ -3,7 +3,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Control } from "react-hook-form";
 
-import { PartyCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-card";
+import { CollapsedPartyCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-card";
 import {
   getAppStorageItem,
   setAppStorageItem,
@@ -30,7 +30,7 @@ export function CollapsiblePartyDetails({
     return getAppStorageItem(storageKey) === "true";
   });
   const collapseButtonRef = useRef<HTMLButtonElement>(null);
-  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const expandButtonRef = useRef<HTMLButtonElement>(null);
 
   const toggle = ({ shouldCollapse }: ToggleArgs) => {
     // rendered right away, so the button that takes the pressed one's place can get focus
@@ -39,18 +39,18 @@ export function CollapsiblePartyDetails({
     });
     setAppStorageItem({ key: storageKey, value: String(shouldCollapse) });
 
-    const nextButtonRef = shouldCollapse ? editButtonRef : collapseButtonRef;
+    const nextButtonRef = shouldCollapse ? expandButtonRef : collapseButtonRef;
 
     nextButtonRef.current?.focus({ preventScroll: true });
   };
 
   if (isCollapsed) {
     return (
-      <PartyCard
+      <CollapsedPartyCard
         control={control}
         party={party}
-        editButtonRef={editButtonRef}
-        onEdit={() => {
+        expandButtonRef={expandButtonRef}
+        onExpand={() => {
           toggle({ shouldCollapse: false });
         }}
       />
