@@ -191,9 +191,9 @@ export const InvoiceItems = memo(function InvoiceItems({
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium text-slate-950">Item 1</span>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
-              className="-mr-2 h-8 gap-1.5 px-2 text-[13px] font-normal text-slate-700"
+              className="h-8 gap-1.5 px-2.5 text-[13px] font-normal text-slate-700"
               aria-label="Collapse Invoice Item 1"
               data-item-collapse={0}
               onClick={() => {
