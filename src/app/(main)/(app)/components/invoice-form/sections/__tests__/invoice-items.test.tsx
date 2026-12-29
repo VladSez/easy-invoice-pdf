@@ -2141,7 +2141,7 @@ describe("InvoiceItems cards", () => {
     expect(within(card).getByText("VAT rate is required")).toBeInTheDocument();
   });
 
-  it("goes back to editing in place once a single item is left", async () => {
+  it("keeps the last item a card after a delete, and Edit opens it in place", async () => {
     const user = userEvent.setup();
 
     renderInvoiceItems({
@@ -2152,9 +2152,45 @@ describe("InvoiceItems cards", () => {
     await user.click(getDeleteItemButton(1));
     await user.click(screen.getByRole("button", { name: "Delete Item 1" }));
 
+    expect(
+      screen.queryByRole("textbox", { name: "Name" }),
+    ).not.toBeInTheDocument();
+    expect(getItem(1)).toHaveTextContent("Backend work");
+
+    await user.click(
+      screen.getByRole("button", { name: "Edit Invoice Item 1" }),
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue(
       "Backend work",
     );
+  });
+
+  it("remembers that the item left after a delete is a card", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 2 });
+    await user.click(getDeleteItemButton(2));
+    await user.click(screen.getByRole("button", { name: "Delete Item 2" }));
+    cleanup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    expect(
+      screen.queryByRole("textbox", { name: "Name" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("leaves a single item open in place later when a delete is cancelled", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 2 });
+    await user.click(getDeleteItemButton(1));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    cleanup();
+
+    renderInvoiceItems({ itemCount: 1 });
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeInTheDocument();
   });
 
   it("collapses a single item to a card, and Edit opens it in place again", async () => {
