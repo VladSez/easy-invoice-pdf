@@ -218,6 +218,7 @@ export const InvoiceItems = memo(function InvoiceItems({
                   template={template}
                   taxLabelText={taxLabelText}
                   canDuplicate={!hasReachedItemLimit}
+                  opensInPlace={canEditInPlace}
                   onEdit={() => {
                     if (canEditInPlace) {
                       toggleSingleItem({ isCollapsed: false });
@@ -337,7 +338,7 @@ export const InvoiceItems = memo(function InvoiceItems({
               scrollItemCardIntoView(target.index);
             }
 
-            // a single item edited in place has no Edit button
+            // a single item edited in place has no Edit or Expand button
             if (!focusItemButton(target)) {
               addItemButtonRef.current?.focus({ preventScroll: true });
             }

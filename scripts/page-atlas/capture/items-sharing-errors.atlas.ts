@@ -23,7 +23,9 @@ test("items and discounts", async ({ page, atlas }) => {
       .getByRole("button", { name: "Collapse Invoice Item 1" })
       .click();
     await atlas.snap("editor/item-collapsed", { scrollTo: section });
-    await section.getByRole("button", { name: "Edit Invoice Item 1" }).click();
+    await section
+      .getByRole("button", { name: "Expand Invoice Item 1" })
+      .click();
   }
 
   const newItem = await openNewItemFields(page);

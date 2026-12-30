@@ -11,7 +11,7 @@ interface OpenItemFieldsArgs {
 
 /**
  * Brings up an existing item's fields and returns the element they're in. A single item on
- * desktop has them in the form, behind its card's Edit button while it's collapsed; any
+ * desktop has them in the form, behind its card's Expand button while it's collapsed; any
  * other item is a card that opens them in a dialog, so follow the edits with
  * {@link saveItemFields}, which works for both.
  */
@@ -20,21 +20,20 @@ export async function openItemFields({
   itemNumber = 1,
 }: OpenItemFieldsArgs): Promise<Locator> {
   const section = page.getByTestId("invoice-items-section");
-  const editButton = section.getByRole("button", {
-    name: `Edit Invoice Item ${itemNumber}`,
-    exact: true,
+  const openButton = section.getByRole("button", {
+    name: new RegExp(`^(Edit|Expand) Invoice Item ${itemNumber}$`),
   });
   const inlineName = section.locator(`#itemName${itemNumber - 1}`);
   const isPhone =
     (page.viewportSize()?.width ?? Infinity) <= PHONE_MAX_WIDTH_PX;
 
-  await expect(isPhone ? editButton : editButton.or(inlineName)).toBeVisible();
+  await expect(isPhone ? openButton : openButton.or(inlineName)).toBeVisible();
 
   if (await inlineName.isVisible()) {
     return section;
   }
 
-  await editButton.click();
+  await openButton.click();
 
   const dialog = page.getByRole("dialog", {
     name: `Edit item ${itemNumber}`,
