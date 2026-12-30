@@ -20,7 +20,29 @@ function TooltipProviderWrapper({ children }: { children: React.ReactNode }) {
 
 const Tooltip = TooltipPrimitive.Root;
 
-const TooltipTrigger = TooltipPrimitive.Trigger;
+/**
+ * Opens its tooltip on hover, and on focus only when the Tab key moved it here. Radix opens
+ * on any focus, so a closing dialog that hands focus back to its button would leave the
+ * tooltip hanging over the page, on a phone too, where nothing was hovered.
+ */
+function TooltipTrigger({
+  onFocus,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
+  return (
+    <TooltipPrimitive.Trigger
+      {...props}
+      onFocus={(event) => {
+        onFocus?.(event);
+
+        if (!isTabLastInput) {
+          // Radix skips its own handler, which opens the tooltip, for a prevented event
+          event.preventDefault();
+        }
+      }}
+    />
+  );
+}
 
 function TooltipContent({
   className,
@@ -112,6 +134,30 @@ function CustomTooltip({
         </TooltipContent>
       ) : null}
     </Tooltip>
+  );
+}
+
+/**
+ * Whether the last key or pointer press was Tab. `:focus-visible` can't tell: it also
+ * matches when Escape closes a dialog and focus goes back to the button.
+ */
+let isTabLastInput = false;
+
+if (typeof document !== "undefined") {
+  // in the capture phase, so a handler that stops the event can't hide it
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      isTabLastInput = event.key === "Tab";
+    },
+    true,
+  );
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      isTabLastInput = false;
+    },
+    true,
   );
 }
 
