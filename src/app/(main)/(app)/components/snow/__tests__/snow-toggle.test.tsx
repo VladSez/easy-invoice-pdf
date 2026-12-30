@@ -101,6 +101,8 @@ describe("SnowToggle", () => {
   it("names what a click will do each time its tooltip opens", async () => {
     await renderToggle();
 
+    // tooltips open on focus only when Tab moved it
+    fireEvent.keyDown(document.body, { key: "Tab" });
     fireEvent.focus(getToggle());
     expect((await screen.findByRole("tooltip")).textContent).toBe(
       "Hide snow and snowman",

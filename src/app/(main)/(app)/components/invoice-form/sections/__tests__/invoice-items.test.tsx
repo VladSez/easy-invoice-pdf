@@ -6,6 +6,7 @@ import {
   screen,
   within,
   fireEvent,
+  waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect, useMemo } from "react";
@@ -408,6 +409,51 @@ describe("InvoiceItems max invoice items", () => {
     renderInvoiceItems({ itemCount: 1 });
 
     await user.hover(getAddInvoiceItemButton());
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Add a new line item with name, quantity, price and tax details",
+    );
+  });
+
+  it.each(["Cancel", "Escape"])(
+    "keeps the add-item tooltip closed when %s closes the dialog",
+    async (closeWith) => {
+      const user = userEvent.setup();
+
+      renderInvoiceItems({ itemCount: 2 });
+
+      // by touch, so no pointer hovers the button
+      await user.pointer({
+        keys: "[TouchA]",
+        target: getAddInvoiceItemButton(),
+      });
+
+      const dialog = await screen.findByRole("dialog");
+
+      if (closeWith === "Escape") {
+        await user.keyboard("{Escape}");
+      } else {
+        await user.pointer({
+          keys: "[TouchA]",
+          target: within(dialog).getByRole("button", { name: "Cancel" }),
+        });
+      }
+
+      await waitFor(() => {
+        expect(getAddInvoiceItemButton()).toHaveFocus();
+      });
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    },
+  );
+
+  it("shows the add-item tooltip when Tab reaches the button", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({ itemCount: 2 });
+
+    while (document.activeElement !== getAddInvoiceItemButton()) {
+      await user.tab();
+    }
 
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
       "Add a new line item with name, quantity, price and tax details",

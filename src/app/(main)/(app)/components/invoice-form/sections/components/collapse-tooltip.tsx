@@ -1,4 +1,4 @@
-import type { FocusEvent, ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import {
   Tooltip,
@@ -10,25 +10,12 @@ import {
 export function CollapseTooltip({ action, children }: CollapseTooltipProps) {
   return (
     <Tooltip delayDuration={300}>
-      <TooltipTrigger asChild onFocus={keepClosedUnlessFocusIsVisible}>
-        {children}
-      </TooltipTrigger>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent collisionPadding={8} className="px-2 py-1 text-xs">
         {TOOLTIP_TEXT[action]}
       </TooltipContent>
     </Tooltip>
   );
-}
-
-/**
- * Pressing Collapse moves focus to Expand and the other way round, and Radix opens a tooltip
- * on any focus, so without this one would pop up after every click or tap.
- */
-function keepClosedUnlessFocusIsVisible(event: FocusEvent<HTMLButtonElement>) {
-  if (!event.currentTarget.matches(":focus-visible")) {
-    // Radix skips its own handler, which opens the tooltip, for a prevented event
-    event.preventDefault();
-  }
 }
 
 const TOOLTIP_TEXT = {
