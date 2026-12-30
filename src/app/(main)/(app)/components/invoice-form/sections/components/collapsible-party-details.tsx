@@ -48,9 +48,11 @@ export function CollapsiblePartyDetails({
   const collapseFromEnd = () => {
     toggle({ shouldCollapse: true });
     // the fields above the pressed button are gone, which can leave the card out of view
-    expandButtonRef.current
-      ?.closest("[role=group]")
-      ?.scrollIntoView({ block: "nearest" });
+    const expandButton = expandButtonRef.current;
+
+    expandButton?.closest("[role=group]")?.scrollIntoView({ block: "nearest" });
+    // on a short phone the card can be taller than the space, so its button comes first
+    expandButton?.scrollIntoView({ block: "nearest" });
   };
 
   if (isCollapsed) {
