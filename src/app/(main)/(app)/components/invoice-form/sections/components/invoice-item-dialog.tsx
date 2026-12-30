@@ -34,8 +34,8 @@ import { zodResolverForOutput } from "@/lib/zod-resolver-for-output";
 import { ConfirmDiscardDialog } from "./confirm-discard-dialog";
 
 /**
- * Adds or edits one invoice item. The fields work on a draft of the whole invoice, as an
- * item's custom columns, and item 1's column names and switches, belong to every item:
+ * Adds or edits one invoice item. The fields work on a draft of the whole invoice, as the
+ * custom columns, column names and column switches belong to every item:
  * Save hands the draft back and Cancel drops all of it.
  *
  * Give it a new `key` each time it opens, so every opening starts from a fresh draft.

@@ -16,6 +16,7 @@ Package manager is **pnpm** (pinned via corepack). `save-exact=true` and a 5-day
 - Commits fire the husky pre-commit hook (see [Commands](#commands)), which can take a minute and rewrites files via `oxfmt`. Let it run; never skip it with `--no-verify`.
 - Before every push, run `pnpm format:check`, `pnpm lint`, `pnpm type-check`, `pnpm knip` and `pnpm vitest --run`, and check that `git status` is clean after the commit: anything still staged or modified there didn't make it into what you're pushing.
 - Open or update every PR with the `pr-description` skill (`.claude/skills/pr-description/`), against `main`. It writes the title and body in the house style (summary, screenshots and a clip of the change, a diagram, and a collapsed block of risks and the technical overview) and attaches the media through `gh`.
+- Once a PR is open, put its number at the end of the session's title, e.g. `Switch PDF columns from any item (#395)`, so the session is easy to find from the PR. Keep the rest of the title; if the session opens another PR, add that number too (`(#395, #398)`).
 - Merge only when every check is green, with a squash merge (the only method the repo allows). Never force-push and never rewrite pushed history.
 - Leave staging you did not cause alone: don't `git reset` or unstage files to tidy up.
 
@@ -24,6 +25,16 @@ Package manager is **pnpm** (pinned via corepack). `save-exact=true` and a 5-day
 **Summarize what you did in simple terms.** When you finish a feature or fix a bug (anything beyond a minor tweak), end with a short plain-language summary: what changed from the user's point of view, and why. Skip the jargon and file-by-file detail; those can follow the summary if they matter.
 
 **Clean up after a merge.** Once a PR opened from a worktree session is merged, delete that worktree and archive the session. Stop any dev server the session started first, and land any lasting change (like this file) through a commit, because the worktree goes with the session.
+
+**Do the heavy work on a VM.** Offload as much as you can to a ComputeSDK sandbox: installs, unit tests, lint, type-check, knip, builds, the dev server, Playwright and screen captures. Edit files, run git and open PRs locally. This is the standing choice for this repo, so don't ask "local or VM?" each session.
+
+- **Create one per session**, after checking the price with `--dry-run`: `compute sandboxes create --provider uno --size 2xlarge --timeout-ms 43200000 --label <task>` (16 vCPU, 32 GB, about $0.15 an hour). Run `compute sandboxes list` first, and reuse one this session already started.
+- **Copy the working tree, never secrets.** First read the untracked files (`git ls-files -o --exclude-standard`): git's ignore rules leave out `.env.local`, but not a secret file nobody ignored, so exclude any you find. Then pack `git ls-files -z -co --exclude-standard | perl -0ne 'chomp; print "$_\0" if -e || -l'` (the filter drops files deleted but not yet staged, which `tar` would fail on) and send it with `compute sandboxes cp <archive> :<folder>`, which puts the archive inside that folder.
+- **Match the local tree before every check.** Unpacking over the old copy keeps files you deleted locally, and a check can pass because of them. Empty the VM's source folder first, keeping only `node_modules` and `.env.local`, then unpack and run `pnpm install --frozen-lockfile`, which is quick when nothing changed and picks up a new lockfile, override or patch when something did.
+- **Give it a placeholder environment.** `src/env.ts` is validated by `lint` and `type-check` too, not only by a server or a build. Run those two with `SKIP_ENV_VALIDATION=true`, as CI does. For a server or a build, write a `.env.local` on the VM with a made-up value for every key in `.env.example`, in the format `src/env.ts` expects: `test@example.com` for the email keys, and 32 to 256 letters, digits, `_` or `-` for `TELEGRAM_WEBHOOK_SECRET`.
+- **Run independent checks at the same time** (`compute exec '<command>'`); 16 cores handle them all at once.
+- **What stays local:** the pre-commit hook, and the PDF snapshot tests, whose reference images were made on macOS. If the VM can't be created or reached, run the checks locally and say so.
+- **Destroy it when the work is done** (`compute sandboxes destroy <id>`), but only the one this session created. Ask before destroying any other.
 
 **Follow the repo's own guidelines and skills.** Before writing code, load what applies:
 
@@ -68,7 +79,7 @@ The pre-commit hook (`.husky/pre-commit` → `lint-staged.config.js`) runs `form
 
 Env vars come from `.env.local`, which may be encrypted with [dotenvx](https://dotenvx.com/) (check for `encrypted:` values; the private key then lives in the OS keychain or a gitignored `.env.keys`). The `dev`, `build`, `start`, `type-check` and `lint` scripts decrypt it through `pnpm with-env <cmd>` (`dotenvx run --strict`, which stops on a decryption failure), so use those and never bare `next ...`, which would read the raw `encrypted:` strings. If the file is encrypted, change values with `pnpm exec dotenvx set KEY value -f .env.local` rather than editing it, then restart `pnpm dev` — Next's env hot-reload re-reads the encrypted file, so new keys arrive as ciphertext and changed ones stay stale until restart. Don't put `NODE_ENV` in it — `dotenvx run` would inject it into `next dev`/`next start`.
 
-`SKIP_ENV_VALIDATION=true` is only for `type-check`/`lint` in CI — never set it for `next dev` or `next build`; `next.config.mjs` imports `src/env.ts` on purpose so a missing env var fails the build.
+`SKIP_ENV_VALIDATION=true` is only for `type-check`/`lint` in CI or on a VM — never set it for `next dev` or `next build`; `next.config.mjs` imports `src/env.ts` on purpose so a missing env var fails the build.
 
 ## Architecture
 

@@ -91,7 +91,6 @@ export function ItemAmountsCard({
       column: "netAmountFieldIsVisible",
       isHidden: hiddenColumns.netAmount,
       ariaLabel: `Show the 'Net Amount' Column in the PDF for item ${index + 1}`,
-      tooltip: 'Show the "Net Amount" Column in the PDF',
     },
     {
       key: "vat",
@@ -100,7 +99,6 @@ export function ItemAmountsCard({
       column: "vatAmountFieldIsVisible",
       isHidden: hiddenColumns.vatAmount,
       ariaLabel: `Show the '${taxLabelText} Amount' Column in the PDF for item ${index + 1}`,
-      tooltip: `Show the "${taxLabelText} Amount" Column in the PDF`,
     },
     {
       key: "gross",
@@ -109,7 +107,6 @@ export function ItemAmountsCard({
       column: "preTaxAmountFieldIsVisible",
       isHidden: hiddenColumns.preTaxAmount,
       ariaLabel: `Show the 'Gross Amount' Column in the PDF for item ${index + 1}`,
-      tooltip: 'Show the "Gross Amount" Column in the PDF',
     },
   ] as const satisfies ReadonlyArray<{
     key: AmountColumn;
@@ -118,7 +115,6 @@ export function ItemAmountsCard({
     column: Extract<keyof InvoiceItemData, `${string}FieldIsVisible`>;
     isHidden: boolean;
     ariaLabel: string;
-    tooltip: string;
   }>;
 
   return (
@@ -187,7 +183,6 @@ export function ItemAmountsCard({
                     control={control}
                     column={column.column}
                     ariaLabel={column.ariaLabel}
-                    tooltip={column.tooltip}
                   />
                 </dd>
               ) : null}
@@ -196,8 +191,8 @@ export function ItemAmountsCard({
         })}
       </dl>
 
-      {/* the switches sit on item 1 alone yet act on the whole table, which they don't
-          say by themselves */}
+      {/* the switches sit on one item yet act on the whole table, which they don't say by
+          themselves */}
       {showColumnSwitches ? (
         <p className="border-t border-slate-200 px-3 py-2 text-xs text-slate-500">
           Each switch shows or hides that column in the PDF, for every item.
@@ -216,7 +211,7 @@ interface ItemAmountsCardProps {
   /** The invoice's number format, already resolved against its language. */
   numberFormatLocale: SupportedNumberFormatLocale;
   taxLabelText: string;
-  /** Show the "In PDF" switches: on the first item, for the default template. */
+  /** Show the "In PDF" switches: for the default template. */
   showColumnSwitches: boolean;
   /** A line for the rename menus, when the name is shared by several items. */
   renameNote: string | undefined;

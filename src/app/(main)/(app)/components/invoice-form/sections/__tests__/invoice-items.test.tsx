@@ -255,6 +255,32 @@ async function saveItemDialog(user: User) {
   });
 }
 
+/** Which columns a dialog has a switch for, and whether each is on. */
+function getColumnSwitchStates(dialog: HTMLElement) {
+  return Object.fromEntries(
+    within(dialog)
+      .getAllByRole("switch")
+      .map((columnSwitch) => {
+        const label = columnSwitch.getAttribute("aria-label") ?? "";
+        const column = /^Show the '(.+)' Column/.exec(label)?.[1] ?? label;
+
+        return [column, columnSwitch.getAttribute("aria-checked") === "true"];
+      }),
+  );
+}
+
+/** Every column switch on the default template, with the unit price left out of the PDF. */
+const PRICE_HIDDEN_SWITCHES = {
+  "Name of Goods/Service": true,
+  Unit: true,
+  Amount: true,
+  "Net Price": false,
+  VAT: true,
+  "Net Amount": true,
+  "VAT Amount": true,
+  "Gross Amount": true,
+};
+
 describe("InvoiceItems max invoice items", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -674,29 +700,103 @@ describe("InvoiceItems with several invoice items", () => {
     expect(getDialog()).toHaveTextContent('"Docs work"');
   });
 
-  // Type of GTU is the exception: its card can be open on any item, so each open card
-  // carries the (shared) column switch. These items have no code, so their cards are shut.
-  it("only offers the 'Show in PDF' column switches on the first item", async () => {
+  it("offers the same column switches on every item, and on a new one", async () => {
     const user = userEvent.setup();
 
     renderInvoiceItems({
       itemCount: 2,
       itemNames: ITEM_NAMES,
-      itemOverrides: { typeOfGTU: "" },
+      // no code, so the custom column's card, which has its own switch, is shut
+      itemOverrides: { typeOfGTU: "", netPriceFieldIsVisible: false },
     });
 
     const first = await openItemDialog({ user, itemNumber: 1 });
 
-    expect(
-      within(first).getAllByRole("switch", { name: /Show the .* Column/ })
-        .length,
-    ).toBeGreaterThan(0);
+    expect(getColumnSwitchStates(first)).toEqual(PRICE_HIDDEN_SWITCHES);
 
     await user.click(within(first).getByRole("button", { name: "Cancel" }));
 
     const second = await openItemDialog({ user, itemNumber: 2 });
 
-    expect(within(second).queryByRole("switch")).not.toBeInTheDocument();
+    expect(getColumnSwitchStates(second)).toEqual(PRICE_HIDDEN_SWITCHES);
+
+    await user.click(within(second).getByRole("button", { name: "Cancel" }));
+
+    const added = await openNewItemDialog(user);
+
+    expect(getColumnSwitchStates(added)).toEqual(PRICE_HIDDEN_SWITCHES);
+  });
+
+  it("hides a column for every item from another item's dialog, on Save", async () => {
+    const user = userEvent.setup();
+    let getValues: (() => InvoiceData) | undefined;
+
+    renderInvoiceItems({
+      itemCount: 2,
+      onFormReady: (getFormValues) => {
+        getValues = getFormValues;
+      },
+    });
+
+    const second = await openItemDialog({ user, itemNumber: 2 });
+
+    await user.click(
+      within(second).getByRole("switch", { name: /'Net Price' Column/ }),
+    );
+
+    // a draft until the item is saved, like the rest of the dialog
+    expect(getValues?.().items[0].netPriceFieldIsVisible).toBe(true);
+
+    await saveItemDialog(user);
+
+    // the first item's flag is the one the PDF reads
+    expect(getValues?.().items[0].netPriceFieldIsVisible).toBe(false);
+
+    const first = await openItemDialog({ user, itemNumber: 1 });
+
+    expect(
+      within(first).getByRole("switch", { name: /'Net Price' Column/ }),
+    ).not.toBeChecked();
+  });
+
+  it("hides a column for every item while adding a new one", async () => {
+    const user = userEvent.setup();
+    let getValues: (() => InvoiceData) | undefined;
+
+    renderInvoiceItems({
+      itemCount: 1,
+      onFormReady: (getFormValues) => {
+        getValues = getFormValues;
+      },
+    });
+
+    const added = await openNewItemDialog(user);
+
+    await user.type(
+      within(added).getByRole("textbox", { name: "Name" }),
+      "Design review",
+    );
+    await user.click(
+      within(added).getByRole("switch", { name: /'Unit' Column/ }),
+    );
+    await saveItemDialog(user);
+
+    expect(getValues?.().items).toHaveLength(2);
+    expect(getValues?.().items[0].unitFieldIsVisible).toBe(false);
+  });
+
+  it("offers only the unit and tax switches on the Stripe template", async () => {
+    const user = userEvent.setup();
+
+    renderInvoiceItems({
+      itemCount: 2,
+      template: "stripe",
+      itemOverrides: { typeOfGTU: "" },
+    });
+
+    const second = await openItemDialog({ user, itemNumber: 2 });
+
+    expect(getColumnSwitchStates(second)).toEqual({ Unit: true, VAT: true });
   });
 
   it("renames a column for every item from any item's dialog, on Save", async () => {

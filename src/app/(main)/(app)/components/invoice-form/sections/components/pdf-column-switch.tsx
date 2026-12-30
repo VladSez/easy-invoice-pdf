@@ -11,21 +11,20 @@ import { Switch } from "@/components/ui/switch";
 import { CustomTooltip } from "@/components/ui/tooltip";
 
 /**
- * The "In PDF" switch for one item column. Columns are switched on the first item only,
- * so the field path always points there.
+ * The "In PDF" switch for one item column, the same on every item. The flag is stored on
+ * the first item only, so the field path always points there.
  */
 export function PdfColumnSwitch({
   control,
   column,
   ariaLabel,
-  tooltip,
 }: PdfColumnSwitchProps) {
   return (
     <InPdfSwitch
       control={control}
       name={`items.0.${column}`}
       ariaLabel={ariaLabel}
-      tooltip={tooltip}
+      tooltip="Show this column in the PDF, for every item"
     />
   );
 }
@@ -94,8 +93,6 @@ interface PdfColumnSwitchProps {
   column: Extract<keyof InvoiceItemData, `${string}FieldIsVisible`>;
   /** Names the switch for assistive tech and tests, since every one reads "In PDF". */
   ariaLabel: string;
-  /** Explains which column the switch controls. */
-  tooltip: string;
 }
 
 interface InPdfSwitchProps {
