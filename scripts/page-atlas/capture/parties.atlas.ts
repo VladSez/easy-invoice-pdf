@@ -222,6 +222,7 @@ test("collapse the seller and buyer details", async ({ page, atlas }) => {
 
   await sellerSection
     .getByRole("button", { name: "Collapse seller details" })
+    .first()
     .click();
   await atlas.snap("editor/seller-collapsed", { scrollTo: sellerSection });
 
@@ -233,6 +234,7 @@ test("collapse the seller and buyer details", async ({ page, atlas }) => {
     .click();
   await sellerSection
     .getByRole("button", { name: "Collapse seller details" })
+    .first()
     .click();
   await expect(sellerSection.getByText("Hidden in PDF")).toBeVisible();
   await atlas.snap("editor/seller-collapsed-hidden", {
@@ -242,6 +244,7 @@ test("collapse the seller and buyer details", async ({ page, atlas }) => {
   await buyerSection.getByRole("textbox", { name: "Name" }).clear();
   await buyerSection
     .getByRole("button", { name: "Collapse buyer details" })
+    .first()
     .click();
   await expect(buyerSection.getByText("Buyer name is required")).toBeVisible();
   await atlas.snap("editor/buyer-collapsed-error", { scrollTo: buyerSection });

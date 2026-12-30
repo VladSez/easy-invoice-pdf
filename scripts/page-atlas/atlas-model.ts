@@ -494,7 +494,7 @@ export const FLOWS = [
     title: "Collapse the seller and buyer details",
     area: "parties",
     summary:
-      "Collapse above the fields folds them to a card with every filled-in detail, separately for the seller and the buyer, and the browser remembers it. Expand opens them again. The card lists what needs fixing and marks what the PDF leaves out. A saved seller or buyer always shows as this card, with Edit and Delete in place of Expand.",
+      "Collapse, above the first field and after the last, folds them to a card with every filled-in detail, separately for the seller and the buyer, and the browser remembers it. Expand opens them again. The card lists what needs fixing and marks what the PDF leaves out. A saved seller or buyer always shows as this card, with Edit and Delete in place of Expand.",
     roots: [
       {
         state: "editor/default",

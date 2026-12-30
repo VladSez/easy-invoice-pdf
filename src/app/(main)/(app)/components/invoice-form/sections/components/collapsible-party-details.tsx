@@ -17,8 +17,9 @@ import {
 import { Button } from "@/components/ui/button";
 
 /**
- * The invoice form's seller or buyer fields, with a Collapse button that folds them to a
- * card. The browser remembers the choice, separately for the seller and the buyer.
+ * The invoice form's seller or buyer fields, with a Collapse button above the first and
+ * after the last that folds them to a card. The browser remembers the choice, separately
+ * for the seller and the buyer.
  */
 export function CollapsiblePartyDetails({
   control,
@@ -42,6 +43,14 @@ export function CollapsiblePartyDetails({
     const nextButtonRef = shouldCollapse ? expandButtonRef : collapseButtonRef;
 
     nextButtonRef.current?.focus({ preventScroll: true });
+  };
+
+  const collapseFromEnd = () => {
+    toggle({ shouldCollapse: true });
+    // the fields above the pressed button are gone, which can leave the card out of view
+    expandButtonRef.current
+      ?.closest("[role=group]")
+      ?.scrollIntoView({ block: "nearest" });
   };
 
   if (isCollapsed) {
@@ -78,6 +87,16 @@ export function CollapsiblePartyDetails({
         </Button>
       </div>
       {children}
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full gap-1.5 text-[13px] font-normal text-slate-700 max-md:h-10"
+        aria-label={`Collapse ${party} details`}
+        onClick={collapseFromEnd}
+      >
+        <ChevronUp className="size-3.5" />
+        Collapse
+      </Button>
     </div>
   );
 }

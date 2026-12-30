@@ -100,6 +100,19 @@ function getButton(name: string) {
   return screen.getByRole("button", { name });
 }
 
+/** The Collapse buttons above the first field and after the last one. */
+function getCollapseButtons(party: "seller" | "buyer") {
+  const [top, end, ...others] = screen.getAllByRole("button", {
+    name: `Collapse ${party} details`,
+  });
+
+  if (!top || !end || others.length > 0) {
+    throw new Error(`Expected two Collapse buttons for the ${party}`);
+  }
+
+  return { top, end };
+}
+
 function queryButton(name: string) {
   return screen.queryByRole("button", { name });
 }
@@ -115,7 +128,7 @@ describe("collapsing the seller and buyer details", () => {
 
     expect(queryButton("Expand seller details")).not.toBeInTheDocument();
 
-    await user.click(getButton("Collapse seller details"));
+    await user.click(getCollapseButtons("seller").top);
 
     const card = getDetails("Seller details");
 
@@ -132,19 +145,46 @@ describe("collapsing the seller and buyer details", () => {
     expect(card.queryByText("Saved")).not.toBeInTheDocument();
     expect(card.getAllByRole("button")).toHaveLength(1);
     // the buyer is folded on its own
-    expect(getButton("Collapse buyer details")).toBeInTheDocument();
+    expect(getCollapseButtons("buyer").top).toBeInTheDocument();
   });
 
   it("moves focus between Collapse and Expand, from the keyboard too", async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
-    getButton("Collapse buyer details").focus();
+    getCollapseButtons("buyer").top.focus();
     await user.keyboard("{Enter}");
     expect(getButton("Expand buyer details")).toHaveFocus();
 
     await user.keyboard("{Enter}");
-    expect(getButton("Collapse buyer details")).toHaveFocus();
+    expect(getCollapseButtons("buyer").top).toHaveFocus();
+  });
+
+  it("collapses from the end of the fields too, and shows the card", async () => {
+    const scrollIntoView = vi
+      .spyOn(Element.prototype, "scrollIntoView")
+      .mockImplementation(() => {
+        return undefined;
+      });
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    const notes = getDetails("Seller details").getByRole("textbox", {
+      name: /^Notes/,
+    });
+    const { end } = getCollapseButtons("seller");
+
+    expect(
+      notes.compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await user.click(end);
+
+    expect(getButton("Expand seller details")).toHaveFocus();
+    expect(scrollIntoView.mock.contexts).toContain(
+      screen.getByTestId("seller-details-card"),
+    );
+    scrollIntoView.mockRestore();
   });
 
   it("keeps what was typed when collapsed and expanded", async () => {
@@ -156,7 +196,7 @@ describe("collapsing the seller and buyer details", () => {
     });
     await user.clear(name);
     await user.type(name, "Fjord Analytics");
-    await user.click(getButton("Collapse buyer details"));
+    await user.click(getCollapseButtons("buyer").top);
     expect(
       getDetails("Buyer details").getByText("Fjord Analytics"),
     ).toBeInTheDocument();
@@ -171,12 +211,12 @@ describe("collapsing the seller and buyer details", () => {
     const user = userEvent.setup();
     const { unmount } = render(<Harness />);
 
-    await user.click(getButton("Collapse seller details"));
+    await user.click(getCollapseButtons("seller").top);
     unmount();
     render(<Harness />);
 
     expect(getButton("Expand seller details")).toBeInTheDocument();
-    expect(getButton("Collapse buyer details")).toBeInTheDocument();
+    expect(getCollapseButtons("buyer").top).toBeInTheDocument();
     expect(
       localStorage.getItem(SELLER_DETAILS_COLLAPSED_LOCAL_STORAGE_KEY),
     ).toBe("true");
@@ -197,7 +237,7 @@ describe("collapsing the seller and buyer details", () => {
     const buyer = getDetails("Buyer details");
     await user.clear(buyer.getByRole("textbox", { name: /^Name/ }));
     await user.clear(buyer.getByRole("textbox", { name: /^Address/ }));
-    await user.click(getButton("Collapse buyer details"));
+    await user.click(getCollapseButtons("buyer").top);
 
     const card = getDetails("Buyer details");
 
@@ -210,7 +250,7 @@ describe("collapsing the seller and buyer details", () => {
     const user = userEvent.setup();
     render(<Harness seller={{ vatNoFieldIsVisible: false, email: "" }} />);
 
-    await user.click(getButton("Collapse seller details"));
+    await user.click(getCollapseButtons("seller").top);
 
     const card = getDetails("Seller details");
 
