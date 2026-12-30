@@ -16,8 +16,8 @@ export const FADE_WHEN_HIDDEN_IN_PDF_CLASS_NAME =
   "[&:has([role=switch][data-state=unchecked])_:is(input,textarea,select)]:border-dashed [&:has([role=switch][data-state=unchecked])_:is(input,textarea,select)]:bg-slate-50 [&:has([role=switch][data-state=unchecked])_:is(input,textarea,select)]:text-slate-500";
 
 /**
- * The same fade for a field whose switch sits outside its wrapper (the item columns are
- * switched on the first item only) or that depends on more than one switch.
+ * The same fade for a field whose switch sits outside its wrapper (an item
+ * column's flag is stored on the first item) or that depends on more than one switch.
  */
 export function hiddenInPdfClassName(isHidden: boolean) {
   return isHidden

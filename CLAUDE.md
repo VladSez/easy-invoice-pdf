@@ -25,6 +25,14 @@ Package manager is **pnpm** (pinned via corepack). `save-exact=true` and a 5-day
 
 **Clean up after a merge.** Once a PR opened from a worktree session is merged, delete that worktree and archive the session. Stop any dev server the session started first, and land any lasting change (like this file) through a commit, because the worktree goes with the session.
 
+**Do the heavy work on a VM.** Offload as much as you can to a ComputeSDK sandbox: installs, unit tests, lint, type-check, knip, builds, the dev server, Playwright and screen captures. Edit files, run git and open PRs locally. This is the standing choice for this repo, so don't ask "local or VM?" each session.
+
+- **Create one per session**, after checking the price with `--dry-run`: `compute sandboxes create --provider uno --size 2xlarge --timeout-ms 43200000 --label <task>` (16 vCPU, 32 GB, about $0.15 an hour). Run `compute sandboxes list` first, and reuse one this session already started.
+- **Copy the working tree, never secrets.** Pack `git ls-files -z -co --exclude-standard`, which leaves out `.env.local`, and send it with `compute sandboxes cp <archive> :<path>`. For a server or a build, write a `.env.local` with placeholder values on the VM. Copy changed files again before each check, so it tests what you're about to push.
+- **Run independent checks at the same time** (`compute exec '<command>'`); 16 cores handle them all at once.
+- **What stays local:** the pre-commit hook, and the PDF snapshot tests, whose reference images were made on macOS. If the VM can't be created or reached, run the checks locally and say so.
+- **Destroy it when the work is done** (`compute sandboxes destroy <id>`), but only the one this session created. Ask before destroying any other.
+
 **Follow the repo's own guidelines and skills.** Before writing code, load what applies:
 
 - `.cursor/rules/*.mdc` — always-on coding, error-handling and testing conventions (summarized under [Conventions](#conventions), but read the source when in doubt).

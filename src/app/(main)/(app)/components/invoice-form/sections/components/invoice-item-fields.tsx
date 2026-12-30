@@ -51,8 +51,8 @@ import {
 /**
  * Every field of one invoice item, with its calculated amounts at the end. Bound to
  * whichever form holds the item: the invoice form for a single item edited in place, or
- * the item dialog's own draft. Any item's fields also rename the PDF's columns, and item
- * 1's switch them on and off, for every item.
+ * the item dialog's own draft. Any item's fields also rename the PDF's columns and switch
+ * them on and off, for every item.
  */
 export function InvoiceItemFields({
   control,
@@ -67,7 +67,6 @@ export function InvoiceItemFields({
   setValue,
   clearErrors,
 }: InvoiceItemFieldsProps) {
-  const isFirstItem = index === 0;
   const itemNumber = index + 1;
   const itemErrors = errors.items?.[index];
 
@@ -119,8 +118,8 @@ export function InvoiceItemFields({
     clearErrors,
   });
 
-  // the first item's switches show or hide a column for every item, so each item's field
-  // is faded when its column is left out of the PDF
+  // a column is shown or hidden for every item at once, and its flag lives on the first
+  // item, so each item's switches and fades follow that one
   const [
     isNameVisible,
     isAmountVisible,
@@ -143,7 +142,7 @@ export function InvoiceItemFields({
       "items.0.preTaxAmountFieldIsVisible",
     ],
   });
-  // most column switches exist on the default template only; the Stripe one prints them all
+  // the Stripe template always prints most columns, so it has only the unit and tax switches
   const isDefaultTemplate = template === "default";
 
   const isNameHidden = isDefaultTemplate && !isNameVisible;
@@ -162,9 +161,6 @@ export function InvoiceItemFields({
     preTaxAmount: isDefaultTemplate && !isPreTaxAmountVisible,
   };
 
-  // the Stripe template always prints most columns, so it has only the unit and tax switches
-  const showDefaultTemplateColumnSwitches = isFirstItem && isDefaultTemplate;
-
   return (
     <div className="flex flex-col gap-5">
       {/* Name */}
@@ -174,12 +170,11 @@ export function InvoiceItemFields({
           label={getFieldLabel("name")}
           headingMenu={getHeadingMenu("name")}
           columnSwitch={
-            showDefaultTemplateColumnSwitches ? (
+            isDefaultTemplate ? (
               <PdfColumnSwitch
                 control={control}
                 column="nameFieldIsVisible"
                 ariaLabel={`Show the 'Name of Goods/Service' Column in the PDF for item ${itemNumber}`}
-                tooltip="Show the 'Name of Goods/Service' Column in the PDF"
               />
             ) : null
           }
@@ -211,14 +206,11 @@ export function InvoiceItemFields({
             label={getFieldLabel("unit")}
             headingMenu={getHeadingMenu("unit")}
             columnSwitch={
-              isFirstItem ? (
-                <PdfColumnSwitch
-                  control={control}
-                  column="unitFieldIsVisible"
-                  ariaLabel={`Show the 'Unit' Column in the PDF for item ${itemNumber}`}
-                  tooltip='Show the "Unit" Column in the PDF'
-                />
-              ) : null
+              <PdfColumnSwitch
+                control={control}
+                column="unitFieldIsVisible"
+                ariaLabel={`Show the 'Unit' Column in the PDF for item ${itemNumber}`}
+              />
             }
           />
           <Controller
@@ -259,12 +251,11 @@ export function InvoiceItemFields({
           label={getFieldLabel("quantity")}
           headingMenu={getHeadingMenu("quantity")}
           columnSwitch={
-            showDefaultTemplateColumnSwitches ? (
+            isDefaultTemplate ? (
               <PdfColumnSwitch
                 control={control}
                 column="amountFieldIsVisible"
                 ariaLabel={`Show the 'Amount' Column in the PDF for item ${itemNumber}`}
-                tooltip='Show the "Amount" Column in the PDF'
               />
             ) : null
           }
@@ -286,12 +277,11 @@ export function InvoiceItemFields({
           label={getFieldLabel("unitPrice")}
           headingMenu={getHeadingMenu("unitPrice")}
           columnSwitch={
-            showDefaultTemplateColumnSwitches ? (
+            isDefaultTemplate ? (
               <PdfColumnSwitch
                 control={control}
                 column="netPriceFieldIsVisible"
                 ariaLabel={`Show the 'Net Price' Column in the PDF for item ${itemNumber}`}
-                tooltip='Show the "Net Price" Column in the PDF'
               />
             ) : null
           }
@@ -352,14 +342,11 @@ export function InvoiceItemFields({
               />
             }
             columnSwitch={
-              isFirstItem ? (
-                <PdfColumnSwitch
-                  control={control}
-                  column="vatFieldIsVisible"
-                  ariaLabel={`Show the '${taxLabelText}' Column in the PDF for item ${itemNumber}`}
-                  tooltip={`Show the "${taxLabelText}" rate column in the PDF`}
-                />
-              ) : null
+              <PdfColumnSwitch
+                control={control}
+                column="vatFieldIsVisible"
+                ariaLabel={`Show the '${taxLabelText}' Column in the PDF for item ${itemNumber}`}
+              />
             }
           />
           <TaxRateInput
@@ -407,7 +394,7 @@ export function InvoiceItemFields({
         template={template}
         numberFormatLocale={numberFormatLocale}
         taxLabelText={taxLabelText}
-        showColumnSwitches={showDefaultTemplateColumnSwitches}
+        showColumnSwitches={isDefaultTemplate}
         renameNote={renameNote}
         hiddenColumns={hiddenAmountColumns}
         isDiscountValueInvalid={!!itemErrors?.discountValue}
@@ -747,7 +734,7 @@ interface FieldHeaderProps {
   label: string;
   /** The pencil that renames the column in the PDF, for every item. */
   headingMenu?: React.ReactNode;
-  /** The field's "In PDF" switch, on the first item only. */
+  /** The field's "In PDF" switch, when the template can hide its column. */
   columnSwitch?: React.ReactNode;
 }
 
