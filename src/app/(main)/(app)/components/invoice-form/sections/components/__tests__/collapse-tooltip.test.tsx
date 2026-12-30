@@ -2,7 +2,7 @@
 
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "@testing-library/jest-dom/vitest";
@@ -11,7 +11,6 @@ import { CollapseTooltip } from "../collapse-tooltip";
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 function renderTooltip(action: "collapse" | "expand") {
@@ -24,20 +23,6 @@ function renderTooltip(action: "collapse" | "expand") {
   );
 
   return screen.getByRole("button", { name: "Toggle" });
-}
-
-/** happy-dom doesn't track how focus arrived, so each test says whether it's visible. */
-function mockFocusVisible(isVisible: boolean) {
-  const matches = Element.prototype.matches;
-
-  vi.spyOn(Element.prototype, "matches").mockImplementation(function (
-    this: Element,
-    selector: string,
-  ) {
-    return selector === ":focus-visible"
-      ? isVisible
-      : matches.call(this, selector);
-  });
 }
 
 describe("CollapseTooltip", () => {
@@ -55,20 +40,21 @@ describe("CollapseTooltip", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent(text);
   });
 
-  it("opens on keyboard focus", () => {
-    mockFocusVisible(true);
+  it("opens on keyboard focus", async () => {
+    const user = userEvent.setup();
     const button = renderTooltip("expand");
 
-    act(() => {
-      button.focus();
-    });
+    await user.tab();
 
+    expect(button).toHaveFocus();
     expect(screen.getByRole("tooltip")).toBeInTheDocument();
   });
 
-  it("stays closed when a click or tap elsewhere moves focus to the button", () => {
-    mockFocusVisible(false);
+  it("stays closed when a click or tap elsewhere moves focus to the button", async () => {
+    const user = userEvent.setup();
     const button = renderTooltip("expand");
+
+    await user.click(document.body);
 
     act(() => {
       button.focus();
