@@ -145,6 +145,13 @@ const APP_STATES = {
   "editor/buyer-email-label-menu": {
     title: "Rename the PDF's label for the buyer's email",
   },
+  "editor/seller-collapsed": { title: "Seller details collapsed to a card" },
+  "editor/seller-collapsed-hidden": {
+    title: "Collapsed seller with its email hidden in the PDF",
+  },
+  "editor/buyer-collapsed-error": {
+    title: "Collapsed buyer with its name missing",
+  },
   "editor/items": { title: "Invoice items section" },
   "editor/item-collapsed": {
     title: "Single item collapsed to a card",
@@ -483,6 +490,32 @@ export const FLOWS = [
     ],
   },
   {
+    id: "collapse-parties",
+    title: "Collapse the seller and buyer details",
+    area: "parties",
+    summary:
+      "Collapse, above the first field and after the last, folds them to a card with every filled-in detail, separately for the seller and the buyer, and the browser remembers it. Expand opens them again. The card lists what needs fixing and marks what the PDF leaves out. A saved seller or buyer always shows as this card, with Edit and Delete in place of Expand.",
+    roots: [
+      {
+        state: "editor/default",
+        next: [
+          {
+            state: "editor/seller-collapsed",
+            via: "Collapse on Seller details",
+          },
+          {
+            state: "editor/seller-collapsed-hidden",
+            via: "Turn off the email's In PDF switch, then Collapse",
+          },
+          {
+            state: "editor/buyer-collapsed-error",
+            via: "Clear the buyer name, then Collapse on Buyer details",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "buyer",
     title: "Save and delete a buyer",
     area: "parties",
@@ -534,7 +567,7 @@ export const FLOWS = [
     title: "Items and discounts",
     area: "items",
     summary:
-      "One item on desktop is edited in the form, where Collapse folds it to a card and Edit opens it again; with more items, and always on a phone, each is a card edited in a dialog. Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, the tax label included. Edit on the Show in PDF row, under Add invoice item, hides or renames the number column and the summary table. Deleting an item asks first, and the last one left stays a card.",
+      "One item on desktop is edited in the form, where Collapse folds it to a card and Expand opens it again; with more items, and always on a phone, each is a card edited in a dialog. Each item can carry a percentage or fixed discount, applied before tax. Every item column can be renamed for the PDF, the tax label included. Edit on the Show in PDF row, under Add invoice item, hides or renames the number column and the summary table. Deleting an item asks first, and the last one left stays a card.",
     roots: [
       {
         state: "editor/items",

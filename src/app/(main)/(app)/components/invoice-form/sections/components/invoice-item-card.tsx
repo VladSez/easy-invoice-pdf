@@ -1,4 +1,4 @@
-import { CircleAlert, Copy, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, CircleAlert, Copy, Pencil, Trash2 } from "lucide-react";
 import { type Control, useWatch } from "react-hook-form";
 
 import {
@@ -29,6 +29,7 @@ export function InvoiceItemCard({
   template,
   taxLabelText,
   canDuplicate,
+  opensInPlace,
   onEdit,
   onDuplicate,
   onDelete,
@@ -85,7 +86,7 @@ export function InvoiceItemCard({
         hasErrors && "border-red-300",
       )}
     >
-      {/* a larger target for the pointer than Edit, which does the same for the
+      {/* a larger target for the pointer than Edit or Expand, which does the same for the
           keyboard, so this one stays out of the tab order */}
       <button
         type="button"
@@ -179,12 +180,21 @@ export function InvoiceItemCard({
           variant="ghost"
           size="sm"
           className={cn(CARD_ACTION_CLASS_NAME, "text-slate-700")}
-          aria-label={`Edit Invoice Item ${itemNumber}`}
+          aria-label={`${opensInPlace ? "Expand" : "Edit"} Invoice Item ${itemNumber}`}
           data-item-edit={index}
           onClick={onEdit}
         >
-          <Pencil className="size-3.5" />
-          Edit
+          {opensInPlace ? (
+            <>
+              <ChevronDown className="size-3.5" />
+              Expand
+            </>
+          ) : (
+            <>
+              <Pencil className="size-3.5" />
+              Edit
+            </>
+          )}
         </Button>
         <Button
           variant="ghost"
@@ -221,7 +231,7 @@ export function InvoiceItemCard({
 }
 
 /** The buttons in the card's strip: taller on phones, where they're tapped. */
-const CARD_ACTION_CLASS_NAME =
+export const CARD_ACTION_CLASS_NAME =
   "h-8 gap-1.5 px-2 text-[13px] font-normal hover:bg-slate-200/70 max-md:h-10";
 
 interface InvoiceItemCardProps {
@@ -236,6 +246,8 @@ interface InvoiceItemCardProps {
   taxLabelText: string;
   /** Whether the invoice has room for one more item. */
   canDuplicate: boolean;
+  /** Whether `onEdit` unfolds the fields in the card's place, so its button says Expand. */
+  opensInPlace: boolean;
   /** Opens the item's fields: its dialog, or in place for a single item on desktop. */
   onEdit: () => void;
   /** Opens the dialog for a new item, filled in from this one. */

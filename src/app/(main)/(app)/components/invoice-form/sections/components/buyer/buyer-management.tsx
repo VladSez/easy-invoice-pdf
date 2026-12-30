@@ -1,9 +1,10 @@
-import { Plus, Trash2, Pencil, AlertCircleIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { Plus, AlertCircleIcon } from "lucide-react";
+import { useId } from "react";
 import type { UseFormSetValue } from "react-hook-form";
 import { toast } from "sonner";
 
 import { ContactsBackupMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/contacts-backup-menu";
+import type { PartyDialog } from "@/app/(main)/(app)/components/invoice-form/sections/hooks/party-config";
 import { usePartyActions } from "@/app/(main)/(app)/components/invoice-form/sections/hooks/use-party-actions";
 import { useSavedParties } from "@/app/(main)/(app)/components/invoice-form/sections/hooks/use-saved-parties";
 import { INVOICE_PDF_TRANSLATIONS } from "@/app/(main)/(app)/pdf-i18n-translations/pdf-translations";
@@ -32,6 +33,9 @@ interface BuyerManagementProps {
   invoiceData: InvoiceData;
   selectedBuyerId: string;
   setSelectedBuyerId: (id: string) => void;
+  /** Which of the buyer dialogs is open. The section holds it, as its card opens two of them. */
+  openDialog: PartyDialog | null;
+  setOpenDialog: (dialog: PartyDialog | null) => void;
   formValues?: Partial<BuyerData>;
   isMobile: boolean;
 }
@@ -47,8 +51,8 @@ interface BuyerManagementProps {
  * - Auto-populating invoice form fields when a buyer is selected
  *
  * When a buyer is selected from the dropdown, their details are populated into the
- * invoice form and the form fields become read-only. Users must use the Edit Buyer
- * button to modify saved buyer information.
+ * invoice form and the form fields become read-only. Users must use Edit on
+ * the buyer's card to modify saved buyer information.
  *
  * @param setValue - React Hook Form setter to update invoice form values
  * @param invoiceData - Current invoice data including buyer information
@@ -61,20 +65,14 @@ export function BuyerManagement({
   invoiceData,
   selectedBuyerId,
   setSelectedBuyerId,
+  openDialog,
+  setOpenDialog,
   formValues,
   isMobile,
 }: BuyerManagementProps) {
-  const [isBuyerDialogOpen, setIsBuyerDialogOpen] = useState(false);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-
-  // The saved buyer being edited in the dialog; `null` while adding a new one
-  const [editingBuyer, setEditingBuyer] = useState<BuyerData | null>(null);
-
   const buyerSelectId = useId();
 
   const isLocalStorageAvailable = useIsLocalStorageAvailable();
-
-  const isEditMode = Boolean(editingBuyer);
 
   const { savedParties: savedBuyers, saveParties } = useSavedParties({
     party: "buyer",
@@ -99,6 +97,9 @@ export function BuyerManagement({
     return buyer.id === selectedBuyerId;
   });
 
+  // The saved buyer being edited in the dialog; `null` while adding a new one
+  const editingBuyer = openDialog === "edit" ? (activeBuyer ?? null) : null;
+
   const hasBuyers = savedBuyers.length > 0;
 
   return (
@@ -119,75 +120,27 @@ export function BuyerManagement({
                 Select Buyer
               </Label>
             </div>
-            <div className="flex w-full gap-2">
-              <SelectNative
-                id={buyerSelectId}
-                className={cn(
-                  "block h-8 w-full text-[12px]",
-                  !selectedBuyerId && "italic text-gray-700",
-                )}
-                onChange={(event) => {
-                  selectParty(event.target.value);
-                }}
-                value={selectedBuyerId}
-                title={activeBuyer?.name}
-              >
-                <option value="">No buyer selected (default)</option>
-                {savedBuyers.map((buyer) => {
-                  return (
-                    <option key={buyer.id} value={buyer.id}>
-                      {buyer.name}
-                    </option>
-                  );
-                })}
-              </SelectNative>
-
-              {selectedBuyerId ? (
-                <div className="flex items-center gap-2">
-                  <CustomTooltip
-                    trigger={
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          if (activeBuyer) {
-                            // dismiss any existing toast for better UX
-                            toast.dismiss();
-
-                            setEditingBuyer(activeBuyer);
-                            setIsBuyerDialogOpen(true);
-                          }
-                        }}
-                        className="size-8 px-2"
-                      >
-                        <span className="sr-only">Edit buyer</span>
-                        <Pencil className="size-3.5" />
-                      </Button>
-                    }
-                    content="Edit buyer"
-                  />
-                  <CustomTooltip
-                    trigger={
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => {
-                          // dismiss any existing toast for better UX
-                          toast.dismiss();
-
-                          setIsDeleteDialogOpen(true);
-                        }}
-                        className="size-8 px-2"
-                      >
-                        <span className="sr-only">Delete buyer</span>
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    }
-                    content="Delete buyer"
-                  />
-                </div>
-              ) : null}
-            </div>
+            <SelectNative
+              id={buyerSelectId}
+              className={cn(
+                "block h-8 w-full text-[12px]",
+                !selectedBuyerId && "italic text-gray-700",
+              )}
+              onChange={(event) => {
+                selectParty(event.target.value);
+              }}
+              value={selectedBuyerId}
+              title={activeBuyer?.name}
+            >
+              <option value="">No buyer selected (default)</option>
+              {savedBuyers.map((buyer) => {
+                return (
+                  <option key={buyer.id} value={buyer.id}>
+                    {buyer.name}
+                  </option>
+                );
+              })}
+            </SelectNative>
           </div>
         ) : null}
 
@@ -205,7 +158,7 @@ export function BuyerManagement({
                     toast.dismiss();
 
                     // open buyer dialog
-                    setIsBuyerDialogOpen(true);
+                    setOpenDialog("new");
                   } else {
                     toast.error("Unable to add buyer", {
                       id: "unable-to-add-buyer-error-toast",
@@ -267,10 +220,9 @@ export function BuyerManagement({
         // remount for another buyer to edit, and after a language change, so a new
         // buyer starts with that language's tax label (the form only reads its defaults once)
         key={`${editingBuyer?.id ?? "new"}-${invoiceData.language}`}
-        isOpen={isBuyerDialogOpen}
+        isOpen={openDialog === "new" || editingBuyer !== null}
         onClose={() => {
-          setIsBuyerDialogOpen(false);
-          setEditingBuyer(null);
+          setOpenDialog(null);
         }}
         handleBuyerAdd={(newBuyer, { shouldApplyNewBuyerToInvoice }) => {
           addParty({
@@ -279,13 +231,10 @@ export function BuyerManagement({
           });
         }}
         handleBuyerEdit={(editedBuyer) => {
-          if (editParty(editedBuyer)) {
-            // end edit mode
-            setEditingBuyer(null);
-          }
+          editParty(editedBuyer);
         }}
         initialData={editingBuyer}
-        isEditMode={isEditMode}
+        isEditMode={editingBuyer !== null}
         formValues={formValues}
         defaultVatNoLabelText={
           INVOICE_PDF_TRANSLATIONS[invoiceData.language].buyer.vatNo
@@ -296,8 +245,10 @@ export function BuyerManagement({
 
       {/* Delete alert buyer dialog */}
       <AlertDialog
-        open={isDeleteDialogOpen}
-        onOpenChange={setIsDeleteDialogOpen}
+        open={openDialog === "delete"}
+        onOpenChange={(isOpen) => {
+          setOpenDialog(isOpen ? "delete" : null);
+        }}
       >
         {/* rendered in a portal, outside the ph-no-capture picker above */}
         <AlertDialogContent className="ph-no-capture">
@@ -314,7 +265,7 @@ export function BuyerManagement({
             <AlertDialogAction
               onClick={() => {
                 if (deleteSelectedParty()) {
-                  setIsDeleteDialogOpen(false);
+                  setOpenDialog(null);
                 }
               }}
               className="bg-red-500 text-red-50 hover:bg-red-500/90"

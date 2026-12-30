@@ -1,10 +1,12 @@
 import { memo, useState } from "react";
 import { type Control, type UseFormSetValue } from "react-hook-form";
 
-import { SavedContactCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/contact-fields";
+import { CollapsiblePartyDetails } from "@/app/(main)/(app)/components/invoice-form/sections/components/collapsible-party-details";
+import { SavedPartyCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-card";
 import { PartyFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-fields";
 import { PdfLabelMenu } from "@/app/(main)/(app)/components/invoice-form/sections/components/pdf-label-menu";
 import { SellerManagement } from "@/app/(main)/(app)/components/invoice-form/sections/components/seller/seller-management";
+import type { PartyDialog } from "@/app/(main)/(app)/components/invoice-form/sections/hooks/party-config";
 import { type InvoiceData, type SellerData } from "@/app/schema";
 import { AccordionContent } from "@/components/ui/accordion";
 
@@ -22,6 +24,7 @@ export const SellerInformation = memo(function SellerInformation({
   isMobile,
 }: SellerInformationProps) {
   const [selectedSellerId, setSelectedSellerId] = useState("");
+  const [openDialog, setOpenDialog] = useState<PartyDialog | null>(null);
   const isSellerSelected = !!selectedSellerId;
 
   const currentFormValues = {
@@ -50,6 +53,8 @@ export const SellerInformation = memo(function SellerInformation({
           invoiceData={invoiceData}
           selectedSellerId={selectedSellerId}
           setSelectedSellerId={setSelectedSellerId}
+          openDialog={openDialog}
+          setOpenDialog={setOpenDialog}
           formValues={currentFormValues}
           isMobile={isMobile}
         />
@@ -65,38 +70,49 @@ export const SellerInformation = memo(function SellerInformation({
         ) : null}
         {isSellerSelected ? (
           <div className="mt-5">
-            <SavedContactCard control={control} party="seller" />
+            <SavedPartyCard
+              control={control}
+              party="seller"
+              onEdit={() => {
+                setOpenDialog("edit");
+              }}
+              onDelete={() => {
+                setOpenDialog("delete");
+              }}
+            />
           </div>
         ) : (
           <div className="mt-5">
-            <PartyFields
-              party="seller"
-              placement="invoice"
-              control={control}
-              names={{
-                name: "seller.name",
-                address: "seller.address",
-                vatNoLabelText: "seller.vatNoLabelText",
-                vatNo: "seller.vatNo",
-                vatNoFieldIsVisible: "seller.vatNoFieldIsVisible",
-                email: "seller.email",
-                emailFieldIsVisible: "seller.emailFieldIsVisible",
-                emailLabelText: "seller.emailLabelText",
-                bank: {
-                  accountNumber: "seller.accountNumber",
-                  accountNumberFieldIsVisible:
-                    "seller.accountNumberFieldIsVisible",
-                  swiftBic: "seller.swiftBic",
-                  swiftBicFieldIsVisible: "seller.swiftBicFieldIsVisible",
-                  accountNumberLabelText: "seller.accountNumberLabelText",
-                  swiftBicLabelText: "seller.swiftBicLabelText",
-                },
-                notes: "seller.notes",
-                notesFieldIsVisible: "seller.notesFieldIsVisible",
-              }}
-              language={invoiceData.language}
-              template={invoiceData.template}
-            />
+            <CollapsiblePartyDetails control={control} party="seller">
+              <PartyFields
+                party="seller"
+                placement="invoice"
+                control={control}
+                names={{
+                  name: "seller.name",
+                  address: "seller.address",
+                  vatNoLabelText: "seller.vatNoLabelText",
+                  vatNo: "seller.vatNo",
+                  vatNoFieldIsVisible: "seller.vatNoFieldIsVisible",
+                  email: "seller.email",
+                  emailFieldIsVisible: "seller.emailFieldIsVisible",
+                  emailLabelText: "seller.emailLabelText",
+                  bank: {
+                    accountNumber: "seller.accountNumber",
+                    accountNumberFieldIsVisible:
+                      "seller.accountNumberFieldIsVisible",
+                    swiftBic: "seller.swiftBic",
+                    swiftBicFieldIsVisible: "seller.swiftBicFieldIsVisible",
+                    accountNumberLabelText: "seller.accountNumberLabelText",
+                    swiftBicLabelText: "seller.swiftBicLabelText",
+                  },
+                  notes: "seller.notes",
+                  notesFieldIsVisible: "seller.notesFieldIsVisible",
+                }}
+                language={invoiceData.language}
+                template={invoiceData.template}
+              />
+            </CollapsiblePartyDetails>
           </div>
         )}
       </AccordionContent>

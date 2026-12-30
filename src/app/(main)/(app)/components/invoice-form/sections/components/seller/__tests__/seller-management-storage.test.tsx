@@ -77,6 +77,8 @@ function renderSellerManagement({
         invoiceData={getInitialInvoiceData()}
         selectedSellerId=""
         setSelectedSellerId={vi.fn()}
+        openDialog={null}
+        setOpenDialog={vi.fn()}
         isMobile={false}
       />
     </TooltipProvider>,

@@ -46,7 +46,13 @@ export function MobileFormScrollContainer({
   const dockOverlap = useDockOverlap(ref);
 
   return (
-    <div ref={ref} className={className} onScroll={saveScrollPosition}>
+    <div
+      ref={ref}
+      className={className}
+      // what's scrolled into view stops above the dock, not behind it
+      style={{ scrollPaddingBottom: dockOverlap }}
+      onScroll={saveScrollPosition}
+    >
       {children}
       {/* lets the end of the form scroll clear of the dock when the dock covers the box */}
       <div aria-hidden="true" style={{ height: dockOverlap }} />

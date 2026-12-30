@@ -2141,7 +2141,7 @@ describe("InvoiceItems cards", () => {
     expect(within(card).getByText("VAT rate is required")).toBeInTheDocument();
   });
 
-  it("keeps the last item a card after a delete, and Edit opens it in place", async () => {
+  it("keeps the last item a card after a delete, and Expand opens it in place", async () => {
     const user = userEvent.setup();
 
     renderInvoiceItems({
@@ -2158,7 +2158,7 @@ describe("InvoiceItems cards", () => {
     expect(getItem(1)).toHaveTextContent("Backend work");
 
     await user.click(
-      screen.getByRole("button", { name: "Edit Invoice Item 1" }),
+      screen.getByRole("button", { name: "Expand Invoice Item 1" }),
     );
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -2193,7 +2193,7 @@ describe("InvoiceItems cards", () => {
     expect(screen.getByRole("textbox", { name: "Name" })).toBeInTheDocument();
   });
 
-  it("collapses a single item to a card, and Edit opens it in place again", async () => {
+  it("collapses a single item to a card, and Expand opens it in place again", async () => {
     const user = userEvent.setup();
 
     renderInvoiceItems({ itemCount: 1 });
@@ -2210,12 +2210,16 @@ describe("InvoiceItems cards", () => {
     expect(getItem(1)).toHaveTextContent("Design work");
     expect(screen.getByText(/^1 item ·/)).toBeInTheDocument();
 
-    const editButton = screen.getByRole("button", {
-      name: "Edit Invoice Item 1",
+    const expandButton = screen.getByRole("button", {
+      name: "Expand Invoice Item 1",
     });
 
-    expect(editButton).toHaveFocus();
-    await user.click(editButton);
+    expect(expandButton).toHaveFocus();
+    // Edit is for the dialog, which a single item doesn't use here
+    expect(
+      screen.queryByRole("button", { name: "Edit Invoice Item 1" }),
+    ).not.toBeInTheDocument();
+    await user.click(expandButton);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue(

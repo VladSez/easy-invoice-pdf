@@ -214,6 +214,42 @@ test("save and delete a buyer", async ({ page, atlas }) => {
   await atlas.snap("editor/buyer-deleted", { scrollTo: section });
 });
 
+test("collapse the seller and buyer details", async ({ page, atlas }) => {
+  await atlas.openEditor();
+
+  const sellerSection = page.getByTestId("seller-information-section");
+  const buyerSection = page.getByTestId("buyer-information-section");
+
+  await sellerSection
+    .getByRole("button", { name: "Collapse seller details" })
+    .first()
+    .click();
+  await atlas.snap("editor/seller-collapsed", { scrollTo: sellerSection });
+
+  await sellerSection
+    .getByRole("button", { name: "Expand seller details" })
+    .click();
+  await sellerSection
+    .getByRole("switch", { name: "Show the 'Email' field in the PDF" })
+    .click();
+  await sellerSection
+    .getByRole("button", { name: "Collapse seller details" })
+    .first()
+    .click();
+  await expect(sellerSection.getByText("Hidden in PDF")).toBeVisible();
+  await atlas.snap("editor/seller-collapsed-hidden", {
+    scrollTo: sellerSection,
+  });
+
+  await buyerSection.getByRole("textbox", { name: "Name" }).clear();
+  await buyerSection
+    .getByRole("button", { name: "Collapse buyer details" })
+    .first()
+    .click();
+  await expect(buyerSection.getByText("Buyer name is required")).toBeVisible();
+  await atlas.snap("editor/buyer-collapsed-error", { scrollTo: buyerSection });
+});
+
 const BACKUP_SELLER = {
   id: "1700000000000",
   name: "Northwind Design Studio",
