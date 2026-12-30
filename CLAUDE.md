@@ -16,6 +16,7 @@ Package manager is **pnpm** (pinned via corepack). `save-exact=true` and a 5-day
 - Commits fire the husky pre-commit hook (see [Commands](#commands)), which can take a minute and rewrites files via `oxfmt`. Let it run; never skip it with `--no-verify`.
 - Before every push, run `pnpm format:check`, `pnpm lint`, `pnpm type-check`, `pnpm knip` and `pnpm vitest --run`, and check that `git status` is clean after the commit: anything still staged or modified there didn't make it into what you're pushing.
 - Open or update every PR with the `pr-description` skill (`.claude/skills/pr-description/`), against `main`. It writes the title and body in the house style (summary, screenshots and a clip of the change, a diagram, and a collapsed block of risks and the technical overview) and attaches the media through `gh`.
+- Once a PR is open, put its number at the end of the session's title, e.g. `Switch PDF columns from any item (#395)`, so the session is easy to find from the PR. Keep the rest of the title; if the session opens another PR, add that number too (`(#395, #398)`).
 - Merge only when every check is green, with a squash merge (the only method the repo allows). Never force-push and never rewrite pushed history.
 - Leave staging you did not cause alone: don't `git reset` or unstage files to tidy up.
 
