@@ -28,7 +28,9 @@ Package manager is **pnpm** (pinned via corepack). `save-exact=true` and a 5-day
 **Do the heavy work on a VM.** Offload as much as you can to a ComputeSDK sandbox: installs, unit tests, lint, type-check, knip, builds, the dev server, Playwright and screen captures. Edit files, run git and open PRs locally. This is the standing choice for this repo, so don't ask "local or VM?" each session.
 
 - **Create one per session**, after checking the price with `--dry-run`: `compute sandboxes create --provider uno --size 2xlarge --timeout-ms 43200000 --label <task>` (16 vCPU, 32 GB, about $0.15 an hour). Run `compute sandboxes list` first, and reuse one this session already started.
-- **Copy the working tree, never secrets.** Pack `git ls-files -z -co --exclude-standard`, which leaves out `.env.local`, and send it with `compute sandboxes cp <archive> :<path>`. For a server or a build, write a `.env.local` with placeholder values on the VM. Copy changed files again before each check, so it tests what you're about to push.
+- **Copy the working tree, never secrets.** First read the untracked files (`git ls-files -o --exclude-standard`): git's ignore rules leave out `.env.local`, but not a secret file nobody ignored, so exclude any you find. Then pack `git ls-files -z -co --exclude-standard` and send it with `compute sandboxes cp <archive> :<folder>`, which puts the archive inside that folder.
+- **Match the local tree before every check.** Unpacking over the old copy keeps files you deleted locally, and a check can pass because of them. Empty the VM's source folder first, keeping only `node_modules` and `.env.local`, then unpack.
+- **Give it a placeholder environment.** `src/env.ts` is validated by `lint` and `type-check` too, not only by a server or a build. Run those two with `SKIP_ENV_VALIDATION=true`, as CI does. For a server or a build, write a `.env.local` on the VM with a made-up value for every key in `.env.example` (`TELEGRAM_WEBHOOK_SECRET` needs at least 32 characters).
 - **Run independent checks at the same time** (`compute exec '<command>'`); 16 cores handle them all at once.
 - **What stays local:** the pre-commit hook, and the PDF snapshot tests, whose reference images were made on macOS. If the VM can't be created or reached, run the checks locally and say so.
 - **Destroy it when the work is done** (`compute sandboxes destroy <id>`), but only the one this session created. Ask before destroying any other.
@@ -76,7 +78,7 @@ The pre-commit hook (`.husky/pre-commit` → `lint-staged.config.js`) runs `form
 
 Env vars come from `.env.local`, which may be encrypted with [dotenvx](https://dotenvx.com/) (check for `encrypted:` values; the private key then lives in the OS keychain or a gitignored `.env.keys`). The `dev`, `build`, `start`, `type-check` and `lint` scripts decrypt it through `pnpm with-env <cmd>` (`dotenvx run --strict`, which stops on a decryption failure), so use those and never bare `next ...`, which would read the raw `encrypted:` strings. If the file is encrypted, change values with `pnpm exec dotenvx set KEY value -f .env.local` rather than editing it, then restart `pnpm dev` — Next's env hot-reload re-reads the encrypted file, so new keys arrive as ciphertext and changed ones stay stale until restart. Don't put `NODE_ENV` in it — `dotenvx run` would inject it into `next dev`/`next start`.
 
-`SKIP_ENV_VALIDATION=true` is only for `type-check`/`lint` in CI — never set it for `next dev` or `next build`; `next.config.mjs` imports `src/env.ts` on purpose so a missing env var fails the build.
+`SKIP_ENV_VALIDATION=true` is only for `type-check`/`lint` in CI or on a VM — never set it for `next dev` or `next build`; `next.config.mjs` imports `src/env.ts` on purpose so a missing env var fails the build.
 
 ## Architecture
 
