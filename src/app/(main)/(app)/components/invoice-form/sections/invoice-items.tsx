@@ -13,6 +13,7 @@ import {
   useWatch,
 } from "react-hook-form";
 
+import { CollapseTooltip } from "@/app/(main)/(app)/components/invoice-form/sections/components/collapse-tooltip";
 import {
   DeleteInvoiceItemDialog,
   type ItemPendingDeletion,
@@ -156,19 +157,21 @@ export const InvoiceItems = memo(function InvoiceItems({
         >
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium text-slate-950">Item 1</span>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 gap-1.5 px-2.5 text-[13px] font-normal text-slate-700"
-              aria-label="Collapse Invoice Item 1"
-              data-item-collapse={0}
-              onClick={() => {
-                toggleSingleItem({ isCollapsed: true });
-              }}
-            >
-              <ChevronUp className="size-3.5" />
-              Collapse
-            </Button>
+            <CollapseTooltip action="collapse">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 px-2.5 text-[13px] font-normal text-slate-700"
+                aria-label="Collapse Invoice Item 1"
+                data-item-collapse={0}
+                onClick={() => {
+                  toggleSingleItem({ isCollapsed: true });
+                }}
+              >
+                <ChevronUp className="size-3.5" />
+                Collapse
+              </Button>
+            </CollapseTooltip>
           </div>
           <InvoiceItemFields
             control={control}

@@ -1,6 +1,7 @@
 import { ChevronDown, CircleAlert, Copy, Pencil, Trash2 } from "lucide-react";
 import { type Control, useWatch } from "react-hook-form";
 
+import { CollapseTooltip } from "@/app/(main)/(app)/components/invoice-form/sections/components/collapse-tooltip";
 import {
   getCollapsedItemDiscount,
   getCollapsedItemLine,
@@ -176,26 +177,33 @@ export function InvoiceItemCard({
       </button>
 
       <div className="flex flex-wrap items-center gap-x-1 border-t border-slate-200 bg-slate-50 px-2 py-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          className={cn(CARD_ACTION_CLASS_NAME, "text-slate-700")}
-          aria-label={`${opensInPlace ? "Expand" : "Edit"} Invoice Item ${itemNumber}`}
-          data-item-edit={index}
-          onClick={onEdit}
-        >
-          {opensInPlace ? (
-            <>
+        {opensInPlace ? (
+          <CollapseTooltip action="expand">
+            <Button
+              variant="ghost"
+              size="sm"
+              className={cn(CARD_ACTION_CLASS_NAME, "text-slate-700")}
+              aria-label={`Expand Invoice Item ${itemNumber}`}
+              data-item-edit={index}
+              onClick={onEdit}
+            >
               <ChevronDown className="size-3.5" />
               Expand
-            </>
-          ) : (
-            <>
-              <Pencil className="size-3.5" />
-              Edit
-            </>
-          )}
-        </Button>
+            </Button>
+          </CollapseTooltip>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(CARD_ACTION_CLASS_NAME, "text-slate-700")}
+            aria-label={`Edit Invoice Item ${itemNumber}`}
+            data-item-edit={index}
+            onClick={onEdit}
+          >
+            <Pencil className="size-3.5" />
+            Edit
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="sm"

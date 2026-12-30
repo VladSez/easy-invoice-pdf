@@ -10,6 +10,7 @@ import type { ReactNode, RefObject } from "react";
 import { type Control, useFormState, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { CollapseTooltip } from "@/app/(main)/(app)/components/invoice-form/sections/components/collapse-tooltip";
 import { getContactFields } from "@/app/(main)/(app)/components/invoice-form/sections/components/contact-fields";
 import { CARD_ACTION_CLASS_NAME } from "@/app/(main)/(app)/components/invoice-form/sections/components/invoice-item-card";
 import { getItemErrorMessages } from "@/app/(main)/(app)/utils/collapsed-item-summary";
@@ -31,17 +32,19 @@ export function CollapsedPartyCard({
       label={party === "seller" ? "Seller details" : "Buyer details"}
       testId={`${party}-details-card`}
     >
-      <Button
-        ref={expandButtonRef}
-        variant="ghost"
-        size="sm"
-        className={cn(CARD_ACTION_CLASS_NAME, "text-slate-700")}
-        aria-label={`Expand ${party} details`}
-        onClick={onExpand}
-      >
-        <ChevronDown className="size-3.5" />
-        Expand
-      </Button>
+      <CollapseTooltip action="expand">
+        <Button
+          ref={expandButtonRef}
+          variant="ghost"
+          size="sm"
+          className={cn(CARD_ACTION_CLASS_NAME, "text-slate-700")}
+          aria-label={`Expand ${party} details`}
+          onClick={onExpand}
+        >
+          <ChevronDown className="size-3.5" />
+          Expand
+        </Button>
+      </CollapseTooltip>
     </PartyCard>
   );
 }

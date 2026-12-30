@@ -3,6 +3,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Control } from "react-hook-form";
 
+import { CollapseTooltip } from "@/app/(main)/(app)/components/invoice-form/sections/components/collapse-tooltip";
 import { CollapsedPartyCard } from "@/app/(main)/(app)/components/invoice-form/sections/components/party-card";
 import {
   getAppStorageItem,
@@ -74,31 +75,35 @@ export function CollapsiblePartyDetails({
     <div role="group" aria-label={label} className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium text-slate-950">{label}</span>
+        <CollapseTooltip action="collapse">
+          <Button
+            ref={collapseButtonRef}
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 px-2.5 text-[13px] font-normal text-slate-700"
+            aria-label={`Collapse ${party} details`}
+            onClick={() => {
+              toggle({ shouldCollapse: true });
+            }}
+          >
+            <ChevronUp className="size-3.5" />
+            Collapse
+          </Button>
+        </CollapseTooltip>
+      </div>
+      {children}
+      <CollapseTooltip action="collapse">
         <Button
-          ref={collapseButtonRef}
           variant="outline"
           size="sm"
-          className="h-8 gap-1.5 px-2.5 text-[13px] font-normal text-slate-700"
+          className="w-full gap-1.5 text-[13px] font-normal text-slate-700 max-md:h-10"
           aria-label={`Collapse ${party} details`}
-          onClick={() => {
-            toggle({ shouldCollapse: true });
-          }}
+          onClick={collapseFromEnd}
         >
           <ChevronUp className="size-3.5" />
           Collapse
         </Button>
-      </div>
-      {children}
-      <Button
-        variant="outline"
-        size="sm"
-        className="w-full gap-1.5 text-[13px] font-normal text-slate-700 max-md:h-10"
-        aria-label={`Collapse ${party} details`}
-        onClick={collapseFromEnd}
-      >
-        <ChevronUp className="size-3.5" />
-        Collapse
-      </Button>
+      </CollapseTooltip>
     </div>
   );
 }
