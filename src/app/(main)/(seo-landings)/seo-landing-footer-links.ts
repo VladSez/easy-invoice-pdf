@@ -97,6 +97,10 @@ export const SEO_FOOTER_SOLUTION_LINKS = [
     slug: "invoice-template-word",
     label: "Free Invoice Template for Word",
   },
+  {
+    slug: "invoice-template-google-docs",
+    label: "Free Invoice Template for Google Docs",
+  },
 ] as const satisfies {
   slug: SeoLandingSlug;
   label: string;

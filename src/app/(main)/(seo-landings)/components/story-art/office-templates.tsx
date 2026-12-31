@@ -263,25 +263,33 @@ function ExcelCopySheetArt() {
   );
 }
 
-/** A placeholder in the Word file being typed over. */
 function WordBracketsArt() {
+  return <BracketsArt client="Thornbury & Co Ltd" town="[Town and postcode]" />;
+}
+
+interface BracketsArtProps {
+  /** The client's name, typed over its placeholder. */
+  client: string;
+  /** The placeholder of the address's last line, as the UK or US file words it. */
+  town: string;
+}
+
+/** A placeholder in the document being typed over. */
+export function BracketsArt({ client, town }: BracketsArtProps) {
   return (
     <div
       className={cn(CARD, "max-w-[460px] px-7 py-6 text-[14px] leading-[1.6]")}
     >
       <b>Bill to</b>
       <div>
-        Thornbury &amp; Co Ltd
+        {client}
         <span
           aria-hidden="true"
           className="ml-px inline-block h-[15px] w-px translate-y-[2px] bg-neutral-900"
         />
       </div>
       <div className="text-neutral-400">[Street address]</div>
-      <div className="text-neutral-400">[Town and postcode]</div>
-      <div className="mt-4 border-t border-neutral-200 pt-3 text-[13px] text-neutral-500">
-        Type over each [bracketed] line. Insert › Pictures adds your logo.
-      </div>
+      <div className="text-neutral-400">{town}</div>
     </div>
   );
 }
@@ -291,7 +299,7 @@ function WordTotalsArt() {
   return (
     <div className={cn(CARD, "max-w-[440px] px-7 py-6 text-[14px]")}>
       <WordItemsTable isFilled />
-      <div className="ml-auto mt-4 flex w-[220px] flex-col gap-1">
+      <div className="ml-auto mt-4 flex w-[220px] max-w-full flex-col gap-1">
         <TotalLine label="Net total" value="£1,920.00" />
         <TotalLine label="VAT total" value="£384.00" />
         <TotalLine label="Total due (GBP)" value="£2,304.00" isTotal />
@@ -495,7 +503,7 @@ function WordItemsTable({ isFilled = false, className }: WordItemsTableProps) {
   return (
     <div
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_48px_88px] tabular-nums",
+        "grid grid-cols-[minmax(0,1fr)_30px_76px] tabular-nums sm:grid-cols-[minmax(0,1fr)_48px_88px]",
         className,
       )}
     >
@@ -518,7 +526,7 @@ function WordItemsTable({ isFilled = false, className }: WordItemsTableProps) {
             <span
               key={`${rowIndex}-${cellIndex}`}
               className={cn(
-                "min-h-[28px] truncate border-b border-neutral-200 py-1",
+                "min-h-[28px] border-b border-neutral-200 py-1",
                 cellIndex === 0 ? "text-left" : "text-right",
                 cell.startsWith("[") ? "text-neutral-400" : null,
               )}
@@ -538,7 +546,7 @@ interface TotalLineProps {
   isTotal?: boolean;
 }
 
-function TotalLine({ label, value, isTotal = false }: TotalLineProps) {
+export function TotalLine({ label, value, isTotal = false }: TotalLineProps) {
   return (
     <div
       className={cn(

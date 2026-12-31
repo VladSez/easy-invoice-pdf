@@ -2,6 +2,7 @@ import { CONTRACTOR_STORY_ART } from "./contractor";
 import { EXPORT_INVOICE_STORY_ART } from "./export-invoice";
 import { FREELANCE_STORY_ART } from "./freelance";
 import { GERMAN_STORY_ART } from "./german";
+import { GOOGLE_TEMPLATES_STORY_ART } from "./google-templates";
 import { INVOICE_TEMPLATE_PDF_STORY_ART } from "./invoice-template-pdf";
 import { MULTI_LANGUAGE_STORY_ART } from "./multi-language";
 import { NO_LOGIN_STORY_ART } from "./no-login";
@@ -36,6 +37,7 @@ export const STORY_ART_MODULES = [
   UK_STORY_ART,
   US_STORY_ART,
   OFFICE_TEMPLATES_STORY_ART,
+  GOOGLE_TEMPLATES_STORY_ART,
 ] as const;
 
 export const STORY_STEP_ART = {
@@ -55,6 +57,7 @@ export const STORY_STEP_ART = {
   ...UK_STORY_ART.steps,
   ...US_STORY_ART.steps,
   ...OFFICE_TEMPLATES_STORY_ART.steps,
+  ...GOOGLE_TEMPLATES_STORY_ART.steps,
 } as const;
 
 export const STORY_HERO_SCENES = {
@@ -74,11 +77,13 @@ export const STORY_HERO_SCENES = {
   ...UK_STORY_ART.heroScenes,
   ...US_STORY_ART.heroScenes,
   ...OFFICE_TEMPLATES_STORY_ART.heroScenes,
+  ...GOOGLE_TEMPLATES_STORY_ART.heroScenes,
 } as const;
 
-/** Only the Word and Excel landings draw a file instead of the app in their hero. */
+/** Only the Word, Excel and Google Docs landings draw a file instead of the app in their hero. */
 export const STORY_HERO_FILE_ART = {
   ...OFFICE_TEMPLATES_STORY_ART.heroFiles,
+  ...GOOGLE_TEMPLATES_STORY_ART.heroFiles,
 } as const;
 
 export const STORY_FEATURE_ART = {
@@ -98,6 +103,7 @@ export const STORY_FEATURE_ART = {
   ...UK_STORY_ART.features,
   ...US_STORY_ART.features,
   ...OFFICE_TEMPLATES_STORY_ART.features,
+  ...GOOGLE_TEMPLATES_STORY_ART.features,
 } as const;
 
 /** The drawing beside a step, named in a story landing's definition. */
