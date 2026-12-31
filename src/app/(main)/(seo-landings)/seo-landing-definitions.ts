@@ -5,6 +5,7 @@ import {
   VIDEO_MULTI_LANGUAGE_YOUTUBE_URL,
   VIDEO_NORDIC_INVOICE_YOUTUBE_URL,
 } from "@/config";
+import { GOOGLE_INVOICE_TEMPLATE_COPY_HREFS } from "@/lib/office-invoice-templates/google-invoice-template-files";
 import { OFFICE_INVOICE_TEMPLATE_HREFS } from "@/lib/office-invoice-templates/office-invoice-template-variants";
 import { STRIPE_TEMPLATE_PATHNAME } from "@/utils/invoice-app-url";
 
@@ -35,6 +36,7 @@ export const SEO_LANDING_SLUGS = [
   "us-invoice-template",
   "invoice-template-excel",
   "invoice-template-word",
+  "invoice-template-google-docs",
 ] as const;
 
 export type SeoLandingSlug = (typeof SEO_LANDING_SLUGS)[number];
@@ -81,7 +83,7 @@ export interface SeoLandingDefinition {
 export interface SeoLandingHeroDownloads {
   /** Lead-in before the links, e.g. "Prefer a blank PDF?" */
   label: string;
-  files: { label: string; href: string }[];
+  files: SeoLandingFile[];
 }
 
 /**
@@ -89,15 +91,22 @@ export interface SeoLandingHeroDownloads {
  * searchers came for the file ("invoice template excel").
  */
 export interface SeoLandingHeroFileButtons {
-  files: SeoLandingHeroFileButton[];
-  /** One line under the buttons naming the format, e.g. "Excel .xlsx". */
+  files: SeoLandingFile[];
+  /** One line under the buttons: the format ("Excel .xlsx"), or what a button opens. */
   note: string;
+  /** The same template in a sibling format, as a line of links under the note. */
+  alternative?: SeoLandingHeroDownloads;
 }
 
-interface SeoLandingHeroFileButton {
+export interface SeoLandingFile {
   /** e.g. "Download for the UK" */
   label: string;
   href: string;
+  /**
+   * Set on a Google file: its name in analytics. The link then opens Google's "Make a
+   * copy" page in a new tab instead of downloading.
+   */
+  googleCopyName?: string;
 }
 
 /**
@@ -511,10 +520,10 @@ const INVOICE_TEMPLATE_PDF_RELATED_CARDS = [
     description: "Projects, retainers and hours.",
   },
   {
-    slug: "contractor-invoice-template",
-    eyebrow: "Contractors",
-    title: "Contractor invoice template",
-    description: "Hours × rate, in US dollars.",
+    slug: "invoice-template-google-docs",
+    eyebrow: "Google",
+    title: "Invoice template for Google Docs",
+    description: "Copy a Doc or a Sheet to your Drive.",
   },
   {
     slug: "proforma-invoice-generator",
@@ -649,10 +658,10 @@ const EXCEL_RELATED_CARDS = [
     description: "A .docx to type into and print.",
   },
   {
-    slug: "uk-invoice-template",
-    eyebrow: "United Kingdom",
-    title: "UK invoice template",
-    description: "Pounds, UK dates and VAT.",
+    slug: "invoice-template-google-docs",
+    eyebrow: "Google",
+    title: "Invoice template for Google Docs",
+    description: "Copy a Doc or a Sheet to your Drive.",
   },
   {
     slug: "invoice-template-pdf",
@@ -674,16 +683,41 @@ const WORD_RELATED_CARDS = [
     description: "A spreadsheet that adds up the tax.",
   },
   {
-    slug: "us-invoice-template",
-    eyebrow: "United States",
-    title: "US invoice template",
-    description: "Dollars, US dates and sales tax.",
+    slug: "invoice-template-google-docs",
+    eyebrow: "Google",
+    title: "Invoice template for Google Docs",
+    description: "Copy a Doc or a Sheet to your Drive.",
   },
   {
     slug: "invoice-template-pdf",
     eyebrow: "PDF",
     title: "Blank invoice template PDF",
     description: "A4 or Letter, to print and fill in.",
+  },
+] as const satisfies readonly SeoStoryRelatedCard[];
+
+/**
+ * The related landings on `/invoice-template-google-docs`, as cards. Its `relatedSlugs`
+ * are read off this list, so the two cannot disagree.
+ */
+const GOOGLE_DOCS_RELATED_CARDS = [
+  {
+    slug: "invoice-template-word",
+    eyebrow: ".docx",
+    title: "Invoice template for Word",
+    description: "A .docx to type into and print.",
+  },
+  {
+    slug: "invoice-template-excel",
+    eyebrow: ".xlsx",
+    title: "Invoice template for Excel",
+    description: "A spreadsheet that adds up the tax.",
+  },
+  {
+    slug: "us-invoice-template",
+    eyebrow: "United States",
+    title: "US invoice template",
+    description: "Dollars, US dates and sales tax.",
   },
 ] as const satisfies readonly SeoStoryRelatedCard[];
 
@@ -3249,7 +3283,7 @@ export const SEO_LANDING_DEFINITIONS = {
       description:
         "Download a free Excel invoice template that calculates the totals for you: quantity × price, VAT or sales tax, and the amount due. UK (A4) and US (Letter) versions. No sign up.",
       keywords:
-        "invoice template excel, excel invoice template, free invoice template excel, invoice template xlsx, invoice format in excel, excel invoice template uk, vat invoice template excel, invoice template excel free download, simple invoice template excel, invoice spreadsheet template, invoice template google sheets, sales tax invoice template excel",
+        "invoice template excel, excel invoice template, free invoice template excel, invoice template xlsx, invoice format in excel, excel invoice template uk, vat invoice template excel, invoice template excel free download, simple invoice template excel, invoice spreadsheet template, sales tax invoice template excel",
     },
     hero: {
       h1: "Free invoice template for Excel",
@@ -3392,7 +3426,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Does it work in Google Sheets?",
         answer:
-          "Yes. Upload the file to Google Drive and open it with Google Sheets; the formulas carry over. It also opens in Numbers and LibreOffice Calc.",
+          "Yes. Upload the file to Google Drive and open it with Google Sheets, where the formulas carry over, or copy the Sheet straight to your Drive from the Google Docs template page. It also opens in Numbers and LibreOffice Calc.",
       },
       {
         question: "How do I turn it into a PDF?",
@@ -3439,7 +3473,7 @@ export const SEO_LANDING_DEFINITIONS = {
       description:
         "Download a simple, blank invoice template for Microsoft Word: your details, the client's, a table of work and payment details. UK (VAT, A4) and US (sales tax, Letter) versions. No sign up.",
       keywords:
-        "invoice template word, word invoice template, free invoice template word, invoice format word, invoice format in word, word document invoice template, invoice template docx, simple invoice template word, invoice template word uk, invoice template microsoft word, blank invoice template word, invoice template google docs",
+        "invoice template word, word invoice template, free invoice template word, invoice format word, invoice format in word, word document invoice template, invoice template docx, simple invoice template word, invoice template word uk, invoice template microsoft word, blank invoice template word",
     },
     hero: {
       h1: "Free invoice template for Word",
@@ -3581,7 +3615,7 @@ export const SEO_LANDING_DEFINITIONS = {
       {
         question: "Can I open it in Google Docs?",
         answer:
-          "Yes. Upload the .docx to Google Drive and open it with Google Docs. It also opens in Pages and LibreOffice Writer.",
+          "Yes. Upload the .docx to Google Drive and open it with Google Docs, or copy the same invoice straight to your Drive from the Google Docs template page. It also opens in Pages and LibreOffice Writer.",
       },
       {
         question: "Does it calculate the total?",
@@ -3607,6 +3641,205 @@ export const SEO_LANDING_DEFINITIONS = {
         question: "Is it free?",
         answer:
           'Yes. No email, no account. The document carries a small "Made with easyinvoicepdf.com" line at the bottom, which you can delete.',
+      },
+    ],
+  },
+  "invoice-template-google-docs": {
+    slug: "invoice-template-google-docs",
+    metadata: {
+      title: "Free Google Docs Invoice Template - Copy to Your Drive",
+      description:
+        "Copy a free, blank invoice template to your Google Drive and fill it in with Google Docs. US and UK versions, plus a Google Sheets version that adds up the totals.",
+      keywords:
+        "invoice template google docs, google docs invoice template, free invoice template google docs, simple invoice template google docs, blank invoice template google docs, google sheets invoice template, invoice template google sheets, google invoice template, invoice template google drive",
+    },
+    hero: {
+      h1: "Free invoice template for Google Docs",
+      // the blue of the Docs icon
+      h1Mark: {
+        phrase: "Google Docs",
+        type: "underline",
+        color: "rgb(66 133 244)",
+      },
+      subheading:
+        "Copy a blank invoice to your Google Drive, type in your details and download it as a PDF. The US version has sales tax and prints on Letter; the UK version has VAT and prints on A4.",
+      fileButtons: {
+        files: [
+          {
+            label: "Copy the US template",
+            href: GOOGLE_INVOICE_TEMPLATE_COPY_HREFS.document.us,
+            googleCopyName: "google-doc-us",
+          },
+          {
+            label: "Copy the UK template",
+            href: GOOGLE_INVOICE_TEMPLATE_COPY_HREFS.document.uk,
+            googleCopyName: "google-doc-uk",
+          },
+        ],
+        note: "Opens Google Docs, which asks you to make a copy. You need a Google account.",
+        alternative: {
+          label: "Google Sheets version, which adds up the totals:",
+          files: [
+            {
+              label: "Copy the US sheet",
+              href: GOOGLE_INVOICE_TEMPLATE_COPY_HREFS.spreadsheets.us,
+              googleCopyName: "google-sheet-us",
+            },
+            {
+              label: "Copy the UK sheet",
+              href: GOOGLE_INVOICE_TEMPLATE_COPY_HREFS.spreadsheets.uk,
+              googleCopyName: "google-sheet-uk",
+            },
+          ],
+        },
+      },
+      ctaLabel: "Fill it in online instead",
+      ctaHref: APP_HREF,
+      crossLink: {
+        lead: "No Google account?",
+        label: "Invoice template for Word",
+        href: "/invoice-template-word",
+      },
+      fileArt: "google-document",
+      heroVideo: {
+        embedUrl: VIDEO_DEMO_HERO_YOUTUBE_URL,
+        title: "EasyInvoicePDF: Full demo #invoice #oss #freelancelife",
+        description:
+          "A full walkthrough of filling in an invoice and downloading it as a PDF, without an account.",
+        uploadDate: "2026-09-10T12:38:00-07:00",
+        thumbnailUrl: "https://i.ytimg.com/vi/wkecHuXWLSQ/maxresdefault.jpg",
+      },
+    },
+    story: {
+      secondaryCtaLabel: "How to use it",
+      proofPoints: [
+        "Google Docs and Sheets",
+        "US and UK versions",
+        "Editable layout",
+      ],
+      steps: {
+        heading: "A Google Docs invoice in four steps",
+        // blue-200
+        headingMark: {
+          phrase: "four steps",
+          type: "highlight",
+          color: "rgb(191 219 254)",
+        },
+        lead: "Copy it once, then reuse your copy for every invoice.",
+        items: [
+          {
+            label: "Your Drive",
+            title: "Make your own copy",
+            body: "Pick the US or UK version and press “Make a copy”. It's saved to your own Drive, and stays private until you share it.",
+            art: "google-make-copy",
+          },
+          {
+            label: "Your details",
+            title: "Type over the brackets",
+            body: "Replace each [bracketed] line with your own details and the client's. Add your logo with Insert › Image.",
+            art: "google-doc-brackets",
+          },
+          {
+            label: "Totals",
+            title: "Work out the totals",
+            body: "Google Docs doesn't add up a table, so type each amount and the total yourself. The Google Sheets version does it for you.",
+            art: "google-doc-totals",
+          },
+          {
+            label: "Sending",
+            title: "Download it as a PDF",
+            body: "File › Download › PDF Document, then attach the PDF to your email. The client can't change it by mistake, and doesn't need access to your Drive.",
+            art: "google-download-pdf",
+          },
+        ],
+      },
+      stepsCta: {
+        heading: "Don't want to copy a file?",
+        // blue-500, which also reads on the card's near-black
+        headingMark: {
+          phrase: "copy a file?",
+          type: "box",
+          color: "rgb(59 130 246)",
+        },
+        lead: "Fill in a form and download the PDF, with the totals worked out for you. Free, no account.",
+      },
+      feature: {
+        heading: "Google Docs or Google Sheets",
+        lead: "Both are free, in US and UK versions. The difference is who does the math.",
+        art: "google-docs-vs-sheets",
+      },
+      video: {
+        heading: "The online version in one clip",
+        lead: "A whole invoice filled in and downloaded as a PDF, with the totals done for you.",
+      },
+      related: {
+        heading: "More invoice templates",
+        cards: GOOGLE_DOCS_RELATED_CARDS,
+      },
+      faq: {
+        heading: "Questions about the Google Docs template",
+        // blue-500
+        headingMark: {
+          phrase: "Google Docs",
+          type: "underline",
+          color: "rgb(59 130 246)",
+        },
+        lead: "Copies, totals, logos and PDFs.",
+      },
+      closing: {
+        heading: "Or invoice online now",
+        // blue-500
+        headingMark: {
+          phrase: "now",
+          type: "circle",
+          color: "rgb(59 130 246)",
+        },
+        lead: "Fill in a form and download the PDF. Free and open source.",
+      },
+    },
+    relatedSlugs: GOOGLE_DOCS_RELATED_CARDS.map(({ slug }) => {
+      return slug;
+    }),
+    faq: [
+      {
+        question: "How do I make an invoice in Google Docs?",
+        answer:
+          "Copy the US or UK template above to your Drive. Type over the text in square brackets, fill in the lines and the totals, then use File › Download › PDF Document and send the PDF.",
+      },
+      {
+        question: "Do I need a Google account?",
+        answer:
+          "Yes, to save a copy to your Drive. Without one, download the Word version, or fill in the invoice online, which needs no account.",
+      },
+      {
+        question: "Can you see what I type?",
+        answer:
+          "No. The copy belongs to you and sits in your own Drive. Nobody else can open it unless you share it.",
+      },
+      {
+        question: "Does it calculate the total?",
+        answer:
+          "The Google Docs version doesn't, because tables in Docs don't add up. The Google Sheets version does: type the quantity, price and tax rate, and the tax and the total follow.",
+      },
+      {
+        question: "How do I turn it into a PDF?",
+        answer:
+          "File › Download › PDF Document in Google Docs, or File › Download › PDF in Google Sheets. If the sheet runs onto a second page, set the scale to “Fit to page” before you export.",
+      },
+      {
+        question: "Can I add my logo?",
+        answer:
+          "Yes. Click at the top of the page and use Insert › Image, then drag a corner to resize it.",
+      },
+      {
+        question: "How do I use it again next month?",
+        answer:
+          "Open your copy and use File › Make a copy, then change the invoice number, the dates and the lines. Your details carry over.",
+      },
+      {
+        question: "Is it free?",
+        answer:
+          "Yes. There are two small lines about easyinvoicepdf.com at the bottom, which you can delete.",
       },
     ],
   },

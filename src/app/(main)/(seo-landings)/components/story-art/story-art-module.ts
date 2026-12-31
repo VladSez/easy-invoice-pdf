@@ -18,7 +18,7 @@ export interface StoryArtModule {
   heroScenes: Record<string, ComponentType>;
   /**
    * A hero picture of something other than the app, named by `hero.fileArt` and drawn
-   * on the grey panel in place of the app window: the downloadable Word and Excel files.
+   * on the grey panel in place of the app window: the Word, Excel and Google files.
    */
   heroFiles?: Record<string, ComponentType>;
   /** The body of the page's own section after the steps, named by `story.feature.art`. */

@@ -117,6 +117,7 @@ The source code is licensed under GNU AGPL-3.0. A commercial license is availabl
 - [US invoice template](https://easyinvoicepdf.com/us-invoice-template): bill a US client in dollars with US dates and optional sales tax, from the US or abroad.
 - [Invoice template for Excel](https://easyinvoicepdf.com/invoice-template-excel): a free .xlsx invoice with formulas for each line, VAT or sales tax and the total, in UK (A4) and US (Letter) versions.
 - [Invoice template for Word](https://easyinvoicepdf.com/invoice-template-word): a free .docx invoice to type into, in UK (VAT, A4) and US (sales tax, Letter) versions.
+- [Invoice template for Google Docs](https://easyinvoicepdf.com/invoice-template-google-docs): a free invoice to copy to your Google Drive, as a Google Doc to type into or a Google Sheet that adds up the totals, in US (sales tax, Letter) and UK (VAT, A4) versions.
 - [Export invoice format (India)](https://easyinvoicepdf.com/export-invoice-format): bill a client abroad in their currency, with the LUT declaration and GSTIN.
 
 ## Documentation and source
